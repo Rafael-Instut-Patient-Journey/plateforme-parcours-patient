@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { assertRole } from "./guards";
 import { verifyPassword } from "./password";
 import type { CurrentUser } from "./types";
 
@@ -34,4 +35,22 @@ export async function verifyCredentials(
 
 export async function findUserById(id: string): Promise<CurrentUser | null> {
   return db.user.findUnique({ where: { id }, select: userSelect });
+}
+
+export type DoctorOption = { id: string; name: string; specialty: string | null };
+
+/** Doctors, for pickers and filters (staff only: names are not shown to patients). */
+export async function listDoctors(user: CurrentUser): Promise<DoctorOption[]> {
+  assertRole(user, ["MEDECIN", "SECRETARIAT"]);
+  return db.user.findMany({
+    where: { role: "MEDECIN" },
+    select: { id: true, name: true, specialty: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+/** Internal check used by other modules before linking a record to a doctor. */
+export async function isDoctor(id: string): Promise<boolean> {
+  const count = await db.user.count({ where: { id, role: "MEDECIN" } });
+  return count === 1;
 }

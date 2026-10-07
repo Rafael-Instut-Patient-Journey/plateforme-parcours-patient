@@ -1,13 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
+import { resetDatabase, todayRange } from "./helpers";
 
-function todayRange() {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 1);
-  return { gte: start, lt: end };
-}
+beforeAll(resetDatabase);
 
 describe("demo dataset (PLAN.md §9)", () => {
   it("has 4 doctors, 2 secretaries, 1 patient account and ~40 patients", async () => {
