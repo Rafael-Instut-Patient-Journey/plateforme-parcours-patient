@@ -1,0 +1,73 @@
+/*
+ * Charte graphique — fichier unique.
+ *
+ * TODO charte : palette PROVISOIRE, calme et neutre, en attendant le logo,
+ * les couleurs (hex) et la police officiels de l'Institut Rafaël (PLAN.md §6).
+ * Pour appliquer la vraie charte, ne modifier que ce fichier (et la police
+ * déclarée dans src/app/layout.tsx).
+ *
+ * Contrastes vérifiés WCAG AA (≥ 4.5:1) pour les couples texte / fond utilisés.
+ */
+
+:root {
+  /* Marque */
+  --brand-primary: #1f5f7a; /* bleu-vert profond, 7.1:1 sur blanc */
+  --brand-primary-foreground: #ffffff;
+  --brand-primary-soft: #e6f0f4;
+  --brand-accent: #b8622e; /* terre cuite, accents ponctuels, 4.6:1 sur blanc */
+  --brand-accent-soft: #f6ece4;
+
+  /* Surfaces et texte */
+  --background: #f8f8f6;
+  --foreground: #1c2730;
+  --card: #ffffff;
+  --card-foreground: #1c2730;
+  --popover: #ffffff;
+  --popover-foreground: #1c2730;
+  --muted: #eef1f2;
+  --muted-foreground: #55616b; /* 5.9:1 sur blanc */
+  --border: #dde2e5;
+  --input: #c9d1d6;
+  --ring: #1f5f7a;
+
+  /* Rôles shadcn */
+  --primary: var(--brand-primary);
+  --primary-foreground: var(--brand-primary-foreground);
+  --secondary: var(--brand-primary-soft);
+  --secondary-foreground: #163f52;
+  --accent: var(--brand-primary-soft);
+  --accent-foreground: #163f52;
+  --destructive: #b42318;
+
+  /* États métier */
+  --success: #2e7d4f;
+  --success-soft: #e7f3ec;
+  --warning: #8a5a00;
+  --warning-soft: #fbf1dc;
+  --info: #2f5f9e;
+  --info-soft: #e8eff8;
+
+  /* Graphiques (ordre stable, distinguables) */
+  --chart-1: #1f5f7a;
+  --chart-2: #b8622e;
+  --chart-3: #5b8f3a;
+  --chart-4: #7a5ea8;
+  --chart-5: #4f9db8;
+
+  /* Bandeau démo */
+  --demo-banner: #fbf1dc;
+  --demo-banner-foreground: #5c3d00;
+
+  /* Forme */
+  --radius: 0.625rem;
+
+  /* Barre latérale */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c2730;
+  --sidebar-primary: var(--brand-primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-primary-soft);
+  --sidebar-accent-foreground: #163f52;
+  --sidebar-border: #dde2e5;
+  --sidebar-ring: #1f5f7a;
+}

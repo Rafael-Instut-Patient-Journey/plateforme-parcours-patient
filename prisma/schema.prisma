@@ -1,0 +1,10 @@
+// Schéma Prisma — le modèle complet arrive en phase 1 (PLAN.md §4).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

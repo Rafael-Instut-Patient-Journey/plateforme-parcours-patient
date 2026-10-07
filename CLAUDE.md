@@ -1,0 +1,47 @@
+@AGENTS.md
+
+# Démo plateforme parcours patient — règles du projet
+
+Référence : `PLAN.md`. Le lire en entier au début de chaque session, puis ne travailler que sur la phase demandée (PLAN.md §8).
+
+## Règles (PLAN.md §12)
+
+- Lire `PLAN.md` au début de chaque session ; ne travailler que sur la phase demandée.
+- Proposer un court plan avant tout changement qui touche plusieurs modules.
+- Pas de nouvelle dépendance sans la justifier en une phrase (voir « Dépendances » ci-dessous).
+- Toute règle d'accès a un test ; toute agrégation du dashboard a un test de calcul.
+- Interface en français (vouvoiement), code en anglais, aucun secret en dur, aucune donnée réelle.
+- Commit à la fin de chaque phase avec un message clair ; `/compact` entre les phases.
+- En cas de doute sur une exigence, poser la question plutôt que d'inventer.
+
+## Stack et conventions (PLAN.md §2)
+
+- Next.js 16 (App Router) + TypeScript strict, PostgreSQL + Prisma 7, Auth.js (Credentials), Tailwind 4 + shadcn/ui (base Radix) + lucide, Recharts, React Hook Form + Zod, TanStack Query (polling salle d'attente), Vitest + Playwright, Docker Compose.
+- Code, variables, commits : anglais. UI : français, vouvoiement, ton sobre et bienveillant, pas d'emojis.
+- Architecture modulaire : `src/modules/<module>/service.ts`. Les pages appellent des services, jamais Prisma directement. Chaque service reçoit l'utilisateur courant et applique les droits. Un module ne touche pas aux tables d'un autre module (il passe par son service).
+- Pas de secret en dur : `.env.example` versionné, `.env` ignoré.
+- Une migration Prisma par évolution de schéma (`npm run db:migrate -- --name <nom>`), jamais de modification manuelle de la base.
+- Charte graphique : uniquement dans `src/styles/tokens.css` (palette provisoire marquée `TODO charte`).
+- Patient : mobile-first. Médecin / secrétariat : desktop, dense mais lisible. Contraste WCAG AA, navigation clavier, labels explicites.
+
+## Particularités des versions installées
+
+- **Next.js 16.4** : `middleware.ts` s'appelle désormais `proxy.ts` (runtime Node.js). La doc à jour est dans `node_modules/next/dist/docs/`. `cacheComponents` est volontairement désactivé (rendu à la requête, données toujours fraîches pour la salle d'attente).
+- **Prisma 7** : générateur `prisma-client` (client généré dans `src/generated/prisma`, non versionné), configuration dans `prisma.config.ts`, connexion via l'adaptateur `@prisma/adapter-pg`. Importer le client via `@/lib/db`.
+- **Auth.js v5** (`next-auth@5` beta) : seule version d'Auth.js native App Router ; la v4 stable est l'ancienne NextAuth.
+
+## Commandes
+
+- `docker compose up --build` : base + application sur http://localhost:3000.
+- `npm run dev` : développement local (base lancée par `docker compose up db`).
+- `npm test` (Vitest), `npm run test:e2e` (Playwright), `npm run lint`, `npm run typecheck`.
+
+## Dépendances (justification en une phrase)
+
+- `@prisma/adapter-pg` : Prisma 7 se connecte à PostgreSQL via un adaptateur de driver obligatoire.
+- `bcryptjs` : hachage des mots de passe en JavaScript pur (pas de compilation native dans Docker).
+- `server-only` : garantit qu'un module serveur (accès base, services) n'est jamais embarqué côté client.
+- `dotenv` (dev) : Prisma 7 ne charge plus `.env` tout seul dans `prisma.config.ts`.
+- `tsx` (dev) : exécution du seed TypeScript.
+- `eslint-config-prettier` (dev) : évite les conflits entre ESLint et Prettier.
+- `cn`, `class-variance-authority`, `radix-ui`, `tw-animate-css`, `sonner`, `next-themes`, `shadcn` : installés par shadcn/ui pour ses composants.
