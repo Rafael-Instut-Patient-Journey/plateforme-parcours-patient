@@ -1,0 +1,16 @@
+import { expect, type Page } from "@playwright/test";
+
+export type DemoRole = "Patient" | "Médecin" | "Secrétariat / Admin";
+
+const HOME: Record<DemoRole, RegExp> = {
+  Patient: /\/patient$/,
+  Médecin: /\/medecin$/,
+  "Secrétariat / Admin": /\/secretariat$/,
+};
+
+/** Signs in with one of the demo buttons of the login page. */
+export async function loginAs(page: Page, role: DemoRole) {
+  await page.goto("/login");
+  await page.getByRole("button", { name: `Se connecter en tant que ${role}` }).click();
+  await expect(page).toHaveURL(HOME[role]);
+}

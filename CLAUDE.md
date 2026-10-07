@@ -32,9 +32,18 @@ Référence : `PLAN.md`. Le lire en entier au début de chaque session, puis ne 
 
 ## Commandes
 
-- `docker compose up --build` : base + application sur http://localhost:3000.
-- `npm run dev` : développement local (base lancée par `docker compose up db`).
-- `npm test` (Vitest), `npm run test:e2e` (Playwright), `npm run lint`, `npm run typecheck`.
+- `docker compose up --build` : base + application sur http://localhost:3000 (migrations et seed automatiques si la base est vide).
+- `npm run dev` : développement local (base lancée par `docker compose up -d db`).
+- `npm run demo:reset` : vide la base et recharge les données de démonstration (dans Docker : `docker compose exec app npm run demo:reset`).
+- `npm test` : Vitest, projets `unit` (sans base) et `integration` (base `parcours_patient_test` créée et seedée automatiquement, PostgreSQL requis). `npm run test:unit` pour les seuls tests unitaires.
+- `npm run test:e2e` (Playwright, réutilise l'application sur le port 3000), `npm run lint`, `npm run typecheck`.
+
+## RBAC en 3 couches (PLAN.md §5)
+
+1. `src/proxy.ts` → `decideAccess()` : chaque espace (`/patient`, `/medecin`, `/secretariat`) n'est ouvert qu'à son rôle (403 sinon).
+2. `requireRole()` (`src/modules/auth/session.ts`) en tête de chaque layout, page et server action ; `assertCan()` / `assertRole()` dans les services.
+3. Filtrage dans les requêtes des services (un patient ne voit que sa ligne, un médecin que ses patients).
+   Matrice des permissions : `src/modules/auth/permissions.ts` (testée contre une transcription indépendante du tableau §5).
 
 ## Dépendances (justification en une phrase)
 

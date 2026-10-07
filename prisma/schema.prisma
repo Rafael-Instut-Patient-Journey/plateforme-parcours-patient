@@ -1,4 +1,4 @@
-// Schéma Prisma — le modèle complet arrive en phase 1 (PLAN.md §4).
+// Modèle de données de la démo (PLAN.md §4). Données 100 % fictives.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +7,293 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ─── Auth ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  PATIENT
+  MEDECIN
+  SECRETARIAT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  /// Spécialité affichée pour les médecins.
+  specialty    String?
+  /// Renseigné uniquement pour le rôle PATIENT.
+  patientId    String?  @unique
+  patient      Patient? @relation("PatientAccount", fields: [patientId], references: [id])
+  createdAt    DateTime @default(now())
+
+  primaryPatients   Patient[]                 @relation("PrimaryDoctor")
+  appointments      Appointment[]             @relation("DoctorAppointments")
+  measures          Measure[]
+  consultationNotes ConsultationNote[]
+  questionnaires    Questionnaire[]
+  sentAssignments   QuestionnaireAssignment[]
+  auditLogs         AuditLog[]
+}
+
+// ─── CRM patients ────────────────────────────────────────────────────────────
+
+enum Institute {
+  RAFAEL
+  HARTMANN
+}
+
+model Patient {
+  id              String    @id @default(cuid())
+  firstName       String
+  lastName        String
+  birthDate       DateTime  @db.Date
+  phone           String
+  email           String
+  institute       Institute
+  primaryDoctorId String?
+  primaryDoctor   User?     @relation("PrimaryDoctor", fields: [primaryDoctorId], references: [id])
+  archivedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  account           User?                     @relation("PatientAccount")
+  appointments      Appointment[]
+  measures          Measure[]
+  consultationNotes ConsultationNote[]
+  assignments       QuestionnaireAssignment[]
+
+  @@index([lastName, firstName])
+  @@index([institute])
+}
+
+// ─── Rendez-vous et visite ───────────────────────────────────────────────────
+
+enum AppointmentStatus {
+  SCHEDULED
+  ARRIVED
+  IN_CONSULTATION
+  DONE
+  NO_SHOW
+  CANCELLED
+}
+
+model Appointment {
+  id        String            @id @default(cuid())
+  patientId String
+  patient   Patient           @relation(fields: [patientId], references: [id])
+  doctorId  String
+  doctor    User              @relation("DoctorAppointments", fields: [doctorId], references: [id])
+  startsAt  DateTime
+  motive    String
+  status    AppointmentStatus @default(SCHEDULED)
+  /// Horodatages de la visite : servent au calcul du temps d'attente.
+  arrivedAt DateTime?
+  calledAt  DateTime?
+  startedAt DateTime?
+  endedAt   DateTime?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  consultationNotes ConsultationNote[]
+  assignments       QuestionnaireAssignment[]
+
+  @@index([startsAt, status])
+  @@index([doctorId, startsAt])
+  @@index([patientId])
+}
+
+// ─── Données cliniques ───────────────────────────────────────────────────────
+
+enum MeasureType {
+  WEIGHT
+  BLOOD_PRESSURE
+  HEART_RATE
+  FATIGUE
+  PAIN
+  PHYSICAL_ACTIVITY
+}
+
+model Measure {
+  id         String      @id @default(cuid())
+  patientId  String
+  patient    Patient     @relation(fields: [patientId], references: [id])
+  authorId   String
+  author     User        @relation(fields: [authorId], references: [id])
+  type       MeasureType
+  value      Float
+  /// Valeur secondaire (ex. pression diastolique pour la tension).
+  value2     Float?
+  unit       String
+  measuredAt DateTime
+  createdAt  DateTime    @default(now())
+
+  @@index([patientId, type, measuredAt])
+}
+
+model ConsultationNote {
+  id            String       @id @default(cuid())
+  patientId     String
+  patient       Patient      @relation(fields: [patientId], references: [id])
+  doctorId      String
+  doctor        User         @relation(fields: [doctorId], references: [id])
+  appointmentId String?
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  content       String
+  createdAt     DateTime     @default(now())
+
+  @@index([patientId, createdAt])
+}
+
+// ─── Questionnaires ──────────────────────────────────────────────────────────
+
+enum QuestionnaireStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum QuestionType {
+  LIKERT_5
+  NPS_0_10
+  SINGLE_CHOICE
+  MULTI_CHOICE
+  FREE_TEXT
+}
+
+/// Dimension de l'expérience patient mesurée par une question.
+enum Dimension {
+  WELCOME
+  WAITING
+  LISTENING
+  INFORMATION
+  COORDINATION
+  ACCESSIBILITY
+  SUPPORT
+}
+
+model Questionnaire {
+  id          String              @id @default(cuid())
+  title       String
+  description String              @default("")
+  status      QuestionnaireStatus @default(DRAFT)
+  createdById String
+  createdBy   User                @relation(fields: [createdById], references: [id])
+  publishedAt DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  questions   Question[]
+  assignments QuestionnaireAssignment[]
+}
+
+model Question {
+  id              String        @id @default(cuid())
+  questionnaireId String
+  questionnaire   Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Cascade)
+  order           Int
+  label           String
+  type            QuestionType
+  /// Liste des choix pour SINGLE_CHOICE / MULTI_CHOICE (tableau de chaînes).
+  options         Json          @default("[]")
+  required        Boolean       @default(true)
+  dimension       Dimension?
+
+  answers Answer[]
+
+  @@unique([questionnaireId, order])
+}
+
+enum AssignmentStatus {
+  PENDING
+  COMPLETED
+}
+
+model QuestionnaireAssignment {
+  id              String           @id @default(cuid())
+  questionnaireId String
+  questionnaire   Questionnaire    @relation(fields: [questionnaireId], references: [id])
+  patientId       String
+  patient         Patient          @relation(fields: [patientId], references: [id])
+  appointmentId   String?
+  appointment     Appointment?     @relation(fields: [appointmentId], references: [id])
+  sentById        String?
+  sentBy          User?            @relation(fields: [sentById], references: [id])
+  sentAt          DateTime         @default(now())
+  dueAt           DateTime?
+  status          AssignmentStatus @default(PENDING)
+  /// Brouillon des réponses en cours (sauvegarde automatique côté patient).
+  draftAnswers    Json?
+  draftUpdatedAt  DateTime?
+
+  response Response?
+
+  @@index([patientId, status])
+  @@index([questionnaireId])
+}
+
+model Response {
+  id           String                  @id @default(cuid())
+  assignmentId String                  @unique
+  assignment   QuestionnaireAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  submittedAt  DateTime                @default(now())
+
+  answers Answer[]
+
+  @@index([submittedAt])
+}
+
+model Answer {
+  id          String   @id @default(cuid())
+  responseId  String
+  response    Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id])
+  valueNumber Float?
+  valueText   String?
+  valueJson   Json?
+
+  @@index([questionId])
+  @@index([responseId])
+}
+
+// ─── FAQ ─────────────────────────────────────────────────────────────────────
+
+model FaqCategory {
+  id    String @id @default(cuid())
+  name  String
+  order Int
+
+  items FaqItem[]
+}
+
+model FaqItem {
+  id         String      @id @default(cuid())
+  categoryId String
+  category   FaqCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  question   String
+  answer     String
+  order      Int
+  published  Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@index([categoryId, order])
+}
+
+// ─── Audit ───────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
 }

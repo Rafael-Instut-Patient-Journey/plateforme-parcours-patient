@@ -1,4 +1,6 @@
-import { ClipboardList, HeartPulse, Stethoscope } from "lucide-react";
+import Link from "next/link";
+import { ClipboardList, HeartPulse, LogIn, Stethoscope } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const spaces = [
   {
@@ -32,6 +34,15 @@ export default function HomePage() {
           Un espace commun pour accompagner chaque patient, de l&apos;accueil au suivi.
         </p>
       </header>
+
+      <div className="flex justify-center">
+        <Button asChild size="lg">
+          <Link href="/login">
+            <LogIn aria-hidden />
+            Se connecter
+          </Link>
+        </Button>
+      </div>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {spaces.map(({ icon: Icon, title, text }) => (

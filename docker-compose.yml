@@ -22,10 +22,11 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://demo:demo@db:5432/parcours_patient?schema=public
-      # Secret de démonstration local uniquement : à remplacer hors démo.
+      # Secret de dÃ©monstration local uniquement : Ã  remplacer hors dÃ©mo.
       AUTH_SECRET: ${AUTH_SECRET:-demo-local-secret-change-me-0123456789abcdef}
       AUTH_URL: http://localhost:3000
       AUTH_TRUST_HOST: "true"
+      TZ: Europe/Paris
     ports:
       - "3000:3000"
 

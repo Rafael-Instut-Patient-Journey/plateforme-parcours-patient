@@ -1,0 +1,680 @@
+import type { Prisma, PrismaClient } from "../../src/generated/prisma/client";
+import type {
+  AppointmentStatus,
+  Institute,
+  MeasureType,
+  QuestionType,
+} from "../../src/generated/prisma/enums";
+import { DEMO_PASSWORD } from "../../src/modules/auth/demo-accounts";
+import { hashPassword } from "../../src/modules/auth/password";
+import {
+  COMMENTS,
+  CONTACT_OPTIONS,
+  DEMO_PATIENT,
+  DOCTORS,
+  FIRST_NAMES,
+  JOURNEY,
+  LAST_NAMES,
+  NOTES,
+  SATISFACTION,
+  SECRETARIES,
+  SUPPORT_OPTIONS,
+  WORKSHOPS_DRAFT,
+  type QuestionSeed,
+} from "./data";
+import { Random, clamp } from "./random";
+
+const SEED = 20262027;
+const PATIENT_COUNT = 40;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Mean satisfaction (1-5) per month, oldest first: slight improvement with a visible dip. */
+const SATISFACTION_TREND = [3.75, 3.85, 3.4, 3.9, 4.05, 4.2];
+/** Mean waiting time (minutes) per month, oldest first: the dip matches longer waits. */
+const WAIT_TREND = [24, 22, 34, 19, 16, 13];
+
+type AppointmentRow = {
+  id: string;
+  patientId: string;
+  doctorId: string;
+  startsAt: Date;
+  motive: string;
+  status: AppointmentStatus;
+  arrivedAt: Date | null;
+  calledAt: Date | null;
+  startedAt: Date | null;
+  endedAt: Date | null;
+};
+
+type PatientProfile = {
+  id: string;
+  institute: Institute;
+  primaryDoctor: number;
+  bias: number;
+  archivedAt: Date | null;
+  isDemo: boolean;
+  weight: number;
+  weightDrift: number;
+  systolic: number;
+  diastolic: number;
+  heartRate: number;
+  fatigue: number;
+  fatigueDrop: number;
+  pain: number;
+  painDrop: number;
+  activity: number;
+  activityGain: number;
+};
+
+type AnswerRow = {
+  id: string;
+  responseId: string;
+  questionId: string;
+  valueNumber?: number;
+  valueText?: string;
+  valueJson?: string[];
+};
+
+export type SeedSummary = {
+  users: number;
+  patients: number;
+  appointments: number;
+  todayAppointments: number;
+  waiting: number;
+  measures: number;
+  notes: number;
+  assignments: number;
+  responses: number;
+};
+
+function startOfDay(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function atMinutes(day: Date, minutesFromMidnight: number): Date {
+  const d = new Date(day);
+  d.setHours(0, minutesFromMidnight, 0, 0);
+  return d;
+}
+
+function skipWeekend(day: Date): Date {
+  const d = new Date(day);
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function slug(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "-");
+}
+
+function pad(n: number, width = 2): string {
+  return String(n).padStart(width, "0");
+}
+
+function questionId(questionnaireId: string, order: number): string {
+  return `${questionnaireId}_q${order}`;
+}
+
+const likert = (value: number) => clamp(Math.round(value), 1, 5);
+
+/**
+ * Fills an empty database with the deterministic demo dataset (PLAN.md §9).
+ * Dates are relative to `now` so that "today" always has a live agenda.
+ */
+export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<SeedSummary> {
+  const rng = new Random(SEED);
+  const today = startOfDay(now);
+  const historyStart = new Date(today.getTime() - 182 * DAY);
+  const monthIndex = (date: Date) =>
+    clamp(5 - Math.floor((today.getTime() - date.getTime()) / (30.4 * DAY)), 0, 5);
+  const progress = (date: Date) =>
+    clamp(
+      (date.getTime() - historyStart.getTime()) / (today.getTime() - historyStart.getTime()),
+      0,
+      1,
+    );
+
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
+
+  // ── Staff accounts ──────────────────────────────────────────────────────────
+  await db.user.createMany({
+    data: [
+      ...DOCTORS.map((d) => ({
+        id: d.id,
+        email: d.email,
+        name: d.name,
+        role: "MEDECIN" as const,
+        specialty: d.specialty,
+        passwordHash,
+        createdAt: new Date(historyStart.getTime() - 60 * DAY),
+      })),
+      ...SECRETARIES.map((s) => ({
+        id: s.id,
+        email: s.email,
+        name: s.name,
+        role: "SECRETARIAT" as const,
+        passwordHash,
+        createdAt: new Date(historyStart.getTime() - 60 * DAY),
+      })),
+    ],
+  });
+
+  // ── Patients ────────────────────────────────────────────────────────────────
+  const firstNames = rng.sample(FIRST_NAMES, PATIENT_COUNT - 1);
+  const lastNames = rng.sample(LAST_NAMES, PATIENT_COUNT - 1);
+  const profiles: PatientProfile[] = [];
+  const patientRows: Prisma.PatientCreateManyInput[] = [];
+
+  for (let i = 0; i < PATIENT_COUNT; i++) {
+    const isDemo = i === 0;
+    const id = isDemo ? DEMO_PATIENT.id : `pat_${pad(i + 1, 3)}`;
+    const firstName = isDemo ? DEMO_PATIENT.firstName : firstNames[i - 1];
+    const lastName = isDemo ? DEMO_PATIENT.lastName : lastNames[i - 1];
+    const institute: Institute = isDemo || rng.chance(0.55) ? "RAFAEL" : "HARTMANN";
+    const primaryDoctor = isDemo ? 0 : rng.pick([0, 0, 0, 1, 1, 1, 2, 3]);
+    const archivedAt = i >= PATIENT_COUNT - 2 ? new Date(historyStart.getTime() + 95 * DAY) : null;
+    const birthDate = isDemo
+      ? new Date(`${DEMO_PATIENT.birthDate}T00:00:00.000Z`)
+      : new Date(Date.UTC(rng.int(1948, 1996), rng.int(0, 11), rng.int(1, 28)));
+    const systolic = rng.int(112, 142);
+
+    profiles.push({
+      id,
+      institute,
+      primaryDoctor,
+      bias: isDemo ? 0.25 : rng.normal(0, 0.35),
+      archivedAt,
+      isDemo,
+      weight: isDemo ? 64 : rng.float(52, 92),
+      weightDrift: isDemo ? 1.5 : rng.float(-2.5, 1.5),
+      systolic,
+      diastolic: systolic - rng.int(38, 52),
+      heartRate: rng.int(62, 86),
+      fatigue: isDemo ? 7 : rng.float(4.5, 8),
+      fatigueDrop: isDemo ? 3 : rng.float(0.5, 3),
+      pain: isDemo ? 4.5 : rng.float(1.5, 6),
+      painDrop: isDemo ? 2.5 : rng.float(0.3, 2.5),
+      activity: isDemo ? 30 : rng.int(20, 90),
+      activityGain: isDemo ? 90 : rng.int(10, 80),
+    });
+
+    patientRows.push({
+      id,
+      firstName,
+      lastName,
+      birthDate,
+      phone: `06 39 98 ${pad(i + 1)} ${pad(rng.int(0, 99))}`,
+      email: isDemo ? DEMO_PATIENT.email : `${slug(firstName)}.${slug(lastName)}@patient.example`,
+      institute,
+      primaryDoctorId: DOCTORS[primaryDoctor].id,
+      archivedAt,
+      createdAt: new Date(historyStart.getTime() - rng.int(10, 200) * DAY),
+    });
+  }
+  await db.patient.createMany({ data: patientRows });
+
+  await db.user.create({
+    data: {
+      id: DEMO_PATIENT.userId,
+      email: DEMO_PATIENT.email,
+      name: `${DEMO_PATIENT.firstName} ${DEMO_PATIENT.lastName}`,
+      role: "PATIENT",
+      patientId: DEMO_PATIENT.id,
+      passwordHash,
+      createdAt: new Date(historyStart.getTime() - 30 * DAY),
+    },
+  });
+
+  // ── Questionnaires ──────────────────────────────────────────────────────────
+  const questionnaires = [
+    { ...SATISFACTION, status: "PUBLISHED" as const },
+    { ...JOURNEY, status: "PUBLISHED" as const },
+    { ...WORKSHOPS_DRAFT, status: "DRAFT" as const },
+  ];
+  for (const q of questionnaires) {
+    await db.questionnaire.create({
+      data: {
+        id: q.id,
+        title: q.title,
+        description: q.description,
+        status: q.status,
+        createdById: SECRETARIES[0].id,
+        createdAt: new Date(historyStart.getTime() - 20 * DAY),
+        publishedAt: q.status === "PUBLISHED" ? new Date(historyStart.getTime() - 14 * DAY) : null,
+        questions: {
+          create: (q.questions as QuestionSeed[]).map((question, index) => ({
+            id: questionId(q.id, index + 1),
+            order: index + 1,
+            label: question.label,
+            type: question.type as QuestionType,
+            dimension: question.dimension ?? null,
+            options: question.options ?? [],
+            required: question.required ?? true,
+          })),
+        },
+      },
+    });
+  }
+
+  // ── Appointment history ─────────────────────────────────────────────────────
+  const appointments: AppointmentRow[] = [];
+  let appointmentSeq = 0;
+  const nextAppointmentId = () => `apt_${pad(++appointmentSeq, 4)}`;
+
+  const completedVisit = (startsAt: Date, meanWait: number) => {
+    const arrivedAt = new Date(startsAt.getTime() - rng.int(2, 15) * MINUTE);
+    const wait = Math.round(clamp(rng.normal(meanWait, 7), 2, 75));
+    const calledAt = new Date(arrivedAt.getTime() + wait * MINUTE);
+    const startedAt = new Date(calledAt.getTime() + MINUTE);
+    const endedAt = new Date(startedAt.getTime() + rng.int(15, 40) * MINUTE);
+    return { arrivedAt, calledAt, startedAt, endedAt };
+  };
+
+  for (const profile of profiles) {
+    const end = profile.archivedAt ?? today;
+    let day = new Date(historyStart.getTime() + rng.int(0, 21) * DAY);
+    let visit = 0;
+    while (true) {
+      day = skipWeekend(day);
+      if (day >= end || (profile.isDemo && day.getTime() > today.getTime() - 3 * DAY)) break;
+      const doctorIndex = profile.isDemo
+        ? visit % 3 === 2
+          ? 2
+          : 0
+        : rng.chance(0.65)
+          ? profile.primaryDoctor
+          : rng.int(0, DOCTORS.length - 1);
+      const doctor = DOCTORS[doctorIndex];
+      const startsAt = atMinutes(day, 8 * 60 + 30 + 30 * rng.int(0, 17));
+      const roll = rng.next();
+      const status: AppointmentStatus = profile.isDemo
+        ? "DONE"
+        : roll < 0.05
+          ? "NO_SHOW"
+          : roll < 0.11
+            ? "CANCELLED"
+            : "DONE";
+      const meanWait =
+        WAIT_TREND[monthIndex(startsAt)] + (profile.institute === "HARTMANN" ? 3 : 0);
+      appointments.push({
+        id: nextAppointmentId(),
+        patientId: profile.id,
+        doctorId: doctor.id,
+        startsAt,
+        motive: rng.pick(doctor.motives),
+        status,
+        ...(status === "DONE"
+          ? completedVisit(startsAt, meanWait)
+          : { arrivedAt: null, calledAt: null, startedAt: null, endedAt: null }),
+      });
+      visit++;
+      day = new Date(day.getTime() + (profile.isDemo ? 21 : rng.int(10, 26)) * DAY);
+    }
+  }
+
+  // ── Measures and consultation notes ─────────────────────────────────────────
+  const measures: Prisma.MeasureCreateManyInput[] = [];
+  const notes: Prisma.ConsultationNoteCreateManyInput[] = [];
+  const profileById = new Map(profiles.map((p) => [p.id, p]));
+  const MEASURE_TYPES: MeasureType[] = [
+    "WEIGHT",
+    "BLOOD_PRESSURE",
+    "HEART_RATE",
+    "FATIGUE",
+    "PAIN",
+    "PHYSICAL_ACTIVITY",
+  ];
+  const DEMO_MEASURES: MeasureType[] = [
+    "WEIGHT",
+    "BLOOD_PRESSURE",
+    "FATIGUE",
+    "PAIN",
+    "PHYSICAL_ACTIVITY",
+  ];
+
+  const measureValue = (p: PatientProfile, type: MeasureType, t: number) => {
+    switch (type) {
+      case "WEIGHT":
+        return {
+          value: Math.round((p.weight + t * p.weightDrift + rng.normal(0, 0.5)) * 10) / 10,
+          unit: "kg",
+        };
+      case "BLOOD_PRESSURE":
+        return {
+          value: Math.round(p.systolic + rng.normal(0, 5)),
+          value2: Math.round(p.diastolic + rng.normal(0, 4)),
+          unit: "mmHg",
+        };
+      case "HEART_RATE":
+        return { value: Math.round(p.heartRate + rng.normal(0, 4)), unit: "bpm" };
+      case "FATIGUE":
+        return {
+          value: clamp(Math.round(p.fatigue - t * p.fatigueDrop + rng.normal(0, 0.6)), 0, 10),
+          unit: "/10",
+        };
+      case "PAIN":
+        return {
+          value: clamp(Math.round(p.pain - t * p.painDrop + rng.normal(0, 0.5)), 0, 10),
+          unit: "/10",
+        };
+      case "PHYSICAL_ACTIVITY":
+        return {
+          value: Math.max(
+            0,
+            Math.round((p.activity + t * p.activityGain + rng.normal(0, 8)) / 5) * 5,
+          ),
+          unit: "min/sem.",
+        };
+    }
+  };
+
+  let measureSeq = 0;
+  let noteSeq = 0;
+  for (const appointment of appointments) {
+    if (appointment.status !== "DONE" || !appointment.startedAt || !appointment.endedAt) continue;
+    const profile = profileById.get(appointment.patientId)!;
+    const t = progress(appointment.startsAt);
+    if (profile.isDemo || rng.chance(0.55)) {
+      const types = profile.isDemo ? DEMO_MEASURES : rng.sample(MEASURE_TYPES, rng.int(2, 4));
+      for (const type of types) {
+        measures.push({
+          id: `mes_${pad(++measureSeq, 5)}`,
+          patientId: profile.id,
+          authorId: appointment.doctorId,
+          type,
+          ...measureValue(profile, type, t),
+          measuredAt: new Date(appointment.startedAt.getTime() + 5 * MINUTE),
+        });
+      }
+    }
+    if (profile.isDemo || rng.chance(0.4)) {
+      notes.push({
+        id: `not_${pad(++noteSeq, 4)}`,
+        patientId: profile.id,
+        doctorId: appointment.doctorId,
+        appointmentId: appointment.id,
+        content: rng.pick(NOTES),
+        createdAt: appointment.endedAt,
+      });
+    }
+  }
+
+  // ── Questionnaire assignments and responses ─────────────────────────────────
+  const assignments: Prisma.QuestionnaireAssignmentCreateManyInput[] = [];
+  const responses: Prisma.ResponseCreateManyInput[] = [];
+  const answers: AnswerRow[] = [];
+  let assignmentSeq = 0;
+  let answerSeq = 0;
+
+  const addAnswer = (
+    responseId: string,
+    qId: string,
+    value: Omit<AnswerRow, "id" | "responseId" | "questionId">,
+  ) => answers.push({ id: `ans_${pad(++answerSeq, 5)}`, responseId, questionId: qId, ...value });
+
+  const pickComment = (mean: number, waitScore: number) => {
+    if (waitScore <= 2 && rng.chance(0.6)) return rng.pick(COMMENTS.negative.slice(0, 2));
+    if (mean >= 4.2) return rng.pick(COMMENTS.positive);
+    if (mean <= 2.8) return rng.pick(COMMENTS.negative);
+    return rng.pick(COMMENTS.neutral);
+  };
+
+  const answerSatisfaction = (
+    responseId: string,
+    profile: PatientProfile,
+    appointment: AppointmentRow,
+  ) => {
+    const base =
+      SATISFACTION_TREND[monthIndex(appointment.startsAt)] +
+      profile.bias +
+      (profile.institute === "HARTMANN" ? -0.12 : 0);
+    const wait = (appointment.calledAt!.getTime() - appointment.arrivedAt!.getTime()) / MINUTE;
+    const scores = [
+      likert(base + 0.15 + rng.normal(0, 0.7)),
+      likert(base - 0.35 - (wait - 20) / 25 + rng.normal(0, 0.6)),
+      likert(base + 0.35 + rng.normal(0, 0.6)),
+      likert(base + rng.normal(0, 0.7)),
+    ];
+    scores.forEach((score, i) =>
+      addAnswer(responseId, questionId(SATISFACTION.id, i + 1), { valueNumber: score }),
+    );
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const nps = clamp(Math.round(((mean - 1) / 4) * 10 + rng.normal(0.4, 1.3)), 0, 10);
+    addAnswer(responseId, questionId(SATISFACTION.id, 5), { valueNumber: nps });
+    if (rng.chance(0.35)) {
+      addAnswer(responseId, questionId(SATISFACTION.id, 6), {
+        valueText: pickComment(mean, scores[1]),
+      });
+    }
+  };
+
+  const answerJourney = (responseId: string, profile: PatientProfile, sentAt: Date) => {
+    const base =
+      SATISFACTION_TREND[monthIndex(sentAt)] +
+      profile.bias +
+      (profile.institute === "HARTMANN" ? -0.15 : 0.05);
+    [base - 0.1, base - 0.25, base + 0.3].forEach((mean, i) =>
+      addAnswer(responseId, questionId(JOURNEY.id, i + 1), {
+        valueNumber: likert(mean + rng.normal(0, 0.7)),
+      }),
+    );
+    addAnswer(responseId, questionId(JOURNEY.id, 4), {
+      valueJson: rng.sample(SUPPORT_OPTIONS, rng.int(1, 3)),
+    });
+    addAnswer(responseId, questionId(JOURNEY.id, 5), {
+      valueText: rng.pick([...CONTACT_OPTIONS, CONTACT_OPTIONS[0], CONTACT_OPTIONS[2]]),
+    });
+    if (rng.chance(0.3)) {
+      addAnswer(responseId, questionId(JOURNEY.id, 6), { valueText: rng.pick(COMMENTS.journey) });
+    }
+  };
+
+  const assign = (
+    questionnaireId: string,
+    patientId: string,
+    sentAt: Date,
+    sentById: string,
+    appointmentId: string | null,
+    submittedAt: Date | null,
+  ) => {
+    const id = `asg_${pad(++assignmentSeq, 4)}`;
+    const completed = submittedAt !== null && submittedAt < now;
+    assignments.push({
+      id,
+      questionnaireId,
+      patientId,
+      appointmentId,
+      sentById,
+      sentAt,
+      dueAt: new Date(sentAt.getTime() + 14 * DAY),
+      status: completed ? ("COMPLETED" as const) : ("PENDING" as const),
+    });
+    if (!completed) return null;
+    const responseId = `rsp_${id.slice(4)}`;
+    responses.push({ id: responseId, assignmentId: id, submittedAt: submittedAt! });
+    return responseId;
+  };
+
+  for (const appointment of appointments) {
+    if (appointment.status !== "DONE") continue;
+    const profile = profileById.get(appointment.patientId)!;
+    if (!profile.isDemo && !rng.chance(0.9)) continue;
+    const sentAt = new Date(appointment.endedAt!.getTime() + 2 * HOUR);
+    const answered = profile.isDemo || rng.chance(0.82);
+    const submittedAt = answered
+      ? new Date(sentAt.getTime() + (profile.isDemo ? 0.5 : rng.float(0.05, 6)) * DAY)
+      : null;
+    const responseId = assign(
+      SATISFACTION.id,
+      profile.id,
+      sentAt,
+      rng.pick(SECRETARIES).id,
+      appointment.id,
+      submittedAt,
+    );
+    if (responseId) answerSatisfaction(responseId, profile, appointment);
+  }
+
+  for (const waveDay of [35, 95, 155]) {
+    for (const profile of profiles) {
+      const sentAt = atMinutes(
+        skipWeekend(new Date(historyStart.getTime() + (waveDay + rng.int(0, 6)) * DAY)),
+        10 * 60,
+      );
+      if (sentAt >= now || (profile.archivedAt && sentAt >= profile.archivedAt)) continue;
+      if (!profile.isDemo && !rng.chance(0.85)) continue;
+      const answered = profile.isDemo || rng.chance(0.72);
+      const submittedAt = answered ? new Date(sentAt.getTime() + rng.float(0.1, 8) * DAY) : null;
+      const responseId = assign(
+        JOURNEY.id,
+        profile.id,
+        sentAt,
+        SECRETARIES[0].id,
+        null,
+        profile.isDemo && submittedAt && submittedAt >= now
+          ? new Date(now.getTime() - HOUR)
+          : submittedAt,
+      );
+      if (responseId) answerJourney(responseId, profile, sentAt);
+    }
+  }
+
+  // ── Today's agenda (relative to now) and upcoming appointments ──────────────
+  const anchor = new Date(Math.floor(now.getTime() / (5 * MINUTE)) * 5 * MINUTE);
+  const tomorrow = new Date(today.getTime() + DAY);
+  const todayAt = (offsetMinutes: number) =>
+    new Date(
+      clamp(
+        anchor.getTime() + offsetMinutes * MINUTE,
+        today.getTime() + 7 * HOUR,
+        tomorrow.getTime() - 15 * MINUTE,
+      ),
+    );
+  const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * MINUTE);
+
+  const activeOthers = profiles.filter((p) => !p.isDemo && !p.archivedAt);
+  const todayPatients = rng.sample(activeOthers, 11);
+  const plan: { doctor: number; offset: number; status: AppointmentStatus; demo?: boolean }[] = [
+    { doctor: 1, offset: -150, status: "DONE" },
+    { doctor: 0, offset: -120, status: "DONE" },
+    { doctor: 3, offset: -90, status: "NO_SHOW" },
+    { doctor: 0, offset: -60, status: "DONE" },
+    { doctor: 1, offset: -30, status: "IN_CONSULTATION" },
+    { doctor: 2, offset: -15, status: "ARRIVED" },
+    { doctor: 3, offset: -5, status: "ARRIVED" },
+    { doctor: 1, offset: 0, status: "ARRIVED" },
+    { doctor: 0, offset: 15, status: "SCHEDULED", demo: true },
+    { doctor: 0, offset: 45, status: "SCHEDULED" },
+    { doctor: 2, offset: 60, status: "SCHEDULED" },
+    { doctor: 3, offset: 90, status: "SCHEDULED" },
+  ];
+  const arrivedMinutesAgo = [22, 12, 4];
+  let arrivedIndex = 0;
+  let otherIndex = 0;
+
+  for (const slot of plan) {
+    const doctor = DOCTORS[slot.doctor];
+    const patientId = slot.demo ? DEMO_PATIENT.id : todayPatients[otherIndex++].id;
+    const startsAt = todayAt(slot.offset);
+    const row: AppointmentRow = {
+      id: nextAppointmentId(),
+      patientId,
+      doctorId: doctor.id,
+      startsAt,
+      motive: slot.demo ? "Consultation de suivi" : rng.pick(doctor.motives),
+      status: slot.status,
+      arrivedAt: null,
+      calledAt: null,
+      startedAt: null,
+      endedAt: null,
+    };
+    if (slot.status === "DONE") {
+      row.arrivedAt = minutesAgo(-slot.offset + 8);
+      row.calledAt = minutesAgo(-slot.offset - 6);
+      row.startedAt = minutesAgo(-slot.offset - 7);
+      row.endedAt = minutesAgo(-slot.offset - 32);
+    } else if (slot.status === "IN_CONSULTATION") {
+      row.arrivedAt = minutesAgo(38);
+      row.calledAt = minutesAgo(16);
+      row.startedAt = minutesAgo(15);
+    } else if (slot.status === "ARRIVED") {
+      row.arrivedAt = minutesAgo(arrivedMinutesAgo[arrivedIndex++]);
+    }
+    appointments.push(row);
+  }
+
+  const upcoming = (
+    patientId: string,
+    doctorIndex: number,
+    days: number,
+    minutes: number,
+    motive?: string,
+  ) => {
+    const doctor = DOCTORS[doctorIndex];
+    appointments.push({
+      id: nextAppointmentId(),
+      patientId,
+      doctorId: doctor.id,
+      startsAt: atMinutes(skipWeekend(new Date(today.getTime() + days * DAY)), minutes),
+      motive: motive ?? rng.pick(doctor.motives),
+      status: "SCHEDULED",
+      arrivedAt: null,
+      calledAt: null,
+      startedAt: null,
+      endedAt: null,
+    });
+  };
+  upcoming(DEMO_PATIENT.id, 2, 28, 10 * 60 + 30, "Suivi nutritionnel");
+  for (const profile of activeOthers) {
+    if (rng.chance(0.6)) {
+      upcoming(
+        profile.id,
+        profile.primaryDoctor,
+        rng.int(1, 30),
+        8 * 60 + 30 + 30 * rng.int(0, 17),
+      );
+    }
+  }
+
+  // ── Bulk inserts ────────────────────────────────────────────────────────────
+  await db.appointment.createMany({ data: appointments });
+  await db.measure.createMany({ data: measures });
+  await db.consultationNote.createMany({ data: notes });
+  await db.questionnaireAssignment.createMany({ data: assignments });
+  await db.response.createMany({ data: responses });
+  await db.answer.createMany({ data: answers });
+
+  const todayAppointments = appointments.filter(
+    (a) => a.startsAt >= today && a.startsAt < tomorrow,
+  );
+  return {
+    users: DOCTORS.length + SECRETARIES.length + 1,
+    patients: patientRows.length,
+    appointments: appointments.length,
+    todayAppointments: todayAppointments.length,
+    waiting: todayAppointments.filter((a) => a.status === "ARRIVED").length,
+    measures: measures.length,
+    notes: notes.length,
+    assignments: assignments.length,
+    responses: responses.length,
+  };
+}
+
+/** Empties every table (used by `npm run demo:reset`). */
+export async function truncateAll(db: PrismaClient): Promise<void> {
+  await db.$executeRawUnsafe(`
+    TRUNCATE TABLE
+      "Answer", "Response", "QuestionnaireAssignment", "Question", "Questionnaire",
+      "ConsultationNote", "Measure", "Appointment", "AuditLog", "FaqItem", "FaqCategory",
+      "User", "Patient"
+    RESTART IDENTITY CASCADE
+  `);
+}
