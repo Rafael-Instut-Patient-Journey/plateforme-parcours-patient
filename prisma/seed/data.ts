@@ -305,3 +305,88 @@ export const NOTES = [
   "Tension stable. Prochain bilan dans trois mois.",
   "Échange sur les objectifs du parcours, questionnaire de suivi à transmettre.",
 ];
+
+export const FAQ: {
+  name: string;
+  items: { question: string; answer: string; published?: boolean }[];
+}[] = [
+  {
+    name: "Venir à l'institut",
+    items: [
+      {
+        question: "Quels sont les horaires d'ouverture ?",
+        answer:
+          "Les instituts vous accueillent du lundi au vendredi, de 8 h 30 à 18 h. Le secrétariat répond au téléphone aux mêmes horaires.",
+      },
+      {
+        question: "Que dois-je apporter lors de ma première consultation ?",
+        answer:
+          "Merci de vous munir de votre carte Vitale, d'une pièce d'identité, de vos derniers comptes rendus et de la liste de vos traitements en cours.",
+      },
+      {
+        question: "Comment signaler mon arrivée ?",
+        answer:
+          "Présentez-vous à l'accueil : le secrétariat enregistre votre arrivée et vous indique la salle d'attente. Le médecin vous appellera dès qu'il sera disponible.",
+      },
+    ],
+  },
+  {
+    name: "Rendez-vous",
+    items: [
+      {
+        question: "Comment prendre ou déplacer un rendez-vous ?",
+        answer:
+          "Contactez le secrétariat par téléphone ou lors de votre passage. Votre prochain rendez-vous s'affiche ensuite sur la page d'accueil de votre espace.",
+      },
+      {
+        question: "Que faire si je suis en retard ?",
+        answer:
+          "Prévenez le secrétariat dès que possible. Nous ferons notre possible pour vous recevoir, éventuellement après les patients déjà présents.",
+      },
+      {
+        question: "Puis-je venir accompagné ?",
+        answer: "Oui, un proche peut vous accompagner en consultation si vous le souhaitez.",
+      },
+    ],
+  },
+  {
+    name: "Mon accompagnement",
+    items: [
+      {
+        question: "Quels soins de support sont proposés ?",
+        answer:
+          "Selon vos besoins : nutrition, activité physique adaptée, prise en charge de la douleur, soutien psychologique et ateliers bien-être. Parlez-en avec votre médecin.",
+      },
+      {
+        question: "À quoi servent les mesures de suivi ?",
+        answer:
+          "Poids, tension, fatigue, douleur ou activité physique : ces repères aident l'équipe à adapter votre accompagnement. Vous les retrouvez dans « Mon suivi ».",
+      },
+    ],
+  },
+  {
+    name: "Questionnaires et données",
+    items: [
+      {
+        question: "Pourquoi reçois-je des questionnaires ?",
+        answer:
+          "Ils mesurent votre satisfaction et votre expérience. Les réponses sont analysées de façon globale pour améliorer l'accueil et l'organisation.",
+      },
+      {
+        question: "Mes réponses sont-elles confidentielles ?",
+        answer:
+          "Les tableaux de bord n'affichent que des résultats agrégés, jamais votre nom. Seuls le secrétariat et vos médecins peuvent consulter vos réponses individuelles.",
+      },
+      {
+        question: "Puis-je interrompre un questionnaire ?",
+        answer:
+          "Oui. Vos réponses sont enregistrées au fur et à mesure : vous reprendrez là où vous vous êtes arrêté.",
+      },
+      {
+        question: "Comment accéder à mon dossier médical ?",
+        answer: "Réponse en cours de rédaction avec la direction médicale.",
+        published: false,
+      },
+    ],
+  },
+];

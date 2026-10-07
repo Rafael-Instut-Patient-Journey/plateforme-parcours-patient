@@ -3,6 +3,7 @@ import {
   Armchair,
   CalendarCheck,
   ChartLine,
+  CircleHelp,
   ClipboardList,
   House,
   LayoutDashboard,
@@ -25,12 +26,14 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/patient", label: "Accueil", icon: House, exact: true },
     { href: "/patient/suivi", label: "Mon suivi", icon: Activity },
     { href: "/patient/questionnaires", label: "Questionnaires", icon: ClipboardList },
+    { href: "/patient/faq", label: "FAQ", icon: CircleHelp },
     { href: "/patient/profil", label: "Profil", icon: UserRound },
   ],
   medecin: [
     { href: "/medecin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
     { href: "/medecin/patients", label: "Mes patients", icon: Users },
     { href: "/medecin/experience", label: "Expérience patient", icon: ChartLine },
+    { href: "/medecin/faq", label: "FAQ patients", icon: CircleHelp },
   ],
   secretariat: [
     { href: "/secretariat", label: "Accueil du jour", icon: CalendarCheck, exact: true },
@@ -38,6 +41,7 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/secretariat/patients", label: "Patients", icon: Users },
     { href: "/secretariat/questionnaires", label: "Questionnaires", icon: ClipboardList },
     { href: "/secretariat/experience", label: "Expérience patient", icon: ChartLine },
+    { href: "/secretariat/faq", label: "FAQ", icon: CircleHelp },
   ],
 };
 

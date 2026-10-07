@@ -12,6 +12,7 @@ import {
   CONTACT_OPTIONS,
   DEMO_PATIENT,
   DOCTORS,
+  FAQ,
   FIRST_NAMES,
   JOURNEY,
   LAST_NAMES,
@@ -87,6 +88,7 @@ export type SeedSummary = {
   notes: number;
   assignments: number;
   responses: number;
+  faqItems: number;
 };
 
 function startOfDay(date: Date): Date {
@@ -110,7 +112,7 @@ function skipWeekend(day: Date): Date {
 function slug(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .replace(/[^a-z]+/g, "-");
 }
@@ -644,6 +646,26 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     }
   }
 
+  // ── FAQ ─────────────────────────────────────────────────────────────────────
+  for (const [categoryIndex, category] of FAQ.entries()) {
+    await db.faqCategory.create({
+      data: {
+        id: `faq_cat_${categoryIndex + 1}`,
+        name: category.name,
+        order: categoryIndex + 1,
+        items: {
+          create: category.items.map((item, itemIndex) => ({
+            id: `faq_${categoryIndex + 1}_${itemIndex + 1}`,
+            question: item.question,
+            answer: item.answer,
+            order: itemIndex + 1,
+            published: item.published ?? true,
+          })),
+        },
+      },
+    });
+  }
+
   // ── Bulk inserts ────────────────────────────────────────────────────────────
   await db.appointment.createMany({ data: appointments });
   await db.measure.createMany({ data: measures });
@@ -665,6 +687,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     notes: notes.length,
     assignments: assignments.length,
     responses: responses.length,
+    faqItems: FAQ.reduce((total, c) => total + c.items.length, 0),
   };
 }
 

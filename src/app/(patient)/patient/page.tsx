@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, CalendarClock, ChevronRight, ClipboardList, Stethoscope } from "lucide-react";
+import {
+  Activity,
+  CalendarClock,
+  ChevronRight,
+  CircleHelp,
+  ClipboardList,
+  Stethoscope,
+} from "lucide-react";
 import { splitAppointments } from "@/components/patients/appointment-history";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,12 +105,20 @@ export default async function PatientHomePage() {
         </CardContent>
       </Card>
 
-      <Button asChild variant="outline" size="lg" className="w-full justify-start">
-        <Link href="/patient/suivi">
-          <Activity className="text-primary" aria-hidden />
-          Voir mon suivi
-        </Link>
-      </Button>
+      <nav aria-label="Accès rapides" className="grid gap-2 sm:grid-cols-2">
+        <Button asChild variant="outline" size="lg" className="w-full justify-start">
+          <Link href="/patient/suivi">
+            <Activity className="text-primary" aria-hidden />
+            Voir mon suivi
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="lg" className="w-full justify-start">
+          <Link href="/patient/faq">
+            <CircleHelp className="text-primary" aria-hidden />
+            Questions fréquentes
+          </Link>
+        </Button>
+      </nav>
     </div>
   );
 }
