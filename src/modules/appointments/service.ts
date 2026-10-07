@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { AppointmentStatus } from "@/generated/prisma/enums";
-import { combineDateTime } from "@/lib/dates";
+import { combineDateTime, dayRange } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { BusinessError, ConflictError, NotFoundError } from "@/lib/errors";
 import { AccessDeniedError } from "@/modules/auth/errors";
@@ -143,10 +143,56 @@ export async function cancelAppointment(user: CurrentUser, appointmentId: string
   return transition({ id: appointmentId }, "CANCEL");
 }
 
+/** A doctor sees one patient at a time: no call while a consultation is open. */
+async function assertDoctorAvailable(appointmentId: string) {
+  const target = await db.appointment.findUnique({
+    where: { id: appointmentId },
+    select: { doctorId: true, doctor: { select: { name: true } } },
+  });
+  if (!target) return;
+  const { start, end } = dayRange(null);
+  const busy = await db.appointment.count({
+    where: {
+      doctorId: target.doctorId,
+      status: "IN_CONSULTATION",
+      startsAt: { gte: start, lt: end },
+    },
+  });
+  if (busy > 0) {
+    throw new ConflictError(
+      `${target.doctor.name} a déjà une consultation en cours : terminez-la avant d'appeler le patient suivant.`,
+    );
+  }
+}
+
 /** A doctor may only call their own patients; the secretariat may call anyone. */
 export async function callPatient(user: CurrentUser, appointmentId: string) {
   assertCan(user, "visit:call");
-  return transition({ AND: [appointmentScope(user), { id: appointmentId }] }, "CALL");
+  const where = { AND: [appointmentScope(user), { id: appointmentId }] };
+  if ((await db.appointment.count({ where })) === 0) {
+    throw new NotFoundError("Rendez-vous introuvable");
+  }
+  await assertDoctorAvailable(appointmentId);
+  return transition(where, "CALL");
+}
+
+/** Calls the doctor's longest-waiting patient of the day. */
+export async function callNextPatient(user: CurrentUser) {
+  assertCan(user, "visit:call");
+  if (user.role !== "MEDECIN") throw new AccessDeniedError();
+  const { start, end } = dayRange(null);
+  const next = await db.appointment.findFirst({
+    where: { doctorId: user.id, status: "ARRIVED", startsAt: { gte: start, lt: end } },
+    orderBy: [{ arrivedAt: "asc" }, { id: "asc" }],
+    select: { id: true, patient: { select: patientSummarySelect } },
+  });
+  if (!next) throw new BusinessError("Aucun patient ne vous attend pour le moment.");
+  await callPatient(user, next.id);
+  return {
+    appointmentId: next.id,
+    patientId: next.patient.id,
+    patientName: `${next.patient.firstName} ${next.patient.lastName}`,
+  };
 }
 
 export async function finishConsultation(user: CurrentUser, appointmentId: string) {

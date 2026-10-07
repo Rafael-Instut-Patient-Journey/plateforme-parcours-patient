@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { loginAs } from "./helpers";
+import { loginAs, resetDemo } from "./helpers";
 
 test.describe("secrétariat : accueil et salle d'attente", () => {
+  test.beforeAll(resetDemo);
+
   test("un check-in apparaît dans la salle d'attente d'une autre fenêtre sans recharger", async ({
     browser,
   }) => {

@@ -47,12 +47,22 @@
   --info: #2f5f9e;
   --info-soft: #e8eff8;
 
-  /* Graphiques (ordre stable, distinguables) */
-  --chart-1: #1f5f7a;
-  --chart-2: #b8622e;
-  --chart-3: #5b8f3a;
-  --chart-4: #7a5ea8;
-  --chart-5: #4f9db8;
+  /* Graphiques — ordre fixe, jamais recyclé. Les 3 premiers créneaux sont validés
+   * ensemble (daltonisme, contraste ≥ 3:1 sur blanc) par le validateur dataviz :
+   * ne jamais afficher plus de 3 séries catégorielles sur un même graphique. */
+  --chart-1: #1a75a8; /* bleu (marque) */
+  --chart-2: #e0672f; /* orange */
+  --chart-3: #4a3aa7; /* violet */
+  --chart-4: #1baf7a; /* réserve, < 3:1 : étiquettes visibles obligatoires */
+  --chart-5: #e87ba4; /* réserve, < 3:1 : étiquettes visibles obligatoires */
+  /* Divergent (ex. NPS détracteurs ↔ promoteurs) : deux pôles + milieu neutre */
+  --diverging-negative: #d03b3b;
+  --diverging-neutral: #c9cdd1;
+  --diverging-positive: #1a75a8;
+  /* Habillage des graphiques */
+  --chart-grid: #e6e8ea;
+  --chart-axis: #c3c7cb;
+  --chart-muted-ink: #6b747c;
 
   /* Bandeau démo */
   --demo-banner: #fbf1dc;

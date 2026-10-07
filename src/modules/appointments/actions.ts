@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toActionError, type ActionResult } from "@/lib/errors";
 import { requireRole } from "@/modules/auth/session";
 import {
+  callNextPatient,
   callPatient,
   cancelAppointment,
   checkIn,
@@ -91,4 +92,20 @@ export async function reassignDoctorAction(appointmentId: string, doctorId: stri
 
 export async function createAppointmentAction(input: unknown): Promise<ActionResult> {
   return run(["SECRETARIAT"], (user) => createAppointment(user, input), "Rendez-vous créé.");
+}
+
+export async function callNextPatientAction(): Promise<
+  ActionResult<{ patientId: string; patientName: string }>
+> {
+  const user = await requireRole("MEDECIN");
+  try {
+    const next = await callNextPatient(user);
+    return {
+      ok: true,
+      data: { patientId: next.patientId, patientName: next.patientName },
+      message: `Consultation démarrée avec ${next.patientName}.`,
+    };
+  } catch (error) {
+    return toActionError(error);
+  }
 }

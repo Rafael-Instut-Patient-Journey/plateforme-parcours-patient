@@ -13,13 +13,16 @@ export function useServerAction() {
   const [pending, startTransition] = useTransition();
   const queryClient = useQueryClient();
 
-  function run(action: () => Promise<ActionResult<unknown>>, onSuccess?: () => void) {
+  function run<T>(
+    action: () => Promise<ActionResult<T>>,
+    onSuccess?: (data: T | undefined) => void,
+  ) {
     startTransition(async () => {
       try {
         const result = await action();
         if (result.ok) {
           if (result.message) toast.success(result.message);
-          onSuccess?.();
+          onSuccess?.(result.data);
         } else {
           toast.error(result.error);
         }

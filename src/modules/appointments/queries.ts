@@ -13,3 +13,9 @@ export async function patientIdsSeenByDoctor(doctorId: string): Promise<string[]
   });
   return rows.map((row) => row.patientId);
 }
+
+/** Internal check before linking a record (note, questionnaire) to an appointment. */
+export async function appointmentBelongsTo(appointmentId: string, patientId: string) {
+  const count = await db.appointment.count({ where: { id: appointmentId, patientId } });
+  return count === 1;
+}

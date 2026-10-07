@@ -1,0 +1,66 @@
+import { expect, test } from "@playwright/test";
+import { patientOutsideDoctorScope } from "./db";
+import { loginAs, resetDemo } from "./helpers";
+
+test.describe("médecin : appel et fiche patient", () => {
+  test.beforeAll(resetDemo);
+
+  test("appeler un patient côté médecin met à jour la salle d'attente du secrétariat", async ({
+    browser,
+  }) => {
+    const deskContext = await browser.newContext();
+    const doctorContext = await browser.newContext();
+    const desk = await deskContext.newPage();
+    const doctor = await doctorContext.newPage();
+
+    // Secretariat: the demo patient arrives.
+    await loginAs(desk, "Secrétariat / Admin");
+    await desk.getByRole("button", { name: "Patient arrivé : Camille Durand" }).click();
+    await expect(desk.getByText("Arrivée enregistrée")).toBeVisible();
+    await desk.goto("/secretariat/salle-attente");
+    const waitingSection = desk.locator("section", { has: desk.getByText(/^En attente/) });
+    await expect(waitingSection.getByRole("link", { name: "Camille Durand" })).toBeVisible();
+
+    // Doctor: the dashboard shows her and calls her, then lands on her file.
+    await loginAs(doctor, "Médecin");
+    await expect(doctor.getByText("Prochain : Camille Durand")).toBeVisible({ timeout: 10_000 });
+    await doctor.getByRole("button", { name: "Appeler le patient suivant" }).click();
+    await expect(doctor).toHaveURL(/\/medecin\/patients\/pat_001$/);
+    await expect(doctor.getByText(/Consultation en cours depuis/)).toBeVisible();
+
+    // Secretariat screen updates by itself.
+    await expect(waitingSection.getByRole("link", { name: "Camille Durand" })).toHaveCount(0, {
+      timeout: 10_000,
+    });
+    const consultSection = desk.locator("section", { has: desk.getByText(/^En consultation/) });
+    await expect(consultSection.getByText("Camille Durand")).toBeVisible();
+
+    // Doctor records a measure and a note.
+    await doctor.getByLabel(/^Valeur/).fill("71,5");
+    await doctor.getByRole("button", { name: "Enregistrer la mesure" }).click();
+    await expect(doctor.getByText("Mesure enregistrée.")).toBeVisible();
+    await expect(doctor.getByText("71,5 kg")).toBeVisible();
+
+    await doctor.getByRole("tab", { name: /Notes/ }).click();
+    await doctor
+      .getByLabel("Nouvelle note de consultation")
+      .fill("Bonne évolution, poursuite du suivi.");
+    await doctor.getByRole("button", { name: "Enregistrer la note" }).click();
+    await expect(doctor.getByText("Bonne évolution, poursuite du suivi.")).toBeVisible();
+
+    await doctor.getByRole("button", { name: "Terminer la consultation" }).click();
+    await expect(doctor.getByText("Consultation terminée.")).toBeVisible();
+
+    await deskContext.close();
+    await doctorContext.close();
+  });
+
+  test("un médecin ne voit pas la fiche d'un patient qui n'est pas le sien", async ({ page }) => {
+    const outsider = await patientOutsideDoctorScope("usr_doc_morel");
+    await loginAs(page, "Médecin");
+    // Out-of-scope and unknown ids get the same 404: no information leak.
+    expect((await page.goto(`/medecin/patients/${outsider}`))?.status()).toBe(404);
+    expect((await page.goto("/medecin/patients/inexistant"))?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  });
+});

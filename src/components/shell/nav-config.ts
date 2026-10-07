@@ -1,4 +1,11 @@
-import { Armchair, CalendarCheck, House, Users, type LucideIcon } from "lucide-react";
+import {
+  Armchair,
+  CalendarCheck,
+  House,
+  LayoutDashboard,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { Area } from "@/modules/auth/roles";
 
 export type NavItem = {
@@ -11,7 +18,10 @@ export type NavItem = {
 
 export const NAV: Record<Area, NavItem[]> = {
   patient: [{ href: "/patient", label: "Accueil", icon: House, exact: true }],
-  medecin: [{ href: "/medecin", label: "Tableau de bord", icon: House, exact: true }],
+  medecin: [
+    { href: "/medecin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+    { href: "/medecin/patients", label: "Mes patients", icon: Users },
+  ],
   secretariat: [
     { href: "/secretariat", label: "Accueil du jour", icon: CalendarCheck, exact: true },
     { href: "/secretariat/salle-attente", label: "Salle d'attente", icon: Armchair },
