@@ -72,7 +72,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
             value={role}
             variant="outline"
             size="lg"
-            className="w-full justify-start"
+            className="h-auto min-h-11 w-full justify-start py-2 text-left whitespace-normal"
             disabled={pending}
           >
             <Icon className="text-primary" aria-hidden />

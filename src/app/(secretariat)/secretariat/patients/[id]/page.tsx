@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/page-header";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
 import { ArchiveButton } from "@/components/patients/archive-button";
 import { PatientIdentityCard } from "@/components/patients/patient-identity-card";
+import { PatientQuestionnairesCard } from "@/components/questionnaires/patient-questionnaires-card";
+import { SendQuestionnaireDialog } from "@/components/questionnaires/send-questionnaire-dialog";
 import { InstituteBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,10 @@ import { listPatientAppointments } from "@/modules/appointments/service";
 import { listDoctors } from "@/modules/auth/service";
 import { requireRole } from "@/modules/auth/session";
 import { getPatient, listPatientOptions } from "@/modules/patients/service";
+import {
+  listPatientAssignments,
+  listSendableQuestionnaires,
+} from "@/modules/questionnaires/service";
 
 export const metadata: Metadata = { title: "Fiche patient" };
 
@@ -26,10 +32,12 @@ export default async function SecretariatPatientPage({
   const patient = await getPatient(user, id);
   if (!patient) notFound();
 
-  const [appointments, doctors, patientOptions] = await Promise.all([
+  const [appointments, doctors, patientOptions, assignments, sendable] = await Promise.all([
     listPatientAppointments(user, id),
     listDoctors(user),
     listPatientOptions(user),
+    listPatientAssignments(user, id),
+    listSendableQuestionnaires(user),
   ]);
   const name = `${patient.firstName} ${patient.lastName}`;
 
@@ -79,20 +87,37 @@ export default async function SecretariatPatientPage({
             Les mesures et notes de consultation ne sont visibles que par l&apos;équipe médicale.
           </p>
         </div>
-        <AppointmentHistory
-          appointments={appointments}
-          action={
-            patient.archivedAt ? null : (
-              <NewAppointmentDialog
-                patients={patientOptions}
-                doctors={doctors}
-                defaultDate={toDateParam(new Date())}
-                defaultPatientId={patient.id}
-                triggerLabel="Planifier"
-              />
-            )
-          }
-        />
+        <div className="min-w-0 space-y-6">
+          <AppointmentHistory
+            appointments={appointments}
+            action={
+              patient.archivedAt ? null : (
+                <NewAppointmentDialog
+                  patients={patientOptions}
+                  doctors={doctors}
+                  defaultDate={toDateParam(new Date())}
+                  defaultPatientId={patient.id}
+                  triggerLabel="Planifier"
+                />
+              )
+            }
+          />
+          <PatientQuestionnairesCard
+            assignments={assignments}
+            responseHref={(assignmentId, questionnaireId) =>
+              `/secretariat/questionnaires/${questionnaireId}/reponses/${assignmentId}`
+            }
+            action={
+              patient.archivedAt ? null : (
+                <SendQuestionnaireDialog
+                  patientId={patient.id}
+                  patientName={name}
+                  questionnaires={sendable}
+                />
+              )
+            }
+          />
+        </div>
       </div>
     </>
   );

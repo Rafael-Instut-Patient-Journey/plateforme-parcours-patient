@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Activity, ArrowLeft, CalendarClock, NotebookPen, Pencil } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  CalendarClock,
+  ClipboardList,
+  NotebookPen,
+  Pencil,
+} from "lucide-react";
 import { MeasureCharts } from "@/components/charts/measure-charts";
 import { MeasureForm } from "@/components/doctor/measure-form";
 import { NoteForm } from "@/components/doctor/note-form";
@@ -9,6 +16,8 @@ import { VisitBanner } from "@/components/doctor/visit-banner";
 import { PageHeader } from "@/components/page-header";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
 import { PatientIdentityCard } from "@/components/patients/patient-identity-card";
+import { PatientQuestionnairesCard } from "@/components/questionnaires/patient-questionnaires-card";
+import { SendQuestionnaireDialog } from "@/components/questionnaires/send-questionnaire-dialog";
 import { InstituteBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +28,10 @@ import { listPatientAppointments } from "@/modules/appointments/service";
 import { requireRole } from "@/modules/auth/session";
 import { listMeasures, listNotes } from "@/modules/clinical/service";
 import { getPatient } from "@/modules/patients/service";
+import {
+  listPatientAssignments,
+  listSendableQuestionnaires,
+} from "@/modules/questionnaires/service";
 
 export const metadata: Metadata = { title: "Fiche patient" };
 
@@ -29,10 +42,12 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
   const patient = await getPatient(user, id);
   if (!patient) notFound();
 
-  const [appointments, measures, notes] = await Promise.all([
+  const [appointments, measures, notes, assignments, sendable] = await Promise.all([
     listPatientAppointments(user, id),
     listMeasures(user, id),
     listNotes(user, id),
+    listPatientAssignments(user, id),
+    listSendableQuestionnaires(user),
   ]);
   const now = new Date();
   const todayVisit = appointments.find(
@@ -42,6 +57,10 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
       (a.status === "ARRIVED" || a.status === "IN_CONSULTATION"),
   );
   const archived = Boolean(patient.archivedAt);
+  // A questionnaire sent right after the visit is linked to it (satisfaction after consultation).
+  const latestVisitToday = appointments.find(
+    (a) => a.doctor.id === user.id && isSameDay(a.startsAt, now) && a.status === "DONE",
+  );
 
   return (
     <>
@@ -104,6 +123,10 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
               <CalendarClock aria-hidden />
               Rendez-vous
             </TabsTrigger>
+            <TabsTrigger value="questionnaires">
+              <ClipboardList aria-hidden />
+              Questionnaires
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="suivi" className="space-y-4 pt-2">
@@ -138,6 +161,25 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
 
           <TabsContent value="rdv" className="pt-2">
             <AppointmentHistory appointments={appointments} />
+          </TabsContent>
+
+          <TabsContent value="questionnaires" className="pt-2">
+            <PatientQuestionnairesCard
+              assignments={assignments}
+              responseHref={(assignmentId) =>
+                `/medecin/patients/${patient.id}/questionnaires/${assignmentId}`
+              }
+              action={
+                archived ? null : (
+                  <SendQuestionnaireDialog
+                    patientId={patient.id}
+                    patientName={`${patient.firstName} ${patient.lastName}`}
+                    questionnaires={sendable}
+                    appointmentId={todayVisit?.id ?? latestVisitToday?.id ?? null}
+                  />
+                )
+              }
+            />
           </TabsContent>
         </Tabs>
       </div>

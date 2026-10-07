@@ -1,7 +1,16 @@
-import type { AppointmentStatus, Institute } from "@/generated/prisma/enums";
+import type {
+  AppointmentStatus,
+  AssignmentStatus,
+  Institute,
+  QuestionnaireStatus,
+} from "@/generated/prisma/enums";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { APPOINTMENT_STATUS_LABELS, INSTITUTE_SHORT } from "@/lib/labels";
+import {
+  ASSIGNMENT_STATUS_LABELS,
+  QUESTIONNAIRE_STATUS_LABELS,
+} from "@/modules/questionnaires/labels";
 
 const STATUS_STYLES: Record<AppointmentStatus, string> = {
   SCHEDULED: "bg-muted text-muted-foreground",
@@ -32,6 +41,33 @@ export function InstituteBadge({ institute }: { institute: Institute }) {
       )}
     >
       {INSTITUTE_SHORT[institute]}
+    </Badge>
+  );
+}
+
+const QUESTIONNAIRE_STYLES: Record<QuestionnaireStatus, string> = {
+  DRAFT: "bg-muted text-muted-foreground",
+  PUBLISHED: "bg-success-soft text-success",
+};
+
+export function QuestionnaireStatusBadge({ status }: { status: QuestionnaireStatus }) {
+  return (
+    <Badge variant="secondary" className={cn("rounded-md", QUESTIONNAIRE_STYLES[status])}>
+      {QUESTIONNAIRE_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+export function AssignmentStatusBadge({ status }: { status: AssignmentStatus }) {
+  return (
+    <Badge
+      variant="secondary"
+      className={cn(
+        "rounded-md",
+        status === "COMPLETED" ? "bg-success-soft text-success" : "bg-warning-soft text-warning",
+      )}
+    >
+      {ASSIGNMENT_STATUS_LABELS[status]}
     </Badge>
   );
 }

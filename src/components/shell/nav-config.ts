@@ -1,8 +1,11 @@
 import {
+  Activity,
   Armchair,
   CalendarCheck,
+  ClipboardList,
   House,
   LayoutDashboard,
+  UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -17,7 +20,12 @@ export type NavItem = {
 };
 
 export const NAV: Record<Area, NavItem[]> = {
-  patient: [{ href: "/patient", label: "Accueil", icon: House, exact: true }],
+  patient: [
+    { href: "/patient", label: "Accueil", icon: House, exact: true },
+    { href: "/patient/suivi", label: "Mon suivi", icon: Activity },
+    { href: "/patient/questionnaires", label: "Questionnaires", icon: ClipboardList },
+    { href: "/patient/profil", label: "Profil", icon: UserRound },
+  ],
   medecin: [
     { href: "/medecin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
     { href: "/medecin/patients", label: "Mes patients", icon: Users },
@@ -26,6 +34,7 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/secretariat", label: "Accueil du jour", icon: CalendarCheck, exact: true },
     { href: "/secretariat/salle-attente", label: "Salle d'attente", icon: Armchair },
     { href: "/secretariat/patients", label: "Patients", icon: Users },
+    { href: "/secretariat/questionnaires", label: "Questionnaires", icon: ClipboardList },
   ],
 };
 

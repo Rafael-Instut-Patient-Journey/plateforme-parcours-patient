@@ -1,10 +1,109 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/page-header";
+import Link from "next/link";
+import { Activity, CalendarClock, ChevronRight, ClipboardList, Stethoscope } from "lucide-react";
+import { splitAppointments } from "@/components/patients/appointment-history";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isSameDay } from "@/lib/dates";
+import { capitalize, formatDayLong, formatTime } from "@/lib/format";
+import { listPatientAppointments } from "@/modules/appointments/service";
+import { ownPatientId } from "@/modules/auth/guards";
 import { requireRole } from "@/modules/auth/session";
+import { getOwnPatient } from "@/modules/patients/service";
+import { listOwnAssignments } from "@/modules/questionnaires/service";
 
 export const metadata: Metadata = { title: "Accueil" };
 
 export default async function PatientHomePage() {
   const user = await requireRole("PATIENT");
-  return <PageHeader title={`Bonjour ${user.name}`} description="Bienvenue dans votre espace." />;
+  const [patient, appointments, assignments] = await Promise.all([
+    getOwnPatient(user),
+    listPatientAppointments(user, ownPatientId(user)),
+    listOwnAssignments(user),
+  ]);
+  const next = splitAppointments(appointments).upcoming[0];
+  const pending = assignments.filter((a) => a.status === "PENDING");
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Bonjour {patient.firstName}</h1>
+        <p className="text-muted-foreground">Bienvenue dans votre espace.</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <CalendarClock className="text-primary size-5" aria-hidden />
+            Prochain rendez-vous
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {next ? (
+            <div className="space-y-1">
+              <p className="text-lg font-semibold">
+                {isSameDay(next.startsAt, new Date())
+                  ? "Aujourd'hui"
+                  : capitalize(formatDayLong(next.startsAt))}{" "}
+                à {formatTime(next.startsAt)}
+              </p>
+              <p className="text-muted-foreground flex items-center gap-1.5">
+                <Stethoscope className="size-4" aria-hidden />
+                {next.doctor.name} · {next.motive}
+              </p>
+              {next.status === "ARRIVED" ? (
+                <p className="bg-success-soft text-success mt-2 rounded-lg px-3 py-2 text-sm">
+                  Votre arrivée a bien été enregistrée. Vous serez appelé dans quelques instants.
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-muted-foreground">Aucun rendez-vous à venir.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ClipboardList className="text-primary size-5" aria-hidden />
+            Questionnaires à remplir
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {pending.length === 0 ? (
+            <p className="text-muted-foreground">
+              Aucun questionnaire en attente. Merci pour votre participation.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {pending.map((a) => (
+                <li key={a.id}>
+                  <Link
+                    href={`/patient/questionnaires/${a.id}`}
+                    className="bg-secondary/60 hover:bg-secondary flex min-h-14 items-center gap-3 rounded-xl px-4 py-3"
+                  >
+                    <span className="flex-1">
+                      <span className="block font-medium">{a.questionnaire.title}</span>
+                      <span className="text-muted-foreground text-sm">
+                        {a.hasDraft ? "Reprendre là où vous vous êtes arrêté" : "Environ 2 minutes"}
+                      </span>
+                    </span>
+                    <ChevronRight className="text-muted-foreground size-5" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Button asChild variant="outline" size="lg" className="w-full justify-start">
+        <Link href="/patient/suivi">
+          <Activity className="text-primary" aria-hidden />
+          Voir mon suivi
+        </Link>
+      </Button>
+    </div>
+  );
 }
