@@ -447,7 +447,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
       addAnswer(responseId, questionId(SATISFACTION.id, i + 1), { valueNumber: score }),
     );
     const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
-    const nps = clamp(Math.round(((mean - 1) / 4) * 10 + rng.normal(0.4, 1.3)), 0, 10);
+    const nps = clamp(Math.round(((mean - 1) / 4) * 10 + rng.normal(1.3, 1.3)), 0, 10);
     addAnswer(responseId, questionId(SATISFACTION.id, 5), { valueNumber: nps });
     if (rng.chance(0.35)) {
       addAnswer(responseId, questionId(SATISFACTION.id, 6), {

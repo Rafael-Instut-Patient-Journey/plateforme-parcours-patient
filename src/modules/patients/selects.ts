@@ -19,3 +19,9 @@ export type PatientSummary = {
 export function patientFullName(patient: { firstName: string; lastName: string }): string {
   return `${patient.firstName} ${patient.lastName}`;
 }
+
+/** Fields used by the dashboard to attribute aggregates (never names). */
+export const patientAttributionSelect = {
+  institute: true,
+  primaryDoctorId: true,
+} as const;

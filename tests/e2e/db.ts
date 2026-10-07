@@ -20,3 +20,19 @@ export async function patientOutsideDoctorScope(doctorId: string): Promise<strin
     await db.$disconnect();
   }
 }
+
+/** Sends a questionnaire to the demo patient directly (fixture shortcut). */
+export async function sendToDemoPatient(questionnaireId: string): Promise<string> {
+  const db = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  });
+  try {
+    const assignment = await db.questionnaireAssignment.create({
+      data: { questionnaireId, patientId: "pat_001", sentById: "usr_sec_benali" },
+      select: { id: true },
+    });
+    return assignment.id;
+  } finally {
+    await db.$disconnect();
+  }
+}
