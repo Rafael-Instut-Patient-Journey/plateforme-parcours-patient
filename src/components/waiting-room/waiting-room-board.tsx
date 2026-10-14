@@ -12,8 +12,9 @@ import {
   Stethoscope,
   UserRoundCog,
   Undo2,
-  WifiOff,
 } from "lucide-react";
+import { ConnectionNotice } from "@/components/connection-notice";
+import { EmptyState } from "@/components/empty-state";
 import { InstituteBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -129,12 +130,7 @@ export function WaitingRoomBoard({
       </CardHeader>
 
       <CardContent className="space-y-5">
-        {isError ? (
-          <p className="bg-warning-soft text-warning flex items-center gap-2 rounded-lg px-3 py-2 text-sm">
-            <WifiOff className="size-4" aria-hidden />
-            Connexion interrompue, nouvelle tentative en cours…
-          </p>
-        ) : null}
+        {isError ? <ConnectionNotice /> : null}
 
         {data && !compact ? (
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -159,9 +155,14 @@ export function WaitingRoomBoard({
           {!data ? (
             <div className="bg-muted h-16 animate-pulse rounded-lg" />
           ) : data.waiting.length === 0 ? (
-            <p className="text-muted-foreground rounded-lg border border-dashed px-3 py-4 text-center text-sm">
-              Personne en salle d&apos;attente pour le moment.
-            </p>
+            <EmptyState
+              compact
+              icon={Armchair}
+              title="Personne en salle d'attente pour le moment"
+              description={
+                manage ? "Les arrivées enregistrées à l'accueil s'afficheront ici." : undefined
+              }
+            />
           ) : (
             <ol className="space-y-2" aria-live="polite">
               {data.waiting.map((entry, index) => {

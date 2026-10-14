@@ -22,7 +22,10 @@ const spaces = [
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-10 px-4 py-12">
+    <main
+      id="contenu"
+      className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-10 px-4 py-12"
+    >
       <header className="space-y-3 text-center">
         <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
           Institut Rafaël · Institut Hartmann

@@ -3,11 +3,13 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { BusinessError, NotFoundError } from "@/lib/errors";
 import { patientIdsSeenByDoctor } from "@/modules/appointments/queries";
+import { recordAudit } from "@/modules/audit/service";
 import { assertCan } from "@/modules/auth/guards";
 import { isDoctor } from "@/modules/auth/service";
 import type { CurrentUser } from "@/modules/auth/types";
 import { patientInputSchema, type PatientFilters, type PatientInput } from "./schemas";
 import { patientScope } from "./scope";
+import { patientSummarySelect, type PatientSummary } from "./selects";
 
 async function scopeFor(user: CurrentUser): Promise<Prisma.PatientWhereInput> {
   return patientScope(user, user.role === "MEDECIN" ? await patientIdsSeenByDoctor(user.id) : []);
@@ -75,6 +77,13 @@ export async function getPatient(user: CurrentUser, id: string): Promise<Patient
   });
 }
 
+/** Opens a patient file for display: same as getPatient, and the consultation is audited. */
+export async function viewPatient(user: CurrentUser, id: string): Promise<PatientDetail | null> {
+  const patient = await getPatient(user, id);
+  if (patient) await recordAudit(user, "PATIENT_FILE_VIEW", "Patient", patient.id);
+  return patient;
+}
+
 /** The patient's own record (patient space). */
 export async function getOwnPatient(user: CurrentUser): Promise<PatientDetail> {
   assertCan(user, "own-record:read");
@@ -123,10 +132,12 @@ function toData(input: PatientInput) {
 export async function createPatient(user: CurrentUser, raw: unknown): Promise<{ id: string }> {
   assertCan(user, "patients:create");
   const input = patientInputSchema.parse(raw);
-  return db.patient.create({
+  const created = await db.patient.create({
     data: { ...toData(input), primaryDoctorId: await checkDoctor(input.primaryDoctorId) },
     select: { id: true },
   });
+  await recordAudit(user, "PATIENT_CREATE", "Patient", created.id);
+  return created;
 }
 
 export async function updatePatient(user: CurrentUser, id: string, raw: unknown): Promise<void> {
@@ -139,6 +150,7 @@ export async function updatePatient(user: CurrentUser, id: string, raw: unknown)
       ? { primaryDoctorId: await checkDoctor(input.primaryDoctorId) }
       : {};
   await db.patient.update({ where: { id }, data: { ...toData(input), ...doctorChange } });
+  await recordAudit(user, "PATIENT_UPDATE", "Patient", id);
 }
 
 export async function setPatientArchived(
@@ -152,6 +164,7 @@ export async function setPatientArchived(
     where: { id },
     data: { archivedAt: archived ? new Date() : null },
   });
+  await recordAudit(user, archived ? "PATIENT_ARCHIVE" : "PATIENT_RESTORE", "Patient", id);
 }
 
 /** Active patients for pickers (appointment creation, questionnaire assignment). */
@@ -162,4 +175,25 @@ export async function listPatientOptions(user: CurrentUser) {
     select: { id: true, firstName: true, lastName: true, institute: true },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
   });
+}
+
+/** Names of the given patients, within the user's scope (e.g. to label audit entries). */
+export async function listPatientSummaries(
+  user: CurrentUser,
+  ids: readonly string[],
+): Promise<PatientSummary[]> {
+  assertCan(user, "patients:read");
+  if (ids.length === 0) return [];
+  return db.patient.findMany({
+    where: { AND: [await scopeFor(user), { id: { in: [...ids] } }] },
+    select: patientSummarySelect,
+  });
+}
+
+/** The filtered patient list as CSV rows (secretariat only; the export is audited). */
+export async function exportPatients(user: CurrentUser, filters: PatientFilters = {}) {
+  assertCan(user, "patients:export");
+  const patients = await listPatients(user, filters);
+  await recordAudit(user, "PATIENT_LIST_EXPORT", "Patient");
+  return patients;
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { BusinessError } from "@/lib/errors";
 import { appointmentBelongsTo } from "@/modules/appointments/queries";
+import { recordAudit } from "@/modules/audit/service";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { assertCan, ownPatientId } from "@/modules/auth/guards";
 import type { CurrentUser } from "@/modules/auth/types";
@@ -52,7 +53,7 @@ export async function addMeasure(user: CurrentUser, patientId: string, raw: unkn
   assertCan(user, "clinical:write");
   await assertPatientInScope(user, patientId, { active: true });
   const input = measureInputSchema.parse(raw);
-  return db.measure.create({
+  const created = await db.measure.create({
     data: {
       patientId,
       authorId: user.id,
@@ -64,6 +65,8 @@ export async function addMeasure(user: CurrentUser, patientId: string, raw: unkn
     },
     select: { id: true },
   });
+  await recordAudit(user, "MEASURE_CREATE", "Patient", patientId);
+  return created;
 }
 
 export async function listNotes(user: CurrentUser, patientId: string) {
@@ -89,7 +92,7 @@ export async function addNote(user: CurrentUser, patientId: string, raw: unknown
   if (input.appointmentId && !(await appointmentBelongsTo(input.appointmentId, patientId))) {
     throw new BusinessError("Rendez-vous introuvable pour ce patient");
   }
-  return db.consultationNote.create({
+  const created = await db.consultationNote.create({
     data: {
       patientId,
       doctorId: user.id,
@@ -98,4 +101,6 @@ export async function addNote(user: CurrentUser, patientId: string, raw: unknown
     },
     select: { id: true },
   });
+  await recordAudit(user, "NOTE_CREATE", "Patient", patientId);
+  return created;
 }

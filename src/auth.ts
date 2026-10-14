@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { recordAudit } from "@/modules/audit/service";
 import { loginSchema } from "@/modules/auth/schemas";
 import { verifyCredentials } from "@/modules/auth/service";
 
@@ -16,7 +17,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(raw) {
         const parsed = loginSchema.safeParse(raw);
         if (!parsed.success) return null;
-        return verifyCredentials(parsed.data.email, parsed.data.password);
+        const user = await verifyCredentials(parsed.data.email, parsed.data.password);
+        if (user) await recordAudit(user, "LOGIN", "User", user.id);
+        return user;
       },
     }),
   ],

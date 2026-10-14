@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { QuestionnaireMetaDialog } from "@/components/questionnaires/new-questionnaire-dialog";
 import { QuestionnaireStatusBadge } from "@/components/status-badge";
@@ -22,9 +23,11 @@ export default async function QuestionnairesPage() {
         actions={<QuestionnaireMetaDialog />}
       />
       {questionnaires.length === 0 ? (
-        <p className="text-muted-foreground rounded-xl border border-dashed p-10 text-center">
-          Aucun questionnaire pour le moment.
-        </p>
+        <EmptyState
+          icon={ClipboardList}
+          title="Aucun questionnaire pour le moment"
+          description="Créez un premier questionnaire de satisfaction : il restera en brouillon jusqu'à sa publication."
+        />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {questionnaires.map((q) => (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Users } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { InstituteBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,11 +25,11 @@ export function PatientTable({
 }) {
   if (patients.length === 0) {
     return (
-      <div className="bg-card flex flex-col items-center gap-2 rounded-xl border border-dashed py-12 text-center">
-        <Users className="text-muted-foreground size-8" aria-hidden />
-        <p className="font-medium">Aucun patient trouvé</p>
-        <p className="text-muted-foreground text-sm">Modifiez la recherche ou les filtres.</p>
-      </div>
+      <EmptyState
+        icon={Users}
+        title="Aucun patient trouvé"
+        description="Modifiez la recherche ou les filtres."
+      />
     );
   }
 

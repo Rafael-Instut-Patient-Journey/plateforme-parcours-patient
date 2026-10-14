@@ -10,7 +10,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, Minus, Table2 } from "lucide-react";
+import { Activity, ArrowDownRight, ArrowUpRight, Minus, Table2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -226,11 +227,7 @@ export function MeasureCharts({
   }, [measures]);
 
   if (measures.length === 0) {
-    return (
-      <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-        {emptyText}
-      </p>
-    );
+    return <EmptyState compact icon={Activity} title={emptyText} />;
   }
 
   return (

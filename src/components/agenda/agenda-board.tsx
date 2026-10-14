@@ -14,6 +14,7 @@ import {
   Undo2,
   UserX,
 } from "lucide-react";
+import { ConnectionNotice } from "@/components/connection-notice";
 import { AppointmentStatusBadge, InstituteBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -136,9 +137,7 @@ export function AgendaBoard({ date, isToday, doctors, patientBasePath }: Props) 
           ))}
       </ul>
 
-      {isError ? (
-        <p className="text-destructive text-sm">Impossible de charger l&apos;agenda.</p>
-      ) : null}
+      {isError ? <ConnectionNotice what="l'agenda" /> : null}
 
       <div className="overflow-x-auto">
         <Table>

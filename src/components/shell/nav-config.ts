@@ -7,6 +7,8 @@ import {
   ClipboardList,
   House,
   LayoutDashboard,
+  ScrollText,
+  UserCog,
   UserRound,
   Users,
   type LucideIcon,
@@ -42,6 +44,8 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/secretariat/questionnaires", label: "Questionnaires", icon: ClipboardList },
     { href: "/secretariat/experience", label: "Expérience patient", icon: ChartLine },
     { href: "/secretariat/faq", label: "FAQ", icon: CircleHelp },
+    { href: "/secretariat/utilisateurs", label: "Utilisateurs", icon: UserCog },
+    { href: "/secretariat/journal", label: "Journal d'audit", icon: ScrollText },
   ],
 };
 

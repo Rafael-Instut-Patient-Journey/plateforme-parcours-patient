@@ -3,11 +3,14 @@ import Link from "next/link";
 import {
   Activity,
   CalendarClock,
+  CalendarX2,
   ChevronRight,
+  CircleCheck,
   CircleHelp,
   ClipboardList,
   Stethoscope,
 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { splitAppointments } from "@/components/patients/appointment-history";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,12 +63,18 @@ export default async function PatientHomePage() {
               </p>
               {next.status === "ARRIVED" ? (
                 <p className="bg-success-soft text-success mt-2 rounded-lg px-3 py-2 text-sm">
-                  Votre arrivée a bien été enregistrée. Vous serez appelé dans quelques instants.
+                  Votre arrivée a bien été enregistrée. Le médecin viendra vous chercher dans
+                  quelques instants.
                 </p>
               ) : null}
             </div>
           ) : (
-            <p className="text-muted-foreground">Aucun rendez-vous à venir.</p>
+            <EmptyState
+              compact
+              icon={CalendarX2}
+              title="Aucun rendez-vous à venir"
+              description="Pour prendre rendez-vous, contactez le secrétariat de votre institut."
+            />
           )}
         </CardContent>
       </Card>
@@ -79,9 +88,12 @@ export default async function PatientHomePage() {
         </CardHeader>
         <CardContent>
           {pending.length === 0 ? (
-            <p className="text-muted-foreground">
-              Aucun questionnaire en attente. Merci pour votre participation.
-            </p>
+            <EmptyState
+              compact
+              icon={CircleCheck}
+              title="Aucun questionnaire en attente"
+              description="Merci pour votre participation."
+            />
           ) : (
             <ul className="space-y-2">
               {pending.map((a) => (
@@ -93,7 +105,7 @@ export default async function PatientHomePage() {
                     <span className="flex-1">
                       <span className="block font-medium">{a.questionnaire.title}</span>
                       <span className="text-muted-foreground text-sm">
-                        {a.hasDraft ? "Reprendre là où vous vous êtes arrêté" : "Environ 2 minutes"}
+                        {a.hasDraft ? "Reprendre votre saisie" : "Environ 2 minutes"}
                       </span>
                     </span>
                     <ChevronRight className="text-muted-foreground size-5" aria-hidden />

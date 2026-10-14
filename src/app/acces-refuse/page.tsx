@@ -11,7 +11,7 @@ export default async function AccessDeniedPage() {
   const user = await getCurrentUser();
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <main id="contenu" className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="max-w-md space-y-4 text-center">
         <ShieldAlert className="text-destructive mx-auto size-10" aria-hidden />
         <h1 className="text-2xl font-semibold">Accès refusé</h1>

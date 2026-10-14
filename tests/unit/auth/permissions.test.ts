@@ -12,6 +12,7 @@ const EXPECTED: Record<Permission, Role[]> = {
   "patients:update": ["MEDECIN", "SECRETARIAT"],
   "patients:create": ["SECRETARIAT"],
   "patients:archive": ["SECRETARIAT"],
+  "patients:export": ["SECRETARIAT"],
   "clinical:read": ["MEDECIN"],
   "clinical:write": ["MEDECIN"],
   "appointments:read": ["PATIENT", "MEDECIN", "SECRETARIAT"],

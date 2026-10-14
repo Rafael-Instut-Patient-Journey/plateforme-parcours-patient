@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleCheck, ChevronRight } from "lucide-react";
+import { CircleCheck, ChevronRight, ClipboardCheck, ClipboardList } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { formatShortDate } from "@/lib/format";
 import { requireRole } from "@/modules/auth/session";
 import { listOwnAssignments } from "@/modules/questionnaires/service";
@@ -27,9 +28,12 @@ export default async function PatientQuestionnairesPage() {
           À remplir ({pending.length})
         </h2>
         {pending.length === 0 ? (
-          <p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center">
-            Aucun questionnaire en attente.
-          </p>
+          <EmptyState
+            compact
+            icon={ClipboardCheck}
+            title="Aucun questionnaire en attente"
+            description="Les nouveaux questionnaires qui vous sont proposés apparaîtront ici."
+          />
         ) : (
           <ul className="space-y-2">
             {pending.map((a) => (
@@ -61,7 +65,12 @@ export default async function PatientQuestionnairesPage() {
           Terminés ({completed.length})
         </h2>
         {completed.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Aucun questionnaire terminé.</p>
+          <EmptyState
+            compact
+            icon={ClipboardList}
+            title="Aucun questionnaire terminé"
+            description="Vos réponses envoyées apparaîtront ici."
+          />
         ) : (
           <ul className="bg-card divide-y rounded-xl border">
             {completed.map((a) => (

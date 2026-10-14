@@ -1,4 +1,5 @@
-import { MessageSquareQuote } from "lucide-react";
+import { Lock, MessageSquareQuote } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { InstituteBadge } from "@/components/status-badge";
 import { formatShortDate } from "@/lib/format";
 import type { DashboardData } from "@/modules/dashboard/service";
@@ -15,11 +16,16 @@ export function CommentsList({ data }: { data: DashboardData }) {
         Derniers commentaires libres
       </h2>
       {data.comments.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          {data.kpis.responses < data.threshold
-            ? "Effectif insuffisant pour afficher des commentaires sans risque d'identification."
-            : "Aucun commentaire sur la période."}
-        </p>
+        data.kpis.responses < data.threshold ? (
+          <EmptyState
+            compact
+            icon={Lock}
+            title="Effectif insuffisant"
+            description="Les commentaires ne sont pas affichés en dessous du seuil d'effectif, pour éviter toute identification."
+          />
+        ) : (
+          <EmptyState compact icon={MessageSquareQuote} title="Aucun commentaire sur la période" />
+        )
       ) : (
         <ul className="space-y-3">
           {data.comments.map((comment) => (

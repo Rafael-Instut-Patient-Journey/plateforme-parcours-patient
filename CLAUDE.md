@@ -45,6 +45,15 @@ Référence : `PLAN.md`. Le lire en entier au début de chaque session, puis ne 
 3. Filtrage dans les requêtes des services (un patient ne voit que sa ligne, un médecin que ses patients).
    Matrice des permissions : `src/modules/auth/permissions.ts` (testée contre une transcription indépendante du tableau §5).
 
+## Journal d'audit
+
+- `recordAudit()` (`src/modules/audit/service.ts`) est appelé par les services : connexion, ouverture d'une fiche (`viewPatient`, pas `getPatient`), consultation d'une réponse, écritures sensibles (patient, mesure, note, compte) et exports CSV.
+- Tout ce qui concerne un patient est tracé avec `entityType: "Patient"` et l'id du patient, pour que l'historique des accès de la fiche soit complet.
+
+## Pièges connus
+
+- Pas de `loading.tsx` au niveau d'un espace ou d'une page qui appelle `notFound()` : le streaming fige le statut HTTP à 200 et les fiches hors périmètre ne renverraient plus 404. Les squelettes de chargement sont réservés aux tableaux de bord (`experience/loading.tsx`).
+
 ## Dépendances (justification en une phrase)
 
 - `@prisma/adapter-pg` : Prisma 7 se connecte à PostgreSQL via un adaptateur de driver obligatoire.

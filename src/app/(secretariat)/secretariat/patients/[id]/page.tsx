@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Lock, Pencil } from "lucide-react";
 import { NewAppointmentDialog } from "@/components/agenda/new-appointment-dialog";
+import { PatientAccessHistory } from "@/components/audit/patient-access-history";
 import { PageHeader } from "@/components/page-header";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
 import { ArchiveButton } from "@/components/patients/archive-button";
@@ -14,9 +15,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toDateParam } from "@/lib/dates";
 import { listPatientAppointments } from "@/modules/appointments/service";
+import { listPatientAudit } from "@/modules/audit/service";
 import { listDoctors } from "@/modules/auth/service";
 import { requireRole } from "@/modules/auth/session";
-import { getPatient, listPatientOptions } from "@/modules/patients/service";
+import { listPatientOptions, viewPatient } from "@/modules/patients/service";
 import {
   listPatientAssignments,
   listSendableQuestionnaires,
@@ -29,16 +31,18 @@ export default async function SecretariatPatientPage({
 }: PageProps<"/secretariat/patients/[id]">) {
   const user = await requireRole("SECRETARIAT");
   const { id } = await params;
-  const patient = await getPatient(user, id);
+  const patient = await viewPatient(user, id);
   if (!patient) notFound();
 
-  const [appointments, doctors, patientOptions, assignments, sendable] = await Promise.all([
-    listPatientAppointments(user, id),
-    listDoctors(user),
-    listPatientOptions(user),
-    listPatientAssignments(user, id),
-    listSendableQuestionnaires(user),
-  ]);
+  const [appointments, doctors, patientOptions, assignments, sendable, accesses] =
+    await Promise.all([
+      listPatientAppointments(user, id),
+      listDoctors(user),
+      listPatientOptions(user),
+      listPatientAssignments(user, id),
+      listSendableQuestionnaires(user),
+      listPatientAudit(user, id),
+    ]);
   const name = `${patient.firstName} ${patient.lastName}`;
 
   return (
@@ -86,6 +90,7 @@ export default async function SecretariatPatientPage({
             <Lock className="size-4 shrink-0" aria-hidden />
             Les mesures et notes de consultation ne sont visibles que par l&apos;équipe médicale.
           </p>
+          <PatientAccessHistory entries={accesses} />
         </div>
         <div className="min-w-0 space-y-6">
           <AppointmentHistory

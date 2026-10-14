@@ -9,7 +9,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { callbackUrl } = await searchParams;
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-10">
+    <main id="contenu" className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-1 text-center">
           <Link href="/" className="text-muted-foreground text-sm font-medium hover:underline">

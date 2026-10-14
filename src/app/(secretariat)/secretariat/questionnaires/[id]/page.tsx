@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Inbox, Lock } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { AssignDialog } from "@/components/questionnaires/assign-dialog";
 import { QuestionnaireMetaDialog } from "@/components/questionnaires/new-questionnaire-dialog";
@@ -105,7 +106,12 @@ export default async function QuestionnairePage({
             </CardHeader>
             <CardContent>
               {responses.items.length === 0 ? (
-                <p className="text-muted-foreground text-sm">Aucune réponse pour le moment.</p>
+                <EmptyState
+                  compact
+                  icon={Inbox}
+                  title="Aucune réponse pour le moment"
+                  description="Envoyez le questionnaire à des patients : leurs réponses apparaîtront ici."
+                />
               ) : (
                 <ul className="divide-y">
                   {responses.items.map((r) => (

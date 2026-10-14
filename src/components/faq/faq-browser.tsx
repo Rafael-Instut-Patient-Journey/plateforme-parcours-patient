@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, CircleHelp, Search, SearchX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
 import { matchesSearch } from "@/modules/faq/schemas";
 import type { PublishedFaq } from "@/modules/faq/service";
@@ -44,10 +45,19 @@ export function FaqBrowser({ categories }: { categories: PublishedFaq }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center">
-          Aucune réponse ne correspond à votre recherche. N&apos;hésitez pas à poser votre question
-          au secrétariat.
-        </p>
+        query.trim() ? (
+          <EmptyState
+            icon={SearchX}
+            title="Aucune réponse ne correspond à votre recherche"
+            description="Essayez avec d'autres mots, ou posez votre question au secrétariat."
+          />
+        ) : (
+          <EmptyState
+            icon={CircleHelp}
+            title="Aucune question publiée pour le moment"
+            description="Pour toute question, n'hésitez pas à contacter le secrétariat."
+          />
+        )
       ) : (
         filtered.map((category) => (
           <section key={category.id} aria-labelledby={`faq-${category.id}`} className="space-y-2">

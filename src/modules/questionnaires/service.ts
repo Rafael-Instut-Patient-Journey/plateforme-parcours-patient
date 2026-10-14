@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { BusinessError, ConflictError, NotFoundError } from "@/lib/errors";
 import { appointmentBelongsTo, patientIdsSeenByDoctor } from "@/modules/appointments/queries";
+import { recordAudit } from "@/modules/audit/service";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { assertCan, ownPatientId } from "@/modules/auth/guards";
 import type { CurrentUser } from "@/modules/auth/types";
@@ -426,6 +427,7 @@ export async function getResponse(user: CurrentUser, assignmentId: string) {
   if (!assignment) return null;
   await assertPatientInScope(user, assignment.patientId);
   if (!assignment.response) return null;
+  await recordAudit(user, "RESPONSE_VIEW", "Patient", assignment.patientId);
   const byQuestion = new Map(assignment.response.answers.map((a) => [a.questionId, a]));
   return {
     id: assignment.id,

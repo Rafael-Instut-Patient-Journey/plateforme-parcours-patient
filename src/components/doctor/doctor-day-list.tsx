@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock } from "lucide-react";
+import { CalendarCheck, CalendarClock } from "lucide-react";
+import { ConnectionNotice } from "@/components/connection-notice";
+import { EmptyState } from "@/components/empty-state";
 import { AppointmentStatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatTime } from "@/lib/format";
@@ -17,7 +19,7 @@ async function fetchToday(): Promise<AgendaItem[]> {
 
 /** The doctor's own appointments today (the API only returns theirs). */
 export function DoctorDayList() {
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ["agenda", "doctor-today"],
     queryFn: fetchToday,
     refetchInterval: 5_000,
@@ -31,11 +33,12 @@ export function DoctorDayList() {
           Mes patients du jour
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        {isError ? <ConnectionNotice what="vos rendez-vous" /> : null}
         {!data ? (
           <div className="bg-muted h-24 animate-pulse rounded-lg" />
         ) : data.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Aucun rendez-vous aujourd&apos;hui.</p>
+          <EmptyState compact icon={CalendarCheck} title="Aucun rendez-vous aujourd'hui" />
         ) : (
           <ul className="divide-y">
             {data.map((item) => (

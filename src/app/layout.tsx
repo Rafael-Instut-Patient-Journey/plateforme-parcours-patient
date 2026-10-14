@@ -30,6 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${sans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <a
+          href="#contenu"
+          className="bg-primary text-primary-foreground sr-only z-50 rounded-md px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        >
+          Aller au contenu
+        </a>
         <DemoBanner />
         <Providers>
           <TooltipProvider>{children}</TooltipProvider>

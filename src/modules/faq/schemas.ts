@@ -17,7 +17,11 @@ export type FaqItemInput = z.infer<typeof faqItemSchema>;
 
 /** Accent- and case-insensitive text matching for the patient search. */
 export function normalizeForSearch(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
 }
 
 export function matchesSearch(item: { question: string; answer: string }, query: string): boolean {

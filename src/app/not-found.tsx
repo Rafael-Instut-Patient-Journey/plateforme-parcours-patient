@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <main id="contenu" className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="max-w-md space-y-4 text-center">
         <SearchX className="text-muted-foreground mx-auto size-10" aria-hidden />
         <h1 className="text-2xl font-semibold">Page introuvable</h1>

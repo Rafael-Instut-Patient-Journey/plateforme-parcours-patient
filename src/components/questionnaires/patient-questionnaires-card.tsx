@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { AssignmentStatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatShortDate } from "@/lib/format";
@@ -28,7 +29,7 @@ export function PatientQuestionnairesCard({
       </CardHeader>
       <CardContent>
         {assignments.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Aucun questionnaire envoyé.</p>
+          <EmptyState compact icon={ClipboardList} title="Aucun questionnaire envoyé" />
         ) : (
           <ul className="divide-y">
             {assignments.map((a) => (

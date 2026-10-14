@@ -1,0 +1,26 @@
+/** Audited actions (PLAN.md §11): logins, file consultations, exports and sensitive writes. */
+export const AUDIT_ACTIONS = {
+  LOGIN: "Connexion",
+  PATIENT_FILE_VIEW: "Consultation d'un dossier patient",
+  RESPONSE_VIEW: "Consultation d'une réponse à un questionnaire",
+  PATIENT_CREATE: "Création d'un patient",
+  PATIENT_UPDATE: "Modification d'un dossier patient",
+  PATIENT_ARCHIVE: "Archivage d'un patient",
+  PATIENT_RESTORE: "Restauration d'un patient",
+  MEASURE_CREATE: "Saisie d'une mesure",
+  NOTE_CREATE: "Saisie d'une note de consultation",
+  USER_CREATE: "Création d'un compte utilisateur",
+  PATIENT_LIST_EXPORT: "Export de la liste des patients",
+  AUDIT_EXPORT: "Export du journal d'audit",
+} as const;
+
+export type AuditAction = keyof typeof AUDIT_ACTIONS;
+
+export const AUDIT_ACTION_KEYS = Object.keys(AUDIT_ACTIONS) as AuditAction[];
+
+/** What an entry points to. Anything about a patient points to the patient record. */
+export type AuditEntityType = "Patient" | "User" | "AuditLog";
+
+export function isAuditAction(value: unknown): value is AuditAction {
+  return typeof value === "string" && Object.hasOwn(AUDIT_ACTIONS, value);
+}

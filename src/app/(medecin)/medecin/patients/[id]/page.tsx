@@ -10,6 +10,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { MeasureCharts } from "@/components/charts/measure-charts";
+import { EmptyState } from "@/components/empty-state";
 import { MeasureForm } from "@/components/doctor/measure-form";
 import { NoteForm } from "@/components/doctor/note-form";
 import { VisitBanner } from "@/components/doctor/visit-banner";
@@ -27,7 +28,7 @@ import { formatDateTime } from "@/lib/format";
 import { listPatientAppointments } from "@/modules/appointments/service";
 import { requireRole } from "@/modules/auth/session";
 import { listMeasures, listNotes } from "@/modules/clinical/service";
-import { getPatient } from "@/modules/patients/service";
+import { viewPatient } from "@/modules/patients/service";
 import {
   listPatientAssignments,
   listSendableQuestionnaires,
@@ -39,7 +40,7 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
   const user = await requireRole("MEDECIN");
   const { id } = await params;
   // Out-of-scope ids get the same answer as unknown ids (no information leak).
-  const patient = await getPatient(user, id);
+  const patient = await viewPatient(user, id);
   if (!patient) notFound();
 
   const [appointments, measures, notes, assignments, sendable] = await Promise.all([
@@ -144,7 +145,7 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
               </div>
             )}
             {notes.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Aucune note de consultation.</p>
+              <EmptyState compact icon={NotebookPen} title="Aucune note de consultation" />
             ) : (
               <ol className="space-y-3">
                 {notes.map((note) => (
