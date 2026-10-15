@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Activity, Armchair, ShieldCheck } from "lucide-react";
 import roomPhoto from "@/assets/photos/salle-activite-institut-rafael.jpg";
 import { Logo } from "@/components/brand/logo";
@@ -42,13 +41,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 lg:px-8 lg:py-16">
         <div className="text-brand-navy-foreground space-y-8">
-          <Link href="/" className="inline-flex items-center gap-3 rounded-lg">
+          <div className="inline-flex items-center gap-3">
             <Logo variant="white" px={64} className="size-12 lg:size-16" />
             <span className="leading-tight">
               <span className="block text-lg font-semibold lg:text-xl">Institut Rafaël</span>
               <span className="block text-sm text-white/80">Institut Hartmann</span>
             </span>
-          </Link>
+          </div>
           <div className="hidden space-y-6 lg:block">
             <p className="max-w-lg text-4xl leading-tight font-semibold tracking-tight text-balance">
               Accompagner chaque patient, de l&apos;accueil au suivi.

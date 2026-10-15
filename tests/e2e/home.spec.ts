@@ -1,10 +1,20 @@
 import { expect, test } from "@playwright/test";
+import { loginAs } from "./helpers";
 
-test("la page d'accueil est en français avec le bandeau de démonstration", async ({ page }) => {
+test("l'adresse racine mène à la connexion, en français avec le bandeau de démonstration", async ({
+  page,
+}) => {
   await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.getByText("Environnement de démonstration — données fictives")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Plateforme de parcours patient",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connexion");
+});
+
+test("un utilisateur connecté qui ouvre l'adresse racine arrive dans son espace", async ({
+  page,
+}) => {
+  await loginAs(page, "Médecin");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/medecin$/);
 });
