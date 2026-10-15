@@ -1,19 +1,22 @@
 /*
  * Charte graphique — fichier unique.
  *
- * TODO charte : palette PROVISOIRE, calme et neutre, en attendant le logo,
- * les couleurs (hex) et la police officiels de l'Institut Rafaël (PLAN.md §6).
- * Pour appliquer la vraie charte, ne modifier que ce fichier (et la police
- * déclarée dans src/app/layout.tsx).
+ * Couleurs dérivées du logo de l'Institut Rafaël (bleu nuit) et du comptoir
+ * d'accueil (bleu). TODO charte : faire confirmer les codes hex et la police
+ * officiels (PLAN.md §6). Pour appliquer la charte définitive, ne modifier que
+ * ce fichier (et la police déclarée dans src/app/layout.tsx). Logo et photos :
+ * src/assets/.
  *
  * Contrastes vérifiés WCAG AA (≥ 4.5:1) pour les couples texte / fond utilisés.
  */
 
 :root {
   /* Marque */
-  --brand-primary: #1f5f7a; /* bleu-vert profond, 7.1:1 sur blanc */
+  --brand-navy: #021446; /* bleu nuit du logo, 17.6:1 avec le blanc */
+  --brand-navy-foreground: #ffffff;
+  --brand-primary: #0b4a93; /* bleu de l'accueil, 8.7:1 sur blanc */
   --brand-primary-foreground: #ffffff;
-  --brand-primary-soft: #e6f0f4;
+  --brand-primary-soft: #e8eef7;
   --brand-accent: #b8622e; /* terre cuite, accents ponctuels, 4.6:1 sur blanc */
   --brand-accent-soft: #f6ece4;
 
@@ -28,15 +31,15 @@
   --muted-foreground: #55616b; /* 5.9:1 sur blanc */
   --border: #dde2e5;
   --input: #c9d1d6;
-  --ring: #1f5f7a;
+  --ring: #0b4a93;
 
   /* Rôles shadcn */
   --primary: var(--brand-primary);
   --primary-foreground: var(--brand-primary-foreground);
   --secondary: var(--brand-primary-soft);
-  --secondary-foreground: #163f52;
+  --secondary-foreground: #0a2d5c; /* 11.7:1 sur --secondary */
   --accent: var(--brand-primary-soft);
-  --accent-foreground: #163f52;
+  --accent-foreground: #0a2d5c;
   --destructive: #b42318;
 
   /* États métier */
@@ -50,7 +53,7 @@
   /* Graphiques — ordre fixe, jamais recyclé. Les 3 premiers créneaux sont validés
    * ensemble (daltonisme, contraste ≥ 3:1 sur blanc) par le validateur dataviz :
    * ne jamais afficher plus de 3 séries catégorielles sur un même graphique. */
-  --chart-1: #1a75a8; /* bleu (marque) */
+  --chart-1: #1a75a8; /* bleu */
   --chart-2: #e0672f; /* orange */
   --chart-3: #4a3aa7; /* violet */
   --chart-4: #1baf7a; /* réserve, < 3:1 : étiquettes visibles obligatoires */
@@ -77,7 +80,7 @@
   --sidebar-primary: var(--brand-primary);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: var(--brand-primary-soft);
-  --sidebar-accent-foreground: #163f52;
+  --sidebar-accent-foreground: #0a2d5c;
   --sidebar-border: #dde2e5;
-  --sidebar-ring: #1f5f7a;
+  --sidebar-ring: #0b4a93;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
@@ -10,6 +11,7 @@ import {
   ClipboardList,
   Stethoscope,
 } from "lucide-react";
+import roomPhoto from "@/assets/photos/salle-activite-institut-rafael.jpg";
 import { EmptyState } from "@/components/empty-state";
 import { splitAppointments } from "@/components/patients/appointment-history";
 import { Button } from "@/components/ui/button";
@@ -36,10 +38,26 @@ export default async function PatientHomePage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Bonjour {patient.firstName}</h1>
-        <p className="text-muted-foreground">Bienvenue dans votre espace.</p>
-      </div>
+      <section className="relative isolate overflow-hidden rounded-2xl shadow-sm">
+        {/* Decorative: the Institut Rafaël activity room, under a navy veil. */}
+        <Image
+          src={roomPhoto}
+          alt=""
+          fill
+          sizes="(min-width: 768px) 720px, 100vw"
+          placeholder="blur"
+          loading="eager"
+          className="-z-20 object-cover object-[center_65%]"
+        />
+        <div
+          aria-hidden
+          className="from-brand-navy/90 via-brand-navy/80 to-brand-navy/45 absolute inset-0 -z-10 bg-linear-to-r via-60%"
+        />
+        <div className="text-brand-navy-foreground space-y-1 px-5 py-8 sm:px-7 sm:py-10">
+          <h1 className="text-2xl font-semibold tracking-tight">Bonjour {patient.firstName}</h1>
+          <p className="text-white">Bienvenue dans votre espace.</p>
+        </div>
+      </section>
 
       <Card>
         <CardHeader>

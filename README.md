@@ -104,6 +104,7 @@ src/
     faq/            # catégories, entrées, publication
     audit/          # journal d'accès
   components/       # interface partagée
+  assets/           # logo et photos de l'Institut Rafaël
   styles/tokens.css # charte graphique (fichier unique)
 ```
 
@@ -135,4 +136,4 @@ La matrice des permissions (`src/modules/auth/permissions.ts`) est testée contr
 
 - Chatbot sur la FAQ et analyse automatique des commentaires libres : non construits. Ils pourraient s'ajouter comme de nouveaux modules qui consomment les services `faq` et `dashboard`.
 - Inscription publique, réinitialisation de mot de passe, envoi réel d'e-mails ou de SMS : simulés (un envoi de questionnaire est une ligne en base).
-- **Charte graphique** : la palette actuelle est provisoire (`TODO charte`). Pour appliquer la charte de l'Institut Rafaël (logo, couleurs, police), modifiez uniquement `src/styles/tokens.css` et la police déclarée dans `src/app/layout.tsx`.
+- **Charte graphique** : le logo de l'Institut Rafaël et les photos de l'institut sont dans `src/assets/`. Les couleurs sont dérivées du logo (bleu nuit) et du comptoir d'accueil (bleu), en attendant les codes officiels (`TODO charte`). Pour appliquer la charte définitive, modifiez uniquement `src/styles/tokens.css` et la police déclarée dans `src/app/layout.tsx`.
