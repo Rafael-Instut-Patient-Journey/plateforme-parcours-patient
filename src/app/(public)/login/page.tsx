@@ -32,14 +32,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       />
       <div
         aria-hidden
-        className="from-brand-navy/70 to-brand-navy/90 absolute inset-0 -z-10 bg-linear-to-b lg:hidden"
+        className="from-brand-navy/70 to-brand-navy/90 absolute inset-0 -z-10 bg-linear-to-b md:hidden"
       />
       <div
         aria-hidden
-        className="from-brand-navy/95 via-brand-navy/85 to-brand-navy/30 absolute inset-0 -z-10 hidden bg-linear-to-r via-50% lg:block"
+        className="from-brand-navy/95 via-brand-navy/85 to-brand-navy/30 absolute inset-0 -z-10 hidden bg-linear-to-r via-50% md:block"
       />
 
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 lg:px-8 lg:py-16">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-8 sm:py-12 md:grid-cols-[minmax(0,1fr)_22rem] md:gap-10 md:px-8 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-16 lg:py-16">
         <div className="text-brand-navy-foreground space-y-8">
           <div className="inline-flex items-center gap-3">
             <Logo variant="white" px={64} className="size-12 lg:size-16" />
@@ -48,8 +48,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               <span className="block text-sm text-white/80">Institut Hartmann</span>
             </span>
           </div>
-          <div className="hidden space-y-6 lg:block">
-            <p className="max-w-lg text-4xl leading-tight font-semibold tracking-tight text-balance">
+          <div className="hidden space-y-6 md:block">
+            <p className="max-w-lg text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-4xl">
               Accompagner chaque patient, de l&apos;accueil au suivi.
             </p>
             <ul className="space-y-3">
