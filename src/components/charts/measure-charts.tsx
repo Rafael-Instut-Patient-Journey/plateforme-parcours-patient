@@ -27,7 +27,9 @@ import { cn } from "@/lib/utils";
 import {
   MEASURE_META,
   MEASURE_TYPES,
+  TREND_LABELS,
   formatMeasureValue,
+  measureTrend,
   type MeasurePoint,
 } from "@/modules/clinical/measures";
 import { CHART_CHROME, ChartTooltipCard } from "./chart-tooltip";
@@ -45,31 +47,26 @@ const axisNumber = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 type Row = { t: number; value: number; value2: number | null; id: string };
 
 function Trend({ type, points }: { type: MeasureType; points: MeasurePoint[] }) {
-  if (points.length < 2) return null;
-  const first = points[0];
-  const last = points.at(-1)!;
-  const diff = last.value - first.value;
-  const meta = MEASURE_META[type];
-  const rounded = Math.round(diff * 10) / 10;
-  const steady = Math.abs(rounded) < (meta.integer ? 1 : 0.5);
-  // Only fatigue, pain and activity have a clinical "better" direction here.
-  const judged = meta.lowerIsBetter !== undefined || type === "PHYSICAL_ACTIVITY";
-  const better = meta.lowerIsBetter ? diff < 0 : diff > 0;
+  const trend = measureTrend(type, points);
+  if (!trend) return null;
+  const { diff, steady, verdict } = trend;
   const Icon = steady ? Minus : diff > 0 ? ArrowUpRight : ArrowDownRight;
-  const label = steady ? "stable" : judged ? (better ? "en amélioration" : "à surveiller") : "";
+  const label = steady ? "stable" : verdict ? TREND_LABELS[verdict] : "";
   return (
     <p
       className={cn(
         "flex items-center gap-1 text-xs",
-        !judged || steady ? "text-muted-foreground" : better ? "text-success" : "text-warning",
+        verdict === "better"
+          ? "text-success"
+          : verdict === "worse"
+            ? "text-warning"
+            : "text-muted-foreground",
       )}
     >
       <Icon className="size-3.5" aria-hidden />
       <span>
-        {steady
-          ? ""
-          : `${rounded > 0 ? "+" : ""}${new Intl.NumberFormat("fr-FR").format(rounded)} `}
-        depuis le {formatShortDate(first.measuredAt)}
+        {steady ? "" : `${diff > 0 ? "+" : ""}${new Intl.NumberFormat("fr-FR").format(diff)} `}
+        depuis le {formatShortDate(trend.first.measuredAt)}
         {label ? ` · ${label}` : ""}
       </span>
     </p>

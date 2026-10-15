@@ -9,6 +9,7 @@ export const AUDIT_ACTIONS = {
   PATIENT_RESTORE: "Restauration d'un patient",
   MEASURE_CREATE: "Saisie d'une mesure",
   NOTE_CREATE: "Saisie d'une note de consultation",
+  PATIENT_REPORT: "Édition d'un rapport patient",
   USER_CREATE: "Création d'un compte utilisateur",
   PATIENT_LIST_EXPORT: "Export de la liste des patients",
   AUDIT_EXPORT: "Export du journal d'audit",

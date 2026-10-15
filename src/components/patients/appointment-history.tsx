@@ -3,22 +3,7 @@ import { AppointmentStatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { capitalize, formatDayLong, formatTime } from "@/lib/format";
 import type { AppointmentItem } from "@/modules/appointments/service";
-
-const OPEN_STATUSES = new Set(["SCHEDULED", "ARRIVED", "IN_CONSULTATION"]);
-
-export function splitAppointments(appointments: AppointmentItem[], now = new Date()) {
-  const upcoming = appointments
-    .filter((a) => OPEN_STATUSES.has(a.status) && a.startsAt >= startOfToday(now))
-    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-  const past = appointments.filter((a) => !upcoming.includes(a));
-  return { upcoming, past };
-}
-
-function startOfToday(now: Date) {
-  const d = new Date(now);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
+import { splitAppointments } from "@/modules/appointments/timeline";
 
 function AppointmentList({ items, empty }: { items: AppointmentItem[]; empty: string }) {
   if (items.length === 0) return <p className="text-muted-foreground text-sm">{empty}</p>;

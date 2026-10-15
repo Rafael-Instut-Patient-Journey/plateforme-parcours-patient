@@ -168,3 +168,34 @@ export function formatMeasureValue(point: Pick<MeasurePoint, "type" | "value" | 
     ? `${number.format(point.value)}${meta.unit}`
     : `${number.format(point.value)} ${meta.unit}`;
 }
+
+export type MeasureTrend = {
+  first: MeasurePoint;
+  last: MeasurePoint;
+  /** Change of the main value since the first point, rounded to 0.1. */
+  diff: number;
+  steady: boolean;
+  /** Only fatigue, pain and activity have a clinical "better" direction; null otherwise or when steady. */
+  verdict: "better" | "worse" | null;
+};
+
+/** Evolution of one measure type (points in chronological order); null under two points. */
+export function measureTrend(type: MeasureType, points: MeasurePoint[]): MeasureTrend | null {
+  if (points.length < 2) return null;
+  const first = points[0];
+  const last = points.at(-1)!;
+  const meta = MEASURE_META[type];
+  const diff = Math.round((last.value - first.value) * 10) / 10;
+  const steady = Math.abs(diff) < (meta.integer ? 1 : 0.5);
+  const judged = meta.lowerIsBetter !== undefined || type === "PHYSICAL_ACTIVITY";
+  const better = meta.lowerIsBetter ? diff < 0 : diff > 0;
+  return {
+    first,
+    last,
+    diff,
+    steady,
+    verdict: steady || !judged ? null : better ? "better" : "worse",
+  };
+}
+
+export const TREND_LABELS = { better: "en amélioration", worse: "à surveiller" } as const;

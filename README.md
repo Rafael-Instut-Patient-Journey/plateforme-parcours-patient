@@ -5,7 +5,7 @@ Démonstration d'une plateforme de parcours patient pour l'**Institut Rafaël** 
 Trois espaces avec de vrais rôles et des droits réellement appliqués :
 
 - **Patient** (mobile) : prochain rendez-vous, suivi, questionnaires, FAQ.
-- **Médecin** : patients du jour, salle d'attente en direct, fiches patients, mesures et notes.
+- **Médecin** : patients du jour, salle d'attente en direct, fiches patients, mesures et notes, rapport patient complet à imprimer ou télécharger en PDF.
 - **Secrétariat / Admin** : accueil et check-in, salle d'attente, CRM patients, questionnaires, tableau de bord d'expérience patient, FAQ, utilisateurs, journal d'audit.
 
 > **Toutes les données sont fictives.** Aucune donnée réelle de santé ne doit être saisie dans cette démonstration.
@@ -57,7 +57,8 @@ Préparez trois fenêtres côte à côte (ou trois profils de navigateur), conne
 5. **Secrétariat**, _Expérience patient_ (période « 30 jours ») : actualisez la page. Le nombre de réponses, la satisfaction, le NPS et le dernier commentaire se mettent à jour.
 6. **Secrétariat**, _FAQ_ : ajoutez une question dans une catégorie. **Patient**, _FAQ_ : recherchez-la, elle est visible immédiatement.
 7. **Droits** : dans la fenêtre patient, ouvrez <http://localhost:3000/secretariat/patients>. L'accès est refusé (403).
-8. **Traçabilité** (optionnel) : **Secrétariat**, _Journal d'audit_. La consultation du dossier par le médecin, la saisie de la mesure et de la note y figurent. On les retrouve aussi dans « Historique des accès » sur la fiche patient.
+8. **Rapport patient** (optionnel) : **Médecin**, sur la fiche, « Rapport complet ». Le rapport A4 réunit l'identité, une synthèse, les mesures avec leur évolution, les notes, les rendez-vous et les réponses aux questionnaires. Le bouton « Imprimer / Télécharger en PDF » ouvre l'impression ; choisissez « Enregistrer au format PDF » pour obtenir le fichier.
+9. **Traçabilité** (optionnel) : **Secrétariat**, _Journal d'audit_. La consultation du dossier par le médecin, la saisie de la mesure et de la note, et l'édition du rapport y figurent. On les retrouve aussi dans « Historique des accès » sur la fiche patient.
 
 Ce scénario est automatisé dans `tests/e2e/demo-scenario.spec.ts`.
 
@@ -123,7 +124,7 @@ La matrice des permissions (`src/modules/auth/permissions.ts`) est testée contr
 ## Sécurité et RGPD dès la conception
 
 - Mots de passe hachés (bcrypt), session dans un cookie httpOnly, protection CSRF native des actions serveur, validation Zod côté serveur.
-- **Journal d'audit** : connexions, consultations de dossiers et de réponses, créations et modifications sensibles (patients, mesures, notes, comptes) et exports. Il est consultable et exportable en CSV par le secrétariat uniquement, et l'export est lui-même tracé.
+- **Journal d'audit** : connexions, consultations de dossiers et de réponses, éditions de rapports patients, créations et modifications sensibles (patients, mesures, notes, comptes) et exports. Il est consultable et exportable en CSV par le secrétariat uniquement, et l'export est lui-même tracé.
 - **Minimisation** : le secrétariat n'a pas accès aux données cliniques. Le tableau de bord n'affiche jamais de nom, seulement des agrégats au-dessus d'un seuil d'effectif.
 - Exports CSV protégés contre l'injection de formules.
 - Données 100 % fictives (domaines `.test` et `.example`, numéros de la plage réservée à la fiction), bandeau de démonstration sur toutes les pages, aucun service tiers ne reçoit de données.

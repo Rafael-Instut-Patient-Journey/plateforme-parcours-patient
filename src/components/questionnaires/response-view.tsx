@@ -4,7 +4,7 @@ import { formatDateTime } from "@/lib/format";
 import { DIMENSION_LABELS, LIKERT_LABELS } from "@/modules/questionnaires/labels";
 import type { ResponseDetail } from "@/modules/questionnaires/service";
 
-function AnswerValue({ item }: { item: ResponseDetail["items"][number] }) {
+export function AnswerValue({ item }: { item: ResponseDetail["items"][number] }) {
   const { question } = item;
   const empty = <span className="text-muted-foreground italic">Sans réponse</span>;
   switch (question.type) {

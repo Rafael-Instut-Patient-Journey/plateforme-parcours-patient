@@ -13,12 +13,12 @@ import {
 } from "lucide-react";
 import roomPhoto from "@/assets/photos/salle-activite-institut-rafael.jpg";
 import { EmptyState } from "@/components/empty-state";
-import { splitAppointments } from "@/components/patients/appointment-history";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isSameDay } from "@/lib/dates";
 import { capitalize, formatDayLong, formatTime } from "@/lib/format";
 import { listPatientAppointments } from "@/modules/appointments/service";
+import { splitAppointments } from "@/modules/appointments/timeline";
 import { ownPatientId } from "@/modules/auth/guards";
 import { requireRole } from "@/modules/auth/session";
 import { getOwnPatient } from "@/modules/patients/service";

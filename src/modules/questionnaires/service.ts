@@ -397,37 +397,33 @@ export async function submitResponse(user: CurrentUser, assignmentId: string, an
 
 // ─── Responses (staff) ────────────────────────────────────────────────────────
 
-/** One completed response with its answers (secretariat: all; doctor: own patients). */
-export async function getResponse(user: CurrentUser, assignmentId: string) {
-  assertCan(user, "responses:read");
-  const assignment = await db.questionnaireAssignment.findUnique({
-    where: { id: assignmentId },
+const responseSelect = {
+  id: true,
+  patientId: true,
+  sentAt: true,
+  patient: { select: patientSummarySelect },
+  questionnaire: {
     select: {
       id: true,
-      patientId: true,
-      sentAt: true,
-      patient: { select: patientSummarySelect },
-      questionnaire: {
-        select: {
-          id: true,
-          title: true,
-          questions: { orderBy: { order: "asc" }, select: questionSelect },
-        },
-      },
-      response: {
-        select: {
-          submittedAt: true,
-          answers: {
-            select: { questionId: true, valueNumber: true, valueText: true, valueJson: true },
-          },
-        },
+      title: true,
+      questions: { orderBy: { order: "asc" }, select: questionSelect },
+    },
+  },
+  response: {
+    select: {
+      submittedAt: true,
+      answers: {
+        select: { questionId: true, valueNumber: true, valueText: true, valueJson: true },
       },
     },
-  });
-  if (!assignment) return null;
-  await assertPatientInScope(user, assignment.patientId);
-  if (!assignment.response) return null;
-  await recordAudit(user, "RESPONSE_VIEW", "Patient", assignment.patientId);
+  },
+} as const;
+
+type ResponseRow = Prisma.QuestionnaireAssignmentGetPayload<{ select: typeof responseSelect }>;
+
+function toResponseDetail(
+  assignment: ResponseRow & { response: NonNullable<ResponseRow["response"]> },
+) {
   const byQuestion = new Map(assignment.response.answers.map((a) => [a.questionId, a]));
   return {
     id: assignment.id,
@@ -445,6 +441,38 @@ export async function getResponse(user: CurrentUser, assignmentId: string) {
       };
     }),
   };
+}
+
+/** One completed response with its answers (secretariat: all; doctor: own patients). */
+export async function getResponse(user: CurrentUser, assignmentId: string) {
+  assertCan(user, "responses:read");
+  const assignment = await db.questionnaireAssignment.findUnique({
+    where: { id: assignmentId },
+    select: responseSelect,
+  });
+  if (!assignment) return null;
+  await assertPatientInScope(user, assignment.patientId);
+  const { response } = assignment;
+  if (!response) return null;
+  await recordAudit(user, "RESPONSE_VIEW", "Patient", assignment.patientId);
+  return toResponseDetail({ ...assignment, response });
+}
+
+/**
+ * Every completed response of one patient, newest first, with answers.
+ * Not audited here: the only caller (the patient report) audits the whole report.
+ */
+export async function listPatientResponses(user: CurrentUser, patientId: string) {
+  assertCan(user, "responses:read");
+  await assertPatientInScope(user, patientId);
+  const rows = await db.questionnaireAssignment.findMany({
+    where: { patientId, status: "COMPLETED", response: { isNot: null } },
+    orderBy: { response: { submittedAt: "desc" } },
+    select: responseSelect,
+  });
+  return rows.flatMap(({ response, ...row }) =>
+    response ? [toResponseDetail({ ...row, response })] : [],
+  );
 }
 
 export type ResponseDetail = NonNullable<Awaited<ReturnType<typeof getResponse>>>;

@@ -19,7 +19,7 @@ export function StaffShell({
 }) {
   return (
     <div className="flex flex-1">
-      <aside className="bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r lg:flex">
+      <aside className="bg-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r lg:flex print:hidden!">
         <div className="border-b px-4 py-4">
           <Brand href={ROLE_HOME[user.role]} subtitle={AREA_LABELS[area]} />
         </div>
@@ -32,14 +32,14 @@ export function StaffShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="bg-card flex items-center justify-between gap-3 border-b px-4 py-2 lg:hidden">
+        <header className="bg-card flex items-center justify-between gap-3 border-b px-4 py-2 lg:hidden print:hidden!">
           <div className="flex items-center gap-2">
             <MobileNav area={area} />
             <Brand href={ROLE_HOME[user.role]} subtitle={AREA_LABELS[area]} />
           </div>
           <UserBlock user={user} compact />
         </header>
-        <main id="contenu" className="flex-1 px-4 py-6 lg:px-8">
+        <main id="contenu" className="flex-1 px-4 py-6 lg:px-8 print:p-0!">
           {children}
         </main>
       </div>

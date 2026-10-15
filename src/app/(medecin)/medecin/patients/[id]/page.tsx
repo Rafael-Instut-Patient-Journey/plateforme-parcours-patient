@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   CalendarClock,
   ClipboardList,
+  FileText,
   NotebookPen,
   Pencil,
 } from "lucide-react";
@@ -85,12 +86,21 @@ export default async function DoctorPatientPage({ params }: PageProps<"/medecin/
           </span>
         }
         actions={
-          <Button asChild variant="outline">
-            <Link href={`/medecin/patients/${patient.id}/modifier`}>
-              <Pencil aria-hidden />
-              Modifier la fiche
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href={`/medecin/patients/${patient.id}/modifier`}>
+                <Pencil aria-hidden />
+                Modifier la fiche
+              </Link>
+            </Button>
+            <Button asChild>
+              {/* Not prefetched: opening the report is an audited action. */}
+              <Link href={`/medecin/patients/${patient.id}/rapport`} prefetch={false}>
+                <FileText aria-hidden />
+                Rapport complet
+              </Link>
+            </Button>
+          </>
         }
       />
 

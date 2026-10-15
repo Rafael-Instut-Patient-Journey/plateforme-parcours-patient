@@ -47,7 +47,7 @@ Référence : `PLAN.md`. Le lire en entier au début de chaque session, puis ne 
 
 ## Journal d'audit
 
-- `recordAudit()` (`src/modules/audit/service.ts`) est appelé par les services : connexion, ouverture d'une fiche (`viewPatient`, pas `getPatient`), consultation d'une réponse, écritures sensibles (patient, mesure, note, compte) et exports CSV.
+- `recordAudit()` (`src/modules/audit/service.ts`) est appelé par les services : connexion, ouverture d'une fiche (`viewPatient`, pas `getPatient`), consultation d'une réponse, édition d'un rapport patient (`getPatientReport`, une seule entrée pour tout le rapport), écritures sensibles (patient, mesure, note, compte) et exports CSV.
 - Tout ce qui concerne un patient est tracé avec `entityType: "Patient"` et l'id du patient, pour que l'historique des accès de la fiche soit complet.
 
 ## Pièges connus
