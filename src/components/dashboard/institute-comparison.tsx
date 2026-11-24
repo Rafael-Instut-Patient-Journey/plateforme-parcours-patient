@@ -2,7 +2,12 @@ import { INSTITUTE_LABELS } from "@/lib/labels";
 import type { DashboardData } from "@/modules/dashboard/service";
 import { formatNps, formatRate, formatScore, formatWait } from "./format";
 
-const COLORS = { RAFAEL: "var(--chart-1)", HARTMANN: "var(--chart-2)" } as const;
+// The three validated categorical slots, in fixed order (tokens.css).
+const COLORS = {
+  RAFAEL: "var(--chart-1)",
+  HARTMANN: "var(--chart-2)",
+  SHAPTAL: "var(--chart-3)",
+} as const;
 
 type Metric = {
   label: string;
@@ -45,14 +50,14 @@ const METRICS: Metric[] = [
 ];
 
 /**
- * Rafaël vs Hartmann, one row per indicator, each on its own scale
+ * Rafaël, Hartmann and Shaptal, one row per indicator, each on its own scale
  * (never a shared axis for different units). Values are always labelled.
  */
 export function InstituteComparison({ data }: { data: DashboardData }) {
   return (
     <figure className="bg-card flex flex-col gap-4 rounded-xl border p-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium">Comparaison Rafaël / Hartmann</span>
+        <span className="text-sm font-medium">Comparaison des instituts</span>
         <span className="text-muted-foreground flex gap-4 text-xs" aria-hidden>
           {data.institutes.map((row) => (
             <span key={row.institute} className="flex items-center gap-1.5">

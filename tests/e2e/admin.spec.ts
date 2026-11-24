@@ -19,7 +19,9 @@ test.describe("administration : comptes, journal d'audit et exports", () => {
     await expect(dialog.getByText("Le nom est requis")).toBeVisible();
 
     await dialog.getByLabel("Nom complet").fill("Dr Inès Exemple");
-    await dialog.getByLabel("Spécialité").fill("Radiothérapie");
+    await dialog.getByRole("combobox", { name: "Discipline" }).click();
+    await desk.getByRole("option", { name: "Oncologie" }).click();
+    await dialog.getByLabel("Précision").fill("Radiothérapie");
     await dialog.getByLabel("Adresse e-mail de connexion").fill("ines.exemple@demo.test");
     await dialog.getByLabel("Mot de passe provisoire").fill("provisoire-2026");
     await dialog.getByRole("button", { name: "Créer le compte" }).click();
@@ -32,7 +34,7 @@ test.describe("administration : comptes, journal d'audit et exports", () => {
     await doctor.getByLabel("Adresse e-mail").fill("ines.exemple@demo.test");
     await doctor.getByLabel("Mot de passe").fill("provisoire-2026");
     await doctor.getByRole("button", { name: "Se connecter", exact: true }).click();
-    await expect(doctor).toHaveURL(/\/medecin$/);
+    await expect(doctor).toHaveURL(/\/soignant$/);
 
     // Both the account creation and the new doctor's login are traced.
     await desk.goto("/secretariat/journal");
@@ -62,7 +64,7 @@ test.describe("administration : comptes, journal d'audit et exports", () => {
 
     const doctorContext = await browser.newContext();
     const doctor = await doctorContext.newPage();
-    await loginAs(doctor, "Médecin");
+    await loginAs(doctor, "Soignant");
     expect((await doctor.request.get("/api/audit/export")).status()).toBe(403);
     expect((await doctor.request.get("/api/patients/export")).status()).toBe(403);
     expect((await doctor.goto("/secretariat/journal"))?.status()).toBe(403);

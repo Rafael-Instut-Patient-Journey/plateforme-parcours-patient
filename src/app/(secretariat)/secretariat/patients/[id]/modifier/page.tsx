@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
 import { PatientForm } from "@/components/patients/patient-form";
-import { listDoctors } from "@/modules/auth/service";
+import { patientFormValues } from "@/components/patients/patient-form-values";
+import { listCoordinators } from "@/modules/auth/service";
 import { requireRole } from "@/modules/auth/session";
 import { getPatient } from "@/modules/patients/service";
 
@@ -13,7 +14,7 @@ export default async function EditPatientPage({
 }: PageProps<"/secretariat/patients/[id]/modifier">) {
   const user = await requireRole("SECRETARIAT");
   const { id } = await params;
-  const [patient, doctors] = await Promise.all([getPatient(user, id), listDoctors(user)]);
+  const [patient, coordinators] = await Promise.all([getPatient(user, id), listCoordinators(user)]);
   if (!patient) notFound();
 
   return (
@@ -21,18 +22,10 @@ export default async function EditPatientPage({
       <PageHeader title={`Modifier — ${patient.firstName} ${patient.lastName}`} />
       <div className="bg-card rounded-xl border p-6">
         <PatientForm
-          doctors={doctors}
+          coordinators={coordinators}
           patientId={patient.id}
           redirectTo={`/secretariat/patients/${patient.id}`}
-          defaultValues={{
-            firstName: patient.firstName,
-            lastName: patient.lastName,
-            birthDate: patient.birthDate.toISOString().slice(0, 10),
-            phone: patient.phone,
-            email: patient.email,
-            institute: patient.institute,
-            primaryDoctorId: patient.primaryDoctorId,
-          }}
+          defaultValues={patientFormValues(patient)}
         />
       </div>
     </>

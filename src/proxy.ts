@@ -21,5 +21,11 @@ export const proxy = auth((req) => {
 });
 
 export const config = {
-  matcher: ["/login", "/patient/:path*", "/medecin/:path*", "/secretariat/:path*"],
+  matcher: [
+    "/login",
+    "/patient/:path*",
+    "/soignant/:path*",
+    "/coordination/:path*",
+    "/secretariat/:path*",
+  ],
 };

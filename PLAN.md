@@ -254,3 +254,80 @@ Préparation : 3 profils de navigateur (ou fenêtres) connectés en Secrétariat
 3. **Charte Institut Rafaël** : logo, couleurs et police à fournir (section 6).
 4. **Médecin = gère ses patients** : il voit et modifie la fiche de ses patients (la création et l'archivage restent au secrétariat). Règle simple pour la démo, à affiner si l'institut veut un accès partagé entre praticiens.
 5. **Intégration avec les autres groupes** : si d'autres groupes livrent des modules (CRM, FAQ, questionnaires…), les frontières de `src/modules/*` servent de contrat d'interface à négocier avec eux.
+
+---
+
+## 14. V2 — alignement sur la réunion du 19/11/2026 et la note d'équipe « 1st draft »
+
+L'Institut a demandé de s'appuyer sur la réunion du 19/11 plutôt que sur les spécifications initiales (§1 à §7). La V2 garde le socle (stack §2, architecture §3, sécurité §11) et réoriente le fonctionnel vers le **parcours** : demande d'entrée → bilan en hôpital de jour (HDJ) → soins → suivi par la coordinatrice tous les 2 à 3 mois → bilan final (6 à 8 mois).
+
+### 14.1 Profils (remplacent §5 pour la V2)
+
+| Profil | Espace | Rôle |
+|---|---|---|
+| Patient | `/patient` | Son parcours, ses RDV, son suivi, ses questionnaires, la messagerie avec son équipe de soin |
+| Soignant (toutes disciplines : oncologie, médecine générale, nutrition, psychologie, activité physique adaptée, douleur, sophrologie) | `/soignant` | Les patients de son **équipe de soin**, son planning, ses comptes rendus |
+| Coordination (coordinatrices de parcours, référentes du patient) | `/coordination` | Tous les patients, les parcours, les bilans, la charte, les absences et perdus de vue, la concertation |
+| Secrétariat / Admin | `/secretariat` | Demandes d'entrée, HDJ et convocations, planning, accueil, patients à rappeler, administration — **sans accès aux contenus cliniques** |
+
+### 14.2 Droits V2 (source de la transcription testée dans `tests/unit/auth/permissions.test.ts`)
+
+| Permission | Patient | Soignant | Coordination | Secrétariat |
+|---|---|---|---|---|
+| own-record:read | X | | | |
+| patients:read / patients:update | | X (son équipe de soin) | X | X |
+| patients:create | | | X | X |
+| patients:archive, patients:export | | | | X |
+| clinical:read / clinical:write | | X (son équipe de soin) | X | |
+| care-team:read | | X | X | X |
+| care-team:manage, charter:record, pathways:manage | | | X | |
+| pathways:read | | X | X | X |
+| referrals:read / referrals:manage, hdj:manage, recalls:manage | | | X | X |
+| appointments:read | X | X | X | X |
+| appointments:manage (tous les agendas) | | | X | X |
+| appointments:book-own (son agenda, son équipe de soin) | | X | | |
+| appointments:check-in, waiting-room:manage | | | | X |
+| visit:call / visit:finish, waiting-room:read | | X | X | X |
+| absences:confirm | | X | X | |
+| follow-up:decide (perdu de vue) | | | X | |
+| documents:upload | | X | X | X |
+| documents:read | | X | X | |
+| messages:patient | X | | | |
+| messages:staff | | X | X | |
+| rct:read / rct:manage | | X | X | |
+| research:export | | | X | |
+| analytics:read | | | X | X |
+| questionnaires:read / questionnaires:assign | | X | X | X |
+| questionnaires:manage | | | X | X |
+| questionnaires:answer | X | | | |
+| responses:read | | X | X | X (satisfaction uniquement) |
+| dashboard:read | | X | X | X |
+| faq:read | X | X | X | X |
+| faq:manage, users:read, users:create, audit:read | | | | X |
+
+Règles de périmètre (couche 3) : un soignant ne voit que les patients de son équipe de soin ; les comptes rendus des autres soignants ne lui sont visibles que si le patient a consenti au partage dans la charte ; seuls les patients ayant consenti au partage peuvent être inscrits en concertation ; l'export recherche ne contient que les patients ayant consenti à la recherche, sans identité.
+
+### 14.3 Phases V2
+
+**Phase 8 — Profils, équipe de soin, charte.** Rôle `SOIGNANT` (ex-`MEDECIN`, avec discipline), rôle et espace `COORDINATION`, institut Shaptal, équipe de soin par patient (accès soignant = équipe de soin), coordinatrice référente, charte et consentements, contact d'un proche. *Fini quand* : un soignant hors équipe de soin n'accède pas au patient, et le partage des comptes rendus suit le consentement.
+
+**Phase 9 — Parcours.** Demandes d'entrée (fondateurs, médecins partenaires, site web → commission), parcours (statuts, HDJ, objectifs, soins proposés, bilans initial / suivi / final), planning HDJ et convocations, questionnaires qualité de vie et psychologiques envoyés à chaque bilan avec score 0-100. *Fini quand* : une demande acceptée devient un parcours, l'HDJ se planifie, le bilan initial fixe objectifs et soins.
+
+**Phase 10 — Planning et absences.** Planning semaine par soignant, RDV sur place / téléphone, prise de RDV par le soignant et la coordination, RDV d'un patient regroupés par jour, confirmation en un clic après une absence, liste priorisée des patients à rappeler (tentatives d'appel), détection des perdus de vue. *Fini quand* : une absence crée une confirmation pour le soignant et, au seuil, une alerte « perdu de vue » pour la coordination.
+
+**Phase 11 — Comptes rendus et documents.** Comptes rendus par discipline avec scores normés, dossier initial et documents (dépôt, consultation tracée), export anonymisé pour la recherche (consentement requis). *Fini quand* : un compte rendu et ses scores sont saisis ensemble, et l'export ne contient ni nom ni patient non consentant.
+
+**Phase 12 — Messagerie, notifications, concertation.** Messagerie patient ↔ équipe de soin, notifications calculées (messages, absences à confirmer, bilans dus, demandes, questionnaires), réunion de concertation transdisciplinaire hebdomadaire (ordre du jour, décisions). *Fini quand* : un message du patient apparaît chez son équipe de soin sans recharger.
+
+**Phase 13 — Pilotage et qualité.** Indicateurs de parcours (avec tests de calcul), audit étendu à toutes les actions sensibles, CI GitHub Actions, documentation, test Playwright du scénario V2.
+
+### 14.4 Valeurs par défaut « à confirmer » avec l'Institut
+
+Regroupées dans `src/modules/pathways/config.ts` pour être modifiées en un seul endroit :
+
+- Perdu de vue : 2 absences consécutives sans prévenir, ou 3 tentatives de rappel sans réponse, ou 60 jours sans venue et sans RDV prévu ; la décision revient à la coordinatrice.
+- Suivi par la coordinatrice : tous les 75 jours ; bilan final attendu à 6 mois.
+- HDJ : lundi, mercredi et vendredi matin, 4 patients par demi-journée.
+- Concertation : chaque jeudi à 12 h 30.
+- Instituts : le personnel voit les patients des trois instituts (filtre par institut).
+- Hébergement et durée de conservation : non traités (documentés comme prérequis HDS).

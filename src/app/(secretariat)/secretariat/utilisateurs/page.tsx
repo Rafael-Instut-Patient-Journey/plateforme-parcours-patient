@@ -13,6 +13,7 @@ import {
 import { NewUserDialog } from "@/components/users/new-user-dialog";
 import { formatDate } from "@/lib/format";
 import { listPatientsWithoutAccount, listUsers } from "@/modules/auth/accounts";
+import { practitionerTitle } from "@/modules/auth/disciplines";
 import { ROLE_LABELS } from "@/modules/auth/roles";
 import { requireRole } from "@/modules/auth/session";
 
@@ -67,8 +68,10 @@ export default async function UsersPage() {
                     >
                       Voir le dossier patient
                     </Link>
+                  ) : account.role === "SOIGNANT" ? (
+                    practitionerTitle(account)
                   ) : (
-                    (account.specialty ?? "—")
+                    "—"
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground hidden tabular-nums md:table-cell">

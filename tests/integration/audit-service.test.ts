@@ -28,7 +28,7 @@ const newPatient = {
   phone: "06 39 98 12 34",
   email: "paul.audit@patient.example",
   institute: "RAFAEL" as const,
-  primaryDoctorId: null,
+  coordinatorId: null,
 };
 
 /** Ids of the entries already in the log (so a test only looks at what it wrote). */

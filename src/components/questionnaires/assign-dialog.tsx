@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import type { Institute } from "@/generated/prisma/enums";
 import { useServerAction } from "@/hooks/use-action";
 import { assignQuestionnaireAction } from "@/modules/questionnaires/actions";
+import { INSTITUTES, INSTITUTE_LABELS } from "@/lib/labels";
 
 type PatientOption = { id: string; firstName: string; lastName: string; institute: Institute };
 
@@ -95,20 +96,16 @@ export function AssignDialog({
             <Button size="xs" variant="secondary" onClick={() => selectWhere(() => true)}>
               Tous ({patients.length})
             </Button>
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() => selectWhere((p) => p.institute === "RAFAEL")}
-            >
-              Institut Rafaël
-            </Button>
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() => selectWhere((p) => p.institute === "HARTMANN")}
-            >
-              Institut Hartmann
-            </Button>
+            {INSTITUTES.map((institute) => (
+              <Button
+                key={institute}
+                size="xs"
+                variant="secondary"
+                onClick={() => selectWhere((p) => p.institute === institute)}
+              >
+                {INSTITUTE_LABELS[institute]}
+              </Button>
+            ))}
             <Button size="xs" variant="ghost" onClick={() => setSelected(new Set())}>
               Aucun
             </Button>

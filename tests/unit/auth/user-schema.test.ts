@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { userInputSchema } from "@/modules/auth/schemas";
 
 const base = {
-  role: "MEDECIN" as const,
+  role: "SOIGNANT" as const,
+  discipline: "ONCOLOGIE" as const,
   name: "Dr Anne Exemple",
   email: "Anne.Exemple@Demo.test ",
   specialty: "Cardiologie",
@@ -36,6 +37,16 @@ describe("account creation schema", () => {
     expect(
       userInputSchema.safeParse({ ...base, role: "PATIENT", name: "", patientId: "pat_002" })
         .success,
+    ).toBe(true);
+  });
+
+  it("requires the discipline of a soignant, not of other profiles", () => {
+    expect(firstError({ ...base, discipline: null })).toMatchObject({
+      path: ["discipline"],
+      message: "Choisissez la discipline du soignant",
+    });
+    expect(
+      userInputSchema.safeParse({ ...base, role: "COORDINATION", discipline: null }).success,
     ).toBe(true);
   });
 

@@ -46,6 +46,6 @@ describe("requireRole (RBAC layer 2)", () => {
   it("returns the user when the role matches", async () => {
     mocks.auth.mockResolvedValue({ user: { id: secretary.id } });
     mocks.findUserById.mockResolvedValue(secretary);
-    await expect(requireRole("SECRETARIAT", "MEDECIN")).resolves.toEqual(secretary);
+    await expect(requireRole("SECRETARIAT", "SOIGNANT")).resolves.toEqual(secretary);
   });
 });

@@ -5,8 +5,7 @@ import { patientAttributionSelect } from "@/modules/patients/selects";
 
 /**
  * Read-only facts for the dashboard module (no patient identity). A response
- * is attributed to the doctor of the linked appointment, otherwise to the
- * patient's referring doctor.
+ * is attributed to the practitioner of the linked appointment, if any.
  */
 export type ResponseFact = {
   responseId: string;
@@ -56,7 +55,7 @@ export async function responseFacts(range: { from: Date; to: Date }): Promise<Re
     responseId: row.id,
     submittedAt: row.submittedAt,
     institute: row.assignment.patient.institute,
-    doctorId: row.assignment.appointment?.doctorId ?? row.assignment.patient.primaryDoctorId,
+    doctorId: row.assignment.appointment?.doctorId ?? null,
     questionnaireTitle: row.assignment.questionnaire.title,
     answers: row.answers.map((a) => ({
       type: a.question.type,
@@ -81,6 +80,6 @@ export async function assignmentFacts(range: { from: Date; to: Date }): Promise<
     sentAt: row.sentAt,
     completed: row.status === "COMPLETED",
     institute: row.patient.institute,
-    doctorId: row.appointment?.doctorId ?? row.patient.primaryDoctorId,
+    doctorId: row.appointment?.doctorId ?? null,
   }));
 }

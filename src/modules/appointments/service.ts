@@ -6,12 +6,14 @@ import { db } from "@/lib/db";
 import { BusinessError, ConflictError, NotFoundError } from "@/lib/errors";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { assertCan, ownPatientId } from "@/modules/auth/guards";
-import { isDoctor } from "@/modules/auth/service";
+import { isPractitioner } from "@/modules/auth/service";
+import { isPractitionerRole } from "@/modules/auth/roles";
 import type { CurrentUser } from "@/modules/auth/types";
+import { ensureCareTeamMember } from "@/modules/care-team/queries";
 import { patientSummarySelect } from "@/modules/patients/selects";
 import { assertPatientInScope } from "@/modules/patients/service";
 import { appointmentInputSchema } from "./schemas";
-import { appointmentScope } from "./scope";
+import { appointmentScope, visitActionScope } from "./scope";
 import {
   InvalidTransitionError,
   TRANSITION_ERRORS,
@@ -79,9 +81,9 @@ export async function createAppointment(user: CurrentUser, raw: unknown): Promis
   if (!startsAt) throw new BusinessError("Date ou heure invalide");
 
   await assertPatientInScope(user, input.patientId, { active: true });
-  if (!(await isDoctor(input.doctorId))) throw new BusinessError("Médecin introuvable");
+  if (!(await isPractitioner(input.doctorId))) throw new BusinessError("Soignant introuvable");
 
-  return db.appointment.create({
+  const created = await db.appointment.create({
     data: {
       patientId: input.patientId,
       doctorId: input.doctorId,
@@ -90,6 +92,9 @@ export async function createAppointment(user: CurrentUser, raw: unknown): Promis
     },
     select: { id: true },
   });
+  // A soignant who receives the patient joins their care team (PLAN.md §14.2).
+  await ensureCareTeamMember(input.patientId, input.doctorId, user.id);
+  return created;
 }
 
 /**
@@ -165,10 +170,10 @@ async function assertDoctorAvailable(appointmentId: string) {
   }
 }
 
-/** A doctor may only call their own patients; the secretariat may call anyone. */
+/** A practitioner may only call their own patients; the secretariat may call anyone. */
 export async function callPatient(user: CurrentUser, appointmentId: string) {
   assertCan(user, "visit:call");
-  const where = { AND: [appointmentScope(user), { id: appointmentId }] };
+  const where = { AND: [visitActionScope(user), { id: appointmentId }] };
   if ((await db.appointment.count({ where })) === 0) {
     throw new NotFoundError("Rendez-vous introuvable");
   }
@@ -179,7 +184,7 @@ export async function callPatient(user: CurrentUser, appointmentId: string) {
 /** Calls the doctor's longest-waiting patient of the day. */
 export async function callNextPatient(user: CurrentUser) {
   assertCan(user, "visit:call");
-  if (user.role !== "MEDECIN") throw new AccessDeniedError();
+  if (!isPractitionerRole(user.role)) throw new AccessDeniedError();
   const { start, end } = dayRange(null);
   const next = await db.appointment.findFirst({
     where: { doctorId: user.id, status: "ARRIVED", startsAt: { gte: start, lt: end } },
@@ -197,13 +202,13 @@ export async function callNextPatient(user: CurrentUser) {
 
 export async function finishConsultation(user: CurrentUser, appointmentId: string) {
   assertCan(user, "visit:finish");
-  return transition({ AND: [appointmentScope(user), { id: appointmentId }] }, "FINISH");
+  return transition({ AND: [visitActionScope(user), { id: appointmentId }] }, "FINISH");
 }
 
 /** Reassigns a waiting (or upcoming) visit to another doctor. */
 export async function reassignDoctor(user: CurrentUser, appointmentId: string, doctorId: string) {
   assertCan(user, "waiting-room:manage");
-  if (!(await isDoctor(doctorId))) throw new BusinessError("Médecin introuvable");
+  if (!(await isPractitioner(doctorId))) throw new BusinessError("Soignant introuvable");
   const result = await db.appointment.updateMany({
     where: { id: appointmentId, status: { in: ["SCHEDULED", "ARRIVED"] } },
     data: { doctorId },

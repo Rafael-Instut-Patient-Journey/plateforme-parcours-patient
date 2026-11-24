@@ -99,7 +99,7 @@ function AppointmentTable({ items, caption }: { items: AppointmentItem[]; captio
             Date
           </th>
           <th scope="col" className={th}>
-            Médecin
+            Soignant
           </th>
           <th scope="col" className={th}>
             Motif
@@ -219,7 +219,7 @@ export function PatientReport({ report }: { report: Report }) {
           <Field label="Institut">{INSTITUTE_LABELS[patient.institute]}</Field>
           <Field label="Téléphone">{patient.phone}</Field>
           <Field label="E-mail">{patient.email}</Field>
-          <Field label="Médecin référent">{patient.primaryDoctor?.name ?? "Non renseigné"}</Field>
+          <Field label="Coordinatrice référente">{patient.coordinator?.name ?? "À désigner"}</Field>
           <Field label="Dossier créé le">{formatDate(patient.createdAt)}</Field>
           <Field label="Statut du dossier">
             {patient.archivedAt ? `Archivé le ${formatDate(patient.archivedAt)}` : "Actif"}

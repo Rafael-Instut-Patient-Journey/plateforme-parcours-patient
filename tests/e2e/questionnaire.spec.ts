@@ -70,8 +70,8 @@ test.describe("questionnaire : envoi, réponse du patient, consultation", () => 
     // 4. Her doctor sees it from the patient file.
     const doctorContext = await browser.newContext();
     const doctor = await doctorContext.newPage();
-    await loginAs(doctor, "Médecin");
-    await doctor.goto("/medecin/patients/pat_001");
+    await loginAs(doctor, "Soignant");
+    await doctor.goto("/soignant/patients/pat_001");
     await doctor.getByRole("tab", { name: "Questionnaires" }).click();
     await doctor.getByRole("link", { name: "Satisfaction après consultation" }).first().click();
     await expect(doctor.getByText(COMMENT)).toBeVisible();
@@ -84,7 +84,7 @@ test.describe("questionnaire : envoi, réponse du patient, consultation", () => 
     await other.getByLabel("Adresse e-mail").fill("julien.besson@demo.test");
     await other.getByLabel("Mot de passe").fill("demo1234");
     await other.getByRole("button", { name: "Se connecter", exact: true }).click();
-    await expect(other).toHaveURL(/\/medecin$/);
+    await expect(other).toHaveURL(/\/soignant$/);
     expect((await other.goto(responseUrl))?.status()).toBe(404);
 
     for (const context of [deskContext, patientContext, doctorContext, otherContext]) {

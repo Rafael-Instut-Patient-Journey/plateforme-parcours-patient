@@ -2,17 +2,17 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { BusinessError, NotFoundError } from "@/lib/errors";
-import { patientIdsSeenByDoctor } from "@/modules/appointments/queries";
 import { recordAudit } from "@/modules/audit/service";
 import { assertCan } from "@/modules/auth/guards";
-import { isDoctor } from "@/modules/auth/service";
+import { isCoordinator } from "@/modules/auth/service";
 import type { CurrentUser } from "@/modules/auth/types";
+import { careTeamPatientIds } from "@/modules/care-team/queries";
 import { patientInputSchema, type PatientFilters, type PatientInput } from "./schemas";
 import { patientScope } from "./scope";
 import { patientSummarySelect, type PatientSummary } from "./selects";
 
 async function scopeFor(user: CurrentUser): Promise<Prisma.PatientWhereInput> {
-  return patientScope(user, user.role === "MEDECIN" ? await patientIdsSeenByDoctor(user.id) : []);
+  return patientScope(user, user.role === "SOIGNANT" ? await careTeamPatientIds(user.id) : []);
 }
 
 const listSelect = {
@@ -24,7 +24,7 @@ const listSelect = {
   email: true,
   institute: true,
   archivedAt: true,
-  primaryDoctor: { select: { id: true, name: true } },
+  coordinator: { select: { id: true, name: true } },
 } as const;
 
 export type PatientListItem = Prisma.PatientGetPayload<{ select: typeof listSelect }>;
@@ -40,6 +40,7 @@ export async function listPatients(
       await scopeFor(user),
       filters.archived ? { archivedAt: { not: null } } : { archivedAt: null },
       filters.institute ? { institute: filters.institute } : {},
+      filters.coordinatorId ? { coordinatorId: filters.coordinatorId } : {},
       q
         ? {
             OR: [
@@ -61,7 +62,10 @@ export async function listPatients(
 
 const detailSelect = {
   ...listSelect,
-  primaryDoctorId: true,
+  coordinatorId: true,
+  emergencyContactName: true,
+  emergencyContactRelation: true,
+  emergencyContactPhone: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -112,13 +116,17 @@ export async function assertPatientInScope(
   if (options.active && found.archivedAt) throw new BusinessError("Ce patient est archivé.");
 }
 
-async function checkDoctor(primaryDoctorId: string | null | undefined): Promise<string | null> {
-  if (!primaryDoctorId) return null;
-  if (!(await isDoctor(primaryDoctorId))) throw new BusinessError("Médecin référent introuvable");
-  return primaryDoctorId;
+async function checkCoordinator(coordinatorId: string | null | undefined): Promise<string | null> {
+  if (!coordinatorId) return null;
+  if (!(await isCoordinator(coordinatorId))) {
+    throw new BusinessError("Coordinatrice référente introuvable");
+  }
+  return coordinatorId;
 }
 
-function toData(input: PatientInput) {
+function toData(raw: PatientInput) {
+  const input = patientInputSchema.parse(raw);
+  const optional = (value: string | undefined) => (value ? value : null);
   return {
     firstName: input.firstName,
     lastName: input.lastName,
@@ -126,6 +134,9 @@ function toData(input: PatientInput) {
     phone: input.phone,
     email: input.email,
     institute: input.institute,
+    emergencyContactName: optional(input.emergencyContactName),
+    emergencyContactRelation: optional(input.emergencyContactRelation),
+    emergencyContactPhone: optional(input.emergencyContactPhone),
   };
 }
 
@@ -133,7 +144,7 @@ export async function createPatient(user: CurrentUser, raw: unknown): Promise<{ 
   assertCan(user, "patients:create");
   const input = patientInputSchema.parse(raw);
   const created = await db.patient.create({
-    data: { ...toData(input), primaryDoctorId: await checkDoctor(input.primaryDoctorId) },
+    data: { ...toData(input), coordinatorId: await checkCoordinator(input.coordinatorId) },
     select: { id: true },
   });
   await recordAudit(user, "PATIENT_CREATE", "Patient", created.id);
@@ -144,12 +155,12 @@ export async function updatePatient(user: CurrentUser, id: string, raw: unknown)
   assertCan(user, "patients:update");
   await assertPatientInScope(user, id);
   const input = patientInputSchema.parse(raw);
-  // Only the secretariat assigns the referring doctor.
-  const doctorChange =
-    user.role === "SECRETARIAT"
-      ? { primaryDoctorId: await checkDoctor(input.primaryDoctorId) }
+  // Only the secretariat and the coordination assign the referring coordinator.
+  const coordinatorChange =
+    user.role === "SECRETARIAT" || user.role === "COORDINATION"
+      ? { coordinatorId: await checkCoordinator(input.coordinatorId) }
       : {};
-  await db.patient.update({ where: { id }, data: { ...toData(input), ...doctorChange } });
+  await db.patient.update({ where: { id }, data: { ...toData(input), ...coordinatorChange } });
   await recordAudit(user, "PATIENT_UPDATE", "Patient", id);
 }
 

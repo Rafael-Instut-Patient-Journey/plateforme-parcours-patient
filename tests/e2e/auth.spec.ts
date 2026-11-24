@@ -18,13 +18,13 @@ test.describe("authentification et droits", () => {
 
   test("le secrétariat accède à son espace mais pas aux autres", async ({ page }) => {
     await loginAs(page, "Secrétariat / Admin");
-    const denied = await page.goto("/medecin");
+    const denied = await page.goto("/soignant");
     expect(denied?.status()).toBe(403);
     await expect(page.getByRole("heading", { name: "Accès refusé" })).toBeVisible();
   });
 
   test("le médecin accède à son espace mais pas au secrétariat", async ({ page }) => {
-    await loginAs(page, "Médecin");
+    await loginAs(page, "Soignant");
     await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
     const denied = await page.goto("/secretariat");
     expect(denied?.status()).toBe(403);
@@ -40,10 +40,10 @@ test.describe("authentification et droits", () => {
   });
 
   test("la déconnexion ramène à la page de connexion", async ({ page }) => {
-    await loginAs(page, "Médecin");
+    await loginAs(page, "Soignant");
     await page.getByRole("button", { name: "Se déconnecter" }).first().click();
     await expect(page).toHaveURL(/\/login$/);
-    await page.goto("/medecin");
+    await page.goto("/soignant");
     await expect(page).toHaveURL(/\/login/);
   });
 });

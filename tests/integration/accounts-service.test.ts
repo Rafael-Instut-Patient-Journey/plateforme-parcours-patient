@@ -9,7 +9,8 @@ import { doctorMorel, patientCamille, secretary } from "../support/users";
 import { resetDatabase } from "./helpers";
 
 const doctorInput = {
-  role: "MEDECIN" as const,
+  role: "SOIGNANT" as const,
+  discipline: "ONCOLOGIE" as const,
   name: "Dr Anne Exemple",
   email: "anne.exemple@demo.test",
   specialty: "Cardiologie",
@@ -22,7 +23,7 @@ beforeAll(resetDatabase);
 describe("accounts — listing", () => {
   it("lists every account for the secretariat", async () => {
     const accounts = await listUsers(secretary);
-    expect(accounts).toHaveLength(7);
+    expect(accounts).toHaveLength(12);
     expect(accounts.some((a) => "passwordHash" in a)).toBe(false);
   });
 
@@ -48,7 +49,12 @@ describe("accounts — creation", () => {
   it("creates a doctor account that can sign in, with a hashed password, and logs it", async () => {
     const { id } = await createUser(secretary, doctorInput);
     const stored = await db.user.findUniqueOrThrow({ where: { id } });
-    expect(stored).toMatchObject({ role: "MEDECIN", specialty: "Cardiologie", patientId: null });
+    expect(stored).toMatchObject({
+      role: "SOIGNANT",
+      discipline: "ONCOLOGIE",
+      specialty: "Cardiologie",
+      patientId: null,
+    });
     expect(stored.passwordHash).not.toContain(doctorInput.password);
     expect((await verifyCredentials(doctorInput.email, doctorInput.password))?.id).toBe(id);
 

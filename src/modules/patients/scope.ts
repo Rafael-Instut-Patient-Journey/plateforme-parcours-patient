@@ -3,22 +3,21 @@ import { AccessDeniedError } from "@/modules/auth/errors";
 import type { CurrentUser } from "@/modules/auth/types";
 
 /**
- * RBAC layer 3 for patient rows (PLAN.md §5):
- * - secretariat: every patient;
- * - doctor: "their" patients = primary doctor, or seen at least once in an appointment;
+ * RBAC layer 3 for patient rows (PLAN.md §14.2):
+ * - secretariat and coordination: every patient (the three institutes);
+ * - soignant: the patients of their care team only;
  * - patient: their own row only, whatever id is requested.
  */
 export function patientScope(
   user: CurrentUser,
-  doctorSeenPatientIds: readonly string[] = [],
+  careTeamPatientIds: readonly string[] = [],
 ): Prisma.PatientWhereInput {
   switch (user.role) {
     case "SECRETARIAT":
+    case "COORDINATION":
       return {};
-    case "MEDECIN":
-      return {
-        OR: [{ primaryDoctorId: user.id }, { id: { in: [...doctorSeenPatientIds] } }],
-      };
+    case "SOIGNANT":
+      return { id: { in: [...careTeamPatientIds] } };
     case "PATIENT":
       if (!user.patientId) throw new AccessDeniedError();
       return { id: user.patientId };

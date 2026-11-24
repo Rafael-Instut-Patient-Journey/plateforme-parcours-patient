@@ -112,11 +112,11 @@ export function AgendaBoard({ date, isToday, doctors, patientBasePath }: Props) 
           />
         </div>
         <Select value={doctorId} onValueChange={setDoctorId}>
-          <SelectTrigger className="w-56" aria-label="Filtrer par médecin">
+          <SelectTrigger className="w-56" aria-label="Filtrer par soignant">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Tous les médecins</SelectItem>
+            <SelectItem value={ALL}>Tous les soignants</SelectItem>
             {doctors.map((doctor) => (
               <SelectItem key={doctor.id} value={doctor.id}>
                 {doctor.name}
@@ -145,7 +145,7 @@ export function AgendaBoard({ date, isToday, doctors, patientBasePath }: Props) 
             <TableRow>
               <TableHead className="w-16">Heure</TableHead>
               <TableHead>Patient</TableHead>
-              <TableHead>Médecin</TableHead>
+              <TableHead>Soignant</TableHead>
               <TableHead className="hidden xl:table-cell">Motif</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead className="text-right">Actions</TableHead>

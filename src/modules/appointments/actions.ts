@@ -68,7 +68,7 @@ export async function cancelAppointmentAction(appointmentId: string) {
 
 export async function callPatientAction(appointmentId: string) {
   return run(
-    ["MEDECIN", "SECRETARIAT"],
+    ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
     (user) => callPatient(user, id.parse(appointmentId)),
     "Patient appelé : consultation en cours.",
   );
@@ -76,7 +76,7 @@ export async function callPatientAction(appointmentId: string) {
 
 export async function finishConsultationAction(appointmentId: string) {
   return run(
-    ["MEDECIN", "SECRETARIAT"],
+    ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
     (user) => finishConsultation(user, id.parse(appointmentId)),
     "Consultation terminée.",
   );
@@ -86,18 +86,22 @@ export async function reassignDoctorAction(appointmentId: string, doctorId: stri
   return run(
     ["SECRETARIAT"],
     (user) => reassignDoctor(user, id.parse(appointmentId), id.parse(doctorId)),
-    "Médecin réaffecté.",
+    "Soignant réaffecté.",
   );
 }
 
 export async function createAppointmentAction(input: unknown): Promise<ActionResult> {
-  return run(["SECRETARIAT"], (user) => createAppointment(user, input), "Rendez-vous créé.");
+  return run(
+    ["COORDINATION", "SECRETARIAT"],
+    (user) => createAppointment(user, input),
+    "Rendez-vous créé.",
+  );
 }
 
 export async function callNextPatientAction(): Promise<
   ActionResult<{ patientId: string; patientName: string }>
 > {
-  const user = await requireRole("MEDECIN");
+  const user = await requireRole("SOIGNANT", "COORDINATION");
   try {
     const next = await callNextPatient(user);
     return {

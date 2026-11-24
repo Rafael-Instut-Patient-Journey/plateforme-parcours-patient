@@ -8,6 +8,7 @@ export const DEMO_PASSWORD = "demo1234";
 
 export const DEMO_ACCOUNTS: Record<Role, { email: string; label: string }> = {
   PATIENT: { email: "patient@demo.test", label: "Patient" },
-  MEDECIN: { email: "medecin@demo.test", label: "Médecin" },
+  SOIGNANT: { email: "medecin@demo.test", label: "Soignant" },
+  COORDINATION: { email: "coordination@demo.test", label: "Coordination" },
   SECRETARIAT: { email: "secretariat@demo.test", label: "Secrétariat / Admin" },
 };

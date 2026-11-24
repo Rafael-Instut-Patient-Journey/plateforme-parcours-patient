@@ -93,7 +93,7 @@ describe("dashboard indicators match an independent SQL computation", () => {
     const sql = await sqlIndicators(
       data.range.from,
       data.range.to,
-      `COALESCE(ap."doctorId", p."primaryDoctorId") = '${doctorMorel.id}'`,
+      `ap."doctorId" = '${doctorMorel.id}'`,
     );
     expect(data.kpis.satisfaction.value).toBeCloseTo(sql.satisfaction!, 2);
     expect(data.kpis.nps.value).toBe(sql.nps);

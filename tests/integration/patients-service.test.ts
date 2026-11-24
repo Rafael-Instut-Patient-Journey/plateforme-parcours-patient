@@ -19,7 +19,7 @@ const newPatient = {
   phone: "06 39 98 99 01",
   email: "jeanne.exemple@patient.example",
   institute: "HARTMANN" as const,
-  primaryDoctorId: null,
+  coordinatorId: null,
 };
 
 beforeAll(resetDatabase);
@@ -50,7 +50,7 @@ describe("patients service — read access", () => {
     });
     const allowed = new Set(seen.map((s) => s.patientId));
     for (const p of mine) {
-      expect(p.primaryDoctor?.id === doctorMorel.id || allowed.has(p.id)).toBe(true);
+      expect(allowed.has(p.id)).toBe(true);
     }
   });
 

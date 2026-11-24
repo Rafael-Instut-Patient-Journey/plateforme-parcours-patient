@@ -16,7 +16,7 @@ export default async function SecretariatExperiencePage({
     getDashboard(user, {
       period: params.periode,
       institute: params.institut,
-      doctorId: params.medecin,
+      doctorId: params.soignant,
     }),
     listDoctors(user),
   ]);

@@ -14,7 +14,7 @@ test("l'adresse racine mène à la connexion, en français avec le bandeau de d�
 test("un utilisateur connecté qui ouvre l'adresse racine arrive dans son espace", async ({
   page,
 }) => {
-  await loginAs(page, "Médecin");
+  await loginAs(page, "Soignant");
   await page.goto("/");
-  await expect(page).toHaveURL(/\/medecin$/);
+  await expect(page).toHaveURL(/\/soignant$/);
 });

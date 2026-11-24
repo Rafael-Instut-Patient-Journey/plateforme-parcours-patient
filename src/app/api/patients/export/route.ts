@@ -20,13 +20,21 @@ export async function GET(request: NextRequest) {
     });
     const patients = await exportPatients(user, filters);
     const csv = toCsv(
-      ["Nom", "Prénom", "Date de naissance", "Institut", "Médecin référent", "Téléphone", "E-mail"],
+      [
+        "Nom",
+        "Prénom",
+        "Date de naissance",
+        "Institut",
+        "Coordinatrice référente",
+        "Téléphone",
+        "E-mail",
+      ],
       patients.map((p) => [
         p.lastName,
         p.firstName,
         formatBirthDate(p.birthDate),
         INSTITUTE_LABELS[p.institute],
-        p.primaryDoctor?.name,
+        p.coordinator?.name,
         p.phone,
         p.email,
       ]),

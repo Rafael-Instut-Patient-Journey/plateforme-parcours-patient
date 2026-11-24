@@ -1,4 +1,5 @@
 import type { Dimension, Institute } from "@/generated/prisma/enums";
+import { INSTITUTES } from "@/lib/labels";
 import type { WaitFact } from "@/modules/appointments/queries";
 import type { AssignmentFact, ResponseFact } from "@/modules/questionnaires/queries";
 import { DIMENSIONS, DIMENSION_LABELS } from "@/modules/questionnaires/labels";
@@ -204,7 +205,7 @@ export function compareInstitutes(
   waits: WaitFact[],
   threshold = MIN_SAMPLE,
 ): InstituteComparison[] {
-  return (["RAFAEL", "HARTMANN"] as const).map((institute) => ({
+  return INSTITUTES.map((institute) => ({
     institute,
     satisfaction: satisfaction(filterFacts(responses, { institute }), threshold),
     nps: nps(filterFacts(responses, { institute }), threshold),

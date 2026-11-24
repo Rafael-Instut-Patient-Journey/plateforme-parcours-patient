@@ -1,0 +1,239 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  Activity,
+  ArrowLeft,
+  CalendarClock,
+  ClipboardList,
+  FileText,
+  Lock,
+  NotebookPen,
+  Pencil,
+} from "lucide-react";
+import { CareTeamCard } from "@/components/care-team/care-team-card";
+import { MeasureCharts } from "@/components/charts/measure-charts";
+import { CharterCard } from "@/components/charter/charter-card";
+import { EmptyState } from "@/components/empty-state";
+import { MeasureForm } from "@/components/doctor/measure-form";
+import { NoteForm } from "@/components/doctor/note-form";
+import { VisitBanner } from "@/components/doctor/visit-banner";
+import { PageHeader } from "@/components/page-header";
+import { AppointmentHistory } from "@/components/patients/appointment-history";
+import { PatientIdentityCard } from "@/components/patients/patient-identity-card";
+import { PatientQuestionnairesCard } from "@/components/questionnaires/patient-questionnaires-card";
+import { SendQuestionnaireDialog } from "@/components/questionnaires/send-questionnaire-dialog";
+import { InstituteBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { isSameDay } from "@/lib/dates";
+import { formatDateTime } from "@/lib/format";
+import { listPatientAppointments } from "@/modules/appointments/service";
+import { listDoctors } from "@/modules/auth/service";
+import type { CurrentUser } from "@/modules/auth/types";
+import { listCareTeam } from "@/modules/care-team/service";
+import { getCharter } from "@/modules/charter/service";
+import { listMeasures, listNotes } from "@/modules/clinical/service";
+import { viewPatient } from "@/modules/patients/service";
+import {
+  listPatientAssignments,
+  listSendableQuestionnaires,
+} from "@/modules/questionnaires/service";
+
+/**
+ * The clinical patient file shared by the soignant and coordination spaces:
+ * identity, care team, charter, follow-up measures, reports, visits and
+ * questionnaires. Calls `notFound()` for unknown or out-of-scope patients.
+ */
+export async function ClinicalPatientFile({
+  user,
+  patientId: id,
+  basePath,
+  backLabel,
+}: {
+  user: CurrentUser;
+  patientId: string;
+  /** Space prefix of the links, e.g. the soignant or coordination space. */
+  basePath: string;
+  backLabel: string;
+}) {
+  // Out-of-scope ids get the same answer as unknown ids (no information leak).
+  const patient = await viewPatient(user, id);
+  if (!patient) notFound();
+  const coordination = user.role === "COORDINATION";
+
+  const [appointments, measures, notes, assignments, sendable, careTeam, charter, practitioners] =
+    await Promise.all([
+      listPatientAppointments(user, id),
+      listMeasures(user, id),
+      listNotes(user, id),
+      listPatientAssignments(user, id),
+      listSendableQuestionnaires(user),
+      listCareTeam(user, id),
+      getCharter(user, id),
+      coordination ? listDoctors(user) : Promise.resolve([]),
+    ]);
+  const notesRestricted = user.role === "SOIGNANT" && !charter?.sharingConsent;
+  const now = new Date();
+  const todayVisit = appointments.find(
+    (a) =>
+      a.doctor.id === user.id &&
+      isSameDay(a.startsAt, now) &&
+      (a.status === "ARRIVED" || a.status === "IN_CONSULTATION"),
+  );
+  const archived = Boolean(patient.archivedAt);
+  // A questionnaire sent right after the visit is linked to it (satisfaction after consultation).
+  const latestVisitToday = appointments.find(
+    (a) => a.doctor.id === user.id && isSameDay(a.startsAt, now) && a.status === "DONE",
+  );
+
+  return (
+    <>
+      <Link
+        href={`${basePath}/patients`}
+        className="text-muted-foreground mb-3 inline-flex items-center gap-1 text-sm hover:underline"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        {backLabel}
+      </Link>
+      <PageHeader
+        title={`${patient.firstName} ${patient.lastName}`}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <InstituteBadge institute={patient.institute} />
+            {archived ? (
+              <Badge variant="outline" className="rounded-md">
+                Archivé
+              </Badge>
+            ) : null}
+          </span>
+        }
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href={`${basePath}/patients/${patient.id}/modifier`}>
+                <Pencil aria-hidden />
+                Modifier la fiche
+              </Link>
+            </Button>
+            <Button asChild>
+              {/* Not prefetched: opening the report is an audited action. */}
+              <Link href={`${basePath}/patients/${patient.id}/rapport`} prefetch={false}>
+                <FileText aria-hidden />
+                Rapport complet
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      {todayVisit ? (
+        <div className="mb-6">
+          <VisitBanner
+            appointmentId={todayVisit.id}
+            status={todayVisit.status as "ARRIVED" | "IN_CONSULTATION"}
+            since={(todayVisit.status === "ARRIVED"
+              ? todayVisit.arrivedAt!
+              : todayVisit.startedAt!
+            ).toISOString()}
+          />
+        </div>
+      ) : null}
+
+      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <PatientIdentityCard patient={patient} />
+          <CareTeamCard
+            patientId={patient.id}
+            coordinatorName={patient.coordinator?.name ?? null}
+            members={careTeam}
+            candidates={practitioners}
+            manage={coordination && !archived}
+          />
+          <CharterCard patientId={patient.id} charter={charter} manage={coordination} />
+        </div>
+
+        <Tabs defaultValue="suivi" className="min-w-0">
+          <TabsList>
+            <TabsTrigger value="suivi">
+              <Activity aria-hidden />
+              Suivi
+            </TabsTrigger>
+            <TabsTrigger value="notes">
+              <NotebookPen aria-hidden />
+              Notes ({notes.length})
+            </TabsTrigger>
+            <TabsTrigger value="rdv">
+              <CalendarClock aria-hidden />
+              Rendez-vous
+            </TabsTrigger>
+            <TabsTrigger value="questionnaires">
+              <ClipboardList aria-hidden />
+              Questionnaires
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="suivi" className="space-y-4 pt-2">
+            {archived ? null : <MeasureForm patientId={patient.id} />}
+            <MeasureCharts measures={measures} />
+          </TabsContent>
+
+          <TabsContent value="notes" className="space-y-6 pt-2">
+            {archived ? null : (
+              <div className="bg-card rounded-xl border p-4">
+                <NoteForm
+                  patientId={patient.id}
+                  appointmentId={todayVisit?.status === "IN_CONSULTATION" ? todayVisit.id : null}
+                />
+              </div>
+            )}
+            {notesRestricted ? (
+              <p className="text-muted-foreground flex gap-2 rounded-lg border border-dashed p-3 text-sm">
+                <Lock className="size-4 shrink-0" aria-hidden />
+                Le patient n&apos;a pas consenti au partage des comptes rendus entre soignants :
+                seuls les vôtres sont affichés.
+              </p>
+            ) : null}
+            {notes.length === 0 ? (
+              <EmptyState compact icon={NotebookPen} title="Aucune note de consultation" />
+            ) : (
+              <ol className="space-y-3">
+                {notes.map((note) => (
+                  <li key={note.id} className="bg-card rounded-xl border p-4">
+                    <p className="text-muted-foreground mb-1 text-xs">
+                      {formatDateTime(note.createdAt)} · {note.doctor.name}
+                    </p>
+                    <p className="text-sm whitespace-pre-line">{note.content}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </TabsContent>
+
+          <TabsContent value="rdv" className="pt-2">
+            <AppointmentHistory appointments={appointments} />
+          </TabsContent>
+
+          <TabsContent value="questionnaires" className="pt-2">
+            <PatientQuestionnairesCard
+              assignments={assignments}
+              responseHref={(assignmentId) =>
+                `${basePath}/patients/${patient.id}/questionnaires/${assignmentId}`
+              }
+              action={
+                archived ? null : (
+                  <SendQuestionnaireDialog
+                    patientId={patient.id}
+                    patientName={`${patient.firstName} ${patient.lastName}`}
+                    questionnaires={sendable}
+                    appointmentId={todayVisit?.id ?? latestVisitToday?.id ?? null}
+                  />
+                )
+              }
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </>
+  );
+}

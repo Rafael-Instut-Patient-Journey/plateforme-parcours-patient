@@ -5,7 +5,7 @@ describe("areaForPath", () => {
   it.each([
     ["/patient", "patient"],
     ["/patient/questionnaires/abc", "patient"],
-    ["/medecin/patients", "medecin"],
+    ["/soignant/patients", "soignant"],
     ["/secretariat", "secretariat"],
     ["/", null],
     ["/login", null],
@@ -19,14 +19,14 @@ describe("areaForPath", () => {
 describe("canAccessArea", () => {
   it("only lets each role into its own space", () => {
     expect(canAccessArea("PATIENT", "patient")).toBe(true);
-    expect(canAccessArea("PATIENT", "medecin")).toBe(false);
+    expect(canAccessArea("PATIENT", "soignant")).toBe(false);
     expect(canAccessArea("PATIENT", "secretariat")).toBe(false);
-    expect(canAccessArea("MEDECIN", "medecin")).toBe(true);
-    expect(canAccessArea("MEDECIN", "patient")).toBe(false);
-    expect(canAccessArea("MEDECIN", "secretariat")).toBe(false);
+    expect(canAccessArea("SOIGNANT", "soignant")).toBe(true);
+    expect(canAccessArea("SOIGNANT", "patient")).toBe(false);
+    expect(canAccessArea("SOIGNANT", "secretariat")).toBe(false);
     expect(canAccessArea("SECRETARIAT", "secretariat")).toBe(true);
     expect(canAccessArea("SECRETARIAT", "patient")).toBe(false);
-    expect(canAccessArea("SECRETARIAT", "medecin")).toBe(false);
+    expect(canAccessArea("SECRETARIAT", "soignant")).toBe(false);
   });
 });
 
@@ -43,8 +43,8 @@ describe("decideAccess (proxy, RBAC layer 1)", () => {
   });
 
   it("refuses a doctor on a patient URL and a secretary on a doctor URL", () => {
-    expect(decideAccess("/patient", "", "MEDECIN")).toEqual({ type: "forbidden" });
-    expect(decideAccess("/medecin/patients/x", "", "SECRETARIAT")).toEqual({ type: "forbidden" });
+    expect(decideAccess("/patient", "", "SOIGNANT")).toEqual({ type: "forbidden" });
+    expect(decideAccess("/soignant/patients/x", "", "SECRETARIAT")).toEqual({ type: "forbidden" });
   });
 
   it("allows each role in its own space and public pages for everyone", () => {
@@ -54,7 +54,7 @@ describe("decideAccess (proxy, RBAC layer 1)", () => {
   });
 
   it("sends signed-in users away from the login page to their space", () => {
-    expect(decideAccess("/login", "", "MEDECIN")).toEqual({ type: "redirect", to: "/medecin" });
+    expect(decideAccess("/login", "", "SOIGNANT")).toEqual({ type: "redirect", to: "/soignant" });
     expect(decideAccess("/login", "", null)).toEqual({ type: "allow" });
   });
 });

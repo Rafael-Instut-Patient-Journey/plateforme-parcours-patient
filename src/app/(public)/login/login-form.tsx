@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { ClipboardList, HeartPulse, LogIn, Stethoscope } from "lucide-react";
+import { ClipboardList, HeartPulse, LogIn, Route, Stethoscope } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,8 @@ import { login, type LoginState } from "./actions";
 
 const DEMO_BUTTONS = [
   { role: "SECRETARIAT", label: "Secrétariat / Admin", icon: ClipboardList },
-  { role: "MEDECIN", label: "Médecin", icon: Stethoscope },
+  { role: "COORDINATION", label: "Coordination", icon: Route },
+  { role: "SOIGNANT", label: "Soignant", icon: Stethoscope },
   { role: "PATIENT", label: "Patient", icon: HeartPulse },
 ] as const;
 

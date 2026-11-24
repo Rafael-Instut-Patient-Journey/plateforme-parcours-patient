@@ -125,8 +125,8 @@ export function ExperienceDashboard({
           qu&apos;à partir de {data.threshold} réponses. Satisfaction : moyenne des réponses notées
           de 1 à 5. NPS : % de notes 9–10 moins % de notes 0–6. Taux de réponse : questionnaires
           complétés sur questionnaires envoyés dans la période. Attente : de l&apos;arrivée à
-          l&apos;appel du patient. Une réponse est rattachée au médecin de la consultation
-          concernée, à défaut au médecin référent.
+          l&apos;appel du patient. Une réponse est rattachée au soignant de la consultation
+          concernée.
         </span>
       </p>
     </div>

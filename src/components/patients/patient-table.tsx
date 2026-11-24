@@ -41,7 +41,7 @@ export function PatientTable({
             <TableHead>Patient</TableHead>
             <TableHead>Naissance</TableHead>
             <TableHead>Institut</TableHead>
-            {showDoctor ? <TableHead>Médecin référent</TableHead> : null}
+            {showDoctor ? <TableHead>Coordinatrice</TableHead> : null}
             <TableHead className="hidden lg:table-cell">Contact</TableHead>
           </TableRow>
         </TableHeader>
@@ -67,7 +67,7 @@ export function PatientTable({
               </TableCell>
               {showDoctor ? (
                 <TableCell className="text-muted-foreground">
-                  {patient.primaryDoctor?.name ?? "—"}
+                  {patient.coordinator?.name ?? "—"}
                 </TableCell>
               ) : null}
               <TableCell className="text-muted-foreground hidden lg:table-cell">

@@ -4,29 +4,44 @@ export type { Role };
 
 export const ROLE_LABELS: Record<Role, string> = {
   PATIENT: "Patient",
-  MEDECIN: "Médecin",
+  SOIGNANT: "Soignant",
+  COORDINATION: "Coordination",
   SECRETARIAT: "Secrétariat",
 };
 
+export const ROLES = Object.keys(ROLE_LABELS) as Role[];
+
 /** Each role owns exactly one space (route prefix). */
-export type Area = "patient" | "medecin" | "secretariat";
+export type Area = "patient" | "soignant" | "coordination" | "secretariat";
 
 export const AREA_ROLE: Record<Area, Role> = {
   patient: "PATIENT",
-  medecin: "MEDECIN",
+  soignant: "SOIGNANT",
+  coordination: "COORDINATION",
   secretariat: "SECRETARIAT",
 };
 
 export const ROLE_HOME: Record<Role, string> = {
   PATIENT: "/patient",
-  MEDECIN: "/medecin",
+  SOIGNANT: "/soignant",
+  COORDINATION: "/coordination",
   SECRETARIAT: "/secretariat",
 };
+
+/** Staff who hold appointments (practitioners and coordinators). */
+export const PRACTITIONER_ROLES = ["SOIGNANT", "COORDINATION"] as const satisfies readonly Role[];
+
+export function isPractitionerRole(role: Role): role is (typeof PRACTITIONER_ROLES)[number] {
+  return (PRACTITIONER_ROLES as readonly Role[]).includes(role);
+}
 
 /** Returns the protected space a path belongs to, or null for public paths. */
 export function areaForPath(pathname: string): Area | null {
   const segment = pathname.split("/")[1];
-  return segment === "patient" || segment === "medecin" || segment === "secretariat"
+  return segment === "patient" ||
+    segment === "soignant" ||
+    segment === "coordination" ||
+    segment === "secretariat"
     ? segment
     : null;
 }

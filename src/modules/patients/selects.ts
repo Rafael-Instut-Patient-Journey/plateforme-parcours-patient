@@ -1,3 +1,5 @@
+import type { Institute } from "@/generated/prisma/enums";
+
 /**
  * The patient fields other modules may read for display (module contract):
  * other modules include this selection instead of reading patient columns.
@@ -13,7 +15,7 @@ export type PatientSummary = {
   id: string;
   firstName: string;
   lastName: string;
-  institute: "RAFAEL" | "HARTMANN";
+  institute: Institute;
 };
 
 export function patientFullName(patient: { firstName: string; lastName: string }): string {
@@ -23,5 +25,4 @@ export function patientFullName(patient: { firstName: string; lastName: string }
 /** Fields used by the dashboard to attribute aggregates (never names). */
 export const patientAttributionSelect = {
   institute: true,
-  primaryDoctorId: true,
 } as const;

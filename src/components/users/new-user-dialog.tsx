@@ -28,20 +28,23 @@ import {
 import { useServerAction } from "@/hooks/use-action";
 import { INSTITUTE_SHORT } from "@/lib/labels";
 import { createUserAction } from "@/modules/auth/actions";
+import { DISCIPLINES, DISCIPLINE_LABELS } from "@/modules/auth/disciplines";
 import { ROLE_LABELS } from "@/modules/auth/roles";
 import { userInputSchema, type UserInput } from "@/modules/auth/schemas";
+import type { Institute } from "@/generated/prisma/enums";
 
 type PatientOption = {
   id: string;
   firstName: string;
   lastName: string;
-  institute: "RAFAEL" | "HARTMANN";
+  institute: Institute;
 };
 
-const ROLES = ["MEDECIN", "SECRETARIAT", "PATIENT"] as const;
+const ROLES = ["SOIGNANT", "COORDINATION", "SECRETARIAT", "PATIENT"] as const;
 
 const EMPTY: UserInput = {
-  role: "MEDECIN",
+  role: "SOIGNANT",
+  discipline: null,
   name: "",
   email: "",
   specialty: "",
@@ -149,21 +152,56 @@ export function NewUserDialog({ patients }: { patients: PatientOption[] }) {
             <FormField id="user-name" label="Nom complet" error={errors.name?.message} required>
               <Input
                 autoComplete="off"
-                placeholder={role === "MEDECIN" ? "Dr Prénom Nom" : "Prénom Nom"}
+                placeholder="Prénom Nom"
                 {...fieldAria("user-name", errors.name?.message)}
                 {...form.register("name")}
               />
             </FormField>
           )}
 
-          {role === "MEDECIN" ? (
-            <FormField id="user-specialty" label="Spécialité" error={errors.specialty?.message}>
-              <Input
-                autoComplete="off"
-                {...fieldAria("user-specialty", errors.specialty?.message)}
-                {...form.register("specialty")}
-              />
-            </FormField>
+          {role === "SOIGNANT" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                id="user-discipline"
+                label="Discipline"
+                error={errors.discipline?.message}
+                required
+              >
+                <Controller
+                  control={form.control}
+                  name="discipline"
+                  render={({ field }) => (
+                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        className="w-full"
+                        {...fieldAria("user-discipline", errors.discipline?.message)}
+                      >
+                        <SelectValue placeholder="Choisir" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DISCIPLINES.map((discipline) => (
+                          <SelectItem key={discipline} value={discipline}>
+                            {DISCIPLINE_LABELS[discipline]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormField>
+              <FormField
+                id="user-specialty"
+                label="Précision"
+                hint="Ex. Psychologue clinicienne"
+                error={errors.specialty?.message}
+              >
+                <Input
+                  autoComplete="off"
+                  {...fieldAria("user-specialty", errors.specialty?.message)}
+                  {...form.register("specialty")}
+                />
+              </FormField>
+            </div>
           ) : null}
 
           <FormField

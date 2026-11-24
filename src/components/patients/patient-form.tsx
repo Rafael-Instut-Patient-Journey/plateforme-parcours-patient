@@ -17,28 +17,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useServerAction } from "@/hooks/use-action";
-import { INSTITUTE_LABELS } from "@/lib/labels";
+import { INSTITUTES, INSTITUTE_LABELS } from "@/lib/labels";
 import { createPatientAction, updatePatientAction } from "@/modules/patients/actions";
 import { patientInputSchema, type PatientInput } from "@/modules/patients/schemas";
 
 const NONE = "none";
 
 type Props = {
-  doctors: { id: string; name: string }[];
+  coordinators: { id: string; name: string }[];
   /** Edit mode when provided. */
   patientId?: string;
   defaultValues?: PatientInput;
   /** Where to go after saving; `{id}` is replaced by the patient id. */
   redirectTo: string;
-  canChooseDoctor?: boolean;
+  canChooseCoordinator?: boolean;
 };
 
 export function PatientForm({
-  doctors,
+  coordinators,
   patientId,
   defaultValues,
   redirectTo,
-  canChooseDoctor = true,
+  canChooseCoordinator = true,
 }: Props) {
   const router = useRouter();
   const { pending, run } = useServerAction();
@@ -51,7 +51,10 @@ export function PatientForm({
       phone: "",
       email: "",
       institute: undefined,
-      primaryDoctorId: null,
+      coordinatorId: null,
+      emergencyContactName: "",
+      emergencyContactRelation: "",
+      emergencyContactPhone: "",
     },
   });
   const { errors } = form.formState;
@@ -145,7 +148,7 @@ export function PatientForm({
               className="flex flex-wrap gap-4"
               aria-invalid={errors.institute ? true : undefined}
             >
-              {(["RAFAEL", "HARTMANN"] as const).map((value) => (
+              {INSTITUTES.map((value) => (
                 <Label
                   key={value}
                   htmlFor={`institute-${value}`}
@@ -165,24 +168,65 @@ export function PatientForm({
         ) : null}
       </fieldset>
 
-      {canChooseDoctor ? (
-        <FormField id="primaryDoctorId" label="Médecin référent">
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium">Proche à prévenir (facultatif)</legend>
+        <div className="grid gap-5 sm:grid-cols-3">
+          <FormField
+            id="emergencyContactName"
+            label="Nom du proche"
+            error={errors.emergencyContactName?.message}
+          >
+            <Input
+              autoComplete="off"
+              {...fieldAria("emergencyContactName", errors.emergencyContactName?.message)}
+              {...form.register("emergencyContactName")}
+            />
+          </FormField>
+          <FormField
+            id="emergencyContactRelation"
+            label="Lien avec le patient"
+            hint="Ex. conjoint, fille, ami"
+            error={errors.emergencyContactRelation?.message}
+          >
+            <Input
+              autoComplete="off"
+              {...fieldAria("emergencyContactRelation", errors.emergencyContactRelation?.message)}
+              {...form.register("emergencyContactRelation")}
+            />
+          </FormField>
+          <FormField
+            id="emergencyContactPhone"
+            label="Téléphone du proche"
+            error={errors.emergencyContactPhone?.message}
+          >
+            <Input
+              type="tel"
+              autoComplete="off"
+              {...fieldAria("emergencyContactPhone", errors.emergencyContactPhone?.message)}
+              {...form.register("emergencyContactPhone")}
+            />
+          </FormField>
+        </div>
+      </fieldset>
+
+      {canChooseCoordinator ? (
+        <FormField id="coordinatorId" label="Coordinatrice référente">
           <Controller
             control={form.control}
-            name="primaryDoctorId"
+            name="coordinatorId"
             render={({ field }) => (
               <Select
                 value={field.value ?? NONE}
                 onValueChange={(value) => field.onChange(value === NONE ? null : value)}
               >
-                <SelectTrigger id="primaryDoctorId" className="w-full sm:w-80">
+                <SelectTrigger id="coordinatorId" className="w-full sm:w-80">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>Aucun pour le moment</SelectItem>
-                  {doctors.map((doctor) => (
-                    <SelectItem key={doctor.id} value={doctor.id}>
-                      {doctor.name}
+                  <SelectItem value={NONE}>À désigner</SelectItem>
+                  {coordinators.map((coordinator) => (
+                    <SelectItem key={coordinator.id} value={coordinator.id}>
+                      {coordinator.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

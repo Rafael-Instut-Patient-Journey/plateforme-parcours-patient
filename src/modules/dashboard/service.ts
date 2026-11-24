@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { startOfDay } from "@/lib/dates";
+import { INSTITUTES } from "@/lib/labels";
 import { waitFacts } from "@/modules/appointments/queries";
 import { assertCan } from "@/modules/auth/guards";
 import type { CurrentUser } from "@/modules/auth/types";
@@ -31,7 +32,7 @@ export type PeriodKey = keyof typeof PERIODS;
 
 export const dashboardQuerySchema = z.object({
   period: z.enum(Object.keys(PERIODS) as [PeriodKey, ...PeriodKey[]]).catch("6m"),
-  institute: z.enum(["RAFAEL", "HARTMANN"]).optional().catch(undefined),
+  institute: z.enum(INSTITUTES).optional().catch(undefined),
   doctorId: z.string().min(1).max(64).optional().catch(undefined),
 });
 
@@ -47,7 +48,7 @@ export async function getDashboard(user: CurrentUser, rawQuery: unknown, now: Da
   const query = dashboardQuerySchema.parse(rawQuery ?? {});
   const filters: DashboardFilters = {
     institute: query.institute,
-    doctorId: user.role === "MEDECIN" ? user.id : query.doctorId,
+    doctorId: user.role === "SOIGNANT" ? user.id : query.doctorId,
   };
   const from = startOfDay(new Date(now.getTime() - PERIODS[query.period].days * 86_400_000));
   const range = { from, to: new Date(now.getTime() + 1) };

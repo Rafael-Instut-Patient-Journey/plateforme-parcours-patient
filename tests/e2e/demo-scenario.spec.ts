@@ -30,7 +30,7 @@ test.describe("scénario de démonstration (PLAN.md §10)", () => {
     const patient = await patientContext.newPage();
 
     await loginAs(desk, "Secrétariat / Admin");
-    await loginAs(doctor, "Médecin");
+    await loginAs(doctor, "Soignant");
     await expect(doctor.getByText("Prochain : Camille Durand")).toHaveCount(0);
 
     // 1. Secretariat: the patient arrives.
@@ -47,7 +47,7 @@ test.describe("scénario de démonstration (PLAN.md §10)", () => {
         timeout: 10_000,
       });
       await doctor.getByRole("button", { name: "Appeler le patient suivant" }).click();
-      await expect(doctor).toHaveURL(/\/medecin\/patients\/pat_001$/);
+      await expect(doctor).toHaveURL(/\/soignant\/patients\/pat_001$/);
 
       await doctor.getByLabel(/^Valeur/).fill("70,8");
       await doctor.getByRole("button", { name: "Enregistrer la mesure" }).click();

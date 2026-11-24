@@ -3,41 +3,44 @@ import { PERMISSIONS, can, type Permission } from "@/modules/auth/permissions";
 import type { Role } from "@/modules/auth/roles";
 
 /**
- * Independent transcription of the PLAN.md §5 table. Any change to the
+ * Independent transcription of the PLAN.md §14.2 table (V2). Any change to the
  * permission matrix must be reflected here on purpose.
  */
 const EXPECTED: Record<Permission, Role[]> = {
   "own-record:read": ["PATIENT"],
-  "patients:read": ["MEDECIN", "SECRETARIAT"],
-  "patients:update": ["MEDECIN", "SECRETARIAT"],
-  "patients:create": ["SECRETARIAT"],
+  "patients:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "patients:update": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "patients:create": ["COORDINATION", "SECRETARIAT"],
   "patients:archive": ["SECRETARIAT"],
   "patients:export": ["SECRETARIAT"],
-  "clinical:read": ["MEDECIN"],
-  "clinical:write": ["MEDECIN"],
-  "appointments:read": ["PATIENT", "MEDECIN", "SECRETARIAT"],
-  "appointments:manage": ["SECRETARIAT"],
+  "clinical:read": ["SOIGNANT", "COORDINATION"],
+  "clinical:write": ["SOIGNANT", "COORDINATION"],
+  "care-team:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "care-team:manage": ["COORDINATION"],
+  "charter:record": ["COORDINATION"],
+  "appointments:read": ["PATIENT", "SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "appointments:manage": ["COORDINATION", "SECRETARIAT"],
   "appointments:check-in": ["SECRETARIAT"],
-  "visit:call": ["MEDECIN", "SECRETARIAT"],
-  "visit:finish": ["MEDECIN", "SECRETARIAT"],
-  "waiting-room:read": ["MEDECIN", "SECRETARIAT"],
+  "visit:call": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "visit:finish": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "waiting-room:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "waiting-room:manage": ["SECRETARIAT"],
-  "questionnaires:read": ["MEDECIN", "SECRETARIAT"],
-  "questionnaires:manage": ["SECRETARIAT"],
-  "questionnaires:assign": ["MEDECIN", "SECRETARIAT"],
+  "questionnaires:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "questionnaires:manage": ["COORDINATION", "SECRETARIAT"],
+  "questionnaires:assign": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "questionnaires:answer": ["PATIENT"],
-  "responses:read": ["MEDECIN", "SECRETARIAT"],
-  "dashboard:read": ["MEDECIN", "SECRETARIAT"],
-  "faq:read": ["PATIENT", "MEDECIN", "SECRETARIAT"],
+  "responses:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "dashboard:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "faq:read": ["PATIENT", "SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "faq:manage": ["SECRETARIAT"],
   "users:read": ["SECRETARIAT"],
   "users:create": ["SECRETARIAT"],
   "audit:read": ["SECRETARIAT"],
 };
 
-const ROLES: Role[] = ["PATIENT", "MEDECIN", "SECRETARIAT"];
+const ROLES: Role[] = ["PATIENT", "SOIGNANT", "COORDINATION", "SECRETARIAT"];
 
-describe("permission matrix (PLAN.md §5)", () => {
+describe("permission matrix (PLAN.md §14.2)", () => {
   it("covers exactly the expected permissions", () => {
     expect([...PERMISSIONS].sort()).toEqual(Object.keys(EXPECTED).sort());
   });
@@ -61,8 +64,18 @@ describe("permission matrix (PLAN.md §5)", () => {
       "faq:manage",
       "users:read",
       "audit:read",
+      "care-team:read",
+      "care-team:manage",
+      "charter:record",
     ];
     for (const permission of staffOnly) expect(can("PATIENT", permission)).toBe(false);
+  });
+
+  it("reserves the care team and the charter to the coordination", () => {
+    for (const role of ROLES.filter((r) => r !== "COORDINATION")) {
+      expect(can(role, "care-team:manage")).toBe(false);
+      expect(can(role, "charter:record")).toBe(false);
+    }
   });
 
   it("keeps clinical data away from the secretariat (minimisation)", () => {

@@ -53,11 +53,11 @@ test.describe("tableau de bord d'expérience patient", () => {
   });
 
   test("le médecin ne voit que ses patients et aucun filtre médecin", async ({ page }) => {
-    await loginAs(page, "Médecin");
+    await loginAs(page, "Soignant");
     await expect(page.getByText("Satisfaction de mes patients")).toBeVisible();
-    await page.goto("/medecin/experience?medecin=usr_doc_besson");
+    await page.goto("/soignant/experience?soignant=usr_doc_besson");
     await expect(page.getByRole("heading", { name: "Expérience de mes patients" })).toBeVisible();
-    await expect(page.getByRole("combobox", { name: "Filtrer par médecin" })).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: "Filtrer par soignant" })).toHaveCount(0);
   });
 
   test("le patient n'a pas accès au tableau de bord", async ({ page }) => {

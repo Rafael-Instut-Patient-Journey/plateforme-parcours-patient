@@ -15,7 +15,7 @@ function invalid(error: unknown): ActionResult | null {
 }
 
 export async function addMeasureAction(patientId: string, input: unknown): Promise<ActionResult> {
-  const user = await requireRole("MEDECIN");
+  const user = await requireRole("SOIGNANT", "COORDINATION");
   try {
     await addMeasure(user, id.parse(patientId), input);
     refresh();
@@ -26,7 +26,7 @@ export async function addMeasureAction(patientId: string, input: unknown): Promi
 }
 
 export async function addNoteAction(patientId: string, input: unknown): Promise<ActionResult> {
-  const user = await requireRole("MEDECIN");
+  const user = await requireRole("SOIGNANT", "COORDINATION");
   try {
     await addNote(user, id.parse(patientId), input);
     refresh();

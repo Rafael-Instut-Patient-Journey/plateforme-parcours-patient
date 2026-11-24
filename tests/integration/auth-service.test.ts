@@ -16,7 +16,7 @@ describe("auth service", () => {
   });
 
   it("rejects a wrong password and an unknown e-mail", async () => {
-    expect(await verifyCredentials(DEMO_ACCOUNTS.MEDECIN.email, "wrong")).toBeNull();
+    expect(await verifyCredentials(DEMO_ACCOUNTS.SOIGNANT.email, "wrong")).toBeNull();
     expect(await verifyCredentials("nobody@demo.test", DEMO_PASSWORD)).toBeNull();
   });
 

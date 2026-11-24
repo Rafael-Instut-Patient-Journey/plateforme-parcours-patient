@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DISCIPLINES } from "./disciplines";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"),
@@ -13,7 +14,10 @@ export type LoginInput = z.infer<typeof loginSchema>;
  */
 export const userInputSchema = z
   .object({
-    role: z.enum(["MEDECIN", "SECRETARIAT", "PATIENT"], { message: "Choisissez un profil" }),
+    role: z.enum(["SOIGNANT", "COORDINATION", "SECRETARIAT", "PATIENT"], {
+      message: "Choisissez un profil",
+    }),
+    discipline: z.enum(DISCIPLINES).nullable(),
     name: z.string().trim().max(80, "80 caractères maximum"),
     email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"),
     specialty: z.string().trim().max(80, "80 caractères maximum"),
@@ -31,6 +35,13 @@ export const userInputSchema = z
       }
     } else if (value.name.length < 2) {
       ctx.addIssue({ code: "custom", path: ["name"], message: "Le nom est requis" });
+    }
+    if (value.role === "SOIGNANT" && !value.discipline) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["discipline"],
+        message: "Choisissez la discipline du soignant",
+      });
     }
   });
 

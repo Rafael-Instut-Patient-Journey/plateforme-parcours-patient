@@ -10,17 +10,17 @@ const patient: CurrentUser = {
   role: "PATIENT",
   patientId: "pat_001",
 };
-const doctor: CurrentUser = { ...patient, id: "u2", role: "MEDECIN", patientId: null };
+const doctor: CurrentUser = { ...patient, id: "u2", role: "SOIGNANT", patientId: null };
 
 describe("assertRole", () => {
   it("rejects a missing user", () => {
     expect(() => assertRole(null, ["SECRETARIAT"])).toThrow(UnauthenticatedError);
   });
   it("rejects a role outside the list", () => {
-    expect(() => assertRole(patient, ["SECRETARIAT", "MEDECIN"])).toThrow(AccessDeniedError);
+    expect(() => assertRole(patient, ["SECRETARIAT", "SOIGNANT"])).toThrow(AccessDeniedError);
   });
   it("accepts a listed role", () => {
-    expect(() => assertRole(doctor, ["MEDECIN"])).not.toThrow();
+    expect(() => assertRole(doctor, ["SOIGNANT"])).not.toThrow();
   });
 });
 

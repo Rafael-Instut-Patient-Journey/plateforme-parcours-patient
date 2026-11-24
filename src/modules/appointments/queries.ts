@@ -1,19 +1,7 @@
 import "server-only";
+import type { Institute } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { patientAttributionSelect } from "@/modules/patients/selects";
-
-/**
- * Internal read used by the patients module to scope a doctor's patients.
- * Not permission-checked: callers are services that already checked access.
- */
-export async function patientIdsSeenByDoctor(doctorId: string): Promise<string[]> {
-  const rows = await db.appointment.findMany({
-    where: { doctorId },
-    select: { patientId: true },
-    distinct: ["patientId"],
-  });
-  return rows.map((row) => row.patientId);
-}
 
 /** Internal check before linking a record (note, questionnaire) to an appointment. */
 export async function appointmentBelongsTo(appointmentId: string, patientId: string) {
@@ -22,7 +10,7 @@ export async function appointmentBelongsTo(appointmentId: string, patientId: str
 }
 
 export type WaitFact = {
-  institute: "RAFAEL" | "HARTMANN";
+  institute: Institute;
   doctorId: string;
   startsAt: Date;
   waitMinutes: number;

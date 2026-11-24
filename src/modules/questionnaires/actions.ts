@@ -48,12 +48,16 @@ async function run<T>(
 // ─── Builder (secretariat) ──────────────────────────────────────────────────
 
 export async function createQuestionnaireAction(input: unknown) {
-  return run(["SECRETARIAT"], (user) => createQuestionnaire(user, input), "Questionnaire créé.");
+  return run(
+    ["SECRETARIAT", "COORDINATION"],
+    (user) => createQuestionnaire(user, input),
+    "Questionnaire créé.",
+  );
 }
 
 export async function updateQuestionnaireMetaAction(questionnaireId: string, input: unknown) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION"],
     (user) => updateQuestionnaireMeta(user, id.parse(questionnaireId), input),
     "Informations enregistrées.",
   );
@@ -61,7 +65,7 @@ export async function updateQuestionnaireMetaAction(questionnaireId: string, inp
 
 export async function addQuestionAction(questionnaireId: string, input: unknown) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION"],
     (user) => addQuestion(user, id.parse(questionnaireId), input),
     "Question ajoutée.",
   );
@@ -69,7 +73,7 @@ export async function addQuestionAction(questionnaireId: string, input: unknown)
 
 export async function updateQuestionAction(questionId: string, input: unknown) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION"],
     (user) => updateQuestion(user, id.parse(questionId), input),
     "Question modifiée.",
   );
@@ -77,21 +81,21 @@ export async function updateQuestionAction(questionId: string, input: unknown) {
 
 export async function deleteQuestionAction(questionId: string) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION"],
     (user) => deleteQuestion(user, id.parse(questionId)),
     "Question supprimée.",
   );
 }
 
 export async function moveQuestionAction(questionId: string, direction: "up" | "down") {
-  return run(["SECRETARIAT"], (user) =>
+  return run(["SECRETARIAT", "COORDINATION"], (user) =>
     moveQuestion(user, id.parse(questionId), z.enum(["up", "down"]).parse(direction)),
   );
 }
 
 export async function publishQuestionnaireAction(questionnaireId: string) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION"],
     (user) => publishQuestionnaire(user, id.parse(questionnaireId)),
     "Questionnaire publié : il peut maintenant être envoyé aux patients.",
   );
@@ -99,7 +103,7 @@ export async function publishQuestionnaireAction(questionnaireId: string) {
 
 export async function duplicateQuestionnaireAction(questionnaireId: string) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION"],
     (user) => duplicateQuestionnaire(user, id.parse(questionnaireId)),
     "Copie créée en brouillon.",
   );
@@ -109,7 +113,7 @@ export async function duplicateQuestionnaireAction(questionnaireId: string) {
 
 export async function assignQuestionnaireAction(input: unknown) {
   return run(
-    ["SECRETARIAT", "MEDECIN"],
+    ["SECRETARIAT", "COORDINATION", "SOIGNANT"],
     (user) => assignQuestionnaire(user, input),
     ({ created, skipped }) =>
       created === 0

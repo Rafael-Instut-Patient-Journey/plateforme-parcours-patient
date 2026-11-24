@@ -22,10 +22,10 @@ test.describe("médecin : appel et fiche patient", () => {
     await expect(waitingSection.getByRole("link", { name: "Camille Durand" })).toBeVisible();
 
     // Doctor: the dashboard shows her and calls her, then lands on her file.
-    await loginAs(doctor, "Médecin");
+    await loginAs(doctor, "Soignant");
     await expect(doctor.getByText("Prochain : Camille Durand")).toBeVisible({ timeout: 10_000 });
     await doctor.getByRole("button", { name: "Appeler le patient suivant" }).click();
-    await expect(doctor).toHaveURL(/\/medecin\/patients\/pat_001$/);
+    await expect(doctor).toHaveURL(/\/soignant\/patients\/pat_001$/);
     await expect(doctor.getByText(/Consultation en cours depuis/)).toBeVisible();
 
     // Secretariat screen updates by itself.
@@ -57,10 +57,10 @@ test.describe("médecin : appel et fiche patient", () => {
 
   test("un médecin ne voit pas la fiche d'un patient qui n'est pas le sien", async ({ page }) => {
     const outsider = await patientOutsideDoctorScope("usr_doc_morel");
-    await loginAs(page, "Médecin");
+    await loginAs(page, "Soignant");
     // Out-of-scope and unknown ids get the same 404: no information leak.
-    expect((await page.goto(`/medecin/patients/${outsider}`))?.status()).toBe(404);
-    expect((await page.goto("/medecin/patients/inexistant"))?.status()).toBe(404);
+    expect((await page.goto(`/soignant/patients/${outsider}`))?.status()).toBe(404);
+    expect((await page.goto("/soignant/patients/inexistant"))?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   });
 });

@@ -31,11 +31,17 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/patient/faq", label: "FAQ", icon: CircleHelp },
     { href: "/patient/profil", label: "Profil", icon: UserRound },
   ],
-  medecin: [
-    { href: "/medecin", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
-    { href: "/medecin/patients", label: "Mes patients", icon: Users },
-    { href: "/medecin/experience", label: "Expérience patient", icon: ChartLine },
-    { href: "/medecin/faq", label: "FAQ patients", icon: CircleHelp },
+  soignant: [
+    { href: "/soignant", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+    { href: "/soignant/patients", label: "Mes patients", icon: Users },
+    { href: "/soignant/experience", label: "Expérience patient", icon: ChartLine },
+    { href: "/soignant/faq", label: "FAQ patients", icon: CircleHelp },
+  ],
+  coordination: [
+    { href: "/coordination", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+    { href: "/coordination/patients", label: "Patients", icon: Users },
+    { href: "/coordination/experience", label: "Expérience patient", icon: ChartLine },
+    { href: "/coordination/faq", label: "FAQ patients", icon: CircleHelp },
   ],
   secretariat: [
     { href: "/secretariat", label: "Accueil du jour", icon: CalendarCheck, exact: true },
@@ -51,7 +57,8 @@ export const NAV: Record<Area, NavItem[]> = {
 
 export const AREA_LABELS: Record<Area, string> = {
   patient: "Espace patient",
-  medecin: "Espace médecin",
+  soignant: "Espace soignant",
+  coordination: "Coordination",
   secretariat: "Secrétariat",
 };
 

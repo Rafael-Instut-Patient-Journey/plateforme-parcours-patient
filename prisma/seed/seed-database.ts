@@ -10,6 +10,7 @@ import { hashPassword } from "../../src/modules/auth/password";
 import {
   COMMENTS,
   CONTACT_OPTIONS,
+  COORDINATORS,
   DEMO_PATIENT,
   DOCTORS,
   FAQ,
@@ -17,6 +18,8 @@ import {
   JOURNEY,
   LAST_NAMES,
   NOTES,
+  OTHER_SOIGNANTS,
+  RELATIVES,
   SATISFACTION,
   SECRETARIES,
   SUPPORT_OPTIONS,
@@ -89,6 +92,8 @@ export type SeedSummary = {
   assignments: number;
   responses: number;
   faqItems: number;
+  careTeamMembers: number;
+  charters: number;
 };
 
 function startOfDay(date: Date): Date {
@@ -127,12 +132,30 @@ function questionId(questionnaireId: string, order: number): string {
 
 const likert = (value: number) => clamp(Math.round(value), 1, 5);
 
+/** A fictitious relative to contact, for about 60 % of patients (V2). */
+function relativeContact(rng2: Random, isDemo: boolean, lastName: string, index: number) {
+  if (!isDemo && !rng2.chance(0.6)) return {};
+  const [male, female] = isDemo ? RELATIVES[0] : rng2.pick(RELATIVES);
+  const feminine = isDemo ? false : rng2.chance(0.5);
+  const firstName = isDemo
+    ? "Paul"
+    : rng2.pick(feminine ? ["Anne", "Claire", "Julie"] : ["Marc", "Paul", "Julien"]);
+  return {
+    emergencyContactName: `${firstName} ${lastName}`,
+    emergencyContactRelation: feminine ? female : male,
+    emergencyContactPhone: `06 39 98 ${pad(index + 41)} ${pad(rng2.int(0, 99))}`,
+  };
+}
+
 /**
  * Fills an empty database with the deterministic demo dataset (PLAN.md §9).
  * Dates are relative to `now` so that "today" always has a live agenda.
  */
 export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<SeedSummary> {
   const rng = new Random(SEED);
+  // V2 data (other disciplines, care teams, charters, Shaptal) draws from its own
+  // stream so that the original dataset, which the tests rely on, is unchanged.
+  const rng2 = new Random(SEED + 1);
   const today = startOfDay(now);
   const historyStart = new Date(today.getTime() - 182 * DAY);
   const monthIndex = (date: Date) =>
@@ -145,16 +168,27 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     );
 
   const passwordHash = await hashPassword(DEMO_PASSWORD);
+  const relativeOf = (isDemo: boolean, lastName: string, index: number) =>
+    relativeContact(rng2, isDemo, lastName, index);
 
   // ── Staff accounts ──────────────────────────────────────────────────────────
   await db.user.createMany({
     data: [
-      ...DOCTORS.map((d) => ({
+      ...[...DOCTORS, ...OTHER_SOIGNANTS].map((d) => ({
         id: d.id,
         email: d.email,
         name: d.name,
-        role: "MEDECIN" as const,
+        role: "SOIGNANT" as const,
+        discipline: d.discipline,
         specialty: d.specialty,
+        passwordHash,
+        createdAt: new Date(historyStart.getTime() - 60 * DAY),
+      })),
+      ...COORDINATORS.map((c) => ({
+        id: c.id,
+        email: c.email,
+        name: c.name,
+        role: "COORDINATION" as const,
         passwordHash,
         createdAt: new Date(historyStart.getTime() - 60 * DAY),
       })),
@@ -180,7 +214,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     const id = isDemo ? DEMO_PATIENT.id : `pat_${pad(i + 1, 3)}`;
     const firstName = isDemo ? DEMO_PATIENT.firstName : firstNames[i - 1];
     const lastName = isDemo ? DEMO_PATIENT.lastName : lastNames[i - 1];
-    const institute: Institute = isDemo || rng.chance(0.55) ? "RAFAEL" : "HARTMANN";
+    let institute: Institute = isDemo || rng.chance(0.55) ? "RAFAEL" : "HARTMANN";
+    if (institute === "HARTMANN" && rng2.chance(0.4)) institute = "SHAPTAL";
     const primaryDoctor = isDemo ? 0 : rng.pick([0, 0, 0, 1, 1, 1, 2, 3]);
     const archivedAt = i >= PATIENT_COUNT - 2 ? new Date(historyStart.getTime() + 95 * DAY) : null;
     const birthDate = isDemo
@@ -216,7 +251,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
       phone: `06 39 98 ${pad(i + 1)} ${pad(rng.int(0, 99))}`,
       email: isDemo ? DEMO_PATIENT.email : `${slug(firstName)}.${slug(lastName)}@patient.example`,
       institute,
-      primaryDoctorId: DOCTORS[primaryDoctor].id,
+      coordinatorId: isDemo ? COORDINATORS[0].id : rng2.pick(COORDINATORS).id,
+      ...relativeOf(isDemo, lastName, i),
       archivedAt,
       createdAt: new Date(historyStart.getTime() - rng.int(10, 200) * DAY),
     });
@@ -646,6 +682,110 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     }
   }
 
+  // ── V2: visits with the other disciplines (psychology, APA, sophrology) ─────
+  const disciplineVisitRate = [0.45, 0.5, 0.2];
+  for (const profile of profiles) {
+    const end = profile.archivedAt ?? new Date(today.getTime() - (profile.isDemo ? 3 : 1) * DAY);
+    OTHER_SOIGNANTS.forEach((soignant, index) => {
+      const follows = profile.isDemo ? index < 2 : rng2.chance(disciplineVisitRate[index]);
+      if (!follows) return;
+      const interval = index === 1 ? [14, 21] : [24, 38];
+      let day = new Date(historyStart.getTime() + rng2.int(5, 40) * DAY);
+      while (true) {
+        day = skipWeekend(day);
+        if (day >= end) break;
+        const startsAt = atMinutes(day, 9 * 60 + 30 * rng2.int(0, 15));
+        const roll = rng2.next();
+        const status: AppointmentStatus = profile.isDemo
+          ? "DONE"
+          : roll < 0.06
+            ? "NO_SHOW"
+            : roll < 0.11
+              ? "CANCELLED"
+              : "DONE";
+        const row: AppointmentRow = {
+          id: nextAppointmentId(),
+          patientId: profile.id,
+          doctorId: soignant.id,
+          startsAt,
+          motive: rng2.pick(soignant.motives),
+          status,
+          arrivedAt: null,
+          calledAt: null,
+          startedAt: null,
+          endedAt: null,
+        };
+        if (status === "DONE") {
+          const meanWait = WAIT_TREND[monthIndex(startsAt)];
+          row.arrivedAt = new Date(startsAt.getTime() - rng2.int(2, 12) * MINUTE);
+          row.calledAt = new Date(
+            row.arrivedAt.getTime() + Math.round(clamp(rng2.normal(meanWait, 6), 2, 60)) * MINUTE,
+          );
+          row.startedAt = new Date(row.calledAt.getTime() + MINUTE);
+          row.endedAt = new Date(row.startedAt.getTime() + rng2.int(30, 50) * MINUTE);
+          if (profile.isDemo || rng2.chance(0.5)) {
+            notes.push({
+              id: `not_${pad(++noteSeq, 4)}`,
+              patientId: profile.id,
+              doctorId: soignant.id,
+              appointmentId: row.id,
+              content: rng2.pick(soignant.notes),
+              createdAt: row.endedAt,
+            });
+          }
+        }
+        appointments.push(row);
+        day = new Date(day.getTime() + rng2.int(interval[0], interval[1]) * DAY);
+      }
+      if (!profile.archivedAt && (profile.isDemo || rng2.chance(0.6))) {
+        appointments.push({
+          id: nextAppointmentId(),
+          patientId: profile.id,
+          doctorId: soignant.id,
+          startsAt: atMinutes(
+            skipWeekend(
+              new Date(today.getTime() + (profile.isDemo ? 9 + 7 * index : rng2.int(1, 30)) * DAY),
+            ),
+            10 * 60 + 30 * rng2.int(0, 10),
+          ),
+          motive: rng2.pick(soignant.motives),
+          status: "SCHEDULED",
+          arrivedAt: null,
+          calledAt: null,
+          startedAt: null,
+          endedAt: null,
+        });
+      }
+    });
+  }
+
+  // ── V2: care teams (every soignant the patient sees) and charters ───────────
+  const soignantIds = new Set<string>([...DOCTORS, ...OTHER_SOIGNANTS].map((d) => d.id));
+  const careTeam = new Map<string, Set<string>>();
+  for (const appointment of appointments) {
+    if (!soignantIds.has(appointment.doctorId)) continue;
+    const team = careTeam.get(appointment.patientId) ?? new Set<string>();
+    team.add(appointment.doctorId);
+    careTeam.set(appointment.patientId, team);
+  }
+  const careTeamRows: Prisma.CareTeamMemberCreateManyInput[] = [];
+  for (const [patientId, team] of careTeam) {
+    for (const userId of team) careTeamRows.push({ patientId, userId });
+  }
+
+  const charterRows: Prisma.CharterCreateManyInput[] = patientRows.map((patient) => {
+    const isDemo = patient.id === DEMO_PATIENT.id;
+    const created = new Date(patient.createdAt as Date);
+    return {
+      patientId: patient.id!,
+      signedAt: new Date(Math.min(created.getTime() + rng2.int(5, 25) * DAY, today.getTime())),
+      researchConsent: isDemo || rng2.chance(0.82),
+      sharingConsent: isDemo || rng2.chance(0.88),
+      softwareConsent: true,
+      recordedById: patient.coordinatorId ?? COORDINATORS[0].id,
+    };
+  });
+
   // ── FAQ ─────────────────────────────────────────────────────────────────────
   for (const [categoryIndex, category] of FAQ.entries()) {
     await db.faqCategory.create({
@@ -673,12 +813,14 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   await db.questionnaireAssignment.createMany({ data: assignments });
   await db.response.createMany({ data: responses });
   await db.answer.createMany({ data: answers });
+  await db.careTeamMember.createMany({ data: careTeamRows });
+  await db.charter.createMany({ data: charterRows });
 
   const todayAppointments = appointments.filter(
     (a) => a.startsAt >= today && a.startsAt < tomorrow,
   );
   return {
-    users: DOCTORS.length + SECRETARIES.length + 1,
+    users: DOCTORS.length + OTHER_SOIGNANTS.length + COORDINATORS.length + SECRETARIES.length + 1,
     patients: patientRows.length,
     appointments: appointments.length,
     todayAppointments: todayAppointments.length,
@@ -688,6 +830,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     assignments: assignments.length,
     responses: responses.length,
     faqItems: FAQ.reduce((total, c) => total + c.items.length, 0),
+    careTeamMembers: careTeamRows.length,
+    charters: charterRows.length,
   };
 }
 
@@ -695,6 +839,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
 export async function truncateAll(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(`
     TRUNCATE TABLE
+      "CareTeamMember", "Charter",
       "Answer", "Response", "QuestionnaireAssignment", "Question", "Questionnaire",
       "ConsultationNote", "Measure", "Appointment", "AuditLog", "FaqItem", "FaqCategory",
       "User", "Patient"

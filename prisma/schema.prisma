@@ -13,30 +13,49 @@ datasource db {
 
 enum Role {
   PATIENT
-  MEDECIN
+  /// Tout soignant, quelle que soit sa discipline (ex-MEDECIN).
+  SOIGNANT
+  /// Coordinatrice de parcours, référente du patient.
+  COORDINATION
   SECRETARIAT
 }
 
+/// Discipline d'un soignant (PLAN.md §14.1).
+enum Discipline {
+  ONCOLOGIE
+  MEDECINE_GENERALE
+  NUTRITION
+  PSYCHOLOGIE
+  ACTIVITE_PHYSIQUE
+  DOULEUR
+  SOPHROLOGIE
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String      @id @default(cuid())
+  email        String      @unique
   passwordHash String
   name         String
   role         Role
-  /// Spécialité affichée pour les médecins.
+  /// Renseignée pour les soignants.
+  discipline   Discipline?
+  /// Précision libre affichée avec la discipline.
   specialty    String?
   /// Renseigné uniquement pour le rôle PATIENT.
-  patientId    String?  @unique
-  patient      Patient? @relation("PatientAccount", fields: [patientId], references: [id])
-  createdAt    DateTime @default(now())
+  patientId    String?     @unique
+  patient      Patient?    @relation("PatientAccount", fields: [patientId], references: [id])
+  createdAt    DateTime    @default(now())
 
-  primaryPatients   Patient[]                 @relation("PrimaryDoctor")
-  appointments      Appointment[]             @relation("DoctorAppointments")
-  measures          Measure[]
-  consultationNotes ConsultationNote[]
-  questionnaires    Questionnaire[]
-  sentAssignments   QuestionnaireAssignment[]
-  auditLogs         AuditLog[]
+  coordinatedPatients Patient[]                 @relation("Coordinator")
+  careTeams           CareTeamMember[]          @relation("CareTeamMember")
+  careTeamAdditions   CareTeamMember[]          @relation("CareTeamAddedBy")
+  chartersRecorded    Charter[]
+  appointments        Appointment[]             @relation("DoctorAppointments")
+  measures            Measure[]
+  consultationNotes   ConsultationNote[]
+  questionnaires      Questionnaire[]
+  sentAssignments     QuestionnaireAssignment[]
+  auditLogs           AuditLog[]
 }
 
 // ─── CRM patients ────────────────────────────────────────────────────────────
@@ -44,30 +63,72 @@ model User {
 enum Institute {
   RAFAEL
   HARTMANN
+  SHAPTAL
 }
 
 model Patient {
-  id              String    @id @default(cuid())
-  firstName       String
-  lastName        String
-  birthDate       DateTime  @db.Date
-  phone           String
-  email           String
-  institute       Institute
-  primaryDoctorId String?
-  primaryDoctor   User?     @relation("PrimaryDoctor", fields: [primaryDoctorId], references: [id])
-  archivedAt      DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                       String    @id @default(cuid())
+  firstName                String
+  lastName                 String
+  birthDate                DateTime  @db.Date
+  phone                    String
+  email                    String
+  institute                Institute
+  /// Coordinatrice référente du patient pendant tout le parcours.
+  coordinatorId            String?
+  coordinator              User?     @relation("Coordinator", fields: [coordinatorId], references: [id])
+  /// Proche à prévenir (facultatif).
+  emergencyContactName     String?
+  emergencyContactRelation String?
+  emergencyContactPhone    String?
+  archivedAt               DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
 
   account           User?                     @relation("PatientAccount")
   appointments      Appointment[]
   measures          Measure[]
   consultationNotes ConsultationNote[]
   assignments       QuestionnaireAssignment[]
+  careTeam          CareTeamMember[]
+  charter           Charter?
 
   @@index([lastName, firstName])
   @@index([institute])
+}
+
+// ─── Équipe de soin et charte ────────────────────────────────────────────────
+
+/// Soignant faisant partie de l'équipe de soin d'un patient (périmètre d'accès).
+model CareTeamMember {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation("CareTeamMember", fields: [userId], references: [id])
+  addedById String?
+  addedBy   User?    @relation("CareTeamAddedBy", fields: [addedById], references: [id])
+  addedAt   DateTime @default(now())
+
+  @@unique([patientId, userId])
+  @@index([userId])
+}
+
+/// Charte patient signée pendant l'HDJ, avec ses consentements.
+model Charter {
+  id              String   @id @default(cuid())
+  patientId       String   @unique
+  patient         Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  signedAt        DateTime
+  /// Évaluation des soins pour la recherche, de façon anonyme.
+  researchConsent Boolean
+  /// Partage des comptes rendus entre soignants, notamment en concertation.
+  sharingConsent  Boolean
+  /// Utilisation des logiciels de l'Institut.
+  softwareConsent Boolean
+  recordedById    String
+  recordedBy      User     @relation(fields: [recordedById], references: [id])
+  updatedAt       DateTime @updatedAt
 }
 
 // ─── Rendez-vous et visite ───────────────────────────────────────────────────

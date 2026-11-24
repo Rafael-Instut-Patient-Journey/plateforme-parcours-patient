@@ -29,17 +29,15 @@ export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }
   );
 }
 
+const INSTITUTE_BADGE: Record<Institute, string> = {
+  RAFAEL: "border-primary/30 text-primary",
+  HARTMANN: "border-brand-accent/40 text-brand-accent",
+  SHAPTAL: "border-info/40 text-info",
+};
+
 export function InstituteBadge({ institute }: { institute: Institute }) {
   return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "rounded-md",
-        institute === "RAFAEL"
-          ? "border-primary/30 text-primary"
-          : "border-brand-accent/40 text-brand-accent",
-      )}
-    >
+    <Badge variant="outline" className={cn("rounded-md", INSTITUTE_BADGE[institute])}>
       {INSTITUTE_SHORT[institute]}
     </Badge>
   );

@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { expect, type Page } from "@playwright/test";
 
-export type DemoRole = "Patient" | "Médecin" | "Secrétariat / Admin";
+export type DemoRole = "Patient" | "Soignant" | "Coordination" | "Secrétariat / Admin";
 
 const HOME: Record<DemoRole, RegExp> = {
   Patient: /\/patient$/,
-  Médecin: /\/medecin$/,
+  Soignant: /\/soignant$/,
+  Coordination: /\/coordination$/,
   "Secrétariat / Admin": /\/secretariat$/,
 };
 

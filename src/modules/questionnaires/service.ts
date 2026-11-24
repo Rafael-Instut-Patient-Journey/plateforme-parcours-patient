@@ -2,11 +2,12 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { BusinessError, ConflictError, NotFoundError } from "@/lib/errors";
-import { appointmentBelongsTo, patientIdsSeenByDoctor } from "@/modules/appointments/queries";
+import { appointmentBelongsTo } from "@/modules/appointments/queries";
 import { recordAudit } from "@/modules/audit/service";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { assertCan, ownPatientId } from "@/modules/auth/guards";
 import type { CurrentUser } from "@/modules/auth/types";
+import { careTeamPatientIds } from "@/modules/care-team/queries";
 import { patientSummarySelect } from "@/modules/patients/selects";
 import { patientScope } from "@/modules/patients/scope";
 import { assertPatientInScope } from "@/modules/patients/service";
@@ -477,14 +478,14 @@ export async function listPatientResponses(user: CurrentUser, patientId: string)
 
 export type ResponseDetail = NonNullable<Awaited<ReturnType<typeof getResponse>>>;
 
-/** Latest responses to a questionnaire (secretariat: everyone; doctor: own patients). */
+/** Latest responses to a questionnaire (secretariat, coordination: everyone; soignant: care team). */
 export async function listResponses(user: CurrentUser, questionnaireId: string, take = 50) {
   assertCan(user, "responses:read");
   const where: Prisma.QuestionnaireAssignmentWhereInput = {
     questionnaireId,
     status: "COMPLETED",
-    ...(user.role === "MEDECIN"
-      ? { patient: patientScope(user, await patientIdsSeenByDoctor(user.id)) }
+    ...(user.role === "SOIGNANT"
+      ? { patient: patientScope(user, await careTeamPatientIds(user.id)) }
       : {}),
   };
   const [total, rows] = await Promise.all([

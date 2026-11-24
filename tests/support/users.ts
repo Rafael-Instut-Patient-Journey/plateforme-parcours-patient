@@ -13,7 +13,7 @@ export const doctorMorel: CurrentUser = {
   id: "usr_doc_morel",
   name: "Dr Claire Morel",
   email: "medecin@demo.test",
-  role: "MEDECIN",
+  role: "SOIGNANT",
   patientId: null,
 };
 
@@ -21,7 +21,7 @@ export const doctorBesson: CurrentUser = {
   id: "usr_doc_besson",
   name: "Dr Julien Besson",
   email: "julien.besson@demo.test",
-  role: "MEDECIN",
+  role: "SOIGNANT",
   patientId: null,
 };
 
@@ -31,4 +31,20 @@ export const patientCamille: CurrentUser = {
   email: "patient@demo.test",
   role: "PATIENT",
   patientId: "pat_001",
+};
+
+export const coordinatorGarnier: CurrentUser = {
+  id: "usr_coo_garnier",
+  name: "Élise Garnier",
+  email: "coordination@demo.test",
+  role: "COORDINATION",
+  patientId: null,
+};
+
+export const psychologistPetit: CurrentUser = {
+  id: "usr_soi_petit",
+  name: "Marion Petit",
+  email: "marion.petit@demo.test",
+  role: "SOIGNANT",
+  patientId: null,
 };

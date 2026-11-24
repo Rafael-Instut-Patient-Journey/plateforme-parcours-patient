@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { appointmentScope } from "@/modules/appointments/scope";
+import { appointmentScope, visitActionScope } from "@/modules/appointments/scope";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { patientScope } from "@/modules/patients/scope";
-import { doctorMorel, patientCamille, secretary } from "../../support/users";
+import { coordinatorGarnier, doctorMorel, patientCamille, secretary } from "../../support/users";
 
 describe("patientScope (RBAC layer 3)", () => {
-  it("gives the secretariat every patient", () => {
+  it("gives the secretariat and the coordination every patient", () => {
     expect(patientScope(secretary)).toEqual({});
+    expect(patientScope(coordinatorGarnier)).toEqual({});
   });
 
-  it("limits a doctor to referred patients and patients seen in consultation", () => {
-    expect(patientScope(doctorMorel, ["pat_007"])).toEqual({
-      OR: [{ primaryDoctorId: "usr_doc_morel" }, { id: { in: ["pat_007"] } }],
+  it("limits a soignant to the patients of their care team", () => {
+    expect(patientScope(doctorMorel, ["pat_007", "pat_012"])).toEqual({
+      id: { in: ["pat_007", "pat_012"] },
     });
+    expect(patientScope(doctorMorel)).toEqual({ id: { in: [] } });
   });
 
   it("pins a patient to their own row, whatever id is requested", () => {
@@ -27,7 +29,14 @@ describe("patientScope (RBAC layer 3)", () => {
 describe("appointmentScope (RBAC layer 3)", () => {
   it("scopes appointments per role", () => {
     expect(appointmentScope(secretary)).toEqual({});
+    expect(appointmentScope(coordinatorGarnier)).toEqual({});
     expect(appointmentScope(doctorMorel)).toEqual({ doctorId: "usr_doc_morel" });
     expect(appointmentScope(patientCamille)).toEqual({ patientId: "pat_001" });
+  });
+
+  it("lets practitioners act only on their own visits, the secretariat on all", () => {
+    expect(visitActionScope(secretary)).toEqual({});
+    expect(visitActionScope(doctorMorel)).toEqual({ doctorId: "usr_doc_morel" });
+    expect(visitActionScope(coordinatorGarnier)).toEqual({ doctorId: "usr_coo_garnier" });
   });
 });

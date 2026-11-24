@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { INSTITUTES, INSTITUTE_SHORT } from "@/lib/labels";
 
 const ALL = "all";
 
@@ -69,7 +70,7 @@ export function DashboardFilters({
 
   const period = params.get("periode") ?? "6m";
   const institute = params.get("institut") ?? ALL;
-  const doctor = params.get("medecin") ?? ALL;
+  const doctor = params.get("soignant") ?? ALL;
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -93,19 +94,18 @@ export function DashboardFilters({
         label="Institut"
         options={[
           { value: ALL, label: "Tous" },
-          { value: "RAFAEL", label: "Rafaël" },
-          { value: "HARTMANN", label: "Hartmann" },
+          ...INSTITUTES.map((value) => ({ value, label: INSTITUTE_SHORT[value] })),
         ]}
         value={institute}
         onChange={(v) => update("institut", v)}
       />
       {doctors ? (
-        <Select value={doctor} onValueChange={(v) => update("medecin", v)}>
-          <SelectTrigger className="w-56" aria-label="Filtrer par médecin">
+        <Select value={doctor} onValueChange={(v) => update("soignant", v)}>
+          <SelectTrigger className="w-56" aria-label="Filtrer par soignant">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Tous les médecins</SelectItem>
+            <SelectItem value={ALL}>Tous les soignants</SelectItem>
             {doctors.map((d) => (
               <SelectItem key={d.value} value={d.value}>
                 {d.label}

@@ -11,17 +11,27 @@ import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AgendaItem } from "@/modules/appointments/agenda";
 
-async function fetchToday(): Promise<AgendaItem[]> {
-  const response = await fetch("/api/agenda", { cache: "no-store" });
+async function fetchToday(doctorId?: string): Promise<AgendaItem[]> {
+  const query = doctorId ? `?doctorId=${encodeURIComponent(doctorId)}` : "";
+  const response = await fetch(`/api/agenda${query}`, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()).items;
 }
 
-/** The doctor's own appointments today (the API only returns theirs). */
-export function DoctorDayList() {
+/**
+ * The practitioner's own appointments today (the API only returns a soignant's
+ * own; a coordinator passes their id to filter the shared agenda).
+ */
+export function DoctorDayList({
+  doctorId,
+  patientBasePath = "/soignant/patients",
+}: {
+  doctorId?: string;
+  patientBasePath?: string;
+}) {
   const { data, isError } = useQuery({
-    queryKey: ["agenda", "doctor-today"],
-    queryFn: fetchToday,
+    queryKey: ["agenda", "doctor-today", doctorId ?? "own"],
+    queryFn: () => fetchToday(doctorId),
     refetchInterval: 5_000,
   });
 
@@ -52,7 +62,7 @@ export function DoctorDayList() {
                 <span className="w-12 font-medium tabular-nums">{formatTime(item.startsAt)}</span>
                 <div className="min-w-0 flex-1">
                   <Link
-                    href={`/medecin/patients/${item.patient.id}`}
+                    href={`${patientBasePath}/${item.patient.id}`}
                     className="font-medium hover:underline"
                   >
                     {item.patient.firstName} {item.patient.lastName}

@@ -1,4 +1,4 @@
-import { CalendarDays, Mail, Phone, Stethoscope } from "lucide-react";
+import { CalendarDays, HeartHandshake, Mail, Phone, Route } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ageFrom, formatBirthDate } from "@/lib/format";
 import { INSTITUTE_LABELS } from "@/lib/labels";
@@ -14,9 +14,22 @@ export function PatientIdentityCard({ patient }: { patient: PatientDetail }) {
     { icon: Phone, label: "Téléphone", value: patient.phone },
     { icon: Mail, label: "E-mail", value: patient.email },
     {
-      icon: Stethoscope,
-      label: "Médecin référent",
-      value: patient.primaryDoctor?.name ?? "Non renseigné",
+      icon: Route,
+      label: "Coordinatrice référente",
+      value: patient.coordinator?.name ?? "À désigner",
+    },
+    {
+      icon: HeartHandshake,
+      label: "Proche à prévenir",
+      value: patient.emergencyContactName
+        ? [
+            patient.emergencyContactName,
+            patient.emergencyContactRelation ? `(${patient.emergencyContactRelation})` : null,
+            patient.emergencyContactPhone,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : "Non renseigné",
     },
   ];
   return (

@@ -13,7 +13,7 @@ function invalid(error: unknown): ActionResult<never> | null {
 }
 
 export async function createPatientAction(input: unknown): Promise<ActionResult<{ id: string }>> {
-  const user = await requireRole("SECRETARIAT");
+  const user = await requireRole("SECRETARIAT", "COORDINATION");
   try {
     const { id } = await createPatient(user, input);
     return { ok: true, data: { id }, message: "Patient créé." };
@@ -23,7 +23,7 @@ export async function createPatientAction(input: unknown): Promise<ActionResult<
 }
 
 export async function updatePatientAction(id: string, input: unknown): Promise<ActionResult> {
-  const user = await requireRole("SECRETARIAT", "MEDECIN");
+  const user = await requireRole("SECRETARIAT", "COORDINATION", "SOIGNANT");
   try {
     await updatePatient(user, z.string().min(1).parse(id), input);
     refresh();

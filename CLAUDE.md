@@ -38,11 +38,13 @@ Référence : `PLAN.md`. Le lire en entier au début de chaque session, puis ne 
 - `npm test` : Vitest, projets `unit` (sans base) et `integration` (base `parcours_patient_test` créée et seedée automatiquement, PostgreSQL requis). `npm run test:unit` pour les seuls tests unitaires.
 - `npm run test:e2e` (Playwright, réutilise l'application sur le port 3000), `npm run lint`, `npm run typecheck`.
 
-## RBAC en 3 couches (PLAN.md §5)
+## RBAC en 3 couches (PLAN.md §14.2 pour la V2)
 
-1. `src/proxy.ts` → `decideAccess()` : chaque espace (`/patient`, `/medecin`, `/secretariat`) n'est ouvert qu'à son rôle (403 sinon).
+Profils : `PATIENT`, `SOIGNANT` (toutes disciplines, ex-`MEDECIN`), `COORDINATION` (coordinatrices référentes), `SECRETARIAT`. Dans le code et la base, `doctorId` / `doctor` désignent le soignant ou la coordinatrice qui tient le rendez-vous, quelle que soit sa discipline.
+
+1. `src/proxy.ts` → `decideAccess()` : chaque espace (`/patient`, `/soignant`, `/coordination`, `/secretariat`) n'est ouvert qu'à son rôle (403 sinon).
 2. `requireRole()` (`src/modules/auth/session.ts`) en tête de chaque layout, page et server action ; `assertCan()` / `assertRole()` dans les services.
-3. Filtrage dans les requêtes des services (un patient ne voit que sa ligne, un médecin que ses patients).
+3. Filtrage dans les requêtes des services : un patient ne voit que sa ligne ; un soignant que les patients de son **équipe de soin** (`care-team`), et les comptes rendus de ses collègues seulement si la **charte** autorise le partage ; la coordination et le secrétariat voient tous les patients (le secrétariat sans données cliniques).
    Matrice des permissions : `src/modules/auth/permissions.ts` (testée contre une transcription indépendante du tableau §5).
 
 ## Journal d'audit
@@ -51,6 +53,9 @@ Référence : `PLAN.md`. Le lire en entier au début de chaque session, puis ne 
 - Tout ce qui concerne un patient est tracé avec `entityType: "Patient"` et l'id du patient, pour que l'historique des accès de la fiche soit complet.
 
 ## Pièges connus
+
+- Données de démonstration : tout ajout aléatoire au seed passe par le second générateur (`rng2`) et après les boucles existantes, pour que le jeu de données d'origine (sur lequel reposent les tests) ne change pas.
+- `prisma migrate dev` refuse un terminal non interactif : générer le SQL avec `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`, le relire (renommer plutôt que recréer un enum), l'enregistrer dans `prisma/migrations/<horodatage>_<nom>/`, puis `prisma migrate deploy`.
 
 - Pas de `loading.tsx` au niveau d'un espace ou d'une page qui appelle `notFound()` : le streaming fige le statut HTTP à 200 et les fiches hors périmètre ne renverraient plus 404. Les squelettes de chargement sont réservés aux tableaux de bord (`experience/loading.tsx`).
 

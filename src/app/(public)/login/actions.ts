@@ -3,7 +3,7 @@
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/modules/auth/demo-accounts";
-import { ROLE_HOME, areaForPath, canAccessArea, type Role } from "@/modules/auth/roles";
+import { ROLES, ROLE_HOME, areaForPath, canAccessArea, type Role } from "@/modules/auth/roles";
 import { loginSchema } from "@/modules/auth/schemas";
 import { verifyCredentials } from "@/modules/auth/service";
 
@@ -12,7 +12,7 @@ export type LoginState = { error?: string; email?: string };
 const INVALID = "Adresse e-mail ou mot de passe incorrect.";
 
 function isRole(value: unknown): value is Role {
-  return value === "PATIENT" || value === "MEDECIN" || value === "SECRETARIAT";
+  return typeof value === "string" && (ROLES as string[]).includes(value);
 }
 
 /** Only same-site paths inside the user's own space are honoured. */

@@ -6,12 +6,14 @@ import { recordAudit } from "@/modules/audit/service";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { assertCan, ownPatientId } from "@/modules/auth/guards";
 import type { CurrentUser } from "@/modules/auth/types";
+import { consentsOf } from "@/modules/charter/service";
 import { assertPatientInScope } from "@/modules/patients/service";
 import { MEASURE_META, measureInputSchema, noteInputSchema, type MeasurePoint } from "./measures";
 
 /**
- * Clinical data (measures, consultation notes). Read by the patient's doctors
- * and, for measures only, by the patient. Never by the secretariat (minimisation).
+ * Clinical data (measures, consultation notes). Read by the patient's care
+ * team and the coordination and, for measures only, by the patient. Never by
+ * the secretariat (minimisation).
  */
 async function assertCanReadMeasures(user: CurrentUser, patientId: string) {
   if (user.role === "PATIENT") {
@@ -69,11 +71,17 @@ export async function addMeasure(user: CurrentUser, patientId: string, raw: unkn
   return created;
 }
 
+/**
+ * Consultation reports of a patient. A soignant sees the reports of the other
+ * members of the care team only if the patient consented to sharing in the
+ * charter (PLAN.md §14.2); otherwise only their own. Coordination sees all.
+ */
 export async function listNotes(user: CurrentUser, patientId: string) {
   assertCan(user, "clinical:read");
   await assertPatientInScope(user, patientId);
+  const shared = user.role !== "SOIGNANT" || (await consentsOf(patientId)).sharing;
   return db.consultationNote.findMany({
-    where: { patientId },
+    where: { patientId, ...(shared ? {} : { doctorId: user.id }) },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,

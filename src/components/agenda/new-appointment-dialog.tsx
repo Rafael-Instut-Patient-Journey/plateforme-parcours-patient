@@ -114,7 +114,7 @@ export function NewAppointmentDialog({
               )}
             />
           </FormField>
-          <FormField id="apt-doctor" label="Médecin" error={errors.doctorId?.message} required>
+          <FormField id="apt-doctor" label="Soignant" error={errors.doctorId?.message} required>
             <Controller
               control={form.control}
               name="doctorId"
@@ -124,7 +124,7 @@ export function NewAppointmentDialog({
                     {...fieldAria("apt-doctor", errors.doctorId?.message)}
                     className="w-full"
                   >
-                    <SelectValue placeholder="Choisir un médecin" />
+                    <SelectValue placeholder="Choisir un soignant" />
                   </SelectTrigger>
                   <SelectContent>
                     {doctors.map((d) => (

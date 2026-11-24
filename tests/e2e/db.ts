@@ -10,8 +10,7 @@ export async function patientOutsideDoctorScope(doctorId: string): Promise<strin
   try {
     const patient = await db.patient.findFirstOrThrow({
       where: {
-        NOT: { primaryDoctorId: doctorId },
-        appointments: { none: { doctorId } },
+        careTeam: { none: { userId: doctorId } },
       },
       select: { id: true },
     });

@@ -1,33 +1,36 @@
 import type { Role } from "./roles";
 
 /**
- * Permission matrix (PLAN.md §5). A permission granted here can still be
+ * Permission matrix (PLAN.md §14.2, V2). A permission granted here can still be
  * narrowed by the service through query scoping (e.g. a doctor only sees
  * their own patients, a patient only their own record).
  */
 const MATRIX = {
   "own-record:read": ["PATIENT"],
-  "patients:read": ["MEDECIN", "SECRETARIAT"],
-  "patients:update": ["MEDECIN", "SECRETARIAT"],
-  "patients:create": ["SECRETARIAT"],
+  "patients:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "patients:update": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "patients:create": ["COORDINATION", "SECRETARIAT"],
   "patients:archive": ["SECRETARIAT"],
   "patients:export": ["SECRETARIAT"],
-  "clinical:read": ["MEDECIN"],
-  "clinical:write": ["MEDECIN"],
-  "appointments:read": ["PATIENT", "MEDECIN", "SECRETARIAT"],
-  "appointments:manage": ["SECRETARIAT"],
+  "clinical:read": ["SOIGNANT", "COORDINATION"],
+  "clinical:write": ["SOIGNANT", "COORDINATION"],
+  "care-team:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "care-team:manage": ["COORDINATION"],
+  "charter:record": ["COORDINATION"],
+  "appointments:read": ["PATIENT", "SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "appointments:manage": ["COORDINATION", "SECRETARIAT"],
   "appointments:check-in": ["SECRETARIAT"],
-  "visit:call": ["MEDECIN", "SECRETARIAT"],
-  "visit:finish": ["MEDECIN", "SECRETARIAT"],
-  "waiting-room:read": ["MEDECIN", "SECRETARIAT"],
+  "visit:call": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "visit:finish": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "waiting-room:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "waiting-room:manage": ["SECRETARIAT"],
-  "questionnaires:read": ["MEDECIN", "SECRETARIAT"],
-  "questionnaires:manage": ["SECRETARIAT"],
-  "questionnaires:assign": ["MEDECIN", "SECRETARIAT"],
+  "questionnaires:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "questionnaires:manage": ["COORDINATION", "SECRETARIAT"],
+  "questionnaires:assign": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "questionnaires:answer": ["PATIENT"],
-  "responses:read": ["MEDECIN", "SECRETARIAT"],
-  "dashboard:read": ["MEDECIN", "SECRETARIAT"],
-  "faq:read": ["PATIENT", "MEDECIN", "SECRETARIAT"],
+  "responses:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "dashboard:read": ["SOIGNANT", "COORDINATION", "SECRETARIAT"],
+  "faq:read": ["PATIENT", "SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "faq:manage": ["SECRETARIAT"],
   "users:read": ["SECRETARIAT"],
   "users:create": ["SECRETARIAT"],

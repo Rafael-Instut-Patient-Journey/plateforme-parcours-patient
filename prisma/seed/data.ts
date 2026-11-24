@@ -2,13 +2,14 @@
 // Téléphones : plage 06 39 98 xx xx réservée par l'ARCEP aux œuvres de fiction.
 // E-mails : domaines réservés (.test, example) qui ne peuvent appartenir à personne.
 
-import type { Dimension, QuestionType } from "../../src/generated/prisma/enums";
+import type { Dimension, Discipline, QuestionType } from "../../src/generated/prisma/enums";
 
 export const DOCTORS = [
   {
     id: "usr_doc_morel",
     name: "Dr Claire Morel",
     email: "medecin@demo.test",
+    discipline: "ONCOLOGIE" as Discipline,
     specialty: "Oncologie médicale",
     motives: ["Consultation de suivi", "Bilan trimestriel", "Point sur le traitement"],
   },
@@ -16,6 +17,7 @@ export const DOCTORS = [
     id: "usr_doc_besson",
     name: "Dr Julien Besson",
     email: "julien.besson@demo.test",
+    discipline: "MEDECINE_GENERALE" as Discipline,
     specialty: "Médecine générale — soins de support",
     motives: ["Consultation soins de support", "Bilan de fatigue", "Consultation de suivi"],
   },
@@ -23,6 +25,7 @@ export const DOCTORS = [
     id: "usr_doc_haddad",
     name: "Dr Sarah Haddad",
     email: "sarah.haddad@demo.test",
+    discipline: "NUTRITION" as Discipline,
     specialty: "Nutrition",
     motives: ["Consultation nutrition", "Suivi nutritionnel"],
   },
@@ -30,9 +33,66 @@ export const DOCTORS = [
     id: "usr_doc_lefevre",
     name: "Dr Thomas Lefèvre",
     email: "thomas.lefevre@demo.test",
+    discipline: "DOULEUR" as Discipline,
     specialty: "Médecine de la douleur",
     motives: ["Consultation douleur", "Suivi douleur"],
   },
+] as const;
+
+/** Soignants of the other disciplines (V2: the care team is transdisciplinary). */
+export const OTHER_SOIGNANTS = [
+  {
+    id: "usr_soi_petit",
+    name: "Marion Petit",
+    email: "marion.petit@demo.test",
+    discipline: "PSYCHOLOGIE" as Discipline,
+    specialty: "Psychologue clinicienne",
+    motives: ["Entretien psychologique", "Suivi psychologique"],
+    notes: [
+      "Anxiété en diminution depuis le début du parcours. Poursuite des entretiens mensuels.",
+      "Évoque des difficultés de sommeil ; exercices de respiration proposés.",
+      "Moral plus stable, reprise de projets personnels.",
+    ],
+  },
+  {
+    id: "usr_soi_mercier",
+    name: "Antoine Mercier",
+    email: "antoine.mercier@demo.test",
+    discipline: "ACTIVITE_PHYSIQUE" as Discipline,
+    specialty: "Enseignant en activité physique adaptée",
+    motives: ["Séance d'activité physique adaptée", "Bilan de condition physique"],
+    notes: [
+      "Séance bien tolérée. Progression sur l'endurance, à poursuivre deux fois par semaine.",
+      "Fatigue en fin de séance : intensité réduite pour la semaine prochaine.",
+      "Test de marche amélioré par rapport au bilan initial.",
+    ],
+  },
+  {
+    id: "usr_soi_roux",
+    name: "Nadège Roux",
+    email: "nadege.roux@demo.test",
+    discipline: "SOPHROLOGIE" as Discipline,
+    specialty: "Sophrologue",
+    motives: ["Séance de sophrologie"],
+    notes: [
+      "Séance centrée sur la gestion de l'anxiété avant les examens.",
+      "Bonne appropriation des exercices de relaxation à domicile.",
+    ],
+  },
+] as const;
+
+/** Coordinators of the care pathway (référentes du patient). */
+export const COORDINATORS = [
+  { id: "usr_coo_garnier", name: "Élise Garnier", email: "coordination@demo.test" },
+  { id: "usr_coo_marchand", name: "Sophie Marchand", email: "sophie.marchand@demo.test" },
+] as const;
+
+/** Relatives to contact (fictitious). */
+export const RELATIVES = [
+  ["Conjoint", "Conjointe"],
+  ["Fils", "Fille"],
+  ["Frère", "Sœur"],
+  ["Ami", "Amie"],
 ] as const;
 
 export const SECRETARIES = [

@@ -10,13 +10,13 @@ test.describe("médecin : rapport patient imprimable", () => {
   }) => {
     const doctorContext = await browser.newContext();
     const doctor = await doctorContext.newPage();
-    await loginAs(doctor, "Médecin");
-    await doctor.goto("/medecin/patients/pat_001");
+    await loginAs(doctor, "Soignant");
+    await doctor.goto("/soignant/patients/pat_001");
     // Let any prefetch happen: merely viewing the file must not count as a report.
     await doctor.waitForLoadState("networkidle");
     await doctor.getByRole("link", { name: "Rapport complet" }).click();
 
-    await expect(doctor).toHaveURL(/\/medecin\/patients\/pat_001\/rapport$/);
+    await expect(doctor).toHaveURL(/\/soignant\/patients\/pat_001\/rapport$/);
     await expect(doctor).toHaveTitle(/^Rapport de suivi - DURAND Camille - \d{4}-\d{2}-\d{2}$/);
     const report = doctor.getByRole("article", { name: "Rapport de suivi de Camille Durand" });
     await expect(report.getByRole("heading", { name: "Rapport de suivi patient" })).toBeVisible();
@@ -65,15 +65,15 @@ test.describe("médecin : rapport patient imprimable", () => {
     const outsider = await patientOutsideDoctorScope("usr_doc_morel");
     const doctorContext = await browser.newContext();
     const doctor = await doctorContext.newPage();
-    await loginAs(doctor, "Médecin");
+    await loginAs(doctor, "Soignant");
     // Same answer as an unknown id: no information leak.
-    expect((await doctor.goto(`/medecin/patients/${outsider}/rapport`))?.status()).toBe(404);
+    expect((await doctor.goto(`/soignant/patients/${outsider}/rapport`))?.status()).toBe(404);
 
     for (const role of ["Patient", "Secrétariat / Admin"] as const) {
       const context = await browser.newContext();
       const page = await context.newPage();
       await loginAs(page, role);
-      expect((await page.goto("/medecin/patients/pat_001/rapport"))?.status()).toBe(403);
+      expect((await page.goto("/soignant/patients/pat_001/rapport"))?.status()).toBe(403);
       await context.close();
     }
     await doctorContext.close();

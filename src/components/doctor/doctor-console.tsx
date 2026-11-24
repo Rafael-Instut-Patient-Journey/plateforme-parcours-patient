@@ -15,7 +15,13 @@ import { callNextPatientAction, finishConsultationAction } from "@/modules/appoi
  * The doctor's main control: current consultation, or "call the next patient".
  * Fed by the same live waiting-room query as the secretariat screen.
  */
-export function DoctorConsole({ doctorId }: { doctorId: string }) {
+export function DoctorConsole({
+  doctorId,
+  patientBasePath = "/soignant/patients",
+}: {
+  doctorId: string;
+  patientBasePath?: string;
+}) {
   const { data } = useWaitingRoom();
   const now = useNow(15_000);
   const router = useRouter();
@@ -48,7 +54,7 @@ export function DoctorConsole({ doctorId }: { doctorId: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="lg">
-              <Link href={`/medecin/patients/${current.patientId}`}>
+              <Link href={`${patientBasePath}/${current.patientId}`}>
                 <FileText aria-hidden />
                 Ouvrir la fiche
               </Link>
@@ -102,7 +108,7 @@ export function DoctorConsole({ doctorId }: { doctorId: string }) {
             run(
               () => callNextPatientAction(),
               (called) => {
-                if (called) router.push(`/medecin/patients/${called.patientId}`);
+                if (called) router.push(`${patientBasePath}/${called.patientId}`);
               },
             )
           }

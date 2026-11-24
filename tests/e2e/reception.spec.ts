@@ -39,7 +39,7 @@ test.describe("secrétariat : accueil et salle d'attente", () => {
     await page.getByLabel("Prénom").fill("Lina");
     await page.getByRole("textbox", { name: "Nom", exact: true }).fill("Testeur");
     await page.getByLabel("Date de naissance").fill("1985-06-15");
-    await page.getByLabel("Téléphone").fill("06 39 98 77 66");
+    await page.getByRole("textbox", { name: "Téléphone", exact: true }).fill("06 39 98 77 66");
     await page.getByLabel("Adresse e-mail").fill("lina.testeur@patient.example");
     await page.getByLabel("Institut Hartmann").check();
     await page.getByRole("button", { name: "Créer le patient" }).click();
