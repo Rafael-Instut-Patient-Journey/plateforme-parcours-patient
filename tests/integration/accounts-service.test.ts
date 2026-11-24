@@ -41,7 +41,7 @@ describe("accounts — listing", () => {
       select: { id: true },
     });
     expect(candidates.some((p) => archived.some((a) => a.id === p.id))).toBe(false);
-    expect(candidates).toHaveLength(38 - 1);
+    expect(candidates).toHaveLength(42 - 1);
   });
 });
 

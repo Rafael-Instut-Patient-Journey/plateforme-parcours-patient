@@ -15,6 +15,14 @@ import { APPOINTMENT_STATUS_LABELS, INSTITUTE_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import type { AppointmentItem } from "@/modules/appointments/service";
 import { MEASURE_META, TREND_LABELS, formatMeasureValue } from "@/modules/clinical/measures";
+import { DISCIPLINE_LABELS } from "@/modules/auth/disciplines";
+import {
+  CARE_STATUS_LABELS,
+  OBJECTIVE_STATUS_LABELS,
+  PATHWAY_STATUS_LABELS,
+  REVIEW_KIND_LABELS,
+  REVIEW_KIND_SHORT,
+} from "@/modules/pathways/labels";
 import { ASSIGNMENT_STATUS_LABELS, DIMENSION_LABELS } from "@/modules/questionnaires/labels";
 import type { PatientReport as Report } from "@/modules/reports/service";
 import type { MeasureSummary } from "@/modules/reports/summary";
@@ -170,6 +178,116 @@ function MeasureTile({ summary }: { summary: MeasureSummary }) {
   );
 }
 
+function PathwaySection({ pathway }: { pathway: NonNullable<Report["pathway"]> }) {
+  const scored = pathway.reviews.filter((r) => r.qualityOfLife !== null || r.wellBeing !== null);
+  return (
+    <Section id="report-pathway" title="Parcours" aside={PATHWAY_STATUS_LABELS[pathway.status]}>
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
+        <Field label="Coordinatrice">{pathway.coordinator?.name ?? "À désigner"}</Field>
+        <Field label="Début (hôpital de jour)">
+          {pathway.startedAt ? formatDate(pathway.startedAt) : "À venir"}
+        </Field>
+        <Field label="Prochain bilan">
+          {pathway.nextReviewDueAt ? formatDate(pathway.nextReviewDueAt) : "—"}
+        </Field>
+        <Field label="Fin">{pathway.endedAt ? formatDate(pathway.endedAt) : "—"}</Field>
+      </dl>
+      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+        <div className="break-inside-avoid">
+          <h3 className="mb-1 text-sm font-semibold">Objectifs</h3>
+          {pathway.objectives.length === 0 ? (
+            <Empty>Aucun objectif.</Empty>
+          ) : (
+            <ul className="space-y-1">
+              {pathway.objectives.map((o) => (
+                <li key={o.id}>
+                  {o.label}{" "}
+                  <span className="text-muted-foreground text-xs">
+                    ({OBJECTIVE_STATUS_LABELS[o.status].toLowerCase()})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="break-inside-avoid">
+          <h3 className="mb-1 text-sm font-semibold">Soins</h3>
+          {pathway.cares.length === 0 ? (
+            <Empty>Aucun soin.</Empty>
+          ) : (
+            <ul className="space-y-1">
+              {pathway.cares.map((c) => (
+                <li key={c.id}>
+                  {DISCIPLINE_LABELS[c.discipline]}
+                  {c.practitioner ? ` · ${c.practitioner.name}` : ""}{" "}
+                  <span className="text-muted-foreground text-xs">
+                    ({CARE_STATUS_LABELS[c.status].toLowerCase()})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      {scored.length > 0 ? (
+        <KeepTogether rows={scored.length}>
+          <h3 className="mt-5 mb-1 text-sm font-semibold break-after-avoid">
+            Qualité de vie et bien-être aux bilans (sur 100, plus haut = mieux)
+          </h3>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                <th scope="col" className={th}>
+                  Bilan
+                </th>
+                <th scope="col" className={th}>
+                  Qualité de vie
+                </th>
+                <th scope="col" className={th}>
+                  Bien-être psychologique
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {scored.map((r) => (
+                <tr key={r.id} className="break-inside-avoid">
+                  <td className={td}>
+                    {REVIEW_KIND_SHORT[r.kind]} · {formatDate(r.date)}
+                  </td>
+                  <td className={cn(td, "tabular-nums")}>{r.qualityOfLife ?? "—"}</td>
+                  <td className={cn(td, "tabular-nums")}>{r.wellBeing ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </KeepTogether>
+      ) : null}
+      {pathway.reviews.some((r) => r.summary) ? (
+        <>
+          <h3 className="mt-5 mb-2 text-sm font-semibold break-after-avoid">
+            Bilans d&apos;évaluation
+          </h3>
+          <ol className="space-y-3">
+            {pathway.reviews.map((r) => (
+              <li key={r.id} className="border-brand-navy/20 border-l-2 pl-3 break-inside-avoid">
+                <p className="text-muted-foreground text-xs">
+                  {REVIEW_KIND_LABELS[r.kind]} · {formatDate(r.date)} · {r.author.name}
+                </p>
+                {r.summary ? <p className="whitespace-pre-line">{r.summary}</p> : null}
+                {r.patientFeedback ? (
+                  <p className="text-muted-foreground italic">
+                    Avis du patient : {r.patientFeedback}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : null}
+    </Section>
+  );
+}
+
 /** The complete, printable follow-up report of one patient (doctor space). */
 export function PatientReport({ report }: { report: Report }) {
   const { patient, stats, highlights, measures, appointments } = report;
@@ -226,6 +344,8 @@ export function PatientReport({ report }: { report: Report }) {
           </Field>
         </dl>
       </Section>
+
+      {report.pathway ? <PathwaySection pathway={report.pathway} /> : null}
 
       <Section id="report-summary" title="Synthèse">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">

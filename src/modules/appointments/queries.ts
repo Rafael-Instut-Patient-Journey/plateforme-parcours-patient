@@ -1,5 +1,5 @@
 import "server-only";
-import type { Institute } from "@/generated/prisma/enums";
+import type { Discipline, Institute } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { patientAttributionSelect } from "@/modules/patients/selects";
 
@@ -38,4 +38,30 @@ export async function waitFacts(range: { from: Date; to: Date }): Promise<WaitFa
     startsAt: row.startsAt,
     waitMinutes: (row.calledAt!.getTime() - row.arrivedAt!.getTime()) / 60_000,
   }));
+}
+
+/**
+ * Disciplines in which each patient has a booked or held appointment since a
+ * date (pathways module: first appointments still to schedule after the HDJ).
+ */
+export async function bookedDisciplines(
+  patientIds: readonly string[],
+  since: Date,
+): Promise<Map<string, Set<Discipline>>> {
+  const rows = await db.appointment.findMany({
+    where: {
+      patientId: { in: [...patientIds] },
+      startsAt: { gte: since },
+      status: { in: ["SCHEDULED", "ARRIVED", "IN_CONSULTATION", "DONE"] },
+    },
+    select: { patientId: true, doctor: { select: { discipline: true } } },
+  });
+  const byPatient = new Map<string, Set<Discipline>>();
+  for (const row of rows) {
+    if (!row.doctor.discipline) continue;
+    const set = byPatient.get(row.patientId) ?? new Set<Discipline>();
+    set.add(row.doctor.discipline);
+    byPatient.set(row.patientId, set);
+  }
+  return byPatient;
 }

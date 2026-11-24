@@ -1,12 +1,14 @@
 import {
-  Activity,
   Armchair,
   CalendarCheck,
   ChartLine,
   CircleHelp,
+  Hospital,
+  Inbox,
   ClipboardList,
   House,
   LayoutDashboard,
+  Route,
   ScrollText,
   UserCog,
   UserRound,
@@ -26,7 +28,7 @@ export type NavItem = {
 export const NAV: Record<Area, NavItem[]> = {
   patient: [
     { href: "/patient", label: "Accueil", icon: House, exact: true },
-    { href: "/patient/suivi", label: "Mon suivi", icon: Activity },
+    { href: "/patient/parcours", label: "Mon parcours", icon: Route },
     { href: "/patient/questionnaires", label: "Questionnaires", icon: ClipboardList },
     { href: "/patient/faq", label: "FAQ", icon: CircleHelp },
     { href: "/patient/profil", label: "Profil", icon: UserRound },
@@ -39,6 +41,9 @@ export const NAV: Record<Area, NavItem[]> = {
   ],
   coordination: [
     { href: "/coordination", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
+    { href: "/coordination/parcours", label: "Parcours", icon: Route },
+    { href: "/coordination/demandes", label: "Demandes d'entrée", icon: Inbox },
+    { href: "/coordination/hdj", label: "Hôpital de jour", icon: Hospital },
     { href: "/coordination/patients", label: "Patients", icon: Users },
     { href: "/coordination/experience", label: "Expérience patient", icon: ChartLine },
     { href: "/coordination/faq", label: "FAQ patients", icon: CircleHelp },
@@ -46,6 +51,8 @@ export const NAV: Record<Area, NavItem[]> = {
   secretariat: [
     { href: "/secretariat", label: "Accueil du jour", icon: CalendarCheck, exact: true },
     { href: "/secretariat/salle-attente", label: "Salle d'attente", icon: Armchair },
+    { href: "/secretariat/demandes", label: "Demandes d'entrée", icon: Inbox },
+    { href: "/secretariat/hdj", label: "Hôpital de jour", icon: Hospital },
     { href: "/secretariat/patients", label: "Patients", icon: Users },
     { href: "/secretariat/questionnaires", label: "Questionnaires", icon: ClipboardList },
     { href: "/secretariat/experience", label: "Expérience patient", icon: ChartLine },

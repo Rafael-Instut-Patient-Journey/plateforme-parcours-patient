@@ -1,11 +1,13 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
+import type { QuestionnaireCategory } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { BusinessError, ConflictError, NotFoundError } from "@/lib/errors";
 import { appointmentBelongsTo } from "@/modules/appointments/queries";
 import { recordAudit } from "@/modules/audit/service";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import { assertCan, ownPatientId } from "@/modules/auth/guards";
+import { can } from "@/modules/auth/permissions";
 import type { CurrentUser } from "@/modules/auth/types";
 import { careTeamPatientIds } from "@/modules/care-team/queries";
 import { patientSummarySelect } from "@/modules/patients/selects";
@@ -21,6 +23,7 @@ import {
   type AnswerMap,
   type QuestionForAnswer,
 } from "./schemas";
+import { QUESTIONNAIRE_CATEGORIES } from "./labels";
 
 // ─── Templates ────────────────────────────────────────────────────────────────
 
@@ -43,16 +46,30 @@ const toQuestionView = (q: QuestionRow): QuestionView => ({
   options: Array.isArray(q.options) ? (q.options as string[]) : [],
 });
 
+/** Templates: managers see drafts too, others the published ones. */
+const visibleTemplates = (user: CurrentUser): Prisma.QuestionnaireWhereInput =>
+  can(user.role, "questionnaires:manage") ? {} : { status: "PUBLISHED" };
+
+/**
+ * Categories whose responses a user may read: the secretariat only reads
+ * satisfaction surveys; quality-of-life and psychological evaluations are
+ * health data, kept for the care team and the coordination (PLAN.md §14.2).
+ */
+export function readableCategories(user: CurrentUser): QuestionnaireCategory[] {
+  return user.role === "SECRETARIAT" ? ["SATISFACTION"] : [...QUESTIONNAIRE_CATEGORIES];
+}
+
 export async function listQuestionnaires(user: CurrentUser) {
   assertCan(user, "questionnaires:read");
   const rows = await db.questionnaire.findMany({
-    where: user.role === "SECRETARIAT" ? {} : { status: "PUBLISHED" },
+    where: visibleTemplates(user),
     orderBy: [{ status: "desc" }, { createdAt: "asc" }],
     select: {
       id: true,
       title: true,
       description: true,
       status: true,
+      category: true,
       publishedAt: true,
       _count: { select: { questions: true, assignments: true } },
     },
@@ -68,6 +85,7 @@ export async function listQuestionnaires(user: CurrentUser) {
     title: row.title,
     description: row.description,
     status: row.status,
+    category: row.category,
     publishedAt: row.publishedAt,
     questionCount: row._count.questions,
     assignmentCount: row._count.assignments,
@@ -78,12 +96,13 @@ export async function listQuestionnaires(user: CurrentUser) {
 export async function getQuestionnaire(user: CurrentUser, id: string) {
   assertCan(user, "questionnaires:read");
   const questionnaire = await db.questionnaire.findFirst({
-    where: { id, ...(user.role === "SECRETARIAT" ? {} : { status: "PUBLISHED" }) },
+    where: { AND: [visibleTemplates(user), { id }] },
     select: {
       id: true,
       title: true,
       description: true,
       status: true,
+      category: true,
       publishedAt: true,
       createdAt: true,
       questions: { orderBy: { order: "asc" }, select: questionSelect },
@@ -294,7 +313,7 @@ export async function listPatientAssignments(user: CurrentUser, patientId: strin
     await assertPatientInScope(user, patientId);
   }
   const rows = await db.questionnaireAssignment.findMany({
-    where: { patientId },
+    where: { patientId, questionnaire: { category: { in: readableCategories(user) } } },
     orderBy: { sentAt: "desc" },
     select: {
       id: true,
@@ -407,6 +426,7 @@ const responseSelect = {
     select: {
       id: true,
       title: true,
+      category: true,
       questions: { orderBy: { order: "asc" }, select: questionSelect },
     },
   },
@@ -429,7 +449,11 @@ function toResponseDetail(
   return {
     id: assignment.id,
     patient: assignment.patient,
-    questionnaire: { id: assignment.questionnaire.id, title: assignment.questionnaire.title },
+    questionnaire: {
+      id: assignment.questionnaire.id,
+      title: assignment.questionnaire.title,
+      category: assignment.questionnaire.category,
+    },
     sentAt: assignment.sentAt,
     submittedAt: assignment.response.submittedAt,
     items: assignment.questionnaire.questions.map((q) => {
@@ -455,6 +479,8 @@ export async function getResponse(user: CurrentUser, assignmentId: string) {
   await assertPatientInScope(user, assignment.patientId);
   const { response } = assignment;
   if (!response) return null;
+  // Health questionnaires are not readable by the secretariat: same answer as unknown.
+  if (!readableCategories(user).includes(assignment.questionnaire.category)) return null;
   await recordAudit(user, "RESPONSE_VIEW", "Patient", assignment.patientId);
   return toResponseDetail({ ...assignment, response });
 }
@@ -467,7 +493,12 @@ export async function listPatientResponses(user: CurrentUser, patientId: string)
   assertCan(user, "responses:read");
   await assertPatientInScope(user, patientId);
   const rows = await db.questionnaireAssignment.findMany({
-    where: { patientId, status: "COMPLETED", response: { isNot: null } },
+    where: {
+      patientId,
+      status: "COMPLETED",
+      response: { isNot: null },
+      questionnaire: { category: { in: readableCategories(user) } },
+    },
     orderBy: { response: { submittedAt: "desc" } },
     select: responseSelect,
   });
@@ -484,6 +515,7 @@ export async function listResponses(user: CurrentUser, questionnaireId: string, 
   const where: Prisma.QuestionnaireAssignmentWhereInput = {
     questionnaireId,
     status: "COMPLETED",
+    questionnaire: { category: { in: readableCategories(user) } },
     ...(user.role === "SOIGNANT"
       ? { patient: patientScope(user, await careTeamPatientIds(user.id)) }
       : {}),

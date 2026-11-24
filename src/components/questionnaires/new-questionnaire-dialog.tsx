@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FilePlus2, Pencil } from "lucide-react";
 import { FormField, fieldAria } from "@/components/form-field";
@@ -17,12 +17,18 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useServerAction } from "@/hooks/use-action";
 import {
   createQuestionnaireAction,
   updateQuestionnaireMetaAction,
 } from "@/modules/questionnaires/actions";
+import {
+  QUESTIONNAIRE_CATEGORIES,
+  QUESTIONNAIRE_CATEGORY_LABELS,
+} from "@/modules/questionnaires/labels";
 import {
   questionnaireMetaSchema,
   type QuestionnaireMetaInput,
@@ -34,14 +40,14 @@ export function QuestionnaireMetaDialog({
   defaultValues,
 }: {
   questionnaireId?: string;
-  defaultValues?: { title: string; description: string };
+  defaultValues?: QuestionnaireMetaInput;
 }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { pending, run } = useServerAction();
   const form = useForm<QuestionnaireMetaInput>({
     resolver: zodResolver(questionnaireMetaSchema),
-    defaultValues: defaultValues ?? { title: "", description: "" },
+    defaultValues: defaultValues ?? { title: "", description: "", category: "SATISFACTION" },
   });
   const { errors } = form.formState;
   const editing = Boolean(questionnaireId);
@@ -105,6 +111,46 @@ export function QuestionnaireMetaDialog({
               {...form.register("description")}
             />
           </FormField>
+          {editing ? null : (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Usage</legend>
+              <Controller
+                control={form.control}
+                name="category"
+                render={({ field }) => (
+                  <RadioGroup
+                    value={field.value ?? "SATISFACTION"}
+                    onValueChange={field.onChange}
+                    className="grid gap-2"
+                  >
+                    {QUESTIONNAIRE_CATEGORIES.map((value) => (
+                      <Label
+                        key={value}
+                        htmlFor={`q-category-${value}`}
+                        className="has-data-[state=checked]:border-primary flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 font-normal"
+                      >
+                        <RadioGroupItem
+                          id={`q-category-${value}`}
+                          value={value}
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <span className="block font-medium">
+                            {QUESTIONNAIRE_CATEGORY_LABELS[value]}
+                          </span>
+                          <span className="text-muted-foreground block text-xs">
+                            {value === "SATISFACTION"
+                              ? "Alimente le tableau de bord d'expérience patient."
+                              : "Évaluation clinique envoyée à chaque bilan ; réponses réservées à l'équipe soignante."}
+                          </span>
+                        </span>
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                )}
+              />
+            </fieldset>
+          )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Annuler

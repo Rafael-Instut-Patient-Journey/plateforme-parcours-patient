@@ -208,3 +208,23 @@ export async function exportPatients(user: CurrentUser, filters: PatientFilters 
   await recordAudit(user, "PATIENT_LIST_EXPORT", "Patient");
   return patients;
 }
+
+/**
+ * Internal lookups for the pathways module (a referral may concern a patient
+ * already on file). Not permission-checked: the caller checked referrals:manage.
+ */
+export async function findActivePatientIdByEmail(email: string): Promise<string | null> {
+  const found = await db.patient.findFirst({
+    where: { email: email.toLowerCase(), archivedAt: null },
+    select: { id: true },
+  });
+  return found?.id ?? null;
+}
+
+/** Internal: names the referring coordinator when the patient has none yet. */
+export async function setCoordinatorIfMissing(patientId: string, coordinatorId: string) {
+  await db.patient.updateMany({
+    where: { id: patientId, coordinatorId: null },
+    data: { coordinatorId },
+  });
+}

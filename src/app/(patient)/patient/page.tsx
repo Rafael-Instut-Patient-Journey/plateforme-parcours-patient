@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Activity,
   CalendarClock,
   CalendarX2,
   ChevronRight,
   CircleCheck,
   CircleHelp,
   ClipboardList,
+  Route,
   Stethoscope,
 } from "lucide-react";
 import roomPhoto from "@/assets/photos/salle-activite-institut-rafael.jpg";
@@ -137,9 +137,9 @@ export default async function PatientHomePage() {
 
       <nav aria-label="Accès rapides" className="grid gap-2 sm:grid-cols-2">
         <Button asChild variant="outline" size="lg" className="w-full justify-start">
-          <Link href="/patient/suivi">
-            <Activity className="text-primary" aria-hidden />
-            Voir mon suivi
+          <Link href="/patient/parcours">
+            <Route className="text-primary" aria-hidden />
+            Voir mon parcours
           </Link>
         </Button>
         <Button asChild variant="outline" size="lg" className="w-full justify-start">

@@ -2,11 +2,14 @@ import type {
   AppointmentStatus,
   AssignmentStatus,
   Institute,
+  PathwayStatus,
   QuestionnaireStatus,
+  ReferralStatus,
 } from "@/generated/prisma/enums";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { APPOINTMENT_STATUS_LABELS, INSTITUTE_SHORT } from "@/lib/labels";
+import { PATHWAY_STATUS_LABELS, REFERRAL_STATUS_LABELS } from "@/modules/pathways/labels";
 import {
   ASSIGNMENT_STATUS_LABELS,
   QUESTIONNAIRE_STATUS_LABELS,
@@ -66,6 +69,37 @@ export function AssignmentStatusBadge({ status }: { status: AssignmentStatus }) 
       )}
     >
       {ASSIGNMENT_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+const PATHWAY_STYLES: Record<PathwayStatus, string> = {
+  HDJ_A_PLANIFIER: "bg-warning-soft text-warning",
+  EN_COURS: "bg-info-soft text-info",
+  TERMINE: "bg-success-soft text-success",
+  PERDU_DE_VUE: "bg-destructive/10 text-destructive",
+  INTERROMPU: "bg-muted text-muted-foreground",
+};
+
+export function PathwayStatusBadge({ status }: { status: PathwayStatus }) {
+  return (
+    <Badge variant="secondary" className={cn("rounded-md", PATHWAY_STYLES[status])}>
+      {PATHWAY_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+const REFERRAL_STYLES: Record<ReferralStatus, string> = {
+  A_TRAITER: "bg-warning-soft text-warning",
+  EN_COMMISSION: "bg-info-soft text-info",
+  ACCEPTEE: "bg-success-soft text-success",
+  REFUSEE: "bg-muted text-muted-foreground",
+};
+
+export function ReferralStatusBadge({ status }: { status: ReferralStatus }) {
+  return (
+    <Badge variant="secondary" className={cn("rounded-md", REFERRAL_STYLES[status])}>
+      {REFERRAL_STATUS_LABELS[status]}
     </Badge>
   );
 }

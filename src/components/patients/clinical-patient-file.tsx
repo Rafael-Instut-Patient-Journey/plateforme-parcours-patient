@@ -9,6 +9,7 @@ import {
   Lock,
   NotebookPen,
   Pencil,
+  Route,
 } from "lucide-react";
 import { CareTeamCard } from "@/components/care-team/care-team-card";
 import { MeasureCharts } from "@/components/charts/measure-charts";
@@ -18,6 +19,7 @@ import { MeasureForm } from "@/components/doctor/measure-form";
 import { NoteForm } from "@/components/doctor/note-form";
 import { VisitBanner } from "@/components/doctor/visit-banner";
 import { PageHeader } from "@/components/page-header";
+import { PathwayPanel } from "@/components/pathways/pathway-panel";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
 import { PatientIdentityCard } from "@/components/patients/patient-identity-card";
 import { PatientQuestionnairesCard } from "@/components/questionnaires/patient-questionnaires-card";
@@ -34,6 +36,7 @@ import type { CurrentUser } from "@/modules/auth/types";
 import { listCareTeam } from "@/modules/care-team/service";
 import { getCharter } from "@/modules/charter/service";
 import { listMeasures, listNotes } from "@/modules/clinical/service";
+import { getPatientPathway } from "@/modules/pathways/service";
 import { viewPatient } from "@/modules/patients/service";
 import {
   listPatientAssignments,
@@ -62,17 +65,27 @@ export async function ClinicalPatientFile({
   if (!patient) notFound();
   const coordination = user.role === "COORDINATION";
 
-  const [appointments, measures, notes, assignments, sendable, careTeam, charter, practitioners] =
-    await Promise.all([
-      listPatientAppointments(user, id),
-      listMeasures(user, id),
-      listNotes(user, id),
-      listPatientAssignments(user, id),
-      listSendableQuestionnaires(user),
-      listCareTeam(user, id),
-      getCharter(user, id),
-      coordination ? listDoctors(user) : Promise.resolve([]),
-    ]);
+  const [
+    appointments,
+    measures,
+    notes,
+    assignments,
+    sendable,
+    careTeam,
+    charter,
+    practitioners,
+    pathway,
+  ] = await Promise.all([
+    listPatientAppointments(user, id),
+    listMeasures(user, id),
+    listNotes(user, id),
+    listPatientAssignments(user, id),
+    listSendableQuestionnaires(user),
+    listCareTeam(user, id),
+    getCharter(user, id),
+    coordination ? listDoctors(user) : Promise.resolve([]),
+    getPatientPathway(user, id),
+  ]);
   const notesRestricted = user.role === "SOIGNANT" && !charter?.sharingConsent;
   const now = new Date();
   const todayVisit = appointments.find(
@@ -153,8 +166,12 @@ export async function ClinicalPatientFile({
           <CharterCard patientId={patient.id} charter={charter} manage={coordination} />
         </div>
 
-        <Tabs defaultValue="suivi" className="min-w-0">
-          <TabsList>
+        <Tabs defaultValue="parcours" className="min-w-0">
+          <TabsList className="flex-wrap">
+            <TabsTrigger value="parcours">
+              <Route aria-hidden />
+              Parcours
+            </TabsTrigger>
             <TabsTrigger value="suivi">
               <Activity aria-hidden />
               Suivi
@@ -172,6 +189,10 @@ export async function ClinicalPatientFile({
               Questionnaires
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="parcours" className="pt-2">
+            <PathwayPanel pathway={pathway} />
+          </TabsContent>
 
           <TabsContent value="suivi" className="space-y-4 pt-2">
             {archived ? null : <MeasureForm patientId={patient.id} />}

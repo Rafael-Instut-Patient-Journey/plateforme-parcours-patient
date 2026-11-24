@@ -2,6 +2,7 @@ import type {
   AssignmentStatus,
   Dimension,
   QuestionType,
+  QuestionnaireCategory,
   QuestionnaireStatus,
 } from "@/generated/prisma/enums";
 
@@ -34,6 +35,24 @@ export const LIKERT_LABELS: Record<number, string> = {
   4: "Plutôt satisfait",
   5: "Très satisfait",
 };
+
+/**
+ * Label of a 1-5 answer: the question's own five anchors when it has them
+ * (quality-of-life scales), otherwise the satisfaction scale.
+ */
+export function likertLabel(question: { options: readonly string[] }, score: number): string {
+  return question.options.length === 5 ? question.options[score - 1] : LIKERT_LABELS[score];
+}
+
+export const QUESTIONNAIRE_CATEGORY_LABELS: Record<QuestionnaireCategory, string> = {
+  SATISFACTION: "Satisfaction",
+  QUALITE_DE_VIE: "Qualité de vie",
+  PSYCHOLOGIQUE: "Bien-être psychologique",
+};
+
+export const QUESTIONNAIRE_CATEGORIES = Object.keys(
+  QUESTIONNAIRE_CATEGORY_LABELS,
+) as QuestionnaireCategory[];
 
 export const QUESTIONNAIRE_STATUS_LABELS: Record<QuestionnaireStatus, string> = {
   DRAFT: "Brouillon",

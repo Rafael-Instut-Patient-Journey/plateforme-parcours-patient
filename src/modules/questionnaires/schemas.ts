@@ -1,12 +1,13 @@
 import { z } from "zod";
 import type { Dimension, QuestionType } from "@/generated/prisma/enums";
-import { DIMENSIONS, QUESTION_TYPES, isChoiceType } from "./labels";
+import { DIMENSIONS, QUESTIONNAIRE_CATEGORIES, QUESTION_TYPES, isChoiceType } from "./labels";
 
 // ─── Builder ──────────────────────────────────────────────────────────────────
 
 export const questionnaireMetaSchema = z.object({
   title: z.string().trim().min(3, "Titre trop court").max(120, "120 caractères maximum"),
   description: z.string().trim().max(500, "500 caractères maximum").default(""),
+  category: z.enum(QUESTIONNAIRE_CATEGORIES).default("SATISFACTION"),
 });
 
 export type QuestionnaireMetaInput = z.input<typeof questionnaireMetaSchema>;

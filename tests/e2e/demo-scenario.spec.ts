@@ -49,6 +49,8 @@ test.describe("scénario de démonstration (PLAN.md §10)", () => {
       await doctor.getByRole("button", { name: "Appeler le patient suivant" }).click();
       await expect(doctor).toHaveURL(/\/soignant\/patients\/pat_001$/);
 
+      await doctor.getByRole("tab", { name: "Suivi" }).click();
+
       await doctor.getByLabel(/^Valeur/).fill("70,8");
       await doctor.getByRole("button", { name: "Enregistrer la mesure" }).click();
       await expect(doctor.getByText("Mesure enregistrée.")).toBeVisible();
@@ -82,7 +84,8 @@ test.describe("scénario de démonstration (PLAN.md §10)", () => {
     // 4. Patient (mobile): follow-up, then the questionnaire one question at a time.
     await test.step("4. la patiente consulte son suivi et répond", async () => {
       await loginAs(patient, "Patient");
-      await patient.getByRole("link", { name: "Voir mon suivi" }).click();
+      await patient.getByRole("link", { name: "Voir mon parcours" }).click();
+      await expect(patient.getByRole("heading", { name: "Mon parcours", level: 1 })).toBeVisible();
       await expect(patient.getByRole("heading", { name: "Mon suivi" })).toBeVisible();
       await expect(patient.getByText("70,8 kg").first()).toBeVisible();
 

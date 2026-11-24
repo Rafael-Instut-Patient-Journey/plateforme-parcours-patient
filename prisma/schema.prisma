@@ -50,6 +50,11 @@ model User {
   careTeams           CareTeamMember[]          @relation("CareTeamMember")
   careTeamAdditions   CareTeamMember[]          @relation("CareTeamAddedBy")
   chartersRecorded    Charter[]
+  referralsCreated    Referral[]                @relation("ReferralCreatedBy")
+  referralsDecided    Referral[]                @relation("ReferralDecidedBy")
+  pathwaysCoordinated Pathway[]                 @relation("PathwayCoordinator")
+  reviews             Review[]
+  caresAssigned       PathwayCare[]
   appointments        Appointment[]             @relation("DoctorAppointments")
   measures            Measure[]
   consultationNotes   ConsultationNote[]
@@ -92,6 +97,8 @@ model Patient {
   assignments       QuestionnaireAssignment[]
   careTeam          CareTeamMember[]
   charter           Charter?
+  pathways          Pathway[]
+  referral          Referral?
 
   @@index([lastName, firstName])
   @@index([institute])
@@ -129,6 +136,166 @@ model Charter {
   recordedById    String
   recordedBy      User     @relation(fields: [recordedById], references: [id])
   updatedAt       DateTime @updatedAt
+}
+
+// ─── Parcours (PLAN.md §14.3, phase 9) ──────────────────────────────────────
+
+enum ReferralChannel {
+  FONDATEUR
+  MEDECIN_PARTENAIRE
+  SITE_WEB
+}
+
+/// Besoin à l'origine de la demande (exemples cités en réunion).
+enum ReferralNeed {
+  ANXIETE
+  TABAC
+  DOULEUR
+  DENUTRITION
+  PERTE_MUSCULAIRE
+  FATIGUE
+  AUTRE
+}
+
+enum ReferralStatus {
+  A_TRAITER
+  EN_COMMISSION
+  ACCEPTEE
+  REFUSEE
+}
+
+/// Demande d'entrée dans le parcours, adressée à la secrétaire de coordination.
+model Referral {
+  id                   String          @id @default(cuid())
+  channel              ReferralChannel
+  referrerName         String
+  referrerOrganisation String?
+  firstName            String
+  lastName             String
+  birthDate            DateTime        @db.Date
+  phone                String
+  email                String
+  institute            Institute
+  needs                ReferralNeed[]
+  urgent               Boolean         @default(false)
+  comment              String          @default("")
+  status               ReferralStatus
+  decidedAt            DateTime?
+  decidedById          String?
+  decidedBy            User?           @relation("ReferralDecidedBy", fields: [decidedById], references: [id])
+  decisionComment      String?
+  /// Patient créé (ou retrouvé) à l'acceptation.
+  patientId            String?         @unique
+  patient              Patient?        @relation(fields: [patientId], references: [id])
+  createdById          String
+  createdBy            User            @relation("ReferralCreatedBy", fields: [createdById], references: [id])
+  createdAt            DateTime        @default(now())
+
+  pathway Pathway?
+
+  @@index([status, createdAt])
+}
+
+enum PathwayStatus {
+  HDJ_A_PLANIFIER
+  EN_COURS
+  TERMINE
+  PERDU_DE_VUE
+  INTERROMPU
+}
+
+/// Parcours d'un patient : HDJ, soins, suivis de coordination, bilan final.
+model Pathway {
+  id              String        @id @default(cuid())
+  patientId       String
+  patient         Patient       @relation(fields: [patientId], references: [id])
+  referralId      String?       @unique
+  referral        Referral?     @relation(fields: [referralId], references: [id])
+  coordinatorId   String?
+  coordinator     User?         @relation("PathwayCoordinator", fields: [coordinatorId], references: [id])
+  status          PathwayStatus
+  /// Bilan en hôpital de jour (premier rendez-vous avec la coordinatrice).
+  hdjAt           DateTime?
+  hdjConvokedAt   DateTime?
+  /// Début du parcours : le jour de l'HDJ.
+  startedAt       DateTime?
+  nextReviewDueAt DateTime?
+  endedAt         DateTime?
+  endReason       String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  objectives PathwayObjective[]
+  cares      PathwayCare[]
+  reviews    Review[]
+
+  @@index([status])
+  @@index([patientId])
+  @@index([hdjAt])
+}
+
+enum ObjectiveStatus {
+  EN_COURS
+  ATTEINT
+  ABANDONNE
+}
+
+/// Objectif fixé avec le patient (parcours co-construit).
+model PathwayObjective {
+  id        String          @id @default(cuid())
+  pathwayId String
+  pathway   Pathway         @relation(fields: [pathwayId], references: [id], onDelete: Cascade)
+  label     String
+  status    ObjectiveStatus @default(EN_COURS)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+enum CareStatus {
+  PROPOSE
+  EN_COURS
+  TERMINE
+  ARRETE
+}
+
+/// Soin proposé au patient dans une discipline.
+model PathwayCare {
+  id             String     @id @default(cuid())
+  pathwayId      String
+  pathway        Pathway    @relation(fields: [pathwayId], references: [id], onDelete: Cascade)
+  discipline     Discipline
+  practitionerId String?
+  practitioner   User?      @relation(fields: [practitionerId], references: [id])
+  status         CareStatus @default(PROPOSE)
+  comment        String     @default("")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([pathwayId, discipline])
+}
+
+enum ReviewKind {
+  INITIAL
+  SUIVI
+  FINAL
+}
+
+/// Bilan d'évaluation de la coordinatrice (HDJ, suivi tous les 2 à 3 mois, bilan final).
+model Review {
+  id              String     @id @default(cuid())
+  pathwayId       String
+  pathway         Pathway    @relation(fields: [pathwayId], references: [id], onDelete: Cascade)
+  kind            ReviewKind
+  date            DateTime
+  authorId        String
+  author          User       @relation(fields: [authorId], references: [id])
+  summary         String
+  patientFeedback String     @default("")
+  createdAt       DateTime   @default(now())
+
+  assignments QuestionnaireAssignment[]
+
+  @@index([pathwayId, date])
 }
 
 // ─── Rendez-vous et visite ───────────────────────────────────────────────────
@@ -235,16 +402,25 @@ enum Dimension {
   SUPPORT
 }
 
+/// Usage d'un questionnaire : la satisfaction alimente le tableau de bord ;
+/// qualité de vie et psychologique sont des évaluations cliniques du parcours.
+enum QuestionnaireCategory {
+  SATISFACTION
+  QUALITE_DE_VIE
+  PSYCHOLOGIQUE
+}
+
 model Questionnaire {
-  id          String              @id @default(cuid())
+  id          String                @id @default(cuid())
   title       String
-  description String              @default("")
-  status      QuestionnaireStatus @default(DRAFT)
+  description String                @default("")
+  status      QuestionnaireStatus   @default(DRAFT)
+  category    QuestionnaireCategory @default(SATISFACTION)
   createdById String
-  createdBy   User                @relation(fields: [createdById], references: [id])
+  createdBy   User                  @relation(fields: [createdById], references: [id])
   publishedAt DateTime?
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
 
   questions   Question[]
   assignments QuestionnaireAssignment[]
@@ -257,7 +433,8 @@ model Question {
   order           Int
   label           String
   type            QuestionType
-  /// Liste des choix pour SINGLE_CHOICE / MULTI_CHOICE (tableau de chaînes).
+  /// Liste des choix pour SINGLE_CHOICE / MULTI_CHOICE ; pour LIKERT_5, 5 libellés
+  /// d'échelle facultatifs (sinon l'échelle de satisfaction par défaut).
   options         Json          @default("[]")
   required        Boolean       @default(true)
   dimension       Dimension?
@@ -280,6 +457,9 @@ model QuestionnaireAssignment {
   patient         Patient          @relation(fields: [patientId], references: [id])
   appointmentId   String?
   appointment     Appointment?     @relation(fields: [appointmentId], references: [id])
+  /// Bilan d'évaluation auquel le questionnaire est rattaché (début, suivi, fin).
+  reviewId        String?
+  review          Review?          @relation(fields: [reviewId], references: [id])
   sentById        String?
   sentBy          User?            @relation(fields: [sentById], references: [id])
   sentAt          DateTime         @default(now())

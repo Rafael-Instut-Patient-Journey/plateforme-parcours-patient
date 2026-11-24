@@ -36,6 +36,7 @@ test.describe("médecin : appel et fiche patient", () => {
     await expect(consultSection.getByText("Camille Durand")).toBeVisible();
 
     // Doctor records a measure and a note.
+    await doctor.getByRole("tab", { name: "Suivi" }).click();
     await doctor.getByLabel(/^Valeur/).fill("71,5");
     await doctor.getByRole("button", { name: "Enregistrer la mesure" }).click();
     await expect(doctor.getByText("Mesure enregistrée.")).toBeVisible();

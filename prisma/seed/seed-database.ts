@@ -1,10 +1,16 @@
 import type { Prisma, PrismaClient } from "../../src/generated/prisma/client";
 import type {
   AppointmentStatus,
+  Discipline,
   Institute,
   MeasureType,
+  PathwayStatus,
   QuestionType,
+  ReferralChannel,
+  ReferralNeed,
+  ReviewKind,
 } from "../../src/generated/prisma/enums";
+import { hdjSessions } from "../../src/modules/pathways/rules";
 import { DEMO_PASSWORD } from "../../src/modules/auth/demo-accounts";
 import { hashPassword } from "../../src/modules/auth/password";
 import {
@@ -15,14 +21,21 @@ import {
   DOCTORS,
   FAQ,
   FIRST_NAMES,
+  HDJ_PENDING,
   JOURNEY,
   LAST_NAMES,
+  NEW_REFERRALS,
   NOTES,
+  OBJECTIVES_BY_NEED,
   OTHER_SOIGNANTS,
+  QUALITY_OF_LIFE,
+  REFERRERS,
   RELATIVES,
+  REVIEW_TEXTS,
   SATISFACTION,
   SECRETARIES,
   SUPPORT_OPTIONS,
+  WELL_BEING,
   WORKSHOPS_DRAFT,
   type QuestionSeed,
 } from "./data";
@@ -94,6 +107,9 @@ export type SeedSummary = {
   faqItems: number;
   careTeamMembers: number;
   charters: number;
+  referrals: number;
+  pathways: number;
+  reviews: number;
 };
 
 function startOfDay(date: Date): Date {
@@ -131,6 +147,8 @@ function questionId(questionnaireId: string, order: number): string {
 }
 
 const likert = (value: number) => clamp(Math.round(value), 1, 5);
+
+type Referrer = { readonly name: string; readonly organisation: string | null };
 
 /** A fictitious relative to contact, for about 60 % of patients (V2). */
 function relativeContact(rng2: Random, isDemo: boolean, lastName: string, index: number) {
@@ -273,9 +291,11 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
 
   // ── Questionnaires ──────────────────────────────────────────────────────────
   const questionnaires = [
-    { ...SATISFACTION, status: "PUBLISHED" as const },
-    { ...JOURNEY, status: "PUBLISHED" as const },
-    { ...WORKSHOPS_DRAFT, status: "DRAFT" as const },
+    { ...SATISFACTION, status: "PUBLISHED" as const, category: "SATISFACTION" as const },
+    { ...JOURNEY, status: "PUBLISHED" as const, category: "SATISFACTION" as const },
+    { ...WORKSHOPS_DRAFT, status: "DRAFT" as const, category: "SATISFACTION" as const },
+    { ...QUALITY_OF_LIFE, status: "PUBLISHED" as const, category: "QUALITE_DE_VIE" as const },
+    { ...WELL_BEING, status: "PUBLISHED" as const, category: "PSYCHOLOGIQUE" as const },
   ];
   for (const q of questionnaires) {
     await db.questionnaire.create({
@@ -284,6 +304,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
         title: q.title,
         description: q.description,
         status: q.status,
+        category: q.category,
         createdById: SECRETARIES[0].id,
         createdAt: new Date(historyStart.getTime() - 20 * DAY),
         publishedAt: q.status === "PUBLISHED" ? new Date(historyStart.getTime() - 14 * DAY) : null,
@@ -786,6 +807,300 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     };
   });
 
+  // ── V2: pathways (referral → HDJ → reviews) and clinical questionnaires ────
+  const referralRows: Prisma.ReferralCreateManyInput[] = [];
+  const pathwayRows: Prisma.PathwayCreateManyInput[] = [];
+  const objectiveRows: Prisma.PathwayObjectiveCreateManyInput[] = [];
+  const careRows: Prisma.PathwayCareCreateManyInput[] = [];
+  const reviewRows: Prisma.ReviewCreateManyInput[] = [];
+  const newPatientRows: Prisma.PatientCreateManyInput[] = [];
+  const NEEDS: ReferralNeed[] = [
+    "ANXIETE",
+    "TABAC",
+    "DOULEUR",
+    "DENUTRITION",
+    "PERTE_MUSCULAIRE",
+    "FATIGUE",
+  ];
+  const disciplineOf = new Map<string, Discipline>(
+    [...DOCTORS, ...OTHER_SOIGNANTS].map((d) => [d.id, d.discipline]),
+  );
+  const firstVisit = new Map<string, Date>();
+  for (const a of appointments) {
+    const first = firstVisit.get(a.patientId);
+    if (!first || a.startsAt < first) firstVisit.set(a.patientId, a.startsAt);
+  }
+  /** The day-hospital assessment, a few working days before the first care. */
+  const hdjBefore = (date: Date) => {
+    let d = new Date(date.getTime() - rng2.int(2, 6) * DAY);
+    while (d.getDay() === 0 || d.getDay() === 6) d = new Date(d.getTime() - DAY);
+    return atMinutes(d, 8 * 60 + 30);
+  };
+  const reviewSeeds: { id: string; patientId: string; date: Date; index: number }[] = [];
+  let reviewSeq = 0;
+
+  for (const [i, patient] of patientRows.entries()) {
+    const profile = profiles[i];
+    const patientId = patient.id!;
+    const coordinatorId = patient.coordinatorId!;
+    const start = hdjBefore(firstVisit.get(patientId) ?? today);
+    const roll = rng2.next();
+    const channel: ReferralChannel = profile.isDemo
+      ? "MEDECIN_PARTENAIRE"
+      : roll < 0.45
+        ? "FONDATEUR"
+        : roll < 0.8
+          ? "MEDECIN_PARTENAIRE"
+          : "SITE_WEB";
+    const referrer = profile.isDemo
+      ? REFERRERS.MEDECIN_PARTENAIRE[0]
+      : rng2.pick<Referrer>(REFERRERS[channel]);
+    const needs: ReferralNeed[] = profile.isDemo
+      ? ["FATIGUE", "DENUTRITION"]
+      : rng2.sample(NEEDS, rng2.int(1, 3));
+    const referralAt = new Date(start.getTime() - rng2.int(18, 35) * DAY);
+    const decidedAt = new Date(
+      Math.min(
+        referralAt.getTime() + (channel === "SITE_WEB" ? rng2.int(8, 14) : rng2.int(1, 5)) * DAY,
+        start.getTime() - 3 * DAY,
+      ),
+    );
+    const referralId = `ref_${pad(i + 1, 3)}`;
+    referralRows.push({
+      id: referralId,
+      channel,
+      referrerName: referrer.name,
+      referrerOrganisation: referrer.organisation,
+      firstName: patient.firstName,
+      lastName: patient.lastName,
+      birthDate: patient.birthDate,
+      phone: patient.phone,
+      email: patient.email,
+      institute: patient.institute,
+      needs,
+      urgent: !profile.isDemo && rng2.chance(0.15),
+      comment: "",
+      status: "ACCEPTEE",
+      decidedAt,
+      decidedById: coordinatorId,
+      patientId,
+      createdById: rng2.pick(SECRETARIES).id,
+      createdAt: referralAt,
+    });
+
+    const end = profile.archivedAt;
+    const status: PathwayStatus = end ? (rng2.chance(0.5) ? "TERMINE" : "INTERROMPU") : "EN_COURS";
+    const pathwayId = `pth_${pad(i + 1, 3)}`;
+    const limit = end ?? today;
+    const dates: { kind: ReviewKind; date: Date }[] = [{ kind: "INITIAL", date: start }];
+    for (let k = 1; ; k++) {
+      // The demo patient has one follow-up and an overdue next review (demo of the reminder).
+      const offset = profile.isDemo ? 80 : 75 * k + rng2.int(-6, 8);
+      const date = atMinutes(skipWeekend(new Date(start.getTime() + offset * DAY)), 14 * 60);
+      if (date >= limit || (profile.isDemo && k > 1)) break;
+      dates.push({ kind: "SUIVI", date });
+    }
+    if (status === "TERMINE") dates.push({ kind: "FINAL", date: end! });
+    for (const { kind, date } of dates) {
+      const id = `rev_${pad(++reviewSeq, 4)}`;
+      reviewRows.push({
+        id,
+        pathwayId,
+        kind,
+        date,
+        authorId: coordinatorId,
+        summary: rng2.pick(REVIEW_TEXTS[kind]),
+        patientFeedback: kind === "INITIAL" ? "" : rng2.pick(REVIEW_TEXTS.FEEDBACK),
+        createdAt: date,
+      });
+      reviewSeeds.push({
+        id,
+        patientId,
+        date,
+        index: reviewSeeds.filter((r) => r.patientId === patientId).length,
+      });
+    }
+    const lastReview = dates.at(-1)!.date;
+    pathwayRows.push({
+      id: pathwayId,
+      patientId,
+      referralId,
+      coordinatorId,
+      status,
+      hdjAt: start,
+      hdjConvokedAt: new Date(start.getTime() - 7 * DAY),
+      startedAt: start,
+      nextReviewDueAt: status === "EN_COURS" ? new Date(lastReview.getTime() + 75 * DAY) : null,
+      endedAt: end ?? null,
+      endReason:
+        status === "TERMINE"
+          ? "Bilan final"
+          : status === "INTERROMPU"
+            ? rng2.pick(REVIEW_TEXTS.INTERRUPTED)
+            : null,
+      createdAt: decidedAt,
+    });
+    needs.forEach((need, n) =>
+      objectiveRows.push({
+        pathwayId,
+        label: OBJECTIVES_BY_NEED[need],
+        status:
+          status === "TERMINE" ? "ATTEINT" : dates.length > 2 && n === 0 ? "ATTEINT" : "EN_COURS",
+        createdAt: start,
+      }),
+    );
+    // Supportive cares of the care team (the oncologist and the GP are the medical follow-up).
+    const disciplines = [
+      ...new Set([...(careTeam.get(patientId) ?? [])].map((id) => disciplineOf.get(id)!)),
+    ].filter((d) => d !== "ONCOLOGIE" && d !== "MEDECINE_GENERALE");
+    for (const discipline of disciplines) {
+      careRows.push({
+        pathwayId,
+        discipline,
+        status: status === "EN_COURS" ? "EN_COURS" : "TERMINE",
+        createdAt: start,
+      });
+    }
+    if (status === "EN_COURS" && (profile.isDemo || rng2.chance(0.12))) {
+      const candidates = (
+        ["SOPHROLOGIE", "PSYCHOLOGIE", "ACTIVITE_PHYSIQUE"] as Discipline[]
+      ).filter((d) => !(disciplines as Discipline[]).includes(d));
+      if (candidates.length > 0) {
+        careRows.push({
+          pathwayId,
+          discipline: profile.isDemo ? "SOPHROLOGIE" : rng2.pick(candidates),
+          status: "PROPOSE",
+          createdAt: lastReview,
+        });
+      }
+    }
+  }
+
+  // Quality-of-life and well-being questionnaires at each review, slowly improving.
+  const baseLevel = new Map<string, number>();
+  for (const review of reviewSeeds) {
+    const profile = profileById.get(review.patientId)!;
+    if (!baseLevel.has(review.patientId)) {
+      baseLevel.set(
+        review.patientId,
+        profile.isDemo ? 2.6 : clamp(rng2.normal(2.9, 0.45), 1.8, 3.8),
+      );
+    }
+    const level =
+      baseLevel.get(review.patientId)! +
+      review.index * (profile.isDemo ? 0.45 : rng2.float(0.05, 0.35));
+    for (const [qIndex, q] of [QUALITY_OF_LIFE, WELL_BEING].entries()) {
+      const id = `asg_${pad(++assignmentSeq, 4)}`;
+      const submittedAt = new Date(review.date.getTime() + rng2.float(0.1, 3) * DAY);
+      const completed = (profile.isDemo || rng2.chance(0.85)) && submittedAt < now;
+      assignments.push({
+        id,
+        questionnaireId: q.id,
+        patientId: review.patientId,
+        reviewId: review.id,
+        sentById: COORDINATORS[0].id,
+        sentAt: review.date,
+        dueAt: new Date(review.date.getTime() + 14 * DAY),
+        status: completed ? "COMPLETED" : "PENDING",
+      });
+      if (!completed) continue;
+      const responseId = `rsp_${id.slice(4)}`;
+      responses.push({ id: responseId, assignmentId: id, submittedAt });
+      q.questions.forEach((_, n) =>
+        addAnswer(responseId, questionId(q.id, n + 1), {
+          valueNumber: likert(level - 0.1 * qIndex + rng2.normal(0, 0.55)),
+        }),
+      );
+    }
+  }
+
+  // Requests accepted recently: new patients whose day-hospital assessment is to come.
+  const sessions = hdjSessions(now, 3);
+  for (const [n, p] of HDJ_PENDING.entries()) {
+    const email = `${slug(p.firstName)}.${slug(p.lastName)}@patient.example`;
+    const birthDate = new Date(Date.UTC(rng2.int(1950, 1990), rng2.int(0, 11), rng2.int(1, 28)));
+    const phone = `06 39 98 ${pad(90 + n)} ${pad(rng2.int(0, 99))}`;
+    const coordinatorId = COORDINATORS[n % COORDINATORS.length].id;
+    const decidedAt = new Date(today.getTime() - (4 + n) * DAY);
+    newPatientRows.push({
+      id: p.id,
+      firstName: p.firstName,
+      lastName: p.lastName,
+      birthDate,
+      phone,
+      email,
+      institute: p.institute,
+      coordinatorId,
+      createdAt: decidedAt,
+    });
+    const referralId = `ref_${pad(41 + n, 3)}`;
+    referralRows.push({
+      id: referralId,
+      channel: n % 2 === 0 ? "FONDATEUR" : "MEDECIN_PARTENAIRE",
+      referrerName:
+        n % 2 === 0 ? REFERRERS.FONDATEUR[n % 2].name : REFERRERS.MEDECIN_PARTENAIRE[1].name,
+      referrerOrganisation:
+        n % 2 === 0
+          ? REFERRERS.FONDATEUR[0].organisation
+          : REFERRERS.MEDECIN_PARTENAIRE[1].organisation,
+      firstName: p.firstName,
+      lastName: p.lastName,
+      birthDate,
+      phone,
+      email,
+      institute: p.institute,
+      needs: [...p.needs],
+      urgent: p.urgent,
+      comment: p.urgent ? "Chirurgie prévue dans un mois." : "",
+      status: "ACCEPTEE",
+      decidedAt,
+      decidedById: coordinatorId,
+      patientId: p.id,
+      createdById: SECRETARIES[0].id,
+      createdAt: new Date(decidedAt.getTime() - 2 * DAY),
+    });
+    pathwayRows.push({
+      id: `pth_${pad(41 + n, 3)}`,
+      patientId: p.id,
+      referralId,
+      coordinatorId,
+      status: "HDJ_A_PLANIFIER",
+      hdjAt: p.session === null ? null : sessions[p.session],
+      hdjConvokedAt: p.convoked ? new Date(now.getTime() - DAY) : null,
+      createdAt: decidedAt,
+    });
+  }
+
+  // Requests still open (to treat, before the commission) or refused.
+  for (const [n, r] of NEW_REFERRALS.entries()) {
+    const createdAt = new Date(now.getTime() - r.days * DAY - rng2.int(1, 8) * HOUR);
+    const referrer = rng2.pick<Referrer>(REFERRERS[r.channel]);
+    referralRows.push({
+      id: `ref_${pad(51 + n, 3)}`,
+      channel: r.channel,
+      referrerName: referrer.name,
+      referrerOrganisation: referrer.organisation,
+      firstName: r.firstName,
+      lastName: r.lastName,
+      birthDate: new Date(Date.UTC(rng2.int(1950, 1990), rng2.int(0, 11), rng2.int(1, 28))),
+      phone: `06 39 98 ${pad(70 + n)} ${pad(rng2.int(0, 99))}`,
+      email: `${slug(r.firstName)}.${slug(r.lastName)}@patient.example`,
+      institute: rng2.pick(["RAFAEL", "HARTMANN", "SHAPTAL"] as const),
+      needs: [...r.needs],
+      urgent: r.urgent,
+      comment: r.urgent ? "Chirurgie programmée : sevrage tabagique à anticiper." : "",
+      status: r.status,
+      decidedAt: r.status === "REFUSEE" ? new Date(createdAt.getTime() + 10 * DAY) : null,
+      decidedById: r.status === "REFUSEE" ? COORDINATORS[1].id : null,
+      decisionComment:
+        r.status === "REFUSEE"
+          ? "Hors critères d'éligibilité : suivi déjà assuré par ailleurs."
+          : null,
+      createdById: SECRETARIES[n % SECRETARIES.length].id,
+      createdAt,
+    });
+  }
+
   // ── FAQ ─────────────────────────────────────────────────────────────────────
   for (const [categoryIndex, category] of FAQ.entries()) {
     await db.faqCategory.create({
@@ -807,9 +1122,15 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   }
 
   // ── Bulk inserts ────────────────────────────────────────────────────────────
+  await db.patient.createMany({ data: newPatientRows });
   await db.appointment.createMany({ data: appointments });
   await db.measure.createMany({ data: measures });
   await db.consultationNote.createMany({ data: notes });
+  await db.referral.createMany({ data: referralRows });
+  await db.pathway.createMany({ data: pathwayRows });
+  await db.pathwayObjective.createMany({ data: objectiveRows });
+  await db.pathwayCare.createMany({ data: careRows });
+  await db.review.createMany({ data: reviewRows });
   await db.questionnaireAssignment.createMany({ data: assignments });
   await db.response.createMany({ data: responses });
   await db.answer.createMany({ data: answers });
@@ -821,7 +1142,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   );
   return {
     users: DOCTORS.length + OTHER_SOIGNANTS.length + COORDINATORS.length + SECRETARIES.length + 1,
-    patients: patientRows.length,
+    patients: patientRows.length + newPatientRows.length,
     appointments: appointments.length,
     todayAppointments: todayAppointments.length,
     waiting: todayAppointments.filter((a) => a.status === "ARRIVED").length,
@@ -832,6 +1153,9 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     faqItems: FAQ.reduce((total, c) => total + c.items.length, 0),
     careTeamMembers: careTeamRows.length,
     charters: charterRows.length,
+    referrals: referralRows.length,
+    pathways: pathwayRows.length,
+    reviews: reviewRows.length,
   };
 }
 
@@ -839,6 +1163,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
 export async function truncateAll(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(`
     TRUNCATE TABLE
+      "Review", "PathwayCare", "PathwayObjective", "Pathway", "Referral",
       "CareTeamMember", "Charter",
       "Answer", "Response", "QuestionnaireAssignment", "Question", "Questionnaire",
       "ConsultationNote", "Measure", "Appointment", "AuditLog", "FaqItem", "FaqCategory",

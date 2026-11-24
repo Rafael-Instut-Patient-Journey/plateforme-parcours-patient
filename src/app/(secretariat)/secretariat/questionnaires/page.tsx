@@ -5,6 +5,8 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { QuestionnaireMetaDialog } from "@/components/questionnaires/new-questionnaire-dialog";
 import { QuestionnaireStatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { QUESTIONNAIRE_CATEGORY_LABELS } from "@/modules/questionnaires/labels";
 import { formatPercent } from "@/lib/format";
 import { requireRole } from "@/modules/auth/session";
 import { listQuestionnaires } from "@/modules/questionnaires/service";
@@ -38,7 +40,12 @@ export default async function QuestionnairesPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <ClipboardList className="text-primary size-5 shrink-0" aria-hidden />
-                  <QuestionnaireStatusBadge status={q.status} />
+                  <span className="flex flex-wrap justify-end gap-1.5">
+                    <Badge variant="outline" className="rounded-md">
+                      {QUESTIONNAIRE_CATEGORY_LABELS[q.category]}
+                    </Badge>
+                    <QuestionnaireStatusBadge status={q.status} />
+                  </span>
                 </div>
                 <div className="flex-1 space-y-1">
                   <h2 className="font-semibold">{q.title}</h2>

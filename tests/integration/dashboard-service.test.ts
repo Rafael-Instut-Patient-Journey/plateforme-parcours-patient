@@ -21,6 +21,7 @@ async function sqlIndicators(from: Date, to: Date, where = "TRUE") {
        JOIN "Question" q ON q.id = a."questionId"
        JOIN "Response" r ON r.id = a."responseId"
        JOIN "QuestionnaireAssignment" qa ON qa.id = r."assignmentId"
+       JOIN "Questionnaire" qn ON qn.id = qa."questionnaireId" AND qn.category = 'SATISFACTION'
        JOIN "Patient" p ON p.id = qa."patientId"
        LEFT JOIN "Appointment" ap ON ap.id = qa."appointmentId"
       WHERE q.type = 'LIKERT_5' AND r."submittedAt" >= $1 AND r."submittedAt" < $2 AND ${where}`,
@@ -35,6 +36,7 @@ async function sqlIndicators(from: Date, to: Date, where = "TRUE") {
        JOIN "Question" q ON q.id = a."questionId"
        JOIN "Response" r ON r.id = a."responseId"
        JOIN "QuestionnaireAssignment" qa ON qa.id = r."assignmentId"
+       JOIN "Questionnaire" qn ON qn.id = qa."questionnaireId" AND qn.category = 'SATISFACTION'
        JOIN "Patient" p ON p.id = qa."patientId"
        LEFT JOIN "Appointment" ap ON ap.id = qa."appointmentId"
       WHERE q.type = 'NPS_0_10' AND r."submittedAt" >= $1 AND r."submittedAt" < $2 AND ${where}`,
@@ -44,6 +46,7 @@ async function sqlIndicators(from: Date, to: Date, where = "TRUE") {
   const [rate] = await db.$queryRawUnsafe<{ rate: number }[]>(
     `SELECT (COUNT(*) FILTER (WHERE qa.status = 'COMPLETED'))::float / COUNT(*) AS rate
        FROM "QuestionnaireAssignment" qa
+       JOIN "Questionnaire" qn ON qn.id = qa."questionnaireId" AND qn.category = 'SATISFACTION'
        JOIN "Patient" p ON p.id = qa."patientId"
        LEFT JOIN "Appointment" ap ON ap.id = qa."appointmentId"
       WHERE qa."sentAt" >= $1 AND qa."sentAt" < $2 AND ${where}`,

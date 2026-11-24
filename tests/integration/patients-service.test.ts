@@ -27,7 +27,8 @@ beforeAll(resetDatabase);
 describe("patients service — read access", () => {
   it("lists every active patient for the secretariat", async () => {
     const all = await listPatients(secretary);
-    expect(all).toHaveLength(38);
+    // 40 patients with history (2 archived) + 4 recently accepted, HDJ to come.
+    expect(all).toHaveLength(42);
     const archived = await listPatients(secretary, { archived: true });
     expect(archived).toHaveLength(2);
   });

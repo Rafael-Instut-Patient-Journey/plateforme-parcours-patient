@@ -13,6 +13,12 @@ export const AUDIT_ACTIONS = {
   CARE_TEAM_ADD: "Ajout d'un soignant à l'équipe de soin",
   CARE_TEAM_REMOVE: "Retrait d'un soignant de l'équipe de soin",
   CHARTER_RECORD: "Enregistrement de la charte patient",
+  REFERRAL_CREATE: "Enregistrement d'une demande d'entrée",
+  REFERRAL_DECISION: "Décision sur une demande d'entrée",
+  HDJ_SCHEDULE: "Planification d'un hôpital de jour",
+  HDJ_CONVOKE: "Convocation à l'hôpital de jour",
+  REVIEW_RECORD: "Saisie d'un bilan d'évaluation",
+  PATHWAY_UPDATE: "Modification d'un parcours",
   USER_CREATE: "Création d'un compte utilisateur",
   PATIENT_LIST_EXPORT: "Export de la liste des patients",
   AUDIT_EXPORT: "Export du journal d'audit",
@@ -23,7 +29,7 @@ export type AuditAction = keyof typeof AUDIT_ACTIONS;
 export const AUDIT_ACTION_KEYS = Object.keys(AUDIT_ACTIONS) as AuditAction[];
 
 /** What an entry points to. Anything about a patient points to the patient record. */
-export type AuditEntityType = "Patient" | "User" | "AuditLog";
+export type AuditEntityType = "Patient" | "User" | "AuditLog" | "Referral";
 
 export function isAuditAction(value: unknown): value is AuditAction {
   return typeof value === "string" && Object.hasOwn(AUDIT_ACTIONS, value);

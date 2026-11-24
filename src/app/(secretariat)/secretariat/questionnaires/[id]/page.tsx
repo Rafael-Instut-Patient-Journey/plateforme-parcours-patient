@@ -10,6 +10,8 @@ import { QuestionListEditor } from "@/components/questionnaires/question-list-ed
 import { QuestionPreview } from "@/components/questionnaires/question-preview";
 import { DuplicateButton, PublishButton } from "@/components/questionnaires/questionnaire-actions";
 import { InstituteBadge, QuestionnaireStatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { QUESTIONNAIRE_CATEGORY_LABELS } from "@/modules/questionnaires/labels";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import { requireRole } from "@/modules/auth/session";
@@ -45,6 +47,9 @@ export default async function QuestionnairePage({
         description={
           <span className="flex flex-wrap items-center gap-2">
             <QuestionnaireStatusBadge status={questionnaire.status} />
+            <Badge variant="outline" className="rounded-md">
+              {QUESTIONNAIRE_CATEGORY_LABELS[questionnaire.category]}
+            </Badge>
             {questionnaire.description}
           </span>
         }
@@ -56,6 +61,7 @@ export default async function QuestionnairePage({
                 defaultValues={{
                   title: questionnaire.title,
                   description: questionnaire.description,
+                  category: questionnaire.category,
                 }}
               />
               <PublishButton
@@ -105,7 +111,14 @@ export default async function QuestionnairePage({
               <CardTitle className="text-base">Réponses reçues ({responses.total})</CardTitle>
             </CardHeader>
             <CardContent>
-              {responses.items.length === 0 ? (
+              {questionnaire.category !== "SATISFACTION" ? (
+                <EmptyState
+                  compact
+                  icon={Lock}
+                  title="Réponses réservées à l'équipe soignante"
+                  description="Ce questionnaire est une évaluation clinique : ses réponses sont des données de santé, consultables par la coordination et l'équipe de soin."
+                />
+              ) : responses.items.length === 0 ? (
                 <EmptyState
                   compact
                   icon={Inbox}

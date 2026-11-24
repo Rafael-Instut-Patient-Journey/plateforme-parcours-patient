@@ -23,9 +23,8 @@ test.describe("coordination : équipe de soin et charte", () => {
     const coordinationContext = await browser.newContext();
     const coordination = await coordinationContext.newPage();
     await loginAs(coordination, "Coordination");
-    await expect(
-      coordination.getByRole("heading", { name: /Patients dont vous êtes la référente/ }),
-    ).toBeVisible();
+    await expect(coordination.getByRole("heading", { name: /Mes bilans à prévoir/ })).toBeVisible();
+    await coordination.goto("/coordination/patients?referente=1");
     await coordination.getByRole("link", { name: "DURAND Camille" }).first().click();
     await expect(coordination).toHaveURL(/\/coordination\/patients\/pat_001$/);
 

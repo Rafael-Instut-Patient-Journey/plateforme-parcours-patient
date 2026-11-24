@@ -7,6 +7,7 @@ import { PatientAccessHistory } from "@/components/audit/patient-access-history"
 import { CareTeamCard } from "@/components/care-team/care-team-card";
 import { CharterCard } from "@/components/charter/charter-card";
 import { PageHeader } from "@/components/page-header";
+import { PathwayPanel } from "@/components/pathways/pathway-panel";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
 import { ArchiveButton } from "@/components/patients/archive-button";
 import { PatientIdentityCard } from "@/components/patients/patient-identity-card";
@@ -22,6 +23,7 @@ import { listDoctors } from "@/modules/auth/service";
 import { requireRole } from "@/modules/auth/session";
 import { listCareTeam } from "@/modules/care-team/service";
 import { getCharter } from "@/modules/charter/service";
+import { getPatientPathway } from "@/modules/pathways/service";
 import { listPatientOptions, viewPatient } from "@/modules/patients/service";
 import {
   listPatientAssignments,
@@ -47,6 +49,7 @@ export default async function SecretariatPatientPage({
     accesses,
     careTeam,
     charter,
+    pathway,
   ] = await Promise.all([
     listPatientAppointments(user, id),
     listDoctors(user),
@@ -56,6 +59,7 @@ export default async function SecretariatPatientPage({
     listPatientAudit(user, id),
     listCareTeam(user, id),
     getCharter(user, id),
+    getPatientPathway(user, id),
   ]);
   const name = `${patient.firstName} ${patient.lastName}`;
 
@@ -113,6 +117,7 @@ export default async function SecretariatPatientPage({
           <PatientAccessHistory entries={accesses} />
         </div>
         <div className="min-w-0 space-y-6">
+          <PathwayPanel pathway={pathway} />
           <AppointmentHistory
             appointments={appointments}
             action={

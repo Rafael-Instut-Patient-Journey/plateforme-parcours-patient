@@ -26,3 +26,12 @@ export async function ensureCareTeamMember(
     skipDuplicates: true,
   });
 }
+
+/** Internal: the care team's soignants with their discipline (pathway display). */
+export async function careTeamPractitioners(patientId: string) {
+  const rows = await db.careTeamMember.findMany({
+    where: { patientId },
+    select: { user: { select: { id: true, name: true, discipline: true } } },
+  });
+  return rows.map((row) => row.user);
+}

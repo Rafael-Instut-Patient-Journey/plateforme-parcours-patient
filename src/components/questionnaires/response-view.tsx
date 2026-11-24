@@ -1,7 +1,7 @@
 import { InstituteBadge } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
-import { DIMENSION_LABELS, LIKERT_LABELS } from "@/modules/questionnaires/labels";
+import { DIMENSION_LABELS, likertLabel } from "@/modules/questionnaires/labels";
 import type { ResponseDetail } from "@/modules/questionnaires/service";
 
 export function AnswerValue({ item }: { item: ResponseDetail["items"][number] }) {
@@ -14,7 +14,7 @@ export function AnswerValue({ item }: { item: ResponseDetail["items"][number] })
       ) : (
         <span>
           <strong className="font-semibold">{item.valueNumber}/5</strong> ·{" "}
-          {LIKERT_LABELS[item.valueNumber]}
+          {likertLabel(item.question, item.valueNumber)}
         </span>
       );
     case "NPS_0_10":

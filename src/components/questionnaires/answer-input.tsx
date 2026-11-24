@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { LIKERT_LABELS } from "@/modules/questionnaires/labels";
+import { likertLabel } from "@/modules/questionnaires/labels";
 import type { AnswerValue } from "@/modules/questionnaires/schemas";
 import type { QuestionView } from "@/modules/questionnaires/service";
 
@@ -58,7 +58,7 @@ export function AnswerInput({
                 className="sr-only"
               />
               <Marker selected={value === score} />
-              <span className="flex-1">{LIKERT_LABELS[score]}</span>
+              <span className="flex-1">{likertLabel(question, score)}</span>
               <span className="text-muted-foreground text-sm tabular-nums">{score}/5</span>
             </label>
           ))}

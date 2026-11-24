@@ -450,3 +450,200 @@ export const FAQ: {
     ],
   },
 ];
+
+// ─── V2 : parcours (phase 9) ─────────────────────────────────────────────────
+
+const FEELING = ["Très mal", "Plutôt mal", "Moyennement", "Plutôt bien", "Très bien"];
+const FREQUENCY = ["Jamais", "Rarement", "Parfois", "Souvent", "Toujours"];
+
+/** Quality-of-life scale (own wording, fictitious; higher is better). */
+export const QUALITY_OF_LIFE = {
+  id: "qst_qualite_vie",
+  title: "Qualité de vie",
+  description:
+    "Huit questions sur votre quotidien au cours de la dernière semaine. Rempli au début du parcours, à chaque bilan et à la fin.",
+  questions: [
+    "Cette semaine, comment s'est passé votre quotidien ?",
+    "Comment avez-vous dormi ?",
+    "Comment vous sentez-vous physiquement ?",
+    "Comment se passent vos repas et votre appétit ?",
+    "Comment arrivez-vous à faire vos activités habituelles ?",
+    "Comment vivez-vous la douleur ou l'inconfort au quotidien ?",
+    "Comment se passent vos relations avec vos proches ?",
+    "Dans l'ensemble, comment vous sentez-vous ?",
+  ].map((label) => ({ label, type: "LIKERT_5" as QuestionType, options: FEELING })),
+};
+
+/** Psychological well-being scale (own wording, fictitious; higher is better). */
+export const WELL_BEING = {
+  id: "qst_bien_etre",
+  title: "Bien-être psychologique",
+  description:
+    "Six affirmations sur la semaine écoulée : indiquez à quelle fréquence elles vous correspondent.",
+  questions: [
+    "Cette semaine, j'ai pu me détendre.",
+    "J'ai réussi à gérer mes inquiétudes.",
+    "J'ai pris plaisir aux choses que j'aime.",
+    "J'ai gardé confiance en l'avenir.",
+    "J'ai pu parler de ce que je ressens à quelqu'un.",
+    "Mes pensées m'ont laissé trouver le sommeil.",
+  ].map((label) => ({ label, type: "LIKERT_5" as QuestionType, options: FREQUENCY })),
+};
+
+export const REFERRERS = {
+  FONDATEUR: [
+    { name: "Dr Hélène Vasseur", organisation: "Institut Rafaël" },
+    { name: "Dr Marc Lemoine", organisation: "Institut Rafaël" },
+  ],
+  MEDECIN_PARTENAIRE: [
+    { name: "Dr Anne Collin", organisation: "Hôpital franco-britannique" },
+    { name: "Dr Paul Renard", organisation: "Hôpital franco-britannique" },
+  ],
+  SITE_WEB: [{ name: "Formulaire du site web", organisation: null }],
+} as const;
+
+/** Objective proposed for each need (co-built with the patient). */
+export const OBJECTIVES_BY_NEED = {
+  ANXIETE: "Mieux gérer l'anxiété liée aux traitements",
+  TABAC: "Arrêter le tabac avant la chirurgie",
+  DOULEUR: "Réduire la douleur au quotidien",
+  DENUTRITION: "Retrouver un poids stable et une alimentation suffisante",
+  PERTE_MUSCULAIRE: "Reprendre de la force musculaire",
+  FATIGUE: "Reprendre une activité physique régulière malgré la fatigue",
+  AUTRE: "Améliorer le sommeil",
+} as const;
+
+export const REVIEW_TEXTS = {
+  INITIAL: [
+    "Bilan d'entrée réalisé en hôpital de jour. Évaluations nutrition, activité physique et psychologie concordantes. Objectifs fixés avec le patient, soins proposés et acceptés.",
+    "Premier bilan : fatigue importante et appétit diminué. Le patient souhaite commencer par l'activité physique adaptée et la nutrition. Charte signée.",
+  ],
+  SUIVI: [
+    "Situation stable. Le patient est satisfait de son suivi en nutrition ; l'activité physique est maintenue deux fois par semaine.",
+    "Fatigue en baisse depuis le dernier bilan. Ajustement du rythme des séances d'activité physique.",
+    "Moral meilleur, sommeil encore perturbé : proposition d'un accompagnement en sophrologie.",
+    "Difficultés à venir aux rendez-vous en raison des traitements : on maintient les soins en espaçant les séances.",
+  ],
+  FINAL: [
+    "Bilan final : objectifs atteints pour l'essentiel. Le patient se sent autonome et poursuivra l'activité physique en club.",
+    "Fin de parcours. Amélioration nette de la qualité de vie ; orientation vers une association de patients pour la suite.",
+  ],
+  FEEDBACK: [
+    "Apprécie beaucoup l'activité physique adaptée ; les horaires des séances sont parfois difficiles.",
+    "Les consultations de nutrition sont d'une grande aide ; souhaite continuer.",
+    "Apprécie de pouvoir parler à la psychologue, demande un rythme mensuel.",
+    "Parcours jugé rassurant ; souhaiterait des rendez-vous regroupés le même jour.",
+  ],
+  INTERRUPTED: ["Déménagement hors de la région", "Hospitalisation prolongée"],
+} as const;
+
+/** People who asked to join recently (fictitious) — referrals still open. */
+export const NEW_REFERRALS = [
+  {
+    firstName: "Bernard",
+    lastName: "Aubert",
+    channel: "FONDATEUR",
+    status: "A_TRAITER",
+    urgent: true,
+    needs: ["TABAC", "ANXIETE"],
+    days: 1,
+  },
+  {
+    firstName: "Lucie",
+    lastName: "Morin",
+    channel: "MEDECIN_PARTENAIRE",
+    status: "A_TRAITER",
+    urgent: false,
+    needs: ["DENUTRITION", "FATIGUE"],
+    days: 3,
+  },
+  {
+    firstName: "Yannick",
+    lastName: "Perrot",
+    channel: "MEDECIN_PARTENAIRE",
+    status: "A_TRAITER",
+    urgent: false,
+    needs: ["PERTE_MUSCULAIRE"],
+    days: 5,
+  },
+  {
+    firstName: "Agnès",
+    lastName: "Faure",
+    channel: "SITE_WEB",
+    status: "EN_COMMISSION",
+    urgent: false,
+    needs: ["ANXIETE"],
+    days: 8,
+  },
+  {
+    firstName: "Damien",
+    lastName: "Guillot",
+    channel: "SITE_WEB",
+    status: "EN_COMMISSION",
+    urgent: false,
+    needs: ["DOULEUR", "FATIGUE"],
+    days: 12,
+  },
+  {
+    firstName: "Chantal",
+    lastName: "Rolland",
+    channel: "SITE_WEB",
+    status: "EN_COMMISSION",
+    urgent: false,
+    needs: ["AUTRE"],
+    days: 15,
+  },
+  {
+    firstName: "Rémi",
+    lastName: "Carpentier",
+    channel: "SITE_WEB",
+    status: "REFUSEE",
+    urgent: false,
+    needs: ["AUTRE"],
+    days: 30,
+  },
+] as const;
+
+/** Accepted recently: pathway open, day-hospital assessment to come (new patient records). */
+export const HDJ_PENDING = [
+  {
+    id: "pat_041",
+    firstName: "Sylvie",
+    lastName: "Barbier",
+    institute: "RAFAEL",
+    needs: ["FATIGUE", "DENUTRITION"],
+    session: 0,
+    convoked: true,
+    urgent: false,
+  },
+  {
+    id: "pat_042",
+    firstName: "Gérard",
+    lastName: "Leclerc",
+    institute: "HARTMANN",
+    needs: ["DOULEUR"],
+    session: 1,
+    convoked: false,
+    urgent: false,
+  },
+  {
+    id: "pat_043",
+    firstName: "Mireille",
+    lastName: "Adam",
+    institute: "SHAPTAL",
+    needs: ["ANXIETE", "TABAC"],
+    session: null,
+    convoked: false,
+    urgent: true,
+  },
+  {
+    id: "pat_044",
+    firstName: "Thomas",
+    lastName: "Royer",
+    institute: "RAFAEL",
+    needs: ["PERTE_MUSCULAIRE"],
+    session: null,
+    convoked: false,
+    urgent: false,
+  },
+] as const;

@@ -43,7 +43,7 @@ describe("care team as the soignant's access scope", () => {
   });
 
   it("gives the coordination every patient", async () => {
-    expect(await listPatients(coordinatorGarnier)).toHaveLength(38);
+    expect(await listPatients(coordinatorGarnier)).toHaveLength(42);
   });
 
   it("grants then revokes access when the coordination edits the team (audited)", async () => {
