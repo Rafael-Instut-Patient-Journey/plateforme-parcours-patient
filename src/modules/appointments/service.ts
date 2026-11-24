@@ -10,9 +10,11 @@ import { isPractitioner } from "@/modules/auth/service";
 import { isPractitionerRole } from "@/modules/auth/roles";
 import type { CurrentUser } from "@/modules/auth/types";
 import { ensureCareTeamMember } from "@/modules/care-team/queries";
+import { createAbsenceCheck } from "@/modules/follow-up/queries";
+import { recordAudit } from "@/modules/audit/service";
 import { patientSummarySelect } from "@/modules/patients/selects";
 import { assertPatientInScope } from "@/modules/patients/service";
-import { appointmentInputSchema } from "./schemas";
+import { appointmentInputSchema, weekFiltersSchema } from "./schemas";
 import { appointmentScope, visitActionScope } from "./scope";
 import {
   InvalidTransitionError,
@@ -25,13 +27,14 @@ const appointmentSelect = {
   id: true,
   startsAt: true,
   motive: true,
+  mode: true,
   status: true,
   arrivedAt: true,
   calledAt: true,
   startedAt: true,
   endedAt: true,
   patient: { select: patientSummarySelect },
-  doctor: { select: { id: true, name: true } },
+  doctor: { select: { id: true, name: true, discipline: true } },
 } as const;
 
 export type AppointmentItem = Prisma.AppointmentGetPayload<{ select: typeof appointmentSelect }>;
@@ -74,9 +77,19 @@ export async function listPatientAppointments(
   });
 }
 
+/**
+ * Books an appointment. The secretariat and the coordination book in every
+ * agenda; a soignant books the next appointments directly with their patients
+ * (meeting of 19/11), in their own agenda and for their care team only.
+ */
 export async function createAppointment(user: CurrentUser, raw: unknown): Promise<{ id: string }> {
-  assertCan(user, "appointments:manage");
   const input = appointmentInputSchema.parse(raw);
+  if (user.role === "SOIGNANT") {
+    assertCan(user, "appointments:book-own");
+    if (input.doctorId !== user.id) throw new AccessDeniedError();
+  } else {
+    assertCan(user, "appointments:manage");
+  }
   const startsAt = combineDateTime(input.date, input.time);
   if (!startsAt) throw new BusinessError("Date ou heure invalide");
 
@@ -89,11 +102,13 @@ export async function createAppointment(user: CurrentUser, raw: unknown): Promis
       doctorId: input.doctorId,
       startsAt,
       motive: input.motive,
+      mode: input.mode,
     },
     select: { id: true },
   });
   // A soignant who receives the patient joins their care team (PLAN.md §14.2).
   await ensureCareTeamMember(input.patientId, input.doctorId, user.id);
+  await recordAudit(user, "APPOINTMENT_CREATE", "Patient", input.patientId);
   return created;
 }
 
@@ -138,9 +153,27 @@ export async function undoCheckIn(user: CurrentUser, appointmentId: string) {
   return transition({ id: appointmentId }, "UNDO_CHECK_IN");
 }
 
+/**
+ * Absence without notice. The secretariat and the coordination mark any
+ * visit; a soignant their own. The practitioner is then asked to confirm, in
+ * one click, that the patient is still in the pathway (follow-up module).
+ */
 export async function markNoShow(user: CurrentUser, appointmentId: string) {
-  assertCan(user, "appointments:manage");
-  return transition({ id: appointmentId }, "NO_SHOW");
+  let scope: Prisma.AppointmentWhereInput = {};
+  if (user.role === "SOIGNANT") {
+    assertCan(user, "visit:finish");
+    scope = visitActionScope(user);
+  } else {
+    assertCan(user, "appointments:manage");
+  }
+  const result = await transition({ AND: [scope, { id: appointmentId }] }, "NO_SHOW");
+  const appointment = await db.appointment.findUniqueOrThrow({
+    where: { id: result.id },
+    select: { patientId: true, doctorId: true },
+  });
+  await createAbsenceCheck(result.id, appointment.patientId, appointment.doctorId);
+  await recordAudit(user, "APPOINTMENT_NO_SHOW", "Patient", appointment.patientId);
+  return result;
 }
 
 export async function cancelAppointment(user: CurrentUser, appointmentId: string) {
@@ -250,5 +283,43 @@ export async function listVisitsForDay(
     },
     select: visitSelect,
     orderBy: [{ arrivedAt: "asc" }, { id: "asc" }],
+  });
+}
+
+/**
+ * The week planning (« vue globale des plannings »): every agenda for the
+ * secretariat and the coordination, filterable by practitioner, discipline or
+ * patient; a soignant only sees their own agenda.
+ */
+export async function listWeekAppointments(
+  user: CurrentUser,
+  range: { start: Date; end: Date },
+  raw: unknown = {},
+): Promise<AppointmentItem[]> {
+  assertCan(user, "appointments:read");
+  if (user.role === "PATIENT") throw new AccessDeniedError();
+  const filters = weekFiltersSchema.parse(raw ?? {});
+  const q = filters.q?.trim();
+  return db.appointment.findMany({
+    where: {
+      AND: [
+        appointmentScope(user),
+        { startsAt: { gte: range.start, lt: range.end } },
+        filters.doctorId ? { doctorId: filters.doctorId } : {},
+        filters.discipline ? { doctor: { discipline: filters.discipline } } : {},
+        q
+          ? {
+              patient: {
+                OR: [
+                  { lastName: { contains: q, mode: "insensitive" } },
+                  { firstName: { contains: q, mode: "insensitive" } },
+                ],
+              },
+            }
+          : {},
+      ],
+    },
+    select: appointmentSelect,
+    orderBy: [{ startsAt: "asc" }, { id: "asc" }],
   });
 }

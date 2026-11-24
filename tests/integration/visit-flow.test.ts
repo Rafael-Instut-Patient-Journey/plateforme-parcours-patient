@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { toDateParam } from "@/lib/dates";
 import { ConflictError, NotFoundError } from "@/lib/errors";
@@ -99,15 +100,35 @@ describe("agenda management", () => {
     );
   });
 
-  it("refuses appointment creation to doctors and patients", async () => {
+  it("lets a soignant book in their own agenda, for their care team only", async () => {
+    const mine = await db.careTeamMember.findFirstOrThrow({
+      where: { userId: doctorMorel.id },
+      select: { patientId: true },
+    });
+    const outsider = await db.patient.findFirstOrThrow({
+      where: { archivedAt: null, careTeam: { none: { userId: doctorMorel.id } } },
+      select: { id: true },
+    });
     const input = {
-      patientId: "pat_002",
+      patientId: mine.patientId,
       doctorId: doctorMorel.id,
-      date: toDateParam(new Date()),
+      date: toDateParam(new Date(Date.now() + 3 * 86_400_000)),
       time: "17:00",
-      motive: "Consultation",
+      motive: "Consultation de suivi",
+      mode: "TELEPHONE" as const,
     };
-    await expect(createAppointment(doctorMorel, input)).rejects.toThrow(AccessDeniedError);
+    const { id } = await createAppointment(doctorMorel, input);
+    expect(await db.appointment.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      doctorId: doctorMorel.id,
+      mode: "TELEPHONE",
+    });
+    // Not in a colleague's agenda, not for a patient outside the care team.
+    await expect(
+      createAppointment(doctorMorel, { ...input, doctorId: "usr_doc_besson" }),
+    ).rejects.toThrow(AccessDeniedError);
+    await expect(
+      createAppointment(doctorMorel, { ...input, patientId: outsider.id }),
+    ).rejects.toThrow("Patient introuvable");
     await expect(createAppointment(patientCamille, input)).rejects.toThrow(AccessDeniedError);
   });
 });

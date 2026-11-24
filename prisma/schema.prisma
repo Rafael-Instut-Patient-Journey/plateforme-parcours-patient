@@ -55,6 +55,11 @@ model User {
   pathwaysCoordinated Pathway[]                 @relation("PathwayCoordinator")
   reviews             Review[]
   caresAssigned       PathwayCare[]
+  absenceChecks       AbsenceCheck[]            @relation("AbsenceAssignee")
+  absencesResolved    AbsenceCheck[]            @relation("AbsenceResolvedBy")
+  recallsCreated      RecallEntry[]             @relation("RecallCreatedBy")
+  recallsResolved     RecallEntry[]             @relation("RecallResolvedBy")
+  recallAttempts      RecallAttempt[]
   appointments        Appointment[]             @relation("DoctorAppointments")
   measures            Measure[]
   consultationNotes   ConsultationNote[]
@@ -99,6 +104,8 @@ model Patient {
   charter           Charter?
   pathways          Pathway[]
   referral          Referral?
+  absenceChecks     AbsenceCheck[]
+  recallEntries     RecallEntry[]
 
   @@index([lastName, firstName])
   @@index([institute])
@@ -206,24 +213,26 @@ enum PathwayStatus {
 
 /// Parcours d'un patient : HDJ, soins, suivis de coordination, bilan final.
 model Pathway {
-  id              String        @id @default(cuid())
-  patientId       String
-  patient         Patient       @relation(fields: [patientId], references: [id])
-  referralId      String?       @unique
-  referral        Referral?     @relation(fields: [referralId], references: [id])
-  coordinatorId   String?
-  coordinator     User?         @relation("PathwayCoordinator", fields: [coordinatorId], references: [id])
-  status          PathwayStatus
+  id                  String        @id @default(cuid())
+  patientId           String
+  patient             Patient       @relation(fields: [patientId], references: [id])
+  referralId          String?       @unique
+  referral            Referral?     @relation(fields: [referralId], references: [id])
+  coordinatorId       String?
+  coordinator         User?         @relation("PathwayCoordinator", fields: [coordinatorId], references: [id])
+  status              PathwayStatus
   /// Bilan en hôpital de jour (premier rendez-vous avec la coordinatrice).
-  hdjAt           DateTime?
-  hdjConvokedAt   DateTime?
+  hdjAt               DateTime?
+  hdjConvokedAt       DateTime?
   /// Début du parcours : le jour de l'HDJ.
-  startedAt       DateTime?
-  nextReviewDueAt DateTime?
-  endedAt         DateTime?
-  endReason       String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  startedAt           DateTime?
+  nextReviewDueAt     DateTime?
+  /// La coordinatrice a confirmé que le patient reste dans le parcours malgré une alerte.
+  followUpConfirmedAt DateTime?
+  endedAt             DateTime?
+  endReason           String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
 
   objectives PathwayObjective[]
   cares      PathwayCare[]
@@ -309,6 +318,12 @@ enum AppointmentStatus {
   CANCELLED
 }
 
+/// Rendez-vous sur place ou par téléphone (l'équipe préfère sur place).
+enum AppointmentMode {
+  SUR_PLACE
+  TELEPHONE
+}
+
 model Appointment {
   id        String            @id @default(cuid())
   patientId String
@@ -317,6 +332,7 @@ model Appointment {
   doctor    User              @relation("DoctorAppointments", fields: [doctorId], references: [id])
   startsAt  DateTime
   motive    String
+  mode      AppointmentMode   @default(SUR_PLACE)
   status    AppointmentStatus @default(SCHEDULED)
   /// Horodatages de la visite : servent au calcul du temps d'attente.
   arrivedAt DateTime?
@@ -328,10 +344,96 @@ model Appointment {
 
   consultationNotes ConsultationNote[]
   assignments       QuestionnaireAssignment[]
+  absenceCheck      AbsenceCheck?
 
   @@index([startsAt, status])
   @@index([doctorId, startsAt])
   @@index([patientId])
+}
+
+// ─── Absences et patients à rappeler (phase 10) ──────────────────────────────
+
+enum AbsenceResolution {
+  TOUJOURS_SUIVI
+  A_RAPPELER
+}
+
+/// Après une absence, le soignant confirme en un clic que le patient est toujours dans le parcours.
+model AbsenceCheck {
+  id            String             @id @default(cuid())
+  appointmentId String             @unique
+  appointment   Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  patientId     String
+  patient       Patient            @relation(fields: [patientId], references: [id])
+  assigneeId    String
+  assignee      User               @relation("AbsenceAssignee", fields: [assigneeId], references: [id])
+  createdAt     DateTime           @default(now())
+  resolvedAt    DateTime?
+  resolvedById  String?
+  resolvedBy    User?              @relation("AbsenceResolvedBy", fields: [resolvedById], references: [id])
+  resolution    AbsenceResolution?
+
+  @@index([assigneeId, resolvedAt])
+}
+
+enum RecallReason {
+  ABSENCE
+  INJOIGNABLE
+  RDV_A_FIXER
+  AUTRE
+}
+
+enum RecallStatus {
+  OUVERT
+  RESOLU
+}
+
+/// Patient à rappeler (remplace le tableau partagé des patients injoignables).
+model RecallEntry {
+  id           String       @id @default(cuid())
+  patientId    String
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  reason       RecallReason
+  note         String       @default("")
+  status       RecallStatus @default(OUVERT)
+  createdAt    DateTime     @default(now())
+  createdById  String
+  createdBy    User         @relation("RecallCreatedBy", fields: [createdById], references: [id])
+  resolvedAt   DateTime?
+  resolvedById String?
+  resolvedBy   User?        @relation("RecallResolvedBy", fields: [resolvedById], references: [id])
+  resolution   String?
+
+  attempts RecallAttempt[]
+
+  @@index([status, createdAt])
+  @@index([patientId])
+}
+
+enum RecallChannel {
+  APPEL
+  SMS
+  EMAIL
+}
+
+enum RecallOutcome {
+  JOINT
+  MESSAGE_LAISSE
+  INJOIGNABLE
+}
+
+model RecallAttempt {
+  id      String        @id @default(cuid())
+  entryId String
+  entry   RecallEntry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  at      DateTime      @default(now())
+  byId    String
+  by      User          @relation(fields: [byId], references: [id])
+  channel RecallChannel
+  outcome RecallOutcome
+  note    String        @default("")
+
+  @@index([entryId, at])
 }
 
 // ─── Données cliniques ───────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "../../src/generated/prisma/client";
 import type {
+  AppointmentMode,
   AppointmentStatus,
   Discipline,
   Institute,
@@ -63,6 +64,7 @@ type AppointmentRow = {
   calledAt: Date | null;
   startedAt: Date | null;
   endedAt: Date | null;
+  mode?: AppointmentMode;
 };
 
 type PatientProfile = {
@@ -110,6 +112,8 @@ export type SeedSummary = {
   referrals: number;
   pathways: number;
   reviews: number;
+  absenceChecks: number;
+  recalls: number;
 };
 
 function startOfDay(date: Date): Date {
@@ -1101,6 +1105,130 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     });
   }
 
+  // ── V2: appointments by phone, absences, patients to call back ─────────────
+  const phoneDisciplines = new Set(["usr_soi_petit", "usr_soi_roux", "usr_doc_besson"]);
+  for (const a of appointments) {
+    if (a.startsAt >= today && a.startsAt < tomorrow) continue; // today's agenda stays on site
+    if (phoneDisciplines.has(a.doctorId) && rng2.chance(0.2)) a.mode = "TELEPHONE";
+  }
+
+  // Two followed patients missed their last two appointments: « perdu de vue » alert.
+  const lastDone = new Map<string, Date>();
+  for (const a of appointments) {
+    if (a.status !== "DONE") continue;
+    const last = lastDone.get(a.patientId);
+    if (!last || a.startsAt > last) lastDone.set(a.patientId, a.startsAt);
+  }
+  const lostCandidates = profiles
+    .filter((p) => !p.isDemo && !p.archivedAt && !todayPatients.some((t) => t.id === p.id))
+    .map((p) => ({ profile: p, last: lastDone.get(p.id) ?? historyStart }))
+    .sort((a, b) => a.last.getTime() - b.last.getTime())
+    .slice(0, 2);
+  for (const { profile } of lostCandidates) {
+    // Their next appointments are dropped: they no longer come.
+    for (let k = appointments.length - 1; k >= 0; k--) {
+      const a = appointments[k];
+      if (a.patientId === profile.id && a.startsAt >= today) appointments.splice(k, 1);
+    }
+    for (const daysAgo of [20, 6]) {
+      appointments.push({
+        id: nextAppointmentId(),
+        patientId: profile.id,
+        doctorId: DOCTORS[profile.primaryDoctor].id,
+        startsAt: atMinutes(skipWeekend(new Date(today.getTime() - daysAgo * DAY)), 10 * 60),
+        motive: "Consultation de suivi",
+        status: "NO_SHOW",
+        arrivedAt: null,
+        calledAt: null,
+        startedAt: null,
+        endedAt: null,
+      });
+    }
+  }
+
+  const absenceRows: Prisma.AbsenceCheckCreateManyInput[] = [];
+  const recallRows: Prisma.RecallEntryCreateManyInput[] = [];
+  const attemptRows: Prisma.RecallAttemptCreateManyInput[] = [];
+  const recalled = new Set<string>();
+  let recallSeq = 0;
+  const addRecall = (
+    patientId: string,
+    reason: "ABSENCE" | "INJOIGNABLE" | "RDV_A_FIXER",
+    createdAt: Date,
+    failedAttempts: number,
+    note = "",
+  ) => {
+    if (recalled.has(patientId)) return;
+    recalled.add(patientId);
+    const id = `rcl_${pad(++recallSeq, 3)}`;
+    recallRows.push({
+      id,
+      patientId,
+      reason,
+      note,
+      createdAt,
+      createdById: rng2.pick(SECRETARIES).id,
+    });
+    for (let n = 0; n < failedAttempts; n++) {
+      attemptRows.push({
+        entryId: id,
+        at: new Date(createdAt.getTime() + (n + 1) * rng2.int(1, 3) * DAY + 3 * HOUR),
+        byId: rng2.pick(SECRETARIES).id,
+        channel: (["APPEL", "SMS", "EMAIL"] as const)[n % 3],
+        outcome: n % 2 === 0 ? "INJOIGNABLE" : "MESSAGE_LAISSE",
+      });
+    }
+  };
+  for (const a of appointments) {
+    if (a.status !== "NO_SHOW") continue;
+    const recent = a.startsAt.getTime() > today.getTime() - 21 * DAY;
+    const resolution = recent ? null : rng2.chance(0.75) ? "TOUJOURS_SUIVI" : "A_RAPPELER";
+    absenceRows.push({
+      appointmentId: a.id,
+      patientId: a.patientId,
+      assigneeId: a.doctorId,
+      createdAt: new Date(a.startsAt.getTime() + 2 * HOUR),
+      resolvedAt: resolution ? new Date(a.startsAt.getTime() + DAY) : null,
+      resolvedById: resolution ? a.doctorId : null,
+      resolution,
+    });
+  }
+  for (const [n, { profile }] of lostCandidates.entries()) {
+    addRecall(profile.id, "ABSENCE", new Date(today.getTime() - 18 * DAY), n === 0 ? 3 : 1);
+  }
+  const deskCalls = rng2.sample(
+    profiles.filter((p) => !p.isDemo && !p.archivedAt && !recalled.has(p.id)),
+    5,
+  );
+  deskCalls.forEach((profile, n) =>
+    addRecall(
+      profile.id,
+      n < 3 ? "INJOIGNABLE" : "RDV_A_FIXER",
+      new Date(today.getTime() - rng2.int(1, 25) * DAY),
+      rng2.int(0, 2),
+      n < 3 ? "Numéro sans réponse lors de la prise de rendez-vous." : "",
+    ),
+  );
+  // A few calls already resolved.
+  for (const profile of rng2.sample(
+    profiles.filter((p) => !p.isDemo && !p.archivedAt && !recalled.has(p.id)),
+    4,
+  )) {
+    recalled.add(profile.id);
+    const createdAt = new Date(today.getTime() - rng2.int(20, 60) * DAY);
+    recallRows.push({
+      id: `rcl_${pad(++recallSeq, 3)}`,
+      patientId: profile.id,
+      reason: "INJOIGNABLE",
+      status: "RESOLU",
+      createdAt,
+      createdById: SECRETARIES[0].id,
+      resolvedAt: new Date(createdAt.getTime() + 3 * DAY),
+      resolvedById: SECRETARIES[1].id,
+      resolution: "Patient joint, rendez-vous reprogrammé.",
+    });
+  }
+
   // ── FAQ ─────────────────────────────────────────────────────────────────────
   for (const [categoryIndex, category] of FAQ.entries()) {
     await db.faqCategory.create({
@@ -1131,6 +1259,9 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   await db.pathwayObjective.createMany({ data: objectiveRows });
   await db.pathwayCare.createMany({ data: careRows });
   await db.review.createMany({ data: reviewRows });
+  await db.absenceCheck.createMany({ data: absenceRows });
+  await db.recallEntry.createMany({ data: recallRows });
+  await db.recallAttempt.createMany({ data: attemptRows });
   await db.questionnaireAssignment.createMany({ data: assignments });
   await db.response.createMany({ data: responses });
   await db.answer.createMany({ data: answers });
@@ -1156,6 +1287,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     referrals: referralRows.length,
     pathways: pathwayRows.length,
     reviews: reviewRows.length,
+    absenceChecks: absenceRows.length,
+    recalls: recallRows.length,
   };
 }
 
@@ -1163,6 +1296,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
 export async function truncateAll(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(`
     TRUNCATE TABLE
+      "RecallAttempt", "RecallEntry", "AbsenceCheck",
       "Review", "PathwayCare", "PathwayObjective", "Pathway", "Referral",
       "CareTeamMember", "Charter",
       "Answer", "Response", "QuestionnaireAssignment", "Question", "Questionnaire",

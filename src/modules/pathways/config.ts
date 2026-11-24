@@ -14,4 +14,8 @@ export const PATHWAY_CONFIG = {
   hdjStartTime: "08:30",
   hdjCapacity: 4,
   hdjLocation: "Hôpital franco-britannique",
+  /** « Perdu de vue » signals (threshold and decision-maker to confirm). */
+  lostConsecutiveNoShows: 2,
+  lostFailedAttempts: 3,
+  lostDaysWithoutVisit: 60,
 } as const;

@@ -13,6 +13,7 @@ import {
   Search,
   Undo2,
   UserX,
+  Phone,
 } from "lucide-react";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { AppointmentStatusBadge, InstituteBadge } from "@/components/status-badge";
@@ -190,6 +191,12 @@ export function AgendaBoard({ date, isToday, doctors, patientBasePath }: Props) 
                     <TableCell className="text-muted-foreground">{item.doctor.name}</TableCell>
                     <TableCell className="text-muted-foreground hidden xl:table-cell">
                       {item.motive}
+                      {item.mode === "TELEPHONE" ? (
+                        <span className="text-foreground ml-1.5 inline-flex items-center gap-1 text-xs">
+                          <Phone className="size-3.5" aria-hidden />
+                          téléphone
+                        </span>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col items-start gap-0.5">

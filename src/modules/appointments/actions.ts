@@ -52,7 +52,7 @@ export async function undoCheckInAction(appointmentId: string) {
 
 export async function markNoShowAction(appointmentId: string) {
   return run(
-    ["SECRETARIAT"],
+    ["SECRETARIAT", "COORDINATION", "SOIGNANT"],
     (user) => markNoShow(user, id.parse(appointmentId)),
     "Rendez-vous marqué absent.",
   );
@@ -92,7 +92,7 @@ export async function reassignDoctorAction(appointmentId: string, doctorId: stri
 
 export async function createAppointmentAction(input: unknown): Promise<ActionResult> {
   return run(
-    ["COORDINATION", "SECRETARIAT"],
+    ["COORDINATION", "SECRETARIAT", "SOIGNANT"],
     (user) => createAppointment(user, input),
     "Rendez-vous créé.",
   );

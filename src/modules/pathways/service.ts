@@ -592,3 +592,51 @@ export async function pathwayOverview(user: CurrentUser, now: Date = new Date())
   );
   return { toTreat, inCommission, hdjToSchedule, hdjUpcoming, reviewsDue, active };
 }
+
+// ─── Perdus de vue (décision de la coordination, module follow-up) ───────────
+
+/** The coordinator declares the patient lost to follow-up: the pathway closes. */
+export async function markPathwayLost(user: CurrentUser, pathwayId: string, reason: string) {
+  assertCan(user, "follow-up:decide");
+  const pathway = await openPathway(pathwayId);
+  await db.pathway.update({
+    where: { id: pathwayId },
+    data: { status: "PERDU_DE_VUE", endedAt: new Date(), endReason: reason, nextReviewDueAt: null },
+  });
+  await recordAudit(user, "PATHWAY_UPDATE", "Patient", pathway.patientId);
+}
+
+/** The coordinator confirms the patient stays in the pathway despite an alert. */
+export async function confirmPathwayFollowUp(user: CurrentUser, pathwayId: string) {
+  assertCan(user, "follow-up:decide");
+  const pathway = await openPathway(pathwayId);
+  await db.pathway.update({ where: { id: pathwayId }, data: { followUpConfirmedAt: new Date() } });
+  await recordAudit(user, "PATHWAY_UPDATE", "Patient", pathway.patientId);
+}
+
+/** Internal read for the follow-up module: open pathways with their coordinator. */
+export async function openPathwaysForFollowUp() {
+  return db.pathway.findMany({
+    where: { status: "EN_COURS" },
+    select: {
+      id: true,
+      startedAt: true,
+      followUpConfirmedAt: true,
+      patient: { select: patientSummarySelect },
+      coordinator: { select: { id: true, name: true } },
+      referral: { select: { urgent: true } },
+    },
+  });
+}
+
+/** Internal: patients whose pathway is open and urgent or awaiting the day hospital. */
+export async function urgentPatientIds(patientIds: readonly string[]): Promise<Set<string>> {
+  const rows = await db.pathway.findMany({
+    where: {
+      patientId: { in: [...patientIds] },
+      OR: [{ status: "HDJ_A_PLANIFIER" }, { status: "EN_COURS", referral: { urgent: true } }],
+    },
+    select: { patientId: true },
+  });
+  return new Set(rows.map((r) => r.patientId));
+}

@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, CalendarClock } from "lucide-react";
+import { CalendarCheck, CalendarClock, Phone, UserX } from "lucide-react";
 import { ConnectionNotice } from "@/components/connection-notice";
 import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-action";
+import { useNow } from "@/hooks/use-now";
+import { markNoShowAction } from "@/modules/appointments/actions";
 import { AppointmentStatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatTime } from "@/lib/format";
@@ -29,6 +33,8 @@ export function DoctorDayList({
   doctorId?: string;
   patientBasePath?: string;
 }) {
+  const now = useNow(60_000);
+  const { pending, run } = useServerAction();
   const { data, isError } = useQuery({
     queryKey: ["agenda", "doctor-today", doctorId ?? "own"],
     queryFn: () => fetchToday(doctorId),
@@ -67,8 +73,25 @@ export function DoctorDayList({
                   >
                     {item.patient.firstName} {item.patient.lastName}
                   </Link>
-                  <p className="text-muted-foreground truncate text-xs">{item.motive}</p>
+                  <p className="text-muted-foreground flex items-center gap-1 truncate text-xs">
+                    {item.mode === "TELEPHONE" ? (
+                      <Phone className="size-3.5 shrink-0" aria-label="Par téléphone" />
+                    ) : null}
+                    {item.motive}
+                  </p>
                 </div>
+                {item.status === "SCHEDULED" && new Date(item.startsAt) < now ? (
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={pending}
+                    aria-label={`Marquer ${item.patient.firstName} ${item.patient.lastName} absent`}
+                    onClick={() => run(() => markNoShowAction(item.id))}
+                  >
+                    <UserX aria-hidden />
+                    Absent
+                  </Button>
+                ) : null}
                 <AppointmentStatusBadge status={item.status} />
               </li>
             ))}

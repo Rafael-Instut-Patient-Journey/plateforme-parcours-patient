@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarClock, Hospital, Inbox } from "lucide-react";
+import { CalendarClock, Hospital, Inbox, PhoneCall } from "lucide-react";
 import { AgendaBoard } from "@/components/agenda/agenda-board";
 import { DayNav } from "@/components/agenda/day-nav";
 import { NewAppointmentDialog } from "@/components/agenda/new-appointment-dialog";
@@ -10,6 +10,7 @@ import { dayRange, isSameDay, toDateParam } from "@/lib/dates";
 import { capitalize, formatDayLong } from "@/lib/format";
 import { listDoctors } from "@/modules/auth/service";
 import { requireRole } from "@/modules/auth/session";
+import { recallCounts } from "@/modules/follow-up/service";
 import { listCaresToSchedule, pathwayOverview } from "@/modules/pathways/service";
 import { listPatientOptions } from "@/modules/patients/service";
 
@@ -21,11 +22,12 @@ export default async function SecretariatHomePage({ searchParams }: PageProps<"/
   const { start } = dayRange(typeof date === "string" ? date : null);
   const dateParam = toDateParam(start);
   const isToday = isSameDay(start, new Date());
-  const [doctors, patients, overview, cares] = await Promise.all([
+  const [doctors, patients, overview, cares, recalls] = await Promise.all([
     listDoctors(user),
     listPatientOptions(user),
     pathwayOverview(user),
     listCaresToSchedule(user),
+    recallCounts(user),
   ]);
 
   return (
@@ -62,6 +64,13 @@ export default async function SecretariatHomePage({ searchParams }: PageProps<"/
               label: "Premiers rendez-vous à fixer",
               value: cares.length,
               icon: CalendarClock,
+            },
+            {
+              href: "/secretariat/rappels",
+              label: "Patients à rappeler",
+              value: recalls.open,
+              detail: `${recalls.high} en priorité haute`,
+              icon: PhoneCall,
             },
           ]}
         />

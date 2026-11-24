@@ -65,3 +65,55 @@ export async function bookedDisciplines(
   }
   return byPatient;
 }
+
+export type PatientAttendance = {
+  consecutiveNoShows: number;
+  lastVisitAt: Date | null;
+  hasUpcoming: boolean;
+  /** Date of the latest absence counted in the streak. */
+  lastNoShowAt: Date | null;
+};
+
+/**
+ * Attendance facts per patient, for the follow-up module (recall priority,
+ * lost to follow-up). Cancellations with notice do not break nor extend a
+ * streak of absences; only an attended visit resets it.
+ */
+export async function attendanceFacts(
+  patientIds: readonly string[],
+  now: Date,
+): Promise<Map<string, PatientAttendance>> {
+  const rows = await db.appointment.findMany({
+    where: { patientId: { in: [...patientIds] } },
+    orderBy: { startsAt: "desc" },
+    select: { patientId: true, startsAt: true, status: true },
+  });
+  const facts = new Map<string, PatientAttendance>();
+  for (const id of patientIds) {
+    facts.set(id, {
+      consecutiveNoShows: 0,
+      lastVisitAt: null,
+      hasUpcoming: false,
+      lastNoShowAt: null,
+    });
+  }
+  const streakOpen = new Map<string, boolean>(patientIds.map((id) => [id, true]));
+  for (const row of rows) {
+    const f = facts.get(row.patientId)!;
+    if (row.startsAt >= now) {
+      if (row.status === "SCHEDULED" || row.status === "ARRIVED") f.hasUpcoming = true;
+      continue;
+    }
+    if (row.status === "DONE" || row.status === "IN_CONSULTATION") {
+      if (!f.lastVisitAt) f.lastVisitAt = row.startsAt;
+      streakOpen.set(row.patientId, false);
+    } else if (row.status === "NO_SHOW" && streakOpen.get(row.patientId)) {
+      f.consecutiveNoShows += 1;
+      if (!f.lastNoShowAt) f.lastNoShowAt = row.startsAt;
+    } else if (row.status === "SCHEDULED" || row.status === "ARRIVED") {
+      // Still open today (not yet held): counts as upcoming.
+      f.hasUpcoming = true;
+    }
+  }
+  return facts;
+}

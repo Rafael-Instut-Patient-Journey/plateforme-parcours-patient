@@ -1,6 +1,7 @@
 import {
   Armchair,
   CalendarCheck,
+  CalendarRange,
   ChartLine,
   CircleHelp,
   Hospital,
@@ -8,6 +9,7 @@ import {
   ClipboardList,
   House,
   LayoutDashboard,
+  PhoneCall,
   Route,
   ScrollText,
   UserCog,
@@ -36,12 +38,15 @@ export const NAV: Record<Area, NavItem[]> = {
   soignant: [
     { href: "/soignant", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
     { href: "/soignant/patients", label: "Mes patients", icon: Users },
+    { href: "/soignant/planning", label: "Mon planning", icon: CalendarRange },
     { href: "/soignant/experience", label: "Expérience patient", icon: ChartLine },
     { href: "/soignant/faq", label: "FAQ patients", icon: CircleHelp },
   ],
   coordination: [
     { href: "/coordination", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
     { href: "/coordination/parcours", label: "Parcours", icon: Route },
+    { href: "/coordination/planning", label: "Planning", icon: CalendarRange },
+    { href: "/coordination/rappels", label: "À rappeler", icon: PhoneCall },
     { href: "/coordination/demandes", label: "Demandes d'entrée", icon: Inbox },
     { href: "/coordination/hdj", label: "Hôpital de jour", icon: Hospital },
     { href: "/coordination/patients", label: "Patients", icon: Users },
@@ -51,6 +56,8 @@ export const NAV: Record<Area, NavItem[]> = {
   secretariat: [
     { href: "/secretariat", label: "Accueil du jour", icon: CalendarCheck, exact: true },
     { href: "/secretariat/salle-attente", label: "Salle d'attente", icon: Armchair },
+    { href: "/secretariat/planning", label: "Planning", icon: CalendarRange },
+    { href: "/secretariat/rappels", label: "À rappeler", icon: PhoneCall },
     { href: "/secretariat/demandes", label: "Demandes d'entrée", icon: Inbox },
     { href: "/secretariat/hdj", label: "Hôpital de jour", icon: Hospital },
     { href: "/secretariat/patients", label: "Patients", icon: Users },

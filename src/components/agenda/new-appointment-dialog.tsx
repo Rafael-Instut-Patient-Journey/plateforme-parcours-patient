@@ -17,6 +17,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -26,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { useServerAction } from "@/hooks/use-action";
 import { createAppointmentAction } from "@/modules/appointments/actions";
+import { APPOINTMENT_MODE_LABELS } from "@/modules/follow-up/labels";
 import { appointmentInputSchema, type AppointmentInput } from "@/modules/appointments/schemas";
 
 const MOTIVES = [
@@ -58,10 +61,11 @@ export function NewAppointmentDialog({
     resolver: zodResolver(appointmentInputSchema),
     defaultValues: {
       patientId: defaultPatientId ?? "",
-      doctorId: "",
+      doctorId: doctors.length === 1 ? doctors[0].id : "",
       date: defaultDate,
       time: "",
       motive: MOTIVES[0],
+      mode: "SUR_PLACE",
     },
   });
   const { errors } = form.formState;
@@ -166,6 +170,31 @@ export function NewAppointmentDialog({
               ))}
             </datalist>
           </FormField>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Modalité</legend>
+            <Controller
+              control={form.control}
+              name="mode"
+              render={({ field }) => (
+                <RadioGroup
+                  value={field.value ?? "SUR_PLACE"}
+                  onValueChange={field.onChange}
+                  className="flex flex-wrap gap-2"
+                >
+                  {(["SUR_PLACE", "TELEPHONE"] as const).map((value) => (
+                    <Label
+                      key={value}
+                      htmlFor={`apt-mode-${value}`}
+                      className="has-data-[state=checked]:border-primary flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-normal"
+                    >
+                      <RadioGroupItem id={`apt-mode-${value}`} value={value} />
+                      {APPOINTMENT_MODE_LABELS[value]}
+                    </Label>
+                  ))}
+                </RadioGroup>
+              )}
+            />
+          </fieldset>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Annuler

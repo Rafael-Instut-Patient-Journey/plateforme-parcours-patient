@@ -11,6 +11,7 @@ import {
   Pencil,
   Route,
 } from "lucide-react";
+import { NewAppointmentDialog } from "@/components/agenda/new-appointment-dialog";
 import { CareTeamCard } from "@/components/care-team/care-team-card";
 import { MeasureCharts } from "@/components/charts/measure-charts";
 import { CharterCard } from "@/components/charter/charter-card";
@@ -28,7 +29,7 @@ import { InstituteBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { isSameDay } from "@/lib/dates";
+import { isSameDay, toDateParam } from "@/lib/dates";
 import { formatDateTime } from "@/lib/format";
 import { listPatientAppointments } from "@/modules/appointments/service";
 import { listDoctors } from "@/modules/auth/service";
@@ -83,7 +84,7 @@ export async function ClinicalPatientFile({
     listSendableQuestionnaires(user),
     listCareTeam(user, id),
     getCharter(user, id),
-    coordination ? listDoctors(user) : Promise.resolve([]),
+    listDoctors(user),
     getPatientPathway(user, id),
   ]);
   const notesRestricted = user.role === "SOIGNANT" && !charter?.sharingConsent;
@@ -160,7 +161,7 @@ export async function ClinicalPatientFile({
             patientId={patient.id}
             coordinatorName={patient.coordinator?.name ?? null}
             members={careTeam}
-            candidates={practitioners}
+            candidates={coordination ? practitioners : []}
             manage={coordination && !archived}
           />
           <CharterCard patientId={patient.id} charter={charter} manage={coordination} />
@@ -232,7 +233,22 @@ export async function ClinicalPatientFile({
           </TabsContent>
 
           <TabsContent value="rdv" className="pt-2">
-            <AppointmentHistory appointments={appointments} />
+            <AppointmentHistory
+              appointments={appointments}
+              action={
+                archived ? null : (
+                  <NewAppointmentDialog
+                    patients={[patient]}
+                    doctors={
+                      coordination ? practitioners : practitioners.filter((d) => d.id === user.id)
+                    }
+                    defaultDate={toDateParam(now)}
+                    defaultPatientId={patient.id}
+                    triggerLabel="Planifier"
+                  />
+                )
+              }
+            />
           </TabsContent>
 
           <TabsContent value="questionnaires" className="pt-2">

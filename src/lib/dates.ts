@@ -55,3 +55,10 @@ export function combineDateTime(day: string, time: string): Date | null {
   date.setHours(hours, minutes, 0, 0);
   return date;
 }
+
+/** Monday 00:00 of the week containing the date (local time). */
+export function startOfWeek(date: Date): Date {
+  const d = startOfDay(date);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
