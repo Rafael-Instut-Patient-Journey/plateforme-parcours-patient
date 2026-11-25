@@ -60,8 +60,14 @@ export async function resolveAbsenceCheck(user: CurrentUser, checkId: string, ra
   if (check.assigneeId !== user.id && user.role !== "COORDINATION") throw new AccessDeniedError();
   if (check.resolvedAt) throw new ConflictError("Cette absence a déjà été traitée.");
   await db.$transaction(async (tx) => {
-    await tx.absenceCheck.update({
-      where: { id: checkId },
+    // One answer covers every pending absence of this patient for this practitioner.
+    await tx.absenceCheck.updateMany({
+      where: {
+        OR: [
+          { id: checkId },
+          { patientId: check.patientId, assigneeId: check.assigneeId, resolvedAt: null },
+        ],
+      },
       data: { resolvedAt: new Date(), resolvedById: user.id, resolution },
     });
     if (resolution === "A_RAPPELER") {

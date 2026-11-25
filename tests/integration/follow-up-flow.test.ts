@@ -2,7 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { ConflictError } from "@/lib/errors";
 import { attendanceFacts } from "@/modules/appointments/queries";
-import { createAppointment, listWeekAppointments, markNoShow } from "@/modules/appointments/service";
+import {
+  createAppointment,
+  listWeekAppointments,
+  markNoShow,
+} from "@/modules/appointments/service";
 import { AccessDeniedError } from "@/modules/auth/errors";
 import {
   addRecallAttempt,
@@ -48,7 +52,9 @@ async function missedAppointment() {
 describe("absence → one-click confirmation → recall list", () => {
   it("asks the practitioner to confirm after a no-show, and only them", async () => {
     const appointment = await missedAppointment();
-    await expect(markNoShow(doctorBesson, appointment.id)).rejects.toThrow("Rendez-vous introuvable");
+    await expect(markNoShow(doctorBesson, appointment.id)).rejects.toThrow(
+      "Rendez-vous introuvable",
+    );
     await markNoShow(doctorMorel, appointment.id);
     const checks = await listAbsenceChecks(doctorMorel);
     const check = checks.find((c) => c.appointment.id === appointment.id)!;
@@ -76,11 +82,37 @@ describe("absence → one-click confirmation → recall list", () => {
     expect(entry.priority.reasons.join(" ")).toMatch(/absences? sans prévenir/);
   });
 
+  it("answers every pending absence of the same patient in one click", async () => {
+    const first = await missedAppointment();
+    const second = await db.appointment.create({
+      data: {
+        patientId: first.patientId,
+        doctorId: doctorMorel.id,
+        startsAt: new Date(Date.now() - 2 * 60 * 60_000),
+        motive: "Consultation de suivi",
+      },
+    });
+    await markNoShow(secretary, first.id);
+    await markNoShow(secretary, second.id);
+    const pending = (await listAbsenceChecks(doctorMorel)).filter(
+      (c) => c.patient.id === first.patientId,
+    );
+    expect(pending.length).toBeGreaterThanOrEqual(2);
+    await resolveAbsenceCheck(doctorMorel, pending[0].id, "TOUJOURS_SUIVI");
+    expect(
+      (await listAbsenceChecks(doctorMorel)).some((c) => c.patient.id === first.patientId),
+    ).toBe(false);
+  });
+
   it("logs attempts, raises the priority, and closes the recall", async () => {
     const recalls = await listRecalls(secretary);
     const entry = recalls.find((r) => r.reason === "ABSENCE" && r.attempts.length === 0)!;
     const before = entry.priority.score;
-    await addRecallAttempt(secretary, entry.id, { channel: "APPEL", outcome: "INJOIGNABLE", note: "" });
+    await addRecallAttempt(secretary, entry.id, {
+      channel: "APPEL",
+      outcome: "INJOIGNABLE",
+      note: "",
+    });
     await addRecallAttempt(coordinatorGarnier, entry.id, {
       channel: "SMS",
       outcome: "MESSAGE_LAISSE",

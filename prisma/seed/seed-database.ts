@@ -1124,18 +1124,22 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     .map((p) => ({ profile: p, last: lastDone.get(p.id) ?? historyStart }))
     .sort((a, b) => a.last.getTime() - b.last.getTime())
     .slice(0, 2);
-  for (const { profile } of lostCandidates) {
+  for (const { profile, last } of lostCandidates) {
     // Their next appointments are dropped: they no longer come.
     for (let k = appointments.length - 1; k >= 0; k--) {
       const a = appointments[k];
       if (a.patientId === profile.id && a.startsAt >= today) appointments.splice(k, 1);
     }
-    for (const daysAgo of [20, 6]) {
+    // Both absences fall after the last visit, so that they are consecutive.
+    const gap = Math.max(4, Math.floor((today.getTime() - last.getTime()) / DAY));
+    for (const daysAgo of [Math.round(gap * 0.6), Math.max(2, Math.round(gap * 0.2))]) {
+      const day = new Date(today.getTime() - daysAgo * DAY);
+      while (day.getDay() === 0 || day.getDay() === 6) day.setDate(day.getDate() - 1);
       appointments.push({
         id: nextAppointmentId(),
         patientId: profile.id,
         doctorId: DOCTORS[profile.primaryDoctor].id,
-        startsAt: atMinutes(skipWeekend(new Date(today.getTime() - daysAgo * DAY)), 10 * 60),
+        startsAt: atMinutes(day, 10 * 60),
         motive: "Consultation de suivi",
         status: "NO_SHOW",
         arrivedAt: null,
@@ -1172,7 +1176,9 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     for (let n = 0; n < failedAttempts; n++) {
       attemptRows.push({
         entryId: id,
-        at: new Date(createdAt.getTime() + (n + 1) * rng2.int(1, 3) * DAY + 3 * HOUR),
+        at: new Date(
+          createdAt.getTime() + (n + 1) * rng2.int(1, 3) * DAY + 10 * HOUR + n * 25 * 60_000,
+        ),
         byId: rng2.pick(SECRETARIES).id,
         channel: (["APPEL", "SMS", "EMAIL"] as const)[n % 3],
         outcome: n % 2 === 0 ? "INJOIGNABLE" : "MESSAGE_LAISSE",
