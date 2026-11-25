@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { ScoreChip } from "@/components/clinical/score-chip";
 import { AnswerValue } from "@/components/questionnaires/response-view";
 import {
   ageFrom,
@@ -462,19 +463,27 @@ export function PatientReport({ report }: { report: Report }) {
 
       <Section
         id="report-notes"
-        title="Notes de consultation"
-        aside={`${report.notes.length} note${report.notes.length > 1 ? "s" : ""}`}
+        title="Comptes rendus"
+        aside={`${report.notes.length} compte${report.notes.length > 1 ? "s" : ""} rendu${report.notes.length > 1 ? "s" : ""}`}
       >
         {report.notes.length === 0 ? (
-          <Empty>Aucune note de consultation.</Empty>
+          <Empty>Aucun compte rendu.</Empty>
         ) : (
           <ol className="space-y-3">
             {report.notes.map((note) => (
               <li key={note.id} className="border-brand-navy/20 border-l-2 pl-3 break-inside-avoid">
                 <p className="text-muted-foreground text-xs">
+                  {note.discipline ? `${DISCIPLINE_LABELS[note.discipline]} · ` : ""}
                   {formatDateTime(note.createdAt)} · {note.doctor.name}
                 </p>
                 <p className="whitespace-pre-line">{note.content}</p>
+                {note.scores.length > 0 ? (
+                  <p className="mt-1 flex flex-wrap gap-1.5">
+                    {note.scores.map((score) => (
+                      <ScoreChip key={score.id} type={score.type} value={score.value} />
+                    ))}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ol>

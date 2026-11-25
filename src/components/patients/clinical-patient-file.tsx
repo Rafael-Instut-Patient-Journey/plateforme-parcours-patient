@@ -6,6 +6,7 @@ import {
   CalendarClock,
   ClipboardList,
   FileText,
+  FolderOpen,
   Lock,
   NotebookPen,
   Pencil,
@@ -15,9 +16,12 @@ import { NewAppointmentDialog } from "@/components/agenda/new-appointment-dialog
 import { CareTeamCard } from "@/components/care-team/care-team-card";
 import { MeasureCharts } from "@/components/charts/measure-charts";
 import { CharterCard } from "@/components/charter/charter-card";
+import { ReportForm } from "@/components/clinical/report-form";
+import { ScoreChip } from "@/components/clinical/score-chip";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
+import { UploadDocumentDialog } from "@/components/documents/upload-document-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { MeasureForm } from "@/components/doctor/measure-form";
-import { NoteForm } from "@/components/doctor/note-form";
 import { VisitBanner } from "@/components/doctor/visit-banner";
 import { PageHeader } from "@/components/page-header";
 import { PathwayPanel } from "@/components/pathways/pathway-panel";
@@ -32,11 +36,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isSameDay, toDateParam } from "@/lib/dates";
 import { formatDateTime } from "@/lib/format";
 import { listPatientAppointments } from "@/modules/appointments/service";
+import { DISCIPLINE_LABELS } from "@/modules/auth/disciplines";
 import { listDoctors } from "@/modules/auth/service";
 import type { CurrentUser } from "@/modules/auth/types";
 import { listCareTeam } from "@/modules/care-team/service";
 import { getCharter } from "@/modules/charter/service";
 import { listMeasures, listNotes } from "@/modules/clinical/service";
+import { listDocuments } from "@/modules/documents/service";
 import { getPatientPathway } from "@/modules/pathways/service";
 import { viewPatient } from "@/modules/patients/service";
 import {
@@ -76,6 +82,7 @@ export async function ClinicalPatientFile({
     charter,
     practitioners,
     pathway,
+    documents,
   ] = await Promise.all([
     listPatientAppointments(user, id),
     listMeasures(user, id),
@@ -86,6 +93,7 @@ export async function ClinicalPatientFile({
     getCharter(user, id),
     listDoctors(user),
     getPatientPathway(user, id),
+    listDocuments(user, id),
   ]);
   const notesRestricted = user.role === "SOIGNANT" && !charter?.sharingConsent;
   const now = new Date();
@@ -168,7 +176,7 @@ export async function ClinicalPatientFile({
         </div>
 
         <Tabs defaultValue="parcours" className="min-w-0">
-          <TabsList className="flex-wrap">
+          <TabsList className="h-auto flex-wrap">
             <TabsTrigger value="parcours">
               <Route aria-hidden />
               Parcours
@@ -179,7 +187,11 @@ export async function ClinicalPatientFile({
             </TabsTrigger>
             <TabsTrigger value="notes">
               <NotebookPen aria-hidden />
-              Notes ({notes.length})
+              Comptes rendus ({notes.length})
+            </TabsTrigger>
+            <TabsTrigger value="documents">
+              <FolderOpen aria-hidden />
+              Documents ({documents.documents.length})
             </TabsTrigger>
             <TabsTrigger value="rdv">
               <CalendarClock aria-hidden />
@@ -203,9 +215,12 @@ export async function ClinicalPatientFile({
           <TabsContent value="notes" className="space-y-6 pt-2">
             {archived ? null : (
               <div className="bg-card rounded-xl border p-4">
-                <NoteForm
+                <ReportForm
                   patientId={patient.id}
                   appointmentId={todayVisit?.status === "IN_CONSULTATION" ? todayVisit.id : null}
+                  defaultDiscipline={
+                    practitioners.find((p) => p.id === user.id)?.discipline ?? null
+                  }
                 />
               </div>
             )}
@@ -213,23 +228,50 @@ export async function ClinicalPatientFile({
               <p className="text-muted-foreground flex gap-2 rounded-lg border border-dashed p-3 text-sm">
                 <Lock className="size-4 shrink-0" aria-hidden />
                 Le patient n&apos;a pas consenti au partage des comptes rendus entre soignants :
-                seuls les vôtres sont affichés.
+                seuls les vôtres (et leurs scores) sont affichés.
               </p>
             ) : null}
             {notes.length === 0 ? (
-              <EmptyState compact icon={NotebookPen} title="Aucune note de consultation" />
+              <EmptyState compact icon={NotebookPen} title="Aucun compte rendu" />
             ) : (
               <ol className="space-y-3">
                 {notes.map((note) => (
                   <li key={note.id} className="bg-card rounded-xl border p-4">
-                    <p className="text-muted-foreground mb-1 text-xs">
+                    <p className="text-muted-foreground mb-1 flex flex-wrap items-center gap-2 text-xs">
+                      {note.discipline ? (
+                        <Badge variant="secondary" className="rounded-md">
+                          {DISCIPLINE_LABELS[note.discipline]}
+                        </Badge>
+                      ) : null}
                       {formatDateTime(note.createdAt)} · {note.doctor.name}
                     </p>
                     <p className="text-sm whitespace-pre-line">{note.content}</p>
+                    {note.scores.length > 0 ? (
+                      <p className="mt-2 flex flex-wrap gap-1.5" aria-label="Scores">
+                        {note.scores.map((score) => (
+                          <ScoreChip key={score.id} type={score.type} value={score.value} />
+                        ))}
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ol>
             )}
+          </TabsContent>
+
+          <TabsContent value="documents" className="pt-2">
+            <DocumentsPanel
+              documents={documents.documents}
+              canOpen={documents.canOpen}
+              action={
+                archived ? null : (
+                  <UploadDocumentDialog
+                    patientId={patient.id}
+                    patientName={`${patient.firstName} ${patient.lastName}`}
+                  />
+                )
+              }
+            />
           </TabsContent>
 
           <TabsContent value="rdv" className="pt-2">

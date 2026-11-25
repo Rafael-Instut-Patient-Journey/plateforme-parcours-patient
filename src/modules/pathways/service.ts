@@ -640,3 +640,63 @@ export async function urgentPatientIds(patientIds: readonly string[]): Promise<S
   });
   return new Set(rows.map((r) => r.patientId));
 }
+
+/**
+ * Internal, for the research export: the latest pathway of each patient,
+ * its objectives and the 0-100 questionnaire scores of its first and last
+ * reviews. No free text (summaries can identify a patient).
+ */
+export async function researchPathwayFacts(patientIds: readonly string[]) {
+  const pathways = await db.pathway.findMany({
+    where: { patientId: { in: [...patientIds] } },
+    orderBy: { createdAt: "desc" },
+    select: {
+      patientId: true,
+      status: true,
+      startedAt: true,
+      endedAt: true,
+      objectives: { select: { status: true } },
+      cares: { select: { discipline: true } },
+      reviews: { orderBy: { date: "asc" }, select: { id: true } },
+    },
+  });
+  const latest = new Map<string, (typeof pathways)[number]>();
+  for (const pathway of pathways) {
+    if (!latest.has(pathway.patientId)) latest.set(pathway.patientId, pathway);
+  }
+  const reviewIds = [...latest.values()].flatMap((p) => p.reviews.map((r) => r.id));
+  const facts = await reviewScoreFacts(reviewIds);
+  const scoreOf = (reviewId: string | undefined, category: "QUALITE_DE_VIE" | "PSYCHOLOGIQUE") => {
+    const fact = facts.find((f) => f.reviewId === reviewId && f.category === category);
+    return fact ? scaleScore(fact.answers) : null;
+  };
+  return new Map(
+    [...latest.values()].map((p) => {
+      const first = p.reviews[0]?.id;
+      const last = p.reviews.length > 1 ? p.reviews.at(-1)!.id : undefined;
+      return [
+        p.patientId,
+        {
+          status: p.status,
+          startedAt: p.startedAt,
+          endedAt: p.endedAt,
+          objectivesTotal: p.objectives.length,
+          objectivesAchieved: p.objectives.filter((o) => o.status === "ATTEINT").length,
+          disciplines: [...new Set(p.cares.map((c) => c.discipline))].sort(),
+          reviews: p.reviews.length,
+          qualityOfLife: {
+            first: scoreOf(first, "QUALITE_DE_VIE"),
+            last: scoreOf(last, "QUALITE_DE_VIE"),
+          },
+          wellBeing: {
+            first: scoreOf(first, "PSYCHOLOGIQUE"),
+            last: scoreOf(last, "PSYCHOLOGIQUE"),
+          },
+        },
+      ] as const;
+    }),
+  );
+}
+
+export type ResearchPathwayFact =
+  Awaited<ReturnType<typeof researchPathwayFacts>> extends Map<string, infer V> ? V : never;

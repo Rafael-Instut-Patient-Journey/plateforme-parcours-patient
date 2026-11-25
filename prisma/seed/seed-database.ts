@@ -12,6 +12,7 @@ import type {
   ReviewKind,
 } from "../../src/generated/prisma/enums";
 import { hdjSessions } from "../../src/modules/pathways/rules";
+import { DISCIPLINE_SCORES, MEASURE_META, SCORE_TYPES } from "../../src/modules/clinical/measures";
 import { DEMO_PASSWORD } from "../../src/modules/auth/demo-accounts";
 import { hashPassword } from "../../src/modules/auth/password";
 import {
@@ -19,6 +20,7 @@ import {
   CONTACT_OPTIONS,
   COORDINATORS,
   DEMO_PATIENT,
+  DISCIPLINE_REPORTS,
   DOCTORS,
   FAQ,
   FIRST_NAMES,
@@ -40,6 +42,7 @@ import {
   WORKSHOPS_DRAFT,
   type QuestionSeed,
 } from "./data";
+import { demoPdf } from "./demo-pdf";
 import { Random, clamp } from "./random";
 
 const SEED = 20262027;
@@ -114,6 +117,7 @@ export type SeedSummary = {
   reviews: number;
   absenceChecks: number;
   recalls: number;
+  documents: number;
 };
 
 function startOfDay(date: Date): Date {
@@ -436,6 +440,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
           ),
           unit: "min/sem.",
         };
+      default:
+        throw new Error(`No seeded follow-up values for ${type}`);
     }
   };
 
@@ -1235,6 +1241,163 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     });
   }
 
+  // ── Phase 11: discipline reports with normed scores, documents ──────────────
+  // Every report carries its author's discipline (no random draw).
+  for (const note of notes) note.discipline = disciplineOf.get(note.doctorId) ?? null;
+
+  /** A plausible first value of a score, and its value a few weeks later. */
+  const scorePair = (type: MeasureType): [number, number] => {
+    const { min, max } = MEASURE_META[type];
+    const bound = (v: number) => clamp(v, min, max);
+    switch (type) {
+      case "ECOG": {
+        const first = rng2.int(1, 2);
+        return [first, bound(first - (rng2.chance(0.5) ? 1 : 0))];
+      }
+      case "HADS_ANXIETY":
+      case "HADS_DEPRESSION": {
+        const first = bound(Math.round(rng2.normal(type === "HADS_ANXIETY" ? 10 : 8, 3)));
+        return [first, bound(first - rng2.int(0, 4))];
+      }
+      case "MNA_SF": {
+        const first = rng2.int(7, 12);
+        return [first, bound(first + rng2.int(0, 2))];
+      }
+      case "DN4": {
+        const first = rng2.int(2, 6);
+        return [first, bound(first - rng2.int(0, 2))];
+      }
+      case "PSS_10": {
+        const first = bound(Math.round(rng2.normal(22, 5)));
+        return [first, bound(first - rng2.int(2, 6))];
+      }
+      case "SIX_MINUTE_WALK": {
+        const first = bound(Math.round(rng2.normal(380, 60)));
+        return [first, bound(first + rng2.int(15, 60))];
+      }
+      case "GRIP_STRENGTH": {
+        const first = bound(Math.round(rng2.normal(24, 6) * 2) / 2);
+        return [first, bound(first + Math.round(rng2.float(0.5, 3) * 2) / 2)];
+      }
+      default:
+        throw new Error(`No seeded score values for ${type}`);
+    }
+  };
+  for (const pathway of pathwayRows) {
+    if (!pathway.startedAt) continue;
+    const start = new Date(pathway.startedAt);
+    const limit = pathway.endedAt ? new Date(pathway.endedAt) : now;
+    for (const soignantId of careTeam.get(pathway.patientId) ?? []) {
+      const discipline = disciplineOf.get(soignantId);
+      if (!discipline) continue;
+      const types = DISCIPLINE_SCORES[discipline].filter((t) => SCORE_TYPES.includes(t));
+      const pairs = types.map((type) => [type, scorePair(type)] as const);
+      const dayAfter = (days: number, minutes: number) =>
+        atMinutes(skipWeekend(new Date(start.getTime() + days * DAY)), minutes);
+      const moments = [
+        { at: dayAfter(rng2.int(3, 12), 11 * 60), followUp: false },
+        { at: dayAfter(rng2.int(55, 80), 15 * 60 + 30), followUp: true },
+      ];
+      for (const { at, followUp } of moments) {
+        if (at >= limit) continue;
+        const noteId = `not_${pad(++noteSeq, 4)}`;
+        notes.push({
+          id: noteId,
+          patientId: pathway.patientId,
+          doctorId: soignantId,
+          discipline,
+          content: DISCIPLINE_REPORTS[discipline][followUp ? "followUp" : "initial"],
+          createdAt: at,
+        });
+        for (const [type, [first, later]] of pairs) {
+          measures.push({
+            id: `mes_${pad(++measureSeq, 5)}`,
+            patientId: pathway.patientId,
+            authorId: soignantId,
+            type,
+            value: followUp ? later : first,
+            unit: MEASURE_META[type].unit,
+            measuredAt: at,
+            noteId,
+          });
+        }
+      }
+    }
+  }
+
+  // The initial file sent with each accepted request (two awaited ones still missing),
+  // and a few results filed by the desk since.
+  const documentRows: Prisma.PatientDocumentCreateManyInput[] = [];
+  const pdfFor = (title: string, name: string, at: Date, body: string[]) => {
+    const data = demoPdf([
+      title,
+      "Document fictif - environnement de démonstration de l'Institut Rafaël",
+      `Patient : ${name}`,
+      `Date : ${at.toLocaleDateString("fr-FR")}`,
+      "",
+      ...body,
+    ]);
+    return { data, size: data.byteLength };
+  };
+  const statusOf = new Map(pathwayRows.map((p) => [p.patientId, p.status]));
+  let documentSeq = 0;
+  let missingInitialFiles = 0;
+  for (const referral of referralRows) {
+    if (referral.status !== "ACCEPTEE" || !referral.patientId) continue;
+    if (statusOf.get(referral.patientId) === "HDJ_A_PLANIFIER" && missingInitialFiles < 2) {
+      missingInitialFiles++;
+      continue;
+    }
+    const name = `${referral.firstName} ${referral.lastName}`;
+    const received = atMinutes(
+      skipWeekend(new Date(new Date(referral.createdAt!).getTime() + rng2.int(1, 4) * DAY)),
+      10 * 60,
+    );
+    // A request registered a few days ago may have its file received this morning.
+    const at = received < now ? received : new Date(now.getTime() - 2 * HOUR);
+    documentRows.push({
+      id: `doc_${pad(++documentSeq, 3)}`,
+      patientId: referral.patientId,
+      kind: "DOSSIER_INITIAL",
+      title: `Dossier d'adressage - ${referral.referrerName}`,
+      fileName: `dossier-initial-${pad(documentSeq, 3)}.pdf`,
+      mimeType: "application/pdf",
+      ...pdfFor("Dossier initial d'adressage", name, at, [
+        `Adressé par : ${referral.referrerName}`,
+        "Motif : accompagnement en soins de support pendant les traitements.",
+        "Antécédents, traitements en cours et derniers comptes rendus joints.",
+      ]),
+      uploadedById: referral.createdById,
+      createdAt: at,
+    });
+  }
+  for (const pathway of pathwayRows) {
+    if (pathway.status !== "EN_COURS" || !rng2.chance(0.35)) continue;
+    const patient = [...patientRows, ...newPatientRows].find((p) => p.id === pathway.patientId);
+    if (!patient) continue;
+    const at = new Date(now.getTime() - rng2.int(5, 60) * DAY);
+    at.setHours(9, 30, 0, 0);
+    const biology = rng2.chance(0.6);
+    documentRows.push({
+      id: `doc_${pad(++documentSeq, 3)}`,
+      patientId: pathway.patientId,
+      kind: biology ? "BILAN_BIOLOGIQUE" : "COMPTE_RENDU_EXTERNE",
+      title: biology ? "Bilan sanguin du laboratoire" : "Compte rendu de l'oncologue référent",
+      fileName: `${biology ? "bilan-biologique" : "compte-rendu"}-${pad(documentSeq, 3)}.pdf`,
+      mimeType: "application/pdf",
+      ...pdfFor(
+        biology ? "Bilan biologique" : "Compte rendu de consultation d'oncologie",
+        `${patient.firstName} ${patient.lastName}`,
+        at,
+        biology
+          ? ["Numération formule sanguine, ionogramme, albumine : valeurs fictives."]
+          : ["Poursuite du traitement selon le protocole ; soins de support recommandés."],
+      ),
+      uploadedById: rng2.pick(SECRETARIES).id,
+      createdAt: at,
+    });
+  }
+
   // ── FAQ ─────────────────────────────────────────────────────────────────────
   for (const [categoryIndex, category] of FAQ.entries()) {
     await db.faqCategory.create({
@@ -1258,8 +1421,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   // ── Bulk inserts ────────────────────────────────────────────────────────────
   await db.patient.createMany({ data: newPatientRows });
   await db.appointment.createMany({ data: appointments });
-  await db.measure.createMany({ data: measures });
   await db.consultationNote.createMany({ data: notes });
+  await db.measure.createMany({ data: measures });
   await db.referral.createMany({ data: referralRows });
   await db.pathway.createMany({ data: pathwayRows });
   await db.pathwayObjective.createMany({ data: objectiveRows });
@@ -1268,6 +1431,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   await db.absenceCheck.createMany({ data: absenceRows });
   await db.recallEntry.createMany({ data: recallRows });
   await db.recallAttempt.createMany({ data: attemptRows });
+  await db.patientDocument.createMany({ data: documentRows });
   await db.questionnaireAssignment.createMany({ data: assignments });
   await db.response.createMany({ data: responses });
   await db.answer.createMany({ data: answers });
@@ -1295,6 +1459,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     reviews: reviewRows.length,
     absenceChecks: absenceRows.length,
     recalls: recallRows.length,
+    documents: documentRows.length,
   };
 }
 
@@ -1302,7 +1467,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
 export async function truncateAll(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(`
     TRUNCATE TABLE
-      "RecallAttempt", "RecallEntry", "AbsenceCheck",
+      "PatientDocument", "RecallAttempt", "RecallEntry", "AbsenceCheck",
       "Review", "PathwayCare", "PathwayObjective", "Pathway", "Referral",
       "CareTeamMember", "Charter",
       "Answer", "Response", "QuestionnaireAssignment", "Question", "Questionnaire",

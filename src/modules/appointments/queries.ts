@@ -117,3 +117,20 @@ export async function attendanceFacts(
   }
   return facts;
 }
+
+/** Internal, for the research export: attended visits and absences per patient. */
+export async function attendanceCounts(patientIds: readonly string[]) {
+  const rows = await db.appointment.groupBy({
+    by: ["patientId", "status"],
+    where: { patientId: { in: [...patientIds] }, status: { in: ["DONE", "NO_SHOW"] } },
+    _count: true,
+  });
+  const counts = new Map<string, { done: number; noShow: number }>();
+  for (const id of patientIds) counts.set(id, { done: 0, noShow: 0 });
+  for (const row of rows) {
+    const entry = counts.get(row.patientId)!;
+    if (row.status === "DONE") entry.done = row._count;
+    else entry.noShow = row._count;
+  }
+  return counts;
+}

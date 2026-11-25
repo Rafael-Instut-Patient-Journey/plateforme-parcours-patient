@@ -647,3 +647,48 @@ export const HDJ_PENDING = [
     urgent: false,
   },
 ] as const;
+
+/** Discipline reports entered with their normed scores (phase 11), fictional. */
+export const DISCIPLINE_REPORTS: Record<Discipline, { initial: string; followUp: string }> = {
+  ONCOLOGIE: {
+    initial:
+      "Évaluation de l'état général en début de parcours. Tolérance des traitements correcte, fatigue au premier plan.",
+    followUp:
+      "État général stable, reprise progressive des activités du quotidien. Poursuite des soins de support.",
+  },
+  MEDECINE_GENERALE: {
+    initial:
+      "Point global en début de parcours : comorbidités suivies, traitements habituels revus avec le patient.",
+    followUp:
+      "Évolution favorable, pas d'événement intercurrent. Coordination avec l'équipe maintenue.",
+  },
+  NUTRITION: {
+    initial:
+      "Évaluation nutritionnelle initiale : apports insuffisants depuis les traitements. Conseils d'enrichissement remis.",
+    followUp:
+      "Appétit en amélioration, poids stabilisé. Poursuite des conseils et du suivi mensuel.",
+  },
+  PSYCHOLOGIE: {
+    initial:
+      "Premier entretien psychologique : anxiété liée aux traitements, sommeil perturbé. Ressources personnelles identifiées.",
+    followUp:
+      "Anxiété en baisse, meilleure gestion des moments difficiles. Poursuite des entretiens espacés.",
+  },
+  ACTIVITE_PHYSIQUE: {
+    initial:
+      "Évaluation de la condition physique : endurance et force diminuées. Programme progressif de deux séances par semaine.",
+    followUp:
+      "Progression nette de l'endurance, séances bien tolérées. Autonomie encouragée entre les séances.",
+  },
+  DOULEUR: {
+    initial:
+      "Consultation douleur : douleurs aux extrémités, composante neuropathique à surveiller. Adaptation du traitement.",
+    followUp: "Douleurs mieux contrôlées, sommeil amélioré. Réévaluation dans deux mois.",
+  },
+  SOPHROLOGIE: {
+    initial:
+      "Première séance : stress important, difficultés d'endormissement. Exercices de respiration proposés.",
+    followUp:
+      "Exercices pratiqués à domicile, stress perçu en baisse. Poursuite des séances de groupe.",
+  },
+};

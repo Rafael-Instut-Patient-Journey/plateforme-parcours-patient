@@ -60,6 +60,7 @@ model User {
   recallsCreated      RecallEntry[]             @relation("RecallCreatedBy")
   recallsResolved     RecallEntry[]             @relation("RecallResolvedBy")
   recallAttempts      RecallAttempt[]
+  documentsUploaded   PatientDocument[]         @relation("DocumentUploader")
   appointments        Appointment[]             @relation("DoctorAppointments")
   measures            Measure[]
   consultationNotes   ConsultationNote[]
@@ -106,6 +107,7 @@ model Patient {
   referral          Referral?
   absenceChecks     AbsenceCheck[]
   recallEntries     RecallEntry[]
+  documents         PatientDocument[]
 
   @@index([lastName, firstName])
   @@index([institute])
@@ -445,23 +447,36 @@ enum MeasureType {
   FATIGUE
   PAIN
   PHYSICAL_ACTIVITY
+  // Scores normés saisis avec un compte rendu (PLAN.md §14.3, phase 11).
+  ECOG
+  HADS_ANXIETY
+  HADS_DEPRESSION
+  MNA_SF
+  DN4
+  PSS_10
+  SIX_MINUTE_WALK
+  GRIP_STRENGTH
 }
 
 model Measure {
-  id         String      @id @default(cuid())
+  id         String            @id @default(cuid())
   patientId  String
-  patient    Patient     @relation(fields: [patientId], references: [id])
+  patient    Patient           @relation(fields: [patientId], references: [id])
   authorId   String
-  author     User        @relation(fields: [authorId], references: [id])
+  author     User              @relation(fields: [authorId], references: [id])
   type       MeasureType
   value      Float
   /// Valeur secondaire (ex. pression diastolique pour la tension).
   value2     Float?
   unit       String
   measuredAt DateTime
-  createdAt  DateTime    @default(now())
+  /// Compte rendu avec lequel le score a été saisi (même règle de partage).
+  noteId     String?
+  note       ConsultationNote? @relation(fields: [noteId], references: [id])
+  createdAt  DateTime          @default(now())
 
   @@index([patientId, type, measuredAt])
+  @@index([noteId])
 }
 
 model ConsultationNote {
@@ -472,8 +487,41 @@ model ConsultationNote {
   doctor        User         @relation(fields: [doctorId], references: [id])
   appointmentId String?
   appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  /// Discipline de l'auteur au moment du compte rendu.
+  discipline    Discipline?
   content       String
   createdAt     DateTime     @default(now())
+  scores        Measure[]
+
+  @@index([patientId, createdAt])
+}
+
+// ─── Documents (PLAN.md §14.3, phase 11) ────────────────────────────────────
+
+enum DocumentKind {
+  DOSSIER_INITIAL
+  COMPTE_RENDU_EXTERNE
+  BILAN_BIOLOGIQUE
+  IMAGERIE
+  ORDONNANCE
+  AUTRE
+}
+
+/// Document déposé dans le dossier (PDF ou image, 5 Mo maximum).
+model PatientDocument {
+  id           String       @id @default(cuid())
+  patientId    String
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  kind         DocumentKind
+  title        String
+  fileName     String
+  mimeType     String
+  size         Int
+  /// Contenu du fichier : jamais sélectionné dans les listes.
+  data         Bytes
+  uploadedById String
+  uploadedBy   User         @relation("DocumentUploader", fields: [uploadedById], references: [id])
+  createdAt    DateTime     @default(now())
 
   @@index([patientId, createdAt])
 }

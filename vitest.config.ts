@@ -23,7 +23,7 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           globalSetup: ["tests/integration/global-setup.ts"],
-          env: { DATABASE_URL: TEST_DATABASE_URL },
+          env: { DATABASE_URL: TEST_DATABASE_URL, RESEARCH_PSEUDONYM_KEY: "test-research-key" },
           fileParallelism: false,
           testTimeout: 20_000,
           hookTimeout: 60_000,

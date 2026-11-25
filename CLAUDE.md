@@ -51,6 +51,13 @@ Profils : `PATIENT`, `SOIGNANT` (toutes disciplines, ex-`MEDECIN`), `COORDINATIO
 
 - `recordAudit()` (`src/modules/audit/service.ts`) est appelé par les services : connexion, ouverture d'une fiche (`viewPatient`, pas `getPatient`), consultation d'une réponse, édition d'un rapport patient (`getPatientReport`, une seule entrée pour tout le rapport), écritures sensibles (patient, mesure, note, compte) et exports CSV.
 - Tout ce qui concerne un patient est tracé avec `entityType: "Patient"` et l'id du patient, pour que l'historique des accès de la fiche soit complet.
+- Documents : dépôt et chaque ouverture (`openDocument`) sont tracés ; le contenu n'est jamais sélectionné dans les listes. L'export recherche est tracé avec `entityType: "Research"`.
+
+## Comptes rendus, documents, recherche (phase 11)
+
+- Un compte rendu (`ConsultationNote`) porte la discipline de son auteur et ses scores normés (`Measure.noteId`) ; les scores suivent la visibilité du compte rendu (charte). Seuils validés dans `src/modules/clinical/measures.ts` (testés). Le patient ne voit pas les scores normés.
+- Documents : PDF, PNG ou JPEG de 5 Mo maximum, type lu dans le contenu (`detectFileType`). Le secrétariat dépose sans pouvoir ouvrir.
+- Export recherche : patients consentants uniquement, pseudonyme HMAC avec `RESEARCH_PSEUDONYM_KEY` (repli sur `AUTH_SECRET`), âge par tranche, dates au mois, aucun texte libre.
 
 ## Pièges connus
 

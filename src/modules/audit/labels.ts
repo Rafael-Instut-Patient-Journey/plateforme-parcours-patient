@@ -8,7 +8,7 @@ export const AUDIT_ACTIONS = {
   PATIENT_ARCHIVE: "Archivage d'un patient",
   PATIENT_RESTORE: "Restauration d'un patient",
   MEASURE_CREATE: "Saisie d'une mesure",
-  NOTE_CREATE: "Saisie d'une note de consultation",
+  NOTE_CREATE: "Saisie d'un compte rendu",
   PATIENT_REPORT: "Édition d'un rapport patient",
   CARE_TEAM_ADD: "Ajout d'un soignant à l'équipe de soin",
   CARE_TEAM_REMOVE: "Retrait d'un soignant de l'équipe de soin",
@@ -23,6 +23,9 @@ export const AUDIT_ACTIONS = {
   APPOINTMENT_NO_SHOW: "Absence enregistrée",
   ABSENCE_CONFIRM: "Confirmation après une absence",
   RECALL_UPDATE: "Suivi d'un patient à rappeler",
+  DOCUMENT_UPLOAD: "Dépôt d'un document",
+  DOCUMENT_VIEW: "Consultation d'un document",
+  RESEARCH_EXPORT: "Export anonymisé pour la recherche",
   USER_CREATE: "Création d'un compte utilisateur",
   PATIENT_LIST_EXPORT: "Export de la liste des patients",
   AUDIT_EXPORT: "Export du journal d'audit",
@@ -33,7 +36,7 @@ export type AuditAction = keyof typeof AUDIT_ACTIONS;
 export const AUDIT_ACTION_KEYS = Object.keys(AUDIT_ACTIONS) as AuditAction[];
 
 /** What an entry points to. Anything about a patient points to the patient record. */
-export type AuditEntityType = "Patient" | "User" | "AuditLog" | "Referral";
+export type AuditEntityType = "Patient" | "User" | "AuditLog" | "Referral" | "Research";
 
 export function isAuditAction(value: unknown): value is AuditAction {
   return typeof value === "string" && Object.hasOwn(AUDIT_ACTIONS, value);

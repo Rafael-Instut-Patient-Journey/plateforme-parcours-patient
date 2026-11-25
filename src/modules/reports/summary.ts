@@ -1,7 +1,7 @@
 import type { MeasureType } from "@/generated/prisma/enums";
 import {
   MEASURE_META,
-  MEASURE_TYPES,
+  ALL_MEASURE_TYPES,
   measureTrend,
   type MeasurePoint,
   type MeasureTrend,
@@ -28,7 +28,7 @@ export function summarizeMeasures(points: MeasurePoint[]): MeasureSummary[] {
   const sorted = [...points].sort(
     (a, b) => new Date(a.measuredAt).getTime() - new Date(b.measuredAt).getTime(),
   );
-  return MEASURE_TYPES.flatMap((type) => {
+  return ALL_MEASURE_TYPES.flatMap((type) => {
     const series = sorted.filter((p) => p.type === type);
     if (series.length === 0) return [];
     const values = series.map((p) => p.value);

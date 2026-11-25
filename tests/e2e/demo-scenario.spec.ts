@@ -55,11 +55,11 @@ test.describe("scénario de démonstration (PLAN.md §10)", () => {
       await doctor.getByRole("button", { name: "Enregistrer la mesure" }).click();
       await expect(doctor.getByText("Mesure enregistrée.")).toBeVisible();
 
-      await doctor.getByRole("tab", { name: /Notes/ }).click();
+      await doctor.getByRole("tab", { name: /Comptes rendus/ }).click();
       await doctor
-        .getByLabel("Nouvelle note de consultation")
+        .getByLabel("Compte rendu", { exact: true })
         .fill("Fatigue en baisse, poursuite du traitement.");
-      await doctor.getByRole("button", { name: "Enregistrer la note" }).click();
+      await doctor.getByRole("button", { name: "Enregistrer le compte rendu" }).click();
       await expect(doctor.getByText("Fatigue en baisse, poursuite du traitement.")).toBeVisible();
 
       await doctor.getByRole("button", { name: "Terminer la consultation" }).click();

@@ -56,3 +56,22 @@ export async function consentsOf(patientId: string) {
   });
   return { sharing: charter?.sharingConsent ?? false, research: charter?.researchConsent ?? false };
 }
+
+/** Internal, for the research export: patients who consented to research. */
+export async function researchConsentingPatientIds(): Promise<string[]> {
+  const rows = await db.charter.findMany({
+    where: { researchConsent: true },
+    select: { patientId: true },
+    orderBy: { patientId: "asc" },
+  });
+  return rows.map((r) => r.patientId);
+}
+
+/** Internal: how many records have a charter, and how many consent to research. */
+export async function researchConsentCounts() {
+  const [signed, consenting] = await Promise.all([
+    db.charter.count(),
+    db.charter.count({ where: { researchConsent: true } }),
+  ]);
+  return { signed, consenting };
+}

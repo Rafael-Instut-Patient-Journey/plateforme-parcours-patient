@@ -24,7 +24,7 @@ test.describe("médecin : rapport patient imprimable", () => {
       "Identité",
       "Synthèse",
       "Mesures de suivi",
-      "Notes de consultation",
+      "Comptes rendus",
       "Rendez-vous",
       "Questionnaires",
     ]) {

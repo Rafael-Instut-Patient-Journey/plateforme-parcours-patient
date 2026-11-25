@@ -228,3 +228,12 @@ export async function setCoordinatorIfMissing(patientId: string, coordinatorId: 
     data: { coordinatorId },
   });
 }
+
+/** Internal, for the research export: only what the export needs (no identity). */
+export async function researchDemographics(patientIds: readonly string[]) {
+  return db.patient.findMany({
+    where: { id: { in: [...patientIds] } },
+    select: { id: true, birthDate: true, institute: true },
+    orderBy: { id: "asc" },
+  });
+}

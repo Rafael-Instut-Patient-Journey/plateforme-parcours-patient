@@ -6,6 +6,8 @@ import { NewAppointmentDialog } from "@/components/agenda/new-appointment-dialog
 import { PatientAccessHistory } from "@/components/audit/patient-access-history";
 import { CareTeamCard } from "@/components/care-team/care-team-card";
 import { CharterCard } from "@/components/charter/charter-card";
+import { DocumentsPanel } from "@/components/documents/documents-panel";
+import { UploadDocumentDialog } from "@/components/documents/upload-document-dialog";
 import { PageHeader } from "@/components/page-header";
 import { PathwayPanel } from "@/components/pathways/pathway-panel";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
@@ -23,6 +25,7 @@ import { listDoctors } from "@/modules/auth/service";
 import { requireRole } from "@/modules/auth/session";
 import { listCareTeam } from "@/modules/care-team/service";
 import { getCharter } from "@/modules/charter/service";
+import { listDocuments } from "@/modules/documents/service";
 import { getPatientPathway } from "@/modules/pathways/service";
 import { listPatientOptions, viewPatient } from "@/modules/patients/service";
 import {
@@ -50,6 +53,7 @@ export default async function SecretariatPatientPage({
     careTeam,
     charter,
     pathway,
+    documents,
   ] = await Promise.all([
     listPatientAppointments(user, id),
     listDoctors(user),
@@ -60,6 +64,7 @@ export default async function SecretariatPatientPage({
     listCareTeam(user, id),
     getCharter(user, id),
     getPatientPathway(user, id),
+    listDocuments(user, id),
   ]);
   const name = `${patient.firstName} ${patient.lastName}`;
 
@@ -112,12 +117,37 @@ export default async function SecretariatPatientPage({
           <CharterCard patientId={patient.id} charter={charter} />
           <p className="text-muted-foreground flex gap-2 rounded-lg border border-dashed p-3 text-xs">
             <Lock className="size-4 shrink-0" aria-hidden />
-            Les mesures et notes de consultation ne sont visibles que par l&apos;équipe médicale.
+            Les mesures, comptes rendus et documents médicaux ne sont visibles que par l&apos;équipe
+            de soin et la coordination.
           </p>
           <PatientAccessHistory entries={accesses} />
         </div>
         <div className="min-w-0 space-y-6">
           <PathwayPanel pathway={pathway} />
+          <section aria-labelledby="documents-title" className="space-y-3">
+            <div>
+              <h2 id="documents-title" className="font-semibold">
+                Documents déposés par le secrétariat
+              </h2>
+              <p className="text-muted-foreground text-sm">
+                Le contenu des documents n&apos;est consultable que par l&apos;équipe de soin et la
+                coordination.
+              </p>
+            </div>
+            <DocumentsPanel
+              documents={documents.documents}
+              canOpen={documents.canOpen}
+              action={
+                patient.archivedAt ? null : (
+                  <UploadDocumentDialog
+                    patientId={patient.id}
+                    patientName={name}
+                    defaultKind="DOSSIER_INITIAL"
+                  />
+                )
+              }
+            />
+          </section>
           <AppointmentHistory
             appointments={appointments}
             action={

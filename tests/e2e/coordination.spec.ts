@@ -56,7 +56,7 @@ test.describe("coordination : équipe de soin et charte", () => {
     const doctor = await doctorContext.newPage();
     await loginAs(doctor, "Soignant");
     await doctor.goto("/soignant/patients/pat_001");
-    await doctor.getByRole("tab", { name: /Notes/ }).click();
+    await doctor.getByRole("tab", { name: /Comptes rendus/ }).click();
     await expect(doctor.getByText(/n'a pas consenti au partage des comptes rendus/)).toBeVisible();
     const authors = doctor.getByRole("tabpanel").locator("ol > li p:first-child");
     expect(await authors.count()).toBeGreaterThan(0);

@@ -26,7 +26,7 @@ import { formatDateTime, formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   MEASURE_META,
-  MEASURE_TYPES,
+  ALL_MEASURE_TYPES,
   TREND_LABELS,
   formatMeasureValue,
   measureTrend,
@@ -216,7 +216,7 @@ export function MeasureCharts({
   const [showTable, setShowTable] = useState(false);
   const byType = useMemo(() => {
     const groups = new Map<MeasureType, MeasurePoint[]>();
-    for (const type of MEASURE_TYPES) {
+    for (const type of ALL_MEASURE_TYPES) {
       const points = measures.filter((m) => m.type === type);
       if (points.length) groups.set(type, points);
     }

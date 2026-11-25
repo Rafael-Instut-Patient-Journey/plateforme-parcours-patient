@@ -4,6 +4,7 @@ import {
   CalendarRange,
   ChartLine,
   CircleHelp,
+  FlaskConical,
   Hospital,
   Inbox,
   ClipboardList,
@@ -51,6 +52,7 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/coordination/hdj", label: "Hôpital de jour", icon: Hospital },
     { href: "/coordination/patients", label: "Patients", icon: Users },
     { href: "/coordination/experience", label: "Expérience patient", icon: ChartLine },
+    { href: "/coordination/recherche", label: "Recherche", icon: FlaskConical },
     { href: "/coordination/faq", label: "FAQ patients", icon: CircleHelp },
   ],
   secretariat: [

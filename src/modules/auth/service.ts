@@ -88,3 +88,9 @@ export async function isSoignant(id: string): Promise<boolean> {
   const count = await db.user.count({ where: { id, role: "SOIGNANT" } });
   return count === 1;
 }
+
+/** Internal: the discipline of a practitioner, recorded with their reports. */
+export async function disciplineOf(id: string): Promise<Discipline | null> {
+  const user = await db.user.findUnique({ where: { id }, select: { discipline: true } });
+  return user?.discipline ?? null;
+}

@@ -42,12 +42,23 @@ test.describe("médecin : appel et fiche patient", () => {
     await expect(doctor.getByText("Mesure enregistrée.")).toBeVisible();
     await expect(doctor.getByText("71,5 kg")).toBeVisible();
 
-    await doctor.getByRole("tab", { name: /Notes/ }).click();
+    await doctor.getByRole("tab", { name: /Comptes rendus/ }).click();
     await doctor
-      .getByLabel("Nouvelle note de consultation")
+      .getByLabel("Compte rendu", { exact: true })
       .fill("Bonne évolution, poursuite du suivi.");
-    await doctor.getByRole("button", { name: "Enregistrer la note" }).click();
-    await expect(doctor.getByText("Bonne évolution, poursuite du suivi.")).toBeVisible();
+    // The report and its normed scores are entered together.
+    await doctor.getByLabel(/^État général \(OMS \/ ECOG\)/).fill("1");
+    await expect(
+      doctor
+        .getByRole("form", { name: "Nouveau compte rendu" })
+        .getByText("symptômes, activité légère possible"),
+    ).toBeVisible();
+    await doctor.getByRole("button", { name: "Enregistrer le compte rendu" }).click();
+    await expect(doctor.getByText("Compte rendu enregistré.")).toBeVisible();
+    const report = doctor
+      .getByRole("listitem")
+      .filter({ hasText: "Bonne évolution, poursuite du suivi." });
+    await expect(report.getByText("OMS", { exact: true })).toBeVisible();
 
     await doctor.getByRole("button", { name: "Terminer la consultation" }).click();
     await expect(doctor.getByText("Consultation terminée.")).toBeVisible();

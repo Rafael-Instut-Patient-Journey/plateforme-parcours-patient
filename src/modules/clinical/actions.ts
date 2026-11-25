@@ -30,7 +30,7 @@ export async function addNoteAction(patientId: string, input: unknown): Promise<
   try {
     await addNote(user, id.parse(patientId), input);
     refresh();
-    return { ok: true, message: "Note de consultation enregistrée." };
+    return { ok: true, message: "Compte rendu enregistré." };
   } catch (error) {
     return invalid(error) ?? toActionError(error);
   }
