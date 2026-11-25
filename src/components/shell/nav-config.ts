@@ -5,6 +5,7 @@ import {
   ChartLine,
   CircleHelp,
   FlaskConical,
+  MessagesSquare,
   Hospital,
   Inbox,
   ClipboardList,
@@ -16,6 +17,7 @@ import {
   UserCog,
   UserRound,
   Users,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Area } from "@/modules/auth/roles";
@@ -26,20 +28,27 @@ export type NavItem = {
   icon: LucideIcon;
   /** Match the exact path only (used for space home pages). */
   exact?: boolean;
+  /** Shorter label for the mobile tab bar. */
+  short?: string;
+  /** Left out of the mobile tab bar (five entries at most), still linked elsewhere. */
+  tabbar?: false;
 };
 
 export const NAV: Record<Area, NavItem[]> = {
   patient: [
     { href: "/patient", label: "Accueil", icon: House, exact: true },
-    { href: "/patient/parcours", label: "Mon parcours", icon: Route },
+    { href: "/patient/parcours", label: "Mon parcours", short: "Parcours", icon: Route },
+    { href: "/patient/messages", label: "Messages", icon: MessagesSquare },
     { href: "/patient/questionnaires", label: "Questionnaires", icon: ClipboardList },
-    { href: "/patient/faq", label: "FAQ", icon: CircleHelp },
+    { href: "/patient/faq", label: "FAQ", icon: CircleHelp, tabbar: false },
     { href: "/patient/profil", label: "Profil", icon: UserRound },
   ],
   soignant: [
     { href: "/soignant", label: "Tableau de bord", icon: LayoutDashboard, exact: true },
     { href: "/soignant/patients", label: "Mes patients", icon: Users },
     { href: "/soignant/planning", label: "Mon planning", icon: CalendarRange },
+    { href: "/soignant/messages", label: "Messages", icon: MessagesSquare },
+    { href: "/soignant/concertation", label: "Concertation", icon: UsersRound },
     { href: "/soignant/experience", label: "Expérience patient", icon: ChartLine },
     { href: "/soignant/faq", label: "FAQ patients", icon: CircleHelp },
   ],
@@ -48,6 +57,8 @@ export const NAV: Record<Area, NavItem[]> = {
     { href: "/coordination/parcours", label: "Parcours", icon: Route },
     { href: "/coordination/planning", label: "Planning", icon: CalendarRange },
     { href: "/coordination/rappels", label: "À rappeler", icon: PhoneCall },
+    { href: "/coordination/messages", label: "Messages", icon: MessagesSquare },
+    { href: "/coordination/concertation", label: "Concertation", icon: UsersRound },
     { href: "/coordination/demandes", label: "Demandes d'entrée", icon: Inbox },
     { href: "/coordination/hdj", label: "Hôpital de jour", icon: Hospital },
     { href: "/coordination/patients", label: "Patients", icon: Users },

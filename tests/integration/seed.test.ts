@@ -5,7 +5,7 @@ import { resetDatabase, todayRange } from "./helpers";
 beforeAll(resetDatabase);
 
 describe("demo dataset (PLAN.md §9)", () => {
-  it("has 7 soignants of 7 disciplines, 2 coordinators, 2 secretaries and 44 patients", async () => {
+  it("has 7 soignants of 7 disciplines, 2 coordinators, 2 secretaries, 5 patient accounts and 44 patients", async () => {
     expect(await db.user.count({ where: { role: "SOIGNANT" } })).toBe(7);
     const disciplines = await db.user.groupBy({
       by: ["discipline"],
@@ -15,7 +15,8 @@ describe("demo dataset (PLAN.md §9)", () => {
     expect(disciplines).toHaveLength(7);
     expect(await db.user.count({ where: { role: "COORDINATION" } })).toBe(2);
     expect(await db.user.count({ where: { role: "SECRETARIAT" } })).toBe(2);
-    expect(await db.user.count({ where: { role: "PATIENT" } })).toBe(1);
+    // The demo patient, and four patients who use the messaging (phase 12).
+    expect(await db.user.count({ where: { role: "PATIENT" } })).toBe(5);
     expect(await db.patient.count()).toBe(44);
     const institutes = await db.patient.groupBy({ by: ["institute"], _count: true });
     expect(institutes).toHaveLength(3);

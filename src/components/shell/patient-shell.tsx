@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { CurrentUser } from "@/modules/auth/types";
 import { Brand } from "./brand";
 import { NavLinks } from "./nav-links";
+import { NotificationBell } from "./notification-bell";
 import { UserBlock } from "./user-menu";
 
 /** Mobile-first shell for the patient space: bottom tab bar on small screens. */
@@ -14,7 +15,10 @@ export function PatientShell({ user, children }: { user: CurrentUser; children: 
           <nav aria-label="Navigation principale" className="hidden md:block">
             <NavLinks area="patient" variant="topbar" />
           </nav>
-          <UserBlock user={user} compact />
+          <div className="flex items-center gap-1">
+            <NotificationBell />
+            <UserBlock user={user} compact />
+          </div>
         </div>
       </header>
 

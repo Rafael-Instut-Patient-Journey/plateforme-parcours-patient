@@ -17,10 +17,20 @@ export async function loginAs(page: Page, role: DemoRole) {
   await expect(page).toHaveURL(HOME[role]);
 }
 
-/** Reloads the demo dataset (each spec that changes data starts from it). */
+/**
+ * Reloads the demo dataset (each spec that changes data starts from it). The
+ * running app may still hold a lock for a moment (polling screens of the
+ * previous spec), so a failed reset is tried once more.
+ */
 export function resetDemo() {
-  execFileSync("npm", ["run", "demo:reset"], {
-    stdio: "ignore",
-    shell: process.platform === "win32",
-  });
+  const reset = () =>
+    execFileSync("npm", ["run", "demo:reset"], {
+      stdio: "ignore",
+      shell: process.platform === "win32",
+    });
+  try {
+    reset();
+  } catch {
+    reset();
+  }
 }

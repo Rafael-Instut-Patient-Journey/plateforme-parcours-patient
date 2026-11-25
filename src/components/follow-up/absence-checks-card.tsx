@@ -14,12 +14,17 @@ export function AbsenceChecksCard({
   patientBasePath: string;
 }) {
   if (checks.length === 0) return null;
+  // One line per patient: a single answer covers all of their pending absences.
+  const byPatient = new Map<string, AbsenceCheckView[]>();
+  for (const check of checks) {
+    byPatient.set(check.patient.id, [...(byPatient.get(check.patient.id) ?? []), check]);
+  }
   return (
     <Card className="border-warning/40">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <UserX className="text-warning size-5" aria-hidden />
-          Absences à confirmer ({checks.length})
+          Absences à confirmer ({byPatient.size})
         </CardTitle>
         <CardDescription>
           Ces patients ne sont pas venus sans prévenir. Sont-ils toujours dans le parcours ?
@@ -27,27 +32,35 @@ export function AbsenceChecksCard({
       </CardHeader>
       <CardContent>
         <ul className="divide-y">
-          {checks.map((check) => {
-            const name = `${check.patient.firstName} ${check.patient.lastName}`;
+          {[...byPatient.values()].map((group) => {
+            const latest = group.at(-1)!;
+            const name = `${latest.patient.firstName} ${latest.patient.lastName}`;
             return (
               <li
-                key={check.id}
+                key={latest.patient.id}
                 className="flex flex-wrap items-center justify-between gap-3 py-2.5"
               >
                 <span className="text-sm">
                   <Link
-                    href={`${patientBasePath}/${check.patient.id}`}
+                    href={`${patientBasePath}/${latest.patient.id}`}
                     className="font-medium hover:underline"
                   >
                     {name}
                   </Link>
-                  <span className="text-muted-foreground block text-xs">
-                    Absent {formatDayLong(check.appointment.startsAt)} à{" "}
-                    {formatTime(check.appointment.startsAt)} ·{" "}
-                    {capitalize(check.appointment.motive)}
-                  </span>
+                  {group.length > 1 ? (
+                    <span className="text-warning ml-2 text-xs font-medium">
+                      {group.length} absences
+                    </span>
+                  ) : null}
+                  {group.map((check) => (
+                    <span key={check.id} className="text-muted-foreground block text-xs">
+                      Absent {formatDayLong(check.appointment.startsAt)} à{" "}
+                      {formatTime(check.appointment.startsAt)} ·{" "}
+                      {capitalize(check.appointment.motive)}
+                    </span>
+                  ))}
                 </span>
-                <AbsenceCheckButtons checkId={check.id} patientName={name} />
+                <AbsenceCheckButtons checkId={latest.id} patientName={name} />
               </li>
             );
           })}

@@ -43,23 +43,25 @@ export function NavLinks({
 
   return (
     <ul className={style.list}>
-      {NAV[area].map((item) => {
-        const active = isActive(item, pathname);
-        const Icon = item.icon;
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(style.link, active && style.active)}
-            >
-              <Icon className={style.icon} aria-hidden />
-              <span>{item.label}</span>
-            </Link>
-          </li>
-        );
-      })}
+      {NAV[area]
+        .filter((item) => variant !== "tabbar" || item.tabbar !== false)
+        .map((item) => {
+          const active = isActive(item, pathname);
+          const Icon = item.icon;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(style.link, active && style.active)}
+              >
+                <Icon className={style.icon} aria-hidden />
+                <span>{variant === "tabbar" ? (item.short ?? item.label) : item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
     </ul>
   );
 }

@@ -61,6 +61,10 @@ model User {
   recallsResolved     RecallEntry[]             @relation("RecallResolvedBy")
   recallAttempts      RecallAttempt[]
   documentsUploaded   PatientDocument[]         @relation("DocumentUploader")
+  messages            Message[]                 @relation("MessageAuthor")
+  messageReads        MessageRead[]
+  rctProposed         RctItem[]                 @relation("RctProposedBy")
+  rctDecided          RctItem[]                 @relation("RctDecidedBy")
   appointments        Appointment[]             @relation("DoctorAppointments")
   measures            Measure[]
   consultationNotes   ConsultationNote[]
@@ -108,6 +112,9 @@ model Patient {
   absenceChecks     AbsenceCheck[]
   recallEntries     RecallEntry[]
   documents         PatientDocument[]
+  messages          Message[]
+  messageReads      MessageRead[]
+  rctItems          RctItem[]
 
   @@index([lastName, firstName])
   @@index([institute])
@@ -687,4 +694,64 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entityType, entityId])
+}
+
+// ─── Messagerie et concertation (PLAN.md §14.3, phase 12) ───────────────────
+
+/// Message du fil d'un patient avec son équipe de soin (un fil par patient).
+model Message {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  authorId  String
+  author    User     @relation("MessageAuthor", fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([patientId, createdAt])
+}
+
+/// Dernière lecture d'un fil par un utilisateur (calcul des non-lus).
+model MessageRead {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  lastReadAt DateTime
+
+  @@id([userId, patientId])
+}
+
+enum RctStatus {
+  PREVUE
+  TENUE
+}
+
+/// Réunion de concertation transdisciplinaire (hebdomadaire).
+model RctMeeting {
+  id        String    @id @default(cuid())
+  date      DateTime  @unique
+  status    RctStatus @default(PREVUE)
+  createdAt DateTime  @default(now())
+  items     RctItem[]
+}
+
+/// Patient inscrit à l'ordre du jour (consentement au partage requis).
+model RctItem {
+  id           String     @id @default(cuid())
+  meetingId    String
+  meeting      RctMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  patientId    String
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  proposedById String
+  proposedBy   User       @relation("RctProposedBy", fields: [proposedById], references: [id])
+  reason       String
+  decision     String?
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    User?      @relation("RctDecidedBy", fields: [decidedById], references: [id])
+  createdAt    DateTime   @default(now())
+
+  @@unique([meetingId, patientId])
+  @@index([patientId])
 }

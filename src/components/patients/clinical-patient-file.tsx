@@ -25,6 +25,7 @@ import { MeasureForm } from "@/components/doctor/measure-form";
 import { VisitBanner } from "@/components/doctor/visit-banner";
 import { PageHeader } from "@/components/page-header";
 import { PathwayPanel } from "@/components/pathways/pathway-panel";
+import { RctHistory } from "@/components/rct/rct-history";
 import { AppointmentHistory } from "@/components/patients/appointment-history";
 import { PatientIdentityCard } from "@/components/patients/patient-identity-card";
 import { PatientQuestionnairesCard } from "@/components/questionnaires/patient-questionnaires-card";
@@ -45,6 +46,7 @@ import { listMeasures, listNotes } from "@/modules/clinical/service";
 import { listDocuments } from "@/modules/documents/service";
 import { getPatientPathway } from "@/modules/pathways/service";
 import { viewPatient } from "@/modules/patients/service";
+import { patientRctHistory } from "@/modules/rct/service";
 import {
   listPatientAssignments,
   listSendableQuestionnaires,
@@ -83,6 +85,7 @@ export async function ClinicalPatientFile({
     practitioners,
     pathway,
     documents,
+    concertations,
   ] = await Promise.all([
     listPatientAppointments(user, id),
     listMeasures(user, id),
@@ -94,6 +97,7 @@ export async function ClinicalPatientFile({
     listDoctors(user),
     getPatientPathway(user, id),
     listDocuments(user, id),
+    patientRctHistory(user, id),
   ]);
   const notesRestricted = user.role === "SOIGNANT" && !charter?.sharingConsent;
   const now = new Date();
@@ -203,8 +207,9 @@ export async function ClinicalPatientFile({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="parcours" className="pt-2">
+          <TabsContent value="parcours" className="space-y-6 pt-2">
             <PathwayPanel pathway={pathway} />
+            <RctHistory items={concertations} />
           </TabsContent>
 
           <TabsContent value="suivi" className="space-y-4 pt-2">

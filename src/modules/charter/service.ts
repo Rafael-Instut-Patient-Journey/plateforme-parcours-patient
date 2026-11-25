@@ -75,3 +75,12 @@ export async function researchConsentCounts() {
   ]);
   return { signed, consenting };
 }
+
+/** Internal, for the multidisciplinary meeting: patients who consented to sharing. */
+export async function sharingConsentingIds(patientIds: readonly string[]): Promise<Set<string>> {
+  const rows = await db.charter.findMany({
+    where: { patientId: { in: [...patientIds] }, sharingConsent: true },
+    select: { patientId: true },
+  });
+  return new Set(rows.map((r) => r.patientId));
+}

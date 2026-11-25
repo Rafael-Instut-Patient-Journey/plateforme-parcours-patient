@@ -13,6 +13,7 @@ import type {
 } from "../../src/generated/prisma/enums";
 import { hdjSessions } from "../../src/modules/pathways/rules";
 import { DISCIPLINE_SCORES, MEASURE_META, SCORE_TYPES } from "../../src/modules/clinical/measures";
+import { upcomingRctDate } from "../../src/modules/rct/rules";
 import { DEMO_PASSWORD } from "../../src/modules/auth/demo-accounts";
 import { hashPassword } from "../../src/modules/auth/password";
 import {
@@ -31,13 +32,18 @@ import {
   NOTES,
   OBJECTIVES_BY_NEED,
   OTHER_SOIGNANTS,
+  PATIENT_MESSAGES,
   QUALITY_OF_LIFE,
+  RCT_DECISIONS,
+  RCT_REASONS,
   REFERRERS,
   RELATIVES,
   REVIEW_TEXTS,
   SATISFACTION,
   SECRETARIES,
+  STAFF_REPLIES,
   SUPPORT_OPTIONS,
+  THANKS,
   WELL_BEING,
   WORKSHOPS_DRAFT,
   type QuestionSeed,
@@ -118,6 +124,8 @@ export type SeedSummary = {
   absenceChecks: number;
   recalls: number;
   documents: number;
+  messages: number;
+  rctItems: number;
 };
 
 function startOfDay(date: Date): Date {
@@ -1398,6 +1406,132 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     });
   }
 
+  // ── Phase 12: patient accounts, messages, multidisciplinary meetings ────────
+  const accountRows: Prisma.UserCreateManyInput[] = [];
+  const messageRows: Prisma.MessageCreateManyInput[] = [];
+  const readRows: Prisma.MessageReadCreateManyInput[] = [];
+  let messageSeq = 0;
+  const dayAt = (daysAgo: number, minutes: number) =>
+    atMinutes(new Date(today.getTime() - daysAgo * DAY), minutes);
+  const addMessage = (patientId: string, authorId: string, createdAt: Date, body: string) => {
+    messageRows.push({ id: `msg_${pad(++messageSeq, 3)}`, patientId, authorId, body, createdAt });
+    return createdAt;
+  };
+  const read = (userId: string, patientId: string, lastReadAt: Date) =>
+    readRows.push({ userId, patientId, lastReadAt });
+
+  // The demo patient's thread: two messages await the care team.
+  const demoReplyAt = addMessage(
+    DEMO_PATIENT.id,
+    DEMO_PATIENT.userId,
+    dayAt(10, 18 * 60 + 20),
+    "Bonjour, depuis la dernière séance je suis plus fatiguée le soir. Est-ce normal ?",
+  );
+  addMessage(
+    DEMO_PATIENT.id,
+    DOCTORS[0].id,
+    dayAt(9, 9 * 60 + 10),
+    "Bonjour Madame Durand, c'est fréquent pendant cette phase du traitement. Pensez à fractionner vos activités ; nous en reparlerons à la prochaine consultation.",
+  );
+  const demoThanksAt = addMessage(
+    DEMO_PATIENT.id,
+    DEMO_PATIENT.userId,
+    dayAt(9, 12 * 60 + 5),
+    "Merci beaucoup, je vais essayer.",
+  );
+  const demoCoordinationAt = addMessage(
+    DEMO_PATIENT.id,
+    COORDINATORS[0].id,
+    dayAt(3, 11 * 60 + 40),
+    "Bonjour, pensez à remplir le questionnaire de qualité de vie envoyé lors de votre bilan : il nous aide à adapter votre parcours.",
+  );
+  const demoLastAt = addMessage(
+    DEMO_PATIENT.id,
+    DEMO_PATIENT.userId,
+    dayAt(1, 19 * 60 + 5),
+    "Bonjour, puis-je venir accompagnée de mon conjoint à ma prochaine consultation ?",
+  );
+  read(DEMO_PATIENT.userId, DEMO_PATIENT.id, demoLastAt);
+  read(DOCTORS[0].id, DEMO_PATIENT.id, new Date(demoThanksAt.getTime() + HOUR));
+  read(COORDINATORS[0].id, DEMO_PATIENT.id, demoCoordinationAt);
+  void demoReplyAt;
+
+  // A few other followed patients have an account and write to their team.
+  const followed = pathwayRows.filter(
+    (p) => p.status === "EN_COURS" && p.patientId !== DEMO_PATIENT.id,
+  );
+  const allPatients = [...patientRows, ...newPatientRows];
+  for (const pathway of rng2.sample(followed, 4)) {
+    const found = allPatients.find((p) => p.id === pathway.patientId)!;
+    const patient = { ...found, id: pathway.patientId };
+    const userId = `usr_pat_${pathway.patientId.slice(4)}`;
+    accountRows.push({
+      id: userId,
+      email: patient.email,
+      name: `${patient.firstName} ${patient.lastName}`,
+      role: "PATIENT",
+      patientId: patient.id,
+      passwordHash,
+      createdAt: new Date(pathway.startedAt!),
+    });
+    const askedAt = addMessage(
+      patient.id,
+      userId,
+      dayAt(rng2.int(1, 12), rng2.int(8 * 60, 20 * 60)),
+      rng2.pick(PATIENT_MESSAGES),
+    );
+    const team = [...(careTeam.get(patient.id) ?? [])];
+    if (team.length > 0 && rng2.chance(0.6)) {
+      const soignantId = rng2.pick(team);
+      const repliedAt = new Date(askedAt.getTime() + rng2.int(3, 26) * HOUR);
+      if (repliedAt < now) {
+        addMessage(patient.id, soignantId, repliedAt, rng2.pick(STAFF_REPLIES));
+        read(soignantId, patient.id, repliedAt);
+        read(userId, patient.id, repliedAt);
+        const thanksAt = new Date(repliedAt.getTime() + rng2.int(1, 8) * HOUR);
+        if (thanksAt < now && rng2.chance(0.5)) addMessage(patient.id, userId, thanksAt, THANKS);
+      }
+    }
+  }
+
+  // Weekly meetings: three past ones with decisions, and the next agenda.
+  const sharing = new Set(charterRows.filter((c) => c.sharingConsent).map((c) => c.patientId));
+  const presentable = followed.filter((p) => sharing.has(p.patientId));
+  const nextMeeting = upcomingRctDate(now);
+  const meetingRows: Prisma.RctMeetingCreateManyInput[] = [];
+  const rctRows: Prisma.RctItemCreateManyInput[] = [];
+  const proposerOf = (patientId: string) => {
+    const team = [...(careTeam.get(patientId) ?? [])];
+    return team.length > 0 ? rng2.pick(team) : COORDINATORS[0].id;
+  };
+  for (const weeksAgo of [3, 2, 1, 0]) {
+    const date = new Date(nextMeeting.getTime() - weeksAgo * 7 * DAY);
+    const meetingId = `rct_${pad(4 - weeksAgo, 2)}`;
+    const past = weeksAgo > 0;
+    meetingRows.push({ id: meetingId, date, status: past ? "TENUE" : "PREVUE", createdAt: date });
+    const patients = rng2.sample(presentable, past ? rng2.int(2, 3) : 2);
+    // The next agenda includes a patient of the demo soignant when possible.
+    if (!past) {
+      const own = presentable.find(
+        (p) => careTeam.get(p.patientId)?.has(DOCTORS[0].id) && !patients.includes(p),
+      );
+      if (own) patients[0] = own;
+    }
+    for (const [n, pathway] of patients.entries()) {
+      const reasonIndex = rng2.int(0, RCT_REASONS.length - 1);
+      rctRows.push({
+        meetingId,
+        patientId: pathway.patientId,
+        proposedById: proposerOf(pathway.patientId),
+        reason: RCT_REASONS[reasonIndex],
+        decision: past ? RCT_DECISIONS[reasonIndex] : null,
+        decidedAt: past ? new Date(date.getTime() + (30 + n * 15) * MINUTE) : null,
+        decidedById: past ? COORDINATORS[0].id : null,
+        createdAt: new Date(date.getTime() - rng2.int(1, 5) * DAY),
+      });
+    }
+  }
+
   // ── FAQ ─────────────────────────────────────────────────────────────────────
   for (const [categoryIndex, category] of FAQ.entries()) {
     await db.faqCategory.create({
@@ -1432,6 +1566,11 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
   await db.recallEntry.createMany({ data: recallRows });
   await db.recallAttempt.createMany({ data: attemptRows });
   await db.patientDocument.createMany({ data: documentRows });
+  await db.user.createMany({ data: accountRows });
+  await db.message.createMany({ data: messageRows });
+  await db.messageRead.createMany({ data: readRows });
+  await db.rctMeeting.createMany({ data: meetingRows });
+  await db.rctItem.createMany({ data: rctRows });
   await db.questionnaireAssignment.createMany({ data: assignments });
   await db.response.createMany({ data: responses });
   await db.answer.createMany({ data: answers });
@@ -1442,7 +1581,13 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     (a) => a.startsAt >= today && a.startsAt < tomorrow,
   );
   return {
-    users: DOCTORS.length + OTHER_SOIGNANTS.length + COORDINATORS.length + SECRETARIES.length + 1,
+    users:
+      DOCTORS.length +
+      OTHER_SOIGNANTS.length +
+      COORDINATORS.length +
+      SECRETARIES.length +
+      1 +
+      accountRows.length,
     patients: patientRows.length + newPatientRows.length,
     appointments: appointments.length,
     todayAppointments: todayAppointments.length,
@@ -1460,6 +1605,8 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
     absenceChecks: absenceRows.length,
     recalls: recallRows.length,
     documents: documentRows.length,
+    messages: messageRows.length,
+    rctItems: rctRows.length,
   };
 }
 
@@ -1467,6 +1614,7 @@ export async function seedDatabase(db: PrismaClient, now = new Date()): Promise<
 export async function truncateAll(db: PrismaClient): Promise<void> {
   await db.$executeRawUnsafe(`
     TRUNCATE TABLE
+      "RctItem", "RctMeeting", "MessageRead", "Message",
       "PatientDocument", "RecallAttempt", "RecallEntry", "AbsenceCheck",
       "Review", "PathwayCare", "PathwayObjective", "Pathway", "Referral",
       "CareTeamMember", "Charter",

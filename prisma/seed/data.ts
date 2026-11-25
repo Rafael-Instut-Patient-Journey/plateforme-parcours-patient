@@ -692,3 +692,41 @@ export const DISCIPLINE_REPORTS: Record<Discipline, { initial: string; followUp:
       "Exercices pratiqués à domicile, stress perçu en baisse. Poursuite des séances de groupe.",
   },
 };
+
+/** Messages written by patients to their care team (phase 12), fictional. */
+export const PATIENT_MESSAGES = [
+  "Bonjour, je ressens des fourmillements dans les mains depuis quelques jours. Dois-je en parler avant ma prochaine séance ?",
+  "Bonjour, je n'ai pas pu venir à mon rendez-vous de mardi. Pouvez-vous m'en proposer un autre ?",
+  "Bonjour, l'appétit revient doucement. Puis-je reprendre les compléments que l'on m'avait conseillés ?",
+  "Bonjour, est-il possible de participer à l'atelier de sophrologie le jeudi plutôt que le mardi ?",
+  "Bonjour, j'ai bien reçu le questionnaire, je le remplirai ce soir. Merci pour votre suivi.",
+  "Bonjour, je dors mal depuis la reprise du traitement. Avez-vous des conseils en attendant mon rendez-vous ?",
+];
+
+export const STAFF_REPLIES = [
+  "Bonjour, merci pour votre message. Nous en parlerons lors de votre prochaine consultation ; d'ici là, n'hésitez pas à nous écrire si cela s'aggrave.",
+  "Bonjour, c'est noté. Le secrétariat va vous recontacter pour fixer un nouveau rendez-vous.",
+  "Bonjour, oui, vous pouvez les reprendre comme indiqué lors de la consultation. Bonne continuation.",
+  "Bonjour, je transmets votre demande à l'équipe et reviens vers vous rapidement.",
+];
+
+export const THANKS = "Merci beaucoup pour votre réponse.";
+
+/** Questions brought to the weekly multidisciplinary meeting, and decisions. */
+export const RCT_REASONS = [
+  "Adapter le programme d'activité physique à la reprise de la chimiothérapie ?",
+  "Perte de poids persistante malgré les conseils : renforcer le suivi nutritionnel ?",
+  "Anxiété importante avant les examens : proposer un suivi psychologique plus rapproché ?",
+  "Douleurs neuropathiques en hausse : avis sur l'adaptation du traitement et des soins de support.",
+  "Fatigue majeure : faut-il alléger le programme de soins pendant un mois ?",
+  "Fin de parcours prévue : préparer le bilan final et le relais en ville.",
+];
+
+export const RCT_DECISIONS = [
+  "Programme d'activité physique allégé pendant quatre semaines, puis réévaluation.",
+  "Consultation diététique toutes les deux semaines et compléments nutritionnels oraux.",
+  "Entretiens psychologiques hebdomadaires pendant un mois ; ateliers de sophrologie proposés.",
+  "Avis du médecin de la douleur sous quinze jours ; poursuite de l'activité physique adaptée.",
+  "Maintien des soins actuels, point avec la coordinatrice au prochain bilan.",
+  "Bilan final programmé ; courrier de relais au médecin traitant.",
+];

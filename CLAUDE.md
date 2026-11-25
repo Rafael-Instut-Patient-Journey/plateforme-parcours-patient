@@ -59,6 +59,12 @@ Profils : `PATIENT`, `SOIGNANT` (toutes disciplines, ex-`MEDECIN`), `COORDINATIO
 - Documents : PDF, PNG ou JPEG de 5 Mo maximum, type lu dans le contenu (`detectFileType`). Le secrétariat dépose sans pouvoir ouvrir.
 - Export recherche : patients consentants uniquement, pseudonyme HMAC avec `RESEARCH_PSEUDONYM_KEY` (repli sur `AUTH_SECRET`), âge par tranche, dates au mois, aucun texte libre.
 
+## Messagerie, notifications, concertation (phase 12)
+
+- Un fil de messages par patient, lu et écrit par le patient, les soignants de son équipe de soin et la coordination (jamais le secrétariat). Lire un fil le marque comme lu (`MessageRead`) ; l'ouverture depuis l'espace professionnel est tracée (`MESSAGES_VIEW`). Rafraîchissement par interrogation (`/api/messages`, `/api/messages/threads`).
+- Notifications calculées, rien n'est stocké : `src/modules/notifications/` (cloche, interrogée toutes les 30 s).
+- Concertation hebdomadaire (jeudi 12 h 30, `PATHWAY_CONFIG`) : seuls les patients ayant consenti au partage peuvent être inscrits ; tous les participants voient l'ordre du jour, la fiche ne s'ouvre que dans le périmètre.
+
 ## Pièges connus
 
 - Données de démonstration : tout ajout aléatoire au seed passe par le second générateur (`rng2`) et après les boucles existantes, pour que le jeu de données d'origine (sur lequel reposent les tests) ne change pas.

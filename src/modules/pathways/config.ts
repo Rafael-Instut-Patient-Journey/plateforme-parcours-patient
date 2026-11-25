@@ -18,4 +18,9 @@ export const PATHWAY_CONFIG = {
   lostConsecutiveNoShows: 2,
   lostFailedAttempts: 3,
   lostDaysWithoutVisit: 60,
+  /** Weekly multidisciplinary meeting (RCT): Thursday at lunchtime (0 = Sunday). */
+  rctWeekday: 4,
+  rctTime: "12:30",
+  /** A meeting stays « upcoming » until this long after its start. */
+  rctDurationMinutes: 90,
 } as const;

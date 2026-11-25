@@ -23,7 +23,8 @@ beforeAll(resetDatabase);
 describe("accounts — listing", () => {
   it("lists every account for the secretariat", async () => {
     const accounts = await listUsers(secretary);
-    expect(accounts).toHaveLength(12);
+    // 11 staff accounts and 5 patient accounts (the demo patient and 4 messaging patients).
+    expect(accounts).toHaveLength(16);
     expect(accounts.some((a) => "passwordHash" in a)).toBe(false);
   });
 
@@ -41,7 +42,7 @@ describe("accounts — listing", () => {
       select: { id: true },
     });
     expect(candidates.some((p) => archived.some((a) => a.id === p.id))).toBe(false);
-    expect(candidates).toHaveLength(42 - 1);
+    expect(candidates).toHaveLength(42 - 5);
   });
 });
 
