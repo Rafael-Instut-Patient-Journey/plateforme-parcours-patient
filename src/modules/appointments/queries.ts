@@ -134,3 +134,16 @@ export async function attendanceCounts(patientIds: readonly string[]) {
   }
   return counts;
 }
+
+/** Internal, for the pathway indicators: visits since a date, with the practitioner's discipline. */
+export async function visitFacts(since: Date) {
+  const rows = await db.appointment.findMany({
+    where: { startsAt: { gte: since } },
+    select: { startsAt: true, status: true, doctor: { select: { discipline: true } } },
+  });
+  return rows.map((r) => ({
+    startsAt: r.startsAt,
+    status: r.status,
+    discipline: r.doctor.discipline,
+  }));
+}

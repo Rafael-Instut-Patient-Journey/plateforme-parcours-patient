@@ -223,6 +223,7 @@ export async function publishQuestionnaire(user: CurrentUser, id: string) {
     where: { id },
     data: { status: "PUBLISHED", publishedAt: new Date() },
   });
+  await recordAudit(user, "QUESTIONNAIRE_PUBLISH", "Questionnaire", id);
 }
 
 export async function duplicateQuestionnaire(user: CurrentUser, id: string) {
@@ -302,6 +303,9 @@ export async function assignQuestionnaire(user: CurrentUser, raw: unknown) {
       dueAt: new Date(sentAt.getTime() + 14 * 86_400_000),
     })),
   });
+  for (const patientId of targets) {
+    await recordAudit(user, "QUESTIONNAIRE_SEND", "Patient", patientId);
+  }
   return { created: targets.length, skipped: skip.size };
 }
 
@@ -413,6 +417,7 @@ export async function submitResponse(user: CurrentUser, assignmentId: string, an
       },
     });
   });
+  await recordAudit(user, "RESPONSE_SUBMIT", "Patient", ownPatientId(user));
 }
 
 // ─── Responses (staff) ────────────────────────────────────────────────────────

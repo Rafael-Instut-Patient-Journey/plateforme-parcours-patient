@@ -15,3 +15,8 @@ export async function createAbsenceCheck(
     skipDuplicates: true,
   });
 }
+
+/** Internal, for the pathway indicators: when each recall was opened and closed. */
+export async function recallFacts() {
+  return db.recallEntry.findMany({ select: { createdAt: true, resolvedAt: true } });
+}

@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
+import { recordAudit } from "@/modules/audit/service";
 import { assertCan } from "@/modules/auth/guards";
 import type { CurrentUser } from "@/modules/auth/types";
 import { faqCategorySchema, faqItemSchema } from "./schemas";
@@ -101,10 +102,12 @@ export async function createItem(user: CurrentUser, raw: unknown) {
     where: { categoryId: input.categoryId },
     _max: { order: true },
   });
-  return db.faqItem.create({
+  const created = await db.faqItem.create({
     data: { ...input, order: (last._max.order ?? 0) + 1 },
     select: { id: true },
   });
+  await recordAudit(user, "FAQ_UPDATE", "Faq", created.id);
+  return created;
 }
 
 export async function updateItem(user: CurrentUser, id: string, raw: unknown) {
@@ -123,18 +126,21 @@ export async function updateItem(user: CurrentUser, id: string, raw: unknown) {
           })
         )._max.order ?? 0) + 1;
   await db.faqItem.update({ where: { id }, data: { ...input, ...(order ? { order } : {}) } });
+  await recordAudit(user, "FAQ_UPDATE", "Faq", id);
 }
 
 export async function setItemPublished(user: CurrentUser, id: string, published: boolean) {
   assertCan(user, "faq:manage");
   const { count } = await db.faqItem.updateMany({ where: { id }, data: { published } });
   if (count === 0) throw new NotFoundError("Question introuvable");
+  await recordAudit(user, "FAQ_UPDATE", "Faq", id);
 }
 
 export async function deleteItem(user: CurrentUser, id: string) {
   assertCan(user, "faq:manage");
   const { count } = await db.faqItem.deleteMany({ where: { id } });
   if (count === 0) throw new NotFoundError("Question introuvable");
+  await recordAudit(user, "FAQ_UPDATE", "Faq", id);
 }
 
 export async function moveItem(user: CurrentUser, id: string, direction: "up" | "down") {

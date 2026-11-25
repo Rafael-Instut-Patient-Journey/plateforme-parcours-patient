@@ -700,3 +700,27 @@ export async function researchPathwayFacts(patientIds: readonly string[]) {
 
 export type ResearchPathwayFact =
   Awaited<ReturnType<typeof researchPathwayFacts>> extends Map<string, infer V> ? V : never;
+
+/** Internal, for the pathway indicators: every request, with its day hospital. */
+export async function referralFacts() {
+  const rows = await db.referral.findMany({
+    select: {
+      channel: true,
+      status: true,
+      createdAt: true,
+      decidedAt: true,
+      pathway: { select: { hdjAt: true } },
+    },
+  });
+  return rows.map(({ pathway, ...row }) => ({ ...row, hdjAt: pathway?.hdjAt ?? null }));
+}
+
+/** Internal, for the pathway indicators: the latest pathway of every patient. */
+export async function pathwayFacts() {
+  const patients = await db.pathway.findMany({
+    distinct: ["patientId"],
+    select: { patientId: true },
+  });
+  const facts = await researchPathwayFacts(patients.map((p) => p.patientId));
+  return [...facts.values()];
+}

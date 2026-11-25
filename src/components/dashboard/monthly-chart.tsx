@@ -30,6 +30,13 @@ const KINDS = {
     format: (v: number) => (v > 0 ? `+${v}` : String(v)),
     zeroLine: true,
   },
+  rate: {
+    domain: [0, 50] as [number, number],
+    ticks: [0, 10, 20, 30, 40, 50],
+    format: (v: number) => `${one.format(v)} %`,
+    tickFormat: (v: number) => `${v} %`,
+    zeroLine: false,
+  },
 };
 
 /** One indicator per chart (never two y-scales): satisfaction or NPS over months. */
@@ -37,12 +44,17 @@ export function MonthlyChart({
   title,
   data,
   kind,
+  countLabel = "réponses",
 }: {
   title: string;
   data: MonthlyPoint[];
   kind: keyof typeof KINDS;
+  /** What `n` counts, in the tooltip. */
+  countLabel?: string;
 }) {
   const { domain, ticks, format, zeroLine } = KINDS[kind];
+  const settings = KINDS[kind];
+  const tickFormat = "tickFormat" in settings ? settings.tickFormat : format;
   const hasGaps = data.some((d) => d.value === null);
   return (
     <figure className="bg-card flex flex-col gap-3 rounded-xl border p-4">
@@ -62,7 +74,7 @@ export function MonthlyChart({
               domain={domain}
               ticks={ticks}
               tick={CHART_CHROME.axisTick}
-              tickFormatter={format}
+              tickFormatter={tickFormat}
               axisLine={false}
               tickLine={false}
               width={44}
@@ -84,7 +96,7 @@ export function MonthlyChart({
                         value: point.value === null ? "—" : format(point.value),
                         color: SERIES,
                       },
-                      { key: "n", label: "réponses", value: String(point.n), color: "transparent" },
+                      { key: "n", label: countLabel, value: String(point.n), color: "transparent" },
                     ]}
                   />
                 );

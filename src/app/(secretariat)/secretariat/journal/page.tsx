@@ -56,6 +56,15 @@ export default async function AuditLogPage({ searchParams }: PageProps<"/secreta
     if (entry.entityType === "User" && entry.action === "USER_CREATE" && entry.entityId) {
       return accountNames.get(entry.entityId) ?? "Compte utilisateur";
     }
+    const OTHER_TARGETS: Record<string, string> = {
+      Research: "Export anonymisé",
+      Questionnaire: "Questionnaire",
+      Faq: "FAQ",
+      Referral: "Demande d'entrée",
+    };
+    if (OTHER_TARGETS[entry.entityType]) {
+      return <span className="text-muted-foreground">{OTHER_TARGETS[entry.entityType]}</span>;
+    }
     return <span className="text-muted-foreground">—</span>;
   }
 

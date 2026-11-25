@@ -178,7 +178,21 @@ export async function markNoShow(user: CurrentUser, appointmentId: string) {
 
 export async function cancelAppointment(user: CurrentUser, appointmentId: string) {
   assertCan(user, "appointments:manage");
-  return transition({ id: appointmentId }, "CANCEL");
+  const result = await transition({ id: appointmentId }, "CANCEL");
+  await auditAppointment(user, "APPOINTMENT_CANCEL", appointmentId);
+  return result;
+}
+
+async function auditAppointment(
+  user: CurrentUser,
+  action: "APPOINTMENT_CANCEL" | "APPOINTMENT_REASSIGN",
+  appointmentId: string,
+) {
+  const appointment = await db.appointment.findUnique({
+    where: { id: appointmentId },
+    select: { patientId: true },
+  });
+  if (appointment) await recordAudit(user, action, "Patient", appointment.patientId);
 }
 
 /** A doctor sees one patient at a time: no call while a consultation is open. */
@@ -249,6 +263,7 @@ export async function reassignDoctor(user: CurrentUser, appointmentId: string, d
   if (result.count !== 1) {
     throw new ConflictError("Ce rendez-vous ne peut plus être réaffecté.");
   }
+  await auditAppointment(user, "APPOINTMENT_REASSIGN", appointmentId);
 }
 
 const visitSelect = {

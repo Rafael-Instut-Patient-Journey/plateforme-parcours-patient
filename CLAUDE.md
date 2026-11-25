@@ -65,6 +65,11 @@ Profils : `PATIENT`, `SOIGNANT` (toutes disciplines, ex-`MEDECIN`), `COORDINATIO
 - Notifications calculées, rien n'est stocké : `src/modules/notifications/` (cloche, interrogée toutes les 30 s).
 - Concertation hebdomadaire (jeudi 12 h 30, `PATHWAY_CONFIG`) : seuls les patients ayant consenti au partage peuvent être inscrits ; tous les participants voient l'ordre du jour, la fiche ne s'ouvre que dans le périmètre.
 
+## Pilotage et qualité (phase 13)
+
+- Indicateurs de parcours : fonctions pures dans `src/modules/analytics/aggregate.ts` (définitions en tête de fichier, seuil `MIN_SAMPLE`), testées à la main et recoupées en SQL (`tests/integration/analytics.test.ts`). Les indicateurs cliniques (qualité de vie) ne sont calculés que pour les profils qui lisent les données cliniques.
+- CI : `.github/workflows/ci.yml` (formatage, lint, types, unitaires ; intégration avec PostgreSQL ; Playwright sur un build de production). Garder `npm run format:check` vert.
+
 ## Pièges connus
 
 - Données de démonstration : tout ajout aléatoire au seed passe par le second générateur (`rng2`) et après les boucles existantes, pour que le jeu de données d'origine (sur lequel reposent les tests) ne change pas.

@@ -21,6 +21,12 @@ export const AUDIT_ACTIONS = {
   PATHWAY_UPDATE: "Modification d'un parcours",
   APPOINTMENT_CREATE: "Prise de rendez-vous",
   APPOINTMENT_NO_SHOW: "Absence enregistrée",
+  APPOINTMENT_CANCEL: "Annulation d'un rendez-vous",
+  APPOINTMENT_REASSIGN: "Réaffectation d'un rendez-vous",
+  QUESTIONNAIRE_SEND: "Envoi d'un questionnaire",
+  QUESTIONNAIRE_PUBLISH: "Publication d'un questionnaire",
+  RESPONSE_SUBMIT: "Réponse d'un patient à un questionnaire",
+  FAQ_UPDATE: "Modification de la FAQ publiée",
   ABSENCE_CONFIRM: "Confirmation après une absence",
   RECALL_UPDATE: "Suivi d'un patient à rappeler",
   DOCUMENT_UPLOAD: "Dépôt d'un document",
@@ -41,7 +47,8 @@ export type AuditAction = keyof typeof AUDIT_ACTIONS;
 export const AUDIT_ACTION_KEYS = Object.keys(AUDIT_ACTIONS) as AuditAction[];
 
 /** What an entry points to. Anything about a patient points to the patient record. */
-export type AuditEntityType = "Patient" | "User" | "AuditLog" | "Referral" | "Research";
+export type AuditEntityType =
+  "Patient" | "User" | "AuditLog" | "Referral" | "Research" | "Questionnaire" | "Faq";
 
 export function isAuditAction(value: unknown): value is AuditAction {
   return typeof value === "string" && Object.hasOwn(AUDIT_ACTIONS, value);

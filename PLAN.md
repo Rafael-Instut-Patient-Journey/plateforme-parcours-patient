@@ -331,3 +331,17 @@ Regroupées dans `src/modules/pathways/config.ts` pour être modifiées en un se
 - Concertation : chaque jeudi à 12 h 30.
 - Instituts : le personnel voit les patients des trois instituts (filtre par institut).
 - Hébergement et durée de conservation : non traités (documentés comme prérequis HDS).
+- Scores normés proposés par discipline (OMS/ECOG, HADS, MNA-SF, DN4, PSS-10, test de marche, préhension) : liste à valider avec chaque soignant (`src/modules/clinical/measures.ts`).
+
+### 14.5 État d'avancement (25/11/2026)
+
+Les phases 8 à 13 sont livrées, chacune avec ses tests (unitaires, intégration, Playwright) et un commit dédié :
+
+| Phase | Contenu livré |
+|---|---|
+| 8 | Profils soignant / coordination, disciplines, institut Shaptal, équipe de soin, charte et consentements |
+| 9 | Demandes d'entrée et commission, parcours, hôpital de jour et convocations, bilans avec questionnaires 0-100 |
+| 10 | Planning semaine, RDV téléphone, absence confirmée en un clic, liste priorisée à rappeler, perdus de vue |
+| 11 | Comptes rendus par discipline avec scores normés, documents (dépôt, consultation tracée), export recherche anonymisé |
+| 12 | Messagerie patient ↔ équipe de soin sans rechargement, notifications calculées, concertation hebdomadaire |
+| 13 | Indicateurs de pilotage (tests de calcul et recoupement SQL), audit étendu, CI GitHub Actions, documentation, scénario Playwright V2 |

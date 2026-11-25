@@ -32,6 +32,7 @@ const MATRIX = {
   "messages:staff": ["SOIGNANT", "COORDINATION"],
   "rct:read": ["SOIGNANT", "COORDINATION"],
   "rct:manage": ["SOIGNANT", "COORDINATION"],
+  "analytics:read": ["COORDINATION", "SECRETARIAT"],
   "appointments:book-own": ["SOIGNANT"],
   "appointments:read": ["PATIENT", "SOIGNANT", "COORDINATION", "SECRETARIAT"],
   "appointments:manage": ["COORDINATION", "SECRETARIAT"],
