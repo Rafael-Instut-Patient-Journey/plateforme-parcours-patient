@@ -1,3 +1,4 @@
+import { MessageSquare, Route, Star, TrendingDown, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useDashboard } from "../../../api/analytics";
@@ -14,13 +15,13 @@ function StatCard({
   value,
   suffix,
   subtitle,
-  icon,
+  icon: Icon,
 }: {
   title: string;
   value: string | number;
   suffix?: string;
   subtitle?: string;
-  icon: string;
+  icon: LucideIcon;
 }) {
   return (
     <section
@@ -32,12 +33,12 @@ function StatCard({
         className="rf-title"
         style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "16px", color: "var(--ink-muted)" }}
       >
-        <span aria-hidden="true">{icon}</span> {title}
+        <Icon size={18} strokeWidth={1.75} aria-hidden="true" /> {title}
       </h2>
       <p style={{ margin: "var(--space-3) 0 var(--space-1) 0", display: "flex", alignItems: "baseline", gap: "8px" }}>
         <span
           style={{
-            fontFamily: "var(--font-display)",
+            fontFamily: "var(--font-heading)",
             fontSize: "38px",
             fontWeight: 800,
             color: "var(--ink)",
@@ -84,7 +85,7 @@ function DonutChart({ value, label }: { value: number; label: string }) {
             margin: 0,
             fontSize: "28px",
             fontWeight: 800,
-            fontFamily: "var(--font-display)",
+            fontFamily: "var(--font-heading)",
             color: "var(--ink)",
           }}
         >
@@ -152,7 +153,7 @@ export function DashboardPage() {
 
             {/* 1. KPI Cards */}
             <div className="rf-grid rf-section" style={{ marginBottom: "var(--space-7)" }}>
-              <StatCard title={t("dashboard.activePathways")} value={data.active_pathways} icon="🧭" />
+              <StatCard title={t("dashboard.activePathways")} value={data.active_pathways} icon={Route} />
               <StatCard
                 title={t("dashboard.noShowRate")}
                 value={shown(data.attendance.no_show_rate)}
@@ -162,14 +163,14 @@ export function DashboardPage() {
                     ? t("dashboard.recentNoShowsFew")
                     : t("dashboard.recentNoShows", { count: data.attendance.no_show })
                 }
-                icon="📉"
+                icon={TrendingDown}
               />
               <StatCard
                 title={t("dashboard.satisfaction")}
                 value={shown(data.satisfaction.average)}
                 suffix={data.satisfaction.average !== null ? t("dashboard.outOf100") : ""}
                 subtitle={t("dashboard.atPathwayEnd")}
-                icon="⭐"
+                icon={Star}
               />
               <StatCard
                 title={t("dashboard.sessionSatisfaction")}
@@ -180,7 +181,7 @@ export function DashboardPage() {
                     ? t("dashboard.sessionRatingsFew")
                     : t("dashboard.sessionRatings", { count: data.session_satisfaction.ratings })
                 }
-                icon="💬"
+                icon={MessageSquare}
               />
             </div>
 
@@ -198,7 +199,7 @@ export function DashboardPage() {
                     marginBottom: "var(--space-5)",
                   }}
                 >
-                  <span aria-hidden="true">✉️</span> {t("dashboard.participation")}
+                  {t("dashboard.participation")}
                 </h2>
                 <DonutChart
                   value={data.satisfaction.respondents !== null && data.satisfaction.respondents > 0 ? 85 : 0}
@@ -223,7 +224,7 @@ export function DashboardPage() {
                     marginBottom: "var(--space-5)",
                   }}
                 >
-                  <span aria-hidden="true">📈</span> {t("dashboard.qualityOfLife")}
+                  {t("dashboard.qualityOfLife")}
                 </h2>
 
                 {/* Conteneur principal avec une hauteur fixe */}

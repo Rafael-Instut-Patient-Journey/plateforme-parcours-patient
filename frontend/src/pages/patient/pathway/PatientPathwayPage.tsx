@@ -85,7 +85,7 @@ export function PatientPathwayPage() {
                           {/* Titre de l'étape */}
                           <h3
                             style={{
-                              fontFamily: "var(--font-display)",
+                              fontFamily: "var(--font-heading)",
                               fontSize: "20px",
                               color: "var(--ink)",
                               marginBottom: "var(--space-4)",

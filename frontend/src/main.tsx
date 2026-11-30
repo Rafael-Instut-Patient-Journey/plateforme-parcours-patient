@@ -1,3 +1,5 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces/opsz.css";
 import "./theme/tokens.css";
 import "./theme/components.css";
 import "./i18n";

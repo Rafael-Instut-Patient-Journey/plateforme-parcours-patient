@@ -99,7 +99,7 @@ export function ReceptionPatientsPage() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontFamily: "var(--font-display)",
+                    fontFamily: "var(--font-heading)",
                     fontWeight: 800,
                     fontSize: "18px",
                     flexShrink: 0,
@@ -113,7 +113,7 @@ export function ReceptionPatientsPage() {
                   <h3
                     style={{
                       margin: 0,
-                      fontFamily: "var(--font-display)",
+                      fontFamily: "var(--font-heading)",
                       fontSize: "16px",
                       color: "var(--ink)",
                       whiteSpace: "nowrap",

@@ -50,7 +50,7 @@ export function PatientAppointmentsPage() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: "200px" }}>
                   <span
                     style={{
-                      fontFamily: "var(--font-display)",
+                      fontFamily: "var(--font-heading)",
                       fontWeight: 800,
                       fontSize: "18px",
                       color: "var(--ink)",
@@ -59,7 +59,7 @@ export function PatientAppointmentsPage() {
                     {formatWeekday(a.starts_at)}
                   </span>
                   <span style={{ color: "var(--accent)", fontWeight: 700, fontSize: "15px" }}>
-                    🕒 {formatTime(a.starts_at)} – {formatTime(a.ends_at)}
+                    {formatTime(a.starts_at)} – {formatTime(a.ends_at)}
                   </span>
                 </div>
 

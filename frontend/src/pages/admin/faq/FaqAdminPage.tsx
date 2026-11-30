@@ -189,7 +189,7 @@ function EntriesOfCategory({
         className="rf-title"
         style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "var(--space-4)" }}
       >
-        <span aria-hidden="true">📁</span> {category.name}
+        {category.name}
       </h2>
 
       <div className="rf-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>

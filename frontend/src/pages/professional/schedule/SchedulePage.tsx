@@ -52,7 +52,7 @@ export function SchedulePage() {
                   color: "var(--ink)",
                 }}
               >
-                <span aria-hidden="true">📅</span> {day}
+                {day}
               </h2>
 
               <div className="rf-stack" style={{ gap: "var(--space-3)" }}>
@@ -73,7 +73,7 @@ export function SchedulePage() {
                     <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
                       <span
                         style={{
-                          fontFamily: "var(--font-display)",
+                          fontFamily: "var(--font-heading)",
                           fontWeight: 800,
                           fontSize: "18px",
                           color: "var(--accent)",

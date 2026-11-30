@@ -1,3 +1,4 @@
+import { Armchair, CalendarClock, Stethoscope, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -101,7 +102,7 @@ export function ReceptionBoardPage() {
               {isToday && (
                 <div className="rf-board">
                   <Lane
-                    icon="⏳"
+                    icon={Armchair}
                     title={t("board.lane.waiting")}
                     items={lanes.waiting}
                     empty={t("board.lane.waitingEmpty")}
@@ -109,7 +110,7 @@ export function ReceptionBoardPage() {
                     {manage}
                   </Lane>
                   <Lane
-                    icon="🩺"
+                    icon={Stethoscope}
                     title={t("board.lane.inSession")}
                     items={lanes.inSession}
                     empty={t("board.lane.inSessionEmpty")}
@@ -117,7 +118,7 @@ export function ReceptionBoardPage() {
                     {manage}
                   </Lane>
                   <Lane
-                    icon="📅"
+                    icon={CalendarClock}
                     title={t("board.lane.upcoming")}
                     items={lanes.upcoming}
                     empty={t("board.lane.upcomingEmpty")}
@@ -128,7 +129,7 @@ export function ReceptionBoardPage() {
               )}
               {isFuture && (
                 <Lane
-                  icon="📅"
+                  icon={CalendarClock}
                   title={t("board.lane.planned")}
                   items={lanes.upcoming}
                   empty={t("board.lane.plannedEmpty")}
@@ -138,7 +139,7 @@ export function ReceptionBoardPage() {
                 </Lane>
               )}
               {isPast && unresolved.length > 0 && (
-                <Lane icon="⚠️" title={t("board.lane.unresolved")} items={unresolved} empty="" wide>
+                <Lane icon={TriangleAlert} title={t("board.lane.unresolved")} items={unresolved} empty="" wide>
                   {manage}
                 </Lane>
               )}
@@ -170,13 +171,13 @@ function Count({ value, label }: { value: number; label: string }) {
 type LaneProps = { title: string; items: Appointment[]; children: (a: Appointment) => React.ReactNode };
 
 function Lane({
-  icon,
+  icon: Icon,
   title,
   items,
   empty,
   wide,
   children,
-}: LaneProps & { icon: string; empty: string; wide?: boolean }) {
+}: LaneProps & { icon: LucideIcon; empty: string; wide?: boolean }) {
   const { t } = useTranslation();
   const id = useId();
   return (
@@ -184,7 +185,7 @@ function Lane({
       <div className="rf-lane__header">
         {/* The icon is decoration: the lane's accessible name stays its plain title. */}
         <h2 id={id} className="rf-title">
-          <span aria-hidden="true">{icon}</span> {title}
+          <Icon size={18} strokeWidth={1.75} aria-hidden="true" /> {title}
         </h2>
         <span className="rf-lane__count" aria-label={t("board.laneCount", { count: items.length })}>
           {items.length}

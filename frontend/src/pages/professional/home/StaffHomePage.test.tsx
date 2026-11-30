@@ -51,28 +51,33 @@ describe("StaffHomePage", () => {
     vi.restoreAllMocks();
   });
 
-  it("gathers today's sessions, open tasks and what came in", async () => {
+  it("puts the day's sessions first, then what is waiting", async () => {
     mockApi(COORDINATOR);
     renderPage();
 
-    expect(await screen.findByRole("heading", { name: "Bonjour Claire Coordination" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bonjour, Claire." })).toBeInTheDocument();
     const today = screen.getByRole("region", { name: "Aujourd’hui" });
     expect(await within(today).findByRole("link", { name: "Alex Exemple" })).toHaveAttribute(
       "href",
       "/pro/patients/p1",
     );
-    const tasks = screen.getByRole("region", { name: "Mes tâches" });
-    expect(await within(tasks).findByText("1 tâche à faire ou en cours :")).toBeInTheDocument();
-    expect(within(tasks).queryByText("Déjà fait")).not.toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "3 notifications non lues" })).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "2 besoins signalés en attente" })).toBeInTheDocument();
+    expect(within(today).getByText("À suivre")).toBeInTheDocument();
+    const inbox = screen.getByRole("region", { name: "À regarder" });
+    expect(await within(inbox).findByRole("link", { name: /1 tâche à faire ou en cours/ })).toHaveAttribute(
+      "href",
+      "/taches",
+    );
+    expect(within(inbox).queryByText("Déjà fait")).not.toBeInTheDocument();
+    expect(await within(inbox).findByRole("link", { name: /3 notifications non lues/ })).toBeInTheDocument();
+    expect(await within(inbox).findByRole("link", { name: /2 besoins signalés en attente/ })).toBeInTheDocument();
+    expect(await screen.findByText("1 séance aujourd’hui · 1 tâche ouverte · 2 besoins signalés")).toBeInTheDocument();
   });
 
   it("does not ask for flagged needs for a practitioner", async () => {
     const fetch = mockApi({ ...COORDINATOR, role: "professional" });
     renderPage();
 
-    await screen.findByRole("link", { name: "3 notifications non lues" });
+    await screen.findByRole("link", { name: /3 notifications non lues/ });
     const urls = fetch.mock.calls.map(([input]) => (input as Request).url);
     expect(urls.some((u) => u.includes("/needs"))).toBe(false);
   });

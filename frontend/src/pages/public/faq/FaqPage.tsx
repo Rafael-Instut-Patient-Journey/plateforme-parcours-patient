@@ -31,7 +31,7 @@ export function FaqPage() {
                   fontSize: "22px",
                 }}
               >
-                <span aria-hidden="true">💡</span> {category.name}
+                {category.name}
               </h2>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
