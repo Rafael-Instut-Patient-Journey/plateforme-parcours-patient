@@ -11,7 +11,9 @@ class UserCreate(BaseModel):
 
     email: EmailStr
     full_name: str = Field(min_length=1, max_length=255)
-    password: str = Field(min_length=12, max_length=128)
+    # Six, the identity provider's own minimum, so demo accounts can share a short password
+    # while the platform holds synthetic data only.
+    password: str = Field(min_length=6, max_length=128)
     role: Role
     discipline: str | None = Field(default=None, max_length=120)
 
@@ -24,6 +26,21 @@ class LoginRequest(BaseModel):
 class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class QuickLoginAccount(BaseModel):
+    """An account offered on the login page when quick login is on. No email: the page is public."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    full_name: str
+    role: Role
+    discipline: str | None = None
+
+
+class QuickLoginRequest(BaseModel):
+    user_id: uuid.UUID
 
 
 class UserOut(BaseModel):
