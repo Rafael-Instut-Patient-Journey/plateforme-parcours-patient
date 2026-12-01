@@ -27,6 +27,9 @@ backend/scripts/   operations scripts run by hand (demo data). They may write to
                    modules' tables and print to the terminal; app code may not.
 backend/tests/<name>/  tests per module
 frontend/          pages per role + shared components
+DESIGN.md          design foundation: five workspace directions, working tokens, layout and voice rules
+design/            design knowledge base: UX, acceptance gates, test matrix, personas, references,
+                   one spec per workspace, component anatomy, reviews (see "Design" below)
 ```
 
 Modules: `identity_access` (Louis), `patients` (Victoria), `care_team` (Hugo), `pathways` (Hugo), `scheduling` (Victoria), `reception` (Victoria), `questionnaires` (Téo), `analytics` (no owner yet), `faq` (Louis), `notifications` (no owner yet), `scenarios` (no owner yet; test scenarios, on only for demos).
@@ -131,6 +134,50 @@ New modules need no registration: any `app/modules/<name>/models.py` is picked u
 - The look is our own design: don't copy the Institute's website (its fonts, colours or layouts). Colours, fonts and spacing come from `theme/tokens.css`, never raw values in a page.
 - Accessible by default: every input has a label, buttons say what they do (to whom, when there are several), touch targets are at least 44px.
 
+## Design (all frontend work)
+
+The design knowledge base governs every UI and UX change, including fixes and secondary routes. It adds to the rules above; where it and an engineering, security, privacy or architecture rule in this file seem to disagree, this file wins and you say so. `README-DESIGN-KIT.md` explains where the kit came from and its status.
+
+**Required reading before frontend work.** `DESIGN.md`, `design/UX.md`, `design/DESIGN-ACCEPTANCE.md`, `design/PERSONAS.md`, `design/REFERENCES.md` and the workspace file for the role you're changing:
+
+| Workspace | Role(s) | Spec |
+|---|---|---|
+| Sign-in | everyone | `design/workspaces/authentication.md` |
+| CordiMoi | patient | `design/workspaces/cordimoi.md` |
+| CordiThéra | professional | `design/workspaces/cordithera.md` |
+| CordiDesk | secretary (reception) | `design/workspaces/cordidesk.md` |
+| Cordi, coordination | coordinator | `design/workspaces/coordination.md` |
+| Cordi, administration | admin | `design/workspaces/administration.md` |
+
+Also read `design/components/ANATOMY.md` when creating or changing a component, and `design/reviews/2026-12-01.md` before revising sign-in or CordiDesk. Use `design/TEST-MATRIX.md` to pick the routes and states to check.
+
+**Source of truth.** `DESIGN.md` states the intent. Code still takes its colours, fonts and spacing from `frontend/src/theme/tokens.css`. `design/tokens/working-tokens.json` mirrors the `DESIGN.md` front matter; it isn't wired to code. When you change one, update the other to match. Only artifacts listed as `approvedBaselines` in `design/references/manifest.json` are golden references. A rejected or unapproved screenshot, or the current UI, is never a target.
+
+**Creative responsibility.**
+- The existing frontend is a functional reference, not a creative boundary. Use the five role-specific art directions, not one dashboard with five accents.
+- A theme change, card restyle or library default is not an overhaul.
+- Don't mechanically minimise information, equalise heights, add cards or hide controls. Keep the product useful with realistic data.
+- For substantial changes, make desktop and mobile studies, compare alternatives where it matters, and get human approval before treating a new visual as normative. Without approval, mark the work exploratory. Minor corrective work doesn't need new approval.
+
+**How to do design work.**
+1. Inventory the affected routes and states, user tasks, API data and permission boundaries. Look at the existing screens with synthetic data.
+2. Settle composition and component anatomy (navigation, both languages, real content, each device) before styling.
+3. Build on the existing secure API and shared accessible components. Never change backend rules or permissions as a visual shortcut. If the API lacks a capability, design the accurate narrower experience and report the gap; don't invent fields, actions or data.
+4. Run the app and look at real rendered screens and interactions: deeper routes too, French and English, several widths, keyboard focus, large text and realistic states.
+5. Do the review passes in `design/PERSONAS.md`. Simulated personas generate hypotheses; they are not user research.
+6. Run the Definition of done checks, add regression tests for changed behaviour, and follow `design/DESIGN-ACCEPTANCE.md`.
+7. Report per route: what you checked, screenshots, differences from approved references, open limitations and the approval status. Compiling, or having no horizontal overflow, doesn't make a design good.
+
+**Design non-negotiables** (on top of "Never" below).
+- Target WCAG 2.2 AA.
+- No real patient data in previews, screenshots, logs, fixtures or external tools.
+- Keep care-team restrictions, the no-clinical-data rule for reception and admins, aggregate suppression and audit exactly as they are.
+- Never infer clinical urgency from UI logic or fabricate clinical data.
+- No new hosting, remote fonts or external telemetry without authorisation.
+- Never auto-update approved visual baselines to make a test pass.
+- Never claim a test ran or a user was interviewed when they weren't. If the normal build is blocked, name the alternative rendering method and its limits.
+- A material visual defect is a regression even when the tests pass.
+
 ## Git workflow
 
 - **Branches:** `feat/<module>-<short-name>`, `fix/<module>-<short-name>`, `chore/<short-name>`.
@@ -144,7 +191,7 @@ New modules need no registration: any `app/modules/<name>/models.py` is picked u
 
 ## How agents must work
 
-1. **Read first.** This file, then the module you're changing, then `modules/patients/` as the reference.
+1. **Read first.** This file, then the module you're changing, then `modules/patients/` as the reference. For any frontend work, also read the design documents listed under "Design".
 2. **Plan briefly.** Say which files you'll touch before editing. Stay inside the task's module/folder.
 3. **Match the existing code.** Same layout, naming and patterns as `patients`. Don't introduce new patterns, layers, abstractions or libraries unless the task asks for them.
 4. **Small diffs.**
