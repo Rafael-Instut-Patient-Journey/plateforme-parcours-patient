@@ -1067,7 +1067,7 @@ textarea.rf-input {
   border-color: var(--hairline-strong);
 }
 .rf-card--attention {
-  border-left: 4px solid var(--accent);
+  border-color: color-mix(in srgb, var(--warning) 40%, var(--hairline));
 }
 .rf-card--quiet {
   background: transparent;
@@ -1509,29 +1509,6 @@ textarea.rf-input {
   gap: var(--space-2);
   position: relative;
   overflow: hidden;
-}
-
-/* Bordure gauche colorée selon le statut */
-/* A status rail on the left edge; the status is also written on the card. */
-.rf-card--arrived,
-.rf-card--in_session,
-.rf-card--upcoming,
-.rf-card--done,
-.rf-card--no_show {
-  box-shadow: inset 4px 0 0 var(--rail, var(--hairline-strong));
-  padding-left: calc(var(--space-4) + 4px);
-}
-.rf-card--arrived {
-  --rail: var(--accent);
-}
-.rf-card--in_session {
-  --rail: var(--ink);
-}
-.rf-card--done {
-  --rail: var(--hairline-strong);
-}
-.rf-card--no_show {
-  --rail: var(--danger);
 }
 
 .rf-card__head {
@@ -2357,7 +2334,7 @@ textarea.rf-input {
 }
 .rf-week__grid {
   width: 100%;
-  min-width: 760px;
+  min-width: 880px;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -2377,7 +2354,7 @@ textarea.rf-input {
   text-transform: capitalize;
 }
 .rf-week__grid thead th:first-child {
-  width: 200px;
+  width: 180px;
 }
 .rf-week__grid thead th[data-today="true"] {
   color: var(--accent);
@@ -2414,13 +2391,11 @@ textarea.rf-input {
   gap: 1px;
   padding: 6px 8px;
   border: 1px solid var(--hairline);
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
-  background: var(--surface-raised);
   font-size: 12px;
   min-width: 0;
 }
 .rf-slot__time {
+  white-space: nowrap;
   color: var(--ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -2431,12 +2406,8 @@ textarea.rf-input {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.rf-slot[data-status="done"] {
-  border-left-color: var(--hairline-strong);
-  background: var(--surface-tint);
-}
-.rf-slot[data-status="no_show"] {
-  border-left-color: var(--danger);
+.rf-slot[data-status="done"] .rf-slot__time {
+  color: var(--ink-muted);
 }
 .rf-slot[data-status="no_show"] .rf-slot__who {
   color: var(--danger);

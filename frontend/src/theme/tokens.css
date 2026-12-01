@@ -109,6 +109,15 @@
 
   --sidebar-width: 244px;
   --workspace-width: 1240px;
+  /* The card family: every card shares this skin; only its content and layout change. */
+  --card-surface: var(--surface-raised);
+  --card-border: 1px solid var(--hairline);
+  --card-border-hover: var(--hairline-strong);
+  --card-radius: 12px;
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --card-pad: 14px 16px;
+  --card-pad-compact: 8px 10px;
+
   --motion-fast: 150ms;
   --motion: 220ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);

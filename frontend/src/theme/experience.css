@@ -351,13 +351,6 @@
 .rf-card__name {
   font-weight: 600;
 }
-.rf-card--arrived,
-.rf-card--in_session,
-.rf-card--upcoming,
-.rf-card--done,
-.rf-card--no_show {
-  box-shadow: inset 3px 0 0 var(--rail, var(--hairline-strong));
-}
 .rf-badge {
   border-radius: var(--radius-xs);
   font-weight: 500;

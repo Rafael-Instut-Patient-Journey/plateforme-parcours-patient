@@ -415,16 +415,13 @@
 .rf-shell[data-role="secretary"] .rf-summary li {
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: 9px;
+  border-radius: var(--card-radius);
   padding: 16px;
 }
 .rf-shell[data-role="secretary"] .rf-lane {
   border-radius: 10px;
   background: var(--surface-tint);
   padding: 15px;
-}
-.rf-shell[data-role="secretary"] .rf-card {
-  border-radius: 9px;
 }
 .rf-shell[data-role="admin"] .rf-directory-page {
   max-width: 1120px;

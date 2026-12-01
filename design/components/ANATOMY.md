@@ -2,6 +2,10 @@
 
 These are composition prescriptions and working proposals, not pixel-exact approved screenshots. Use local semantic primitives and accessible behavior. Prefer actual reference artifacts once approved. Do not copy fictional data into production.
 
+## Card family: one skin, many layouts
+
+Every card in the product shares one skin: surface, 1px hairline border, corner radius, soft shadow and inner padding come from the `--card-*` tokens (`frontend/src/theme/tokens.css`, enforced by `theme/cards.css`, loaded last). Content and internal arrangement differ by purpose (an appointment card, a planning slot, a task card); the shape does not. Status is shown by a chip, a dot or the words themselves, never by a coloured edge, a thicker border or a different radius. Rows inside a list (the reception board, directories) are rows, not cards. Decided with the product owner on 1 December 2026 after rejected screens mixed 8, 9, 12 and 16 px radii and coloured left rails.
+
 ## Patient next appointment (Human Warmth)
 
 An understated label and calendar icon introduce the card; service title has the strongest hierarchy when actually available; practitioner identity and role follow with avatar/initials if appropriate; one softly tinted date/time strip groups date, time and icon; location and preparation action are clearly identifiable; bottom action is deliberate. Do not stack every field as a form label or fill the card with generic borders. Use actual available data, meaningful fallback without inventing discipline. Avoid dead space when data is missing. A card with two actions must have discernible primary/secondary priority. Mobile uses comfortable target sizes and independent composition.
