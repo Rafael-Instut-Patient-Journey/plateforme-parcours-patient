@@ -2091,17 +2091,29 @@ textarea.rf-input {
   display: grid;
   grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
   gap: var(--space-5);
-  align-items: start;
+  /* Both panels run to the bottom of the screen; the people list scrolls inside its panel. */
+  /* The offset is the page header plus the shell's chrome above it and padding below. */
+  --planning-offset: 220px;
+  height: max(520px, calc(100dvh - var(--planning-offset)));
+}
+[data-space="desk"] .rf-planning {
+  --planning-offset: 350px;
 }
 @media (max-width: 900px) {
   .rf-planning {
     grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .rf-picker__list {
+    max-height: 360px;
   }
 }
 .rf-picker,
 .rf-week {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
+  min-height: 0;
   min-width: 0;
   padding: var(--space-4);
   background: var(--surface-raised);
@@ -2161,8 +2173,10 @@ textarea.rf-input {
 }
 .rf-picker__list {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: 2px;
-  max-height: 420px;
+  min-height: 0;
   margin: 0 calc(-1 * var(--space-2));
   padding: 0;
   overflow-x: hidden;
@@ -2294,11 +2308,13 @@ textarea.rf-input {
 }
 .rf-week__empty {
   display: grid;
+  flex: 1;
+  align-content: center;
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--hairline-strong);
   border-radius: var(--radius-md);
-  background: var(--surface-tint);
   color: var(--ink-muted);
   font-size: 14px;
   text-align: center;
@@ -2325,7 +2341,9 @@ textarea.rf-input {
 }
 /* The week may scroll sideways inside its own frame; the page never does. */
 .rf-week__scroll {
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   margin: 0 calc(-1 * var(--space-4));
   padding: 0 var(--space-4);
 }

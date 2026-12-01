@@ -48,6 +48,10 @@
   max-width: var(--workspace-width);
   padding: var(--space-7) var(--space-7) var(--space-8);
 }
+/* The shared planning is a working surface: it takes the whole width the screen gives it. */
+.rf-shell[data-role] .rf-shell__main:has(.rf-planning) {
+  max-width: none;
+}
 .rf-shell__account .rf-btn--quiet,
 .rf-input.rf-language__select {
   min-height: 44px;
