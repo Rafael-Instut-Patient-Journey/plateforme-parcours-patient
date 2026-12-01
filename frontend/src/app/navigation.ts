@@ -80,3 +80,17 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
 export function homeFor(role: Role): string {
   return NAV_BY_ROLE[role][0].to;
 }
+
+export const MOBILE_PRIMARY_BY_ROLE: Record<Role, readonly string[]> = {
+  patient: [paths.patient.home, paths.patient.appointments, paths.patient.pathway, paths.patient.messages],
+  professional: [paths.pro.home, paths.pro.schedule, paths.pro.patients],
+  coordinator: [paths.pro.home, paths.tasks, paths.pro.patients, paths.pro.pathways],
+  secretary: [paths.reception.board, paths.reception.planning, paths.reception.patients],
+  admin: [paths.admin.accounts, paths.admin.faq, paths.admin.audit, paths.admin.dashboard],
+};
+
+export function mobileNavigationFor(role: Role) {
+  const items = NAV_BY_ROLE[role];
+  const primary = MOBILE_PRIMARY_BY_ROLE[role].flatMap((to) => items.filter((item) => item.to === to));
+  return { primary, overflow: items.filter((item) => !MOBILE_PRIMARY_BY_ROLE[role].includes(item.to)) };
+}

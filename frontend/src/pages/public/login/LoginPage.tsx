@@ -49,8 +49,20 @@ export function LoginPage() {
 
   return (
     <div className="rf-login">
+      <div className="rf-login__identity">
+        <CordiMark size={48} />
+        <div>
+          <p className="rf-login__identity-kicker">Institut Rafaël</p>
+          <h2>{t("login.identityTitle")}</h2>
+          <p>{t("login.identityText")}</p>
+        </div>
+        <div className="rf-login__motif" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
       <div className="rf-login__card">
-        <CordiMark size={44} />
         <h1 className="rf-display-xl rf-login__title">{t("login.title")}</h1>
         <p className="rf-login__intro">{t("login.intro")}</p>
 

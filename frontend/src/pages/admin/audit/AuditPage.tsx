@@ -31,7 +31,7 @@ export function AuditPage() {
     <div>
       <PageHeader title={t("audit.title")} />
       <p className="rf-muted rf-section">{t("audit.intro")}</p>
-      <form className="rf-stack rf-section" onSubmit={filter}>
+      <form className="rf-panel rf-audit-filter rf-section" onSubmit={filter}>
         <TextField
           label={t("audit.patientFilter")}
           hint={t("audit.patientFilterHint")}
@@ -60,36 +60,38 @@ export function AuditPage() {
       <QueryState query={events} empty={{ isEmpty: (list) => list.length === 0, title: t("audit.empty") }}>
         {(list) => (
           <>
-            <table className="rf-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t("audit.when")}</th>
-                  <th scope="col">{t("audit.who")}</th>
-                  <th scope="col">{t("audit.action")}</th>
-                  <th scope="col">{t("audit.patient")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((e) => (
-                  <tr key={e.id}>
-                    <td>
-                      {formatDate(e.occurred_at)} {formatTime(e.occurred_at)}
-                    </td>
-                    <td>
-                      {e.actor_name || t("audit.unknown")}
-                      {e.actor_role && <span className="rf-muted"> · {t(`labels.role.${e.actor_role}`)}</span>}
-                    </td>
-                    <td>
-                      <code>{e.action}</code>{" "}
-                      {e.action.endsWith(".denied") && (
-                        <span className="rf-badge rf-badge--no_show">{t("audit.denied")}</span>
-                      )}
-                    </td>
-                    <td>{e.patient_id ? <code>{e.patient_id}</code> : "—"}</td>
+            <div className="rf-table-wrap">
+              <table className="rf-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("audit.when")}</th>
+                    <th scope="col">{t("audit.who")}</th>
+                    <th scope="col">{t("audit.action")}</th>
+                    <th scope="col">{t("audit.patient")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {list.map((e) => (
+                    <tr key={e.id}>
+                      <td>
+                        {formatDate(e.occurred_at)} {formatTime(e.occurred_at)}
+                      </td>
+                      <td>
+                        {e.actor_name || t("audit.unknown")}
+                        {e.actor_role && <span className="rf-muted"> · {t(`labels.role.${e.actor_role}`)}</span>}
+                      </td>
+                      <td>
+                        <code>{e.action}</code>{" "}
+                        {e.action.endsWith(".denied") && (
+                          <span className="rf-badge rf-badge--no_show">{t("audit.denied")}</span>
+                        )}
+                      </td>
+                      <td>{e.patient_id ? <code>{e.patient_id}</code> : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="rf-actions rf-section">
               {before && (
                 <Button variant="secondary" onClick={() => setBefore(null)}>

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -39,6 +39,24 @@ describe("AccountsPage", () => {
     expect(reception).toHaveAttribute("data-space", "desk");
     expect(practitioner).toHaveAttribute("data-space", "thera");
     expect(screen.getByText("Yoga")).toBeInTheDocument();
+  });
+
+  it("filters accounts by name without changing the directory data", async () => {
+    mockAccounts(ACCOUNTS);
+    renderPage();
+    await screen.findByRole("heading", { name: "Alex Synthetic" });
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Sam" } });
+    expect(screen.getByRole("heading", { name: "Sam Exemple" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Alex Synthetic" })).not.toBeInTheDocument();
+  });
+
+  it("filters the directory by role", async () => {
+    mockAccounts(ACCOUNTS);
+    renderPage();
+    await screen.findByRole("heading", { name: "Alex Synthetic" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Rôle" }), { target: { value: "professional" } });
+    expect(screen.getByRole("heading", { name: "Sam Exemple" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Alex Synthetic" })).not.toBeInTheDocument();
   });
 
   it("says so when there is no account", async () => {

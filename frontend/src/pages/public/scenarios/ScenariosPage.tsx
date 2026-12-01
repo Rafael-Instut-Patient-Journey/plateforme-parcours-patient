@@ -6,6 +6,7 @@ import { paths } from "../../../app/paths";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { PageHeader } from "../../../components/layout/PageHeader";
+import { spaceFor } from "../../../lib/space";
 
 /** The screen each scenario starts on. */
 const START_PAGE: Record<ScenarioKey, string> = {
@@ -37,29 +38,39 @@ export function ScenariosPage() {
       )}
 
       <QueryState query={scenarios} empty={{ isEmpty: (list) => list.length === 0, title: t("scenarios.empty") }}>
-        {(list) =>
-          list.map(({ key, role }) => (
-            <section key={key} className="rf-panel" aria-labelledby={`scenario-${key}`}>
-              <h2 id={`scenario-${key}`}>{t(`scenarios.items.${key}.title`)}</h2>
-              <p>
-                <span className="rf-tag">{t(`labels.role.${role}`)}</span>
-              </p>
-              <p>{t(`scenarios.items.${key}.intro`)}</p>
-              <ol>
-                {t(`scenarios.items.${key}.steps`, { returnObjects: true }).map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-              <Button
-                pending={start.isPending && start.variables === key}
-                disabled={start.isPending}
-                onClick={() => start.mutate(key, { onSuccess: () => navigate(START_PAGE[key]) })}
+        {(list) => (
+          <div className="rf-scenarios">
+            {list.map(({ key, role }) => (
+              // Each scenario wears the colour of the space the tester will land in.
+              <section
+                key={key}
+                className="rf-panel rf-scenario"
+                data-space={spaceFor(role).key}
+                aria-labelledby={`scenario-${key}`}
               >
-                {t("scenarios.start", { title: t(`scenarios.items.${key}.title`) })}
-              </Button>
-            </section>
-          ))
-        }
+                <h2 id={`scenario-${key}`} className="rf-title">
+                  {t(`scenarios.items.${key}.title`)}
+                </h2>
+                <p>
+                  <span className="rf-tag">{t(`labels.role.${role}`)}</span>
+                </p>
+                <p>{t(`scenarios.items.${key}.intro`)}</p>
+                <ol>
+                  {t(`scenarios.items.${key}.steps`, { returnObjects: true }).map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                <Button
+                  pending={start.isPending && start.variables === key}
+                  disabled={start.isPending}
+                  onClick={() => start.mutate(key, { onSuccess: () => navigate(START_PAGE[key]) })}
+                >
+                  {t("scenarios.start", { title: t(`scenarios.items.${key}.title`) })}
+                </Button>
+              </section>
+            ))}
+          </div>
+        )}
       </QueryState>
     </div>
   );

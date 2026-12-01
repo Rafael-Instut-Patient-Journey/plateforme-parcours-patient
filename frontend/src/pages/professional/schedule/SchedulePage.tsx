@@ -36,62 +36,23 @@ export function SchedulePage() {
   const appointments = useMyAppointments(range, REFRESH_MS);
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+    <div className="rf-readable-page">
       <PageHeader title={t("schedule.title")} />
       <QueryState query={appointments} empty={{ isEmpty: (list) => list.length === 0, title: t("schedule.empty") }}>
         {(list) =>
           byDay(list).map(([day, items]) => (
             <section key={day} className="rf-section" aria-label={day}>
-              <h2
-                className="rf-title"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  marginBottom: "var(--space-4)",
-                  color: "var(--ink)",
-                }}
-              >
-                {day}
-              </h2>
-
-              <div className="rf-stack" style={{ gap: "var(--space-3)" }}>
+              <h2 className="rf-title rf-capitalize">{day}</h2>
+              <div className="rf-appointment-list rf-schedule-list">
                 {items.map((a) => (
-                  <div
-                    key={a.id}
-                    className="rf-panel"
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "var(--space-4) var(--space-5)",
-                      borderLeft: "4px solid var(--accent)",
-                      flexWrap: "wrap",
-                      gap: "var(--space-4)",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}>
-                      <span
-                        style={{
-                          fontFamily: "var(--font-heading)",
-                          fontWeight: 800,
-                          fontSize: "18px",
-                          color: "var(--accent)",
-                          background: "var(--accent-doux)",
-                          padding: "4px 12px",
-                          borderRadius: "var(--radius-xs)",
-                        }}
-                      >
-                        {formatTime(a.starts_at)}
-                      </span>
-                      <Link
-                        className="rf-link"
-                        to={paths.pro.patient(a.patient_id)}
-                        style={{ fontWeight: 600, fontSize: "16px" }}
-                      >
-                        {a.patient_name}
-                      </Link>
+                  <div key={a.id} className="rf-appointment-list__row">
+                    <div>
+                      <strong>{formatTime(a.starts_at)}</strong>
+                      <span className="rf-muted">{formatTime(a.ends_at)}</span>
                     </div>
+                    <Link className="rf-link" to={paths.pro.patient(a.patient_id)}>
+                      {a.patient_name}
+                    </Link>
                     <StatusBadge status={a.status} />
                   </div>
                 ))}

@@ -1,7 +1,8 @@
 import "@fontsource-variable/inter";
-import "@fontsource-variable/fraunces/opsz.css";
 import "./theme/tokens.css";
 import "./theme/components.css";
+import "./theme/experience.css";
+import "./theme/connected-warmth.css";
 import "./i18n";
 
 import { QueryClientProvider } from "@tanstack/react-query";

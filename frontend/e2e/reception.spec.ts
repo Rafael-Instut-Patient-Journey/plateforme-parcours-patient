@@ -30,7 +30,7 @@ test("reception books an appointment and runs the patient's visit on the day's b
   // Book: the patient's file, with their practitioner, today at 23:00 (always still today).
   await page.goto("/accueil/patients");
   await page.getByLabel("Rechercher par nom ou téléphone").fill("Synthetic");
-  await page.getByRole("link", { name: /SYNTHETIC Alex/ }).click();
+  await page.getByRole("link", { name: /Alex Synthetic/ }).click();
   await page.getByText("Prendre un rendez-vous").click();
   await page.getByLabel("Avec").selectOption({ label: "Jordan Praticien · Yoga" });
   await page.getByLabel("Heure").fill("23:00");
@@ -50,6 +50,6 @@ test("reception books an appointment and runs the patient's visit on the day's b
   await expect(inSession.getByRole("link", { name: "Alex Synthetic" })).toBeVisible();
   await inSession.getByRole("button", { name: /^Terminer/ }).click();
 
-  await expect(page.getByText("Terminés · 1")).toBeVisible();
+  await expect(page.locator("summary", { hasText: "Terminés" })).toContainText("1");
   await expect(page.getByRole("region", { name: "En séance" }).getByText("Aucune séance en cours.")).toBeVisible();
 });

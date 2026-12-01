@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { session } from "../../../api/core/session";
@@ -38,10 +39,12 @@ const SESSIONS = [
   },
 ];
 
-function renderSection() {
+function renderSection(path = "/") {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <SessionsSection patientId="p1" />
+      <MemoryRouter initialEntries={[path]}>
+        <SessionsSection patientId="p1" />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -61,6 +64,14 @@ describe("SessionsSection", () => {
   afterEach(() => {
     session.end();
     vi.restoreAllMocks();
+  });
+
+  it("focuses the requested session without creating a rating", async () => {
+    const fetch = mockApi();
+    renderSection("/#session-a1");
+    await screen.findByText("Difficile");
+    expect(document.getElementById("session-a1")).toHaveFocus();
+    expect(fetch.mock.calls.every(([input]) => (input as Request).method === "GET")).toBe(true);
   });
 
   it("shows both sides of each session as words", async () => {

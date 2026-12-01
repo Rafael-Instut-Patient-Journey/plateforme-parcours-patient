@@ -13,7 +13,7 @@ export function QuestionnaireForm({ questionnaire, onSubmitted }: Props) {
   const submit = useSubmitQuestionnaire();
   const answered = Object.keys(answers).length;
   const total = questionnaire.questions.length;
-  const progressPercent = (answered / total) * 100;
+  const progressPercent = total > 0 ? (answered / total) * 100 : 0;
 
   function send(event: FormEvent) {
     event.preventDefault();
@@ -24,26 +24,20 @@ export function QuestionnaireForm({ questionnaire, onSubmitted }: Props) {
   }
 
   return (
-    <form className="rf-form" onSubmit={send} style={{ maxWidth: "640px" }}>
-      <p className="rf-lead" style={{ color: "var(--ink-muted)", marginBottom: "var(--space-6)" }}>
-        {questionnaire.introduction}
-      </p>
+    <form className="rf-form rf-questionnaire" onSubmit={send}>
+      <p className="rf-lead">{questionnaire.introduction}</p>
 
+      <div className="rf-questionnaire__progress">
+        <div>
+          <strong>{t("questionnaire.progress")}</strong>
+          <span aria-live="polite">{t("questionnaire.answered", { count: answered, total })}</span>
+        </div>
+        <progress value={progressPercent} max={100} aria-label={t("questionnaire.progress")} />
+      </div>
       {questionnaire.questions.map((question) => (
-        <fieldset
-          key={question.id}
-          className="rf-question"
-          style={{
-            background: "var(--surface-raised)",
-            padding: "var(--space-5)",
-            borderRadius: "var(--radius-md)",
-            border: "1px solid var(--hairline)",
-            boxShadow: "0 2px 8px rgba(18, 35, 74, 0.02)",
-            width: "100%",
-          }}
-        >
-          <legend style={{ fontSize: "18px", marginBottom: "var(--space-4)" }}>{question.text}</legend>
-          <div className="rf-choices" style={{ gap: "var(--space-3)" }}>
+        <fieldset key={question.id} className="rf-question">
+          <legend>{question.text}</legend>
+          <div className="rf-choices">
             {questionnaire.choices.map((choice) => (
               <label key={choice.value} className="rf-choice">
                 <input
@@ -51,7 +45,7 @@ export function QuestionnaireForm({ questionnaire, onSubmitted }: Props) {
                   name={question.id}
                   value={choice.value}
                   checked={answers[question.id] === choice.value}
-                  onChange={() => setAnswers({ ...answers, [question.id]: choice.value })}
+                  onChange={() => setAnswers((previous) => ({ ...previous, [question.id]: choice.value }))}
                 />
                 <span>{choice.label}</span>
               </label>
@@ -60,36 +54,13 @@ export function QuestionnaireForm({ questionnaire, onSubmitted }: Props) {
         </fieldset>
       ))}
 
-      {/* Barre de progression visuelle */}
-      <div style={{ width: "100%", marginTop: "var(--space-5)" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "var(--space-2)" }}>
-          <span className="rf-muted" style={{ fontWeight: 600 }}>
-            {t("questionnaire.progress")}
-          </span>
-          <span className="rf-muted" aria-live="polite">
-            {t("questionnaire.answered", { count: answered, total })}
-          </span>
-        </div>
-        <div style={{ height: "10px", background: "var(--surface-tint)", borderRadius: "999px", overflow: "hidden" }}>
-          <div
-            style={{
-              height: "100%",
-              width: `${progressPercent}%`,
-              background: "var(--accent)",
-              borderRadius: "999px",
-              transition: "width 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-            }}
-          />
-        </div>
-      </div>
-
       {submit.isError && (
         <p className="rf-field__error" role="alert">
           {t("questionnaire.failed")}
         </p>
       )}
 
-      <div style={{ marginTop: "var(--space-6)", width: "100%", display: "flex", justifyContent: "flex-end" }}>
+      <div className="rf-questionnaire__footer">
         <Button type="submit" pending={submit.isPending} disabled={answered < total}>
           {t("questionnaire.submit")}
         </Button>

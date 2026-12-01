@@ -1,18 +1,21 @@
-import { Armchair, CalendarClock, Stethoscope, TriangleAlert, type LucideIcon } from "lucide-react";
-import { useId } from "react";
+import { Armchair, CalendarClock, ChevronDown, Stethoscope, TriangleAlert, type LucideIcon } from "lucide-react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { useDayBoard } from "../../../api/reception";
 import type { Appointment } from "../../../api/scheduling";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { formatTime, formatWeekday } from "../../../lib/format";
+import { paths } from "../../../app/paths";
+import { TextField } from "../../../components/forms/TextField";
 import { Button } from "../../../components/forms/Button";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { downloadCsv } from "../../../lib/csv";
 import { instituteDateTime, instituteToday } from "../../../lib/time";
 import { useNow } from "../../../lib/hooks/useNow";
 import { AppointmentCard } from "./AppointmentCard";
+import { ClosedAppointmentCard } from "./ClosedAppointmentCard";
 import { actionsFor, groupBoard, type DayKind } from "./board";
 import { DayNavigator } from "./DayNavigator";
 
@@ -27,6 +30,7 @@ export function ReceptionBoardPage() {
   const requested = params.get(DAY_PARAM);
   const day = requested && ISO_DAY.test(requested) ? requested : today;
   const board = useDayBoard(day);
+  const [search, setSearch] = useState("");
   const now = useNow();
   const isToday = day === today;
   const isFuture = day > today;
@@ -47,6 +51,11 @@ export function ReceptionBoardPage() {
   return (
     <>
       <PageHeader title={isToday ? t("board.titleToday") : t("board.title")}>
+        <Link className="rf-btn" to={paths.reception.patients}>
+          {t("board.bookAppointment")}
+        </Link>
+      </PageHeader>
+      <div className="rf-reception-tools">
         <DayNavigator day={day} today={today} onChange={goTo} />
         {board.data && board.data.length > 0 && (
           <Button
@@ -68,11 +77,23 @@ export function ReceptionBoardPage() {
             {t("export.csv")}
           </Button>
         )}
-      </PageHeader>
+      </div>
       <p className="rf-muted rf-section">
         <span className="rf-capitalize">{dayLabel}</span>
         {isToday && t("board.autoUpdated")}
       </p>
+      <div className="rf-reception-search">
+        <TextField
+          type="search"
+          label={t("board.searchDay")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          autoComplete="off"
+        />
+        <Link className="rf-link" to={paths.reception.patients}>
+          {t("nav.receptionPatients")}
+        </Link>
+      </div>
       <QueryState
         query={board}
         empty={{
@@ -81,24 +102,35 @@ export function ReceptionBoardPage() {
         }}
       >
         {(list) => {
-          const lanes = groupBoard(list);
+          const totals = groupBoard(list);
+          const term = search.trim().toLocaleLowerCase();
+          const visible = list.filter((a) =>
+            [a.patient_name, a.professional_name].some((value) => value.toLocaleLowerCase().includes(term)),
+          );
+          const lanes = groupBoard(visible);
           // Appointments a past day left open: someone forgot to mark them, so they stay in view.
           const unresolved = [...lanes.waiting, ...lanes.inSession, ...lanes.upcoming];
+          const unresolvedTotal = totals.waiting.length + totals.inSession.length + totals.upcoming.length;
           const manage = (a: Appointment) => <AppointmentCard key={a.id} {...cardProps(a)} manageable />;
-          const show = (a: Appointment) => <AppointmentCard key={a.id} {...cardProps(a)} />;
+          const show = (a: Appointment) => (
+            <ClosedAppointmentCard key={a.id} appointment={a} actions={actionsFor(a, dayKind, now)} />
+          );
           return (
             <>
               <ul className="rf-summary" aria-live="polite" aria-label={t("board.summary")}>
-                {isToday && <Count value={lanes.waiting.length} label={t("board.count.waiting")} />}
-                {isToday && <Count value={lanes.inSession.length} label={t("board.count.inSession")} />}
-                {!isPast && <Count value={lanes.upcoming.length} label={t("board.count.upcoming")} />}
-                {isPast && unresolved.length > 0 && (
-                  <Count value={unresolved.length} label={t("board.count.unresolved")} />
-                )}
-                {!isFuture && <Count value={lanes.done.length} label={t("board.count.done")} />}
-                {!isFuture && <Count value={lanes.noShow.length} label={t("board.count.noShow")} />}
-                <Count value={lanes.cancelled.length} label={t("board.count.cancelled")} />
+                {isToday && <Count value={totals.waiting.length} label={t("board.count.waiting")} active />}
+                {isToday && <Count value={totals.inSession.length} label={t("board.count.inSession")} active />}
+                {!isPast && <Count value={totals.upcoming.length} label={t("board.count.upcoming")} active />}
+                {isPast && unresolvedTotal > 0 && <Count value={unresolvedTotal} label={t("board.count.unresolved")} />}
+                {!isFuture && <Count value={totals.done.length} label={t("board.count.done")} />}
+                {!isFuture && <Count value={totals.noShow.length} label={t("board.count.noShow")} />}
+                <Count value={totals.cancelled.length} label={t("board.count.cancelled")} />
               </ul>
+              {visible.length === 0 && (
+                <p role="status" className="rf-muted">
+                  {t("board.noMatch")}
+                </p>
+              )}
               {isToday && (
                 <div className="rf-board">
                   <Lane
@@ -143,15 +175,19 @@ export function ReceptionBoardPage() {
                   {manage}
                 </Lane>
               )}
-              <ClosedLane title={t("board.lane.done")} items={lanes.done} open={isPast}>
-                {show}
-              </ClosedLane>
-              <ClosedLane title={t("board.lane.noShow")} items={lanes.noShow} open={isPast}>
-                {show}
-              </ClosedLane>
-              <ClosedLane title={t("board.lane.cancelled")} items={lanes.cancelled}>
-                {show}
-              </ClosedLane>
+              {lanes.done.length + lanes.noShow.length + lanes.cancelled.length > 0 && (
+                <div className="rf-archive rf-section">
+                  <ClosedLane title={t("board.lane.done")} items={lanes.done} open={isPast}>
+                    {show}
+                  </ClosedLane>
+                  <ClosedLane title={t("board.lane.noShow")} items={lanes.noShow} open={isPast}>
+                    {show}
+                  </ClosedLane>
+                  <ClosedLane title={t("board.lane.cancelled")} items={lanes.cancelled}>
+                    {show}
+                  </ClosedLane>
+                </div>
+              )}
             </>
           );
         }}
@@ -160,10 +196,11 @@ export function ReceptionBoardPage() {
   );
 }
 
-function Count({ value, label }: { value: number; label: string }) {
+function Count({ value, label, active = false }: { value: number; label: string; active?: boolean }) {
   return (
-    <li>
-      <strong>{value}</strong> {label}
+    <li data-active={active}>
+      <strong>{value}</strong>
+      <span>{label}</span>
     </li>
   );
 }
@@ -204,11 +241,13 @@ function Lane({
 function ClosedLane({ title, items, open, children }: LaneProps & { open?: boolean }) {
   if (items.length === 0) return null;
   return (
-    <details className="rf-disclosure rf-collapsible" open={open}>
+    <details className="rf-closed" open={open}>
       <summary>
-        {title} · {items.length}
+        <span>{title}</span>
+        <span className="rf-closed__count">{items.length}</span>
+        <ChevronDown className="rf-closed__chevron" size={18} strokeWidth={1.75} aria-hidden="true" />
       </summary>
-      <ul className="rf-cards rf-cards--grid rf-disclosure__body">{items.map(children)}</ul>
+      <ul className="rf-closed-grid">{items.map(children)}</ul>
     </details>
   );
 }

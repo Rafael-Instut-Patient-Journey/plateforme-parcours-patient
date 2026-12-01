@@ -1,13 +1,14 @@
+import type { ParseKeys } from "i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, Ellipsis, LogOut } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
-import { useMe } from "../../api/identity_access";
+import { useMe, type Role } from "../../api/identity_access";
 import { useNotifications } from "../../api/notifications";
 import { session } from "../../api/core/session";
-import { NAV_BY_ROLE } from "../../app/navigation";
+import { mobileNavigationFor, NAV_BY_ROLE } from "../../app/navigation";
 import { paths } from "../../app/paths";
 import { spaceFor, spaceName } from "../../lib/space";
 import { CordiMark } from "./CordiMark";
@@ -22,6 +23,86 @@ function initials(fullName: string): string {
     .join("");
 }
 
+const MOBILE_LABELS: Partial<Record<ParseKeys, ParseKeys>> = {
+  "nav.patientHome": "shell.mobileHome",
+  "nav.receptionBoard": "shell.mobileHome",
+  "nav.patientAppointments": "shell.mobileAgenda",
+  "nav.proSchedule": "shell.mobileAgenda",
+  "nav.planning": "shell.mobileAgenda",
+  "nav.patientPathway": "shell.mobilePathway",
+  "nav.proPathways": "shell.mobilePathway",
+  "nav.proPatients": "shell.mobilePatients",
+  "nav.adminFaq": "nav.faq",
+  "nav.adminAudit": "shell.mobileAudit",
+  "nav.dashboard": "shell.mobileDashboard",
+};
+
+function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: string }) {
+  const { t } = useTranslation();
+  const { primary, overflow } = mobileNavigationFor(role);
+  const moreRef = useRef<HTMLDetailsElement>(null);
+  const moreActive = overflow.some((item) => item.to === currentPath);
+  const close = () => {
+    if (moreRef.current) moreRef.current.open = false;
+  };
+  useEffect(() => {
+    function dismissOutside(event: PointerEvent) {
+      const details = moreRef.current;
+      if (details?.open && event.target instanceof Node && !details.contains(event.target)) details.open = false;
+    }
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, []);
+  return (
+    <nav className="rf-mobile-nav" aria-label={t("shell.mainNav")}>
+      {primary.map(({ to, label, icon: Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={NAV_BY_ROLE[role].some((item) => item.to.startsWith(`${to}/`))}
+          className="rf-mobile-tab"
+          aria-current={currentPath === to ? "page" : false}
+          onClick={close}
+        >
+          <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+          <span>{t(MOBILE_LABELS[label] ?? label)}</span>
+        </NavLink>
+      ))}
+      {overflow.length > 0 && (
+        <details
+          ref={moreRef}
+          className="rf-mobile-more"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              close();
+              moreRef.current?.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary className="rf-mobile-tab" data-active={moreActive}>
+            <Ellipsis size={22} aria-hidden="true" />
+            <span>{t("shell.mobileMore")}</span>
+          </summary>
+          <div className="rf-mobile-more__panel">
+            {overflow.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={NAV_BY_ROLE[role].some((item) => item.to.startsWith(`${to}/`))}
+                className="rf-navlink"
+                onClick={close}
+              >
+                <Icon size={20} aria-hidden="true" />
+                {t(label)}
+              </NavLink>
+            ))}
+          </div>
+        </details>
+      )}
+    </nav>
+  );
+}
+
 export function AppShell() {
   const { t } = useTranslation();
   const { data: me } = useMe();
@@ -32,6 +113,11 @@ export function AppShell() {
   const mainRef = useRef<HTMLElement>(null);
   const isFirstPage = useRef(true);
   const space = me ? spaceFor(me.role) : undefined;
+  const currentNav = me
+    ? NAV_BY_ROLE[me.role]
+        .filter((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`))
+        .sort((a, b) => b.to.length - a.to.length)[0]
+    : undefined;
 
   // After navigating, start the new page at the top, and move focus to it so keyboard and
   // screen-reader users start there too. preventScroll: focusing must not scroll the page down
@@ -41,9 +127,10 @@ export function AppShell() {
       isFirstPage.current = false;
       return;
     }
+    if (location.hash) return;
     window.scrollTo(0, 0);
     mainRef.current?.focus({ preventScroll: true });
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   function signOut() {
     session.end();
@@ -52,7 +139,7 @@ export function AppShell() {
   }
 
   return (
-    <div className="rf-root rf-shell" data-space={space?.key}>
+    <div className="rf-root rf-shell" data-space={space?.key} data-role={me?.role}>
       <a className="rf-skip-link" href="#contenu">
         {t("shell.skipToContent")}
       </a>
@@ -74,20 +161,19 @@ export function AppShell() {
             )}
           </Link>
           {me && (
-            <nav className="rf-nav" aria-label={t("shell.mainNav")}>
-              {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className="rf-navlink"
-                  // A section's first item must not also light up on a sibling item's deeper page.
-                  end={items.some((other) => other.to.startsWith(`${to}/`))}
-                >
-                  <Icon className="rf-navlink__icon" size={17} strokeWidth={1.75} aria-hidden="true" />
-                  {t(label)}
-                </NavLink>
-              ))}
-            </nav>
+            <span className="rf-shell__context">
+              <span>{t("shell.brand")}</span>
+              <span className="rf-shell__context-divider" aria-hidden="true">
+                /
+              </span>
+              <strong>
+                {currentNav
+                  ? t(currentNav.label)
+                  : location.pathname === paths.notifications
+                    ? t("shell.notifications")
+                    : spaceName(me.role)}
+              </strong>
+            </span>
           )}
           <div className="rf-shell__account">
             <LanguageSwitcher />
@@ -110,8 +196,8 @@ export function AppShell() {
                   <span className="rf-shell__username">{me.full_name}</span>
                 </span>
                 <button type="button" className="rf-btn rf-btn--quiet rf-btn--compact" onClick={signOut}>
-                  <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
-                  {t("shell.signOut")}
+                  <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{t("shell.signOut")}</span>
                 </button>
               </>
             ) : (
@@ -124,9 +210,27 @@ export function AppShell() {
           </div>
         </div>
       </header>
+      {me && (
+        <nav className="rf-nav" aria-label={t("shell.mainNav")}>
+          <span className="rf-nav__heading">{t("shell.workspace")}</span>
+          {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
+            <NavLink
+              key={to}
+              to={to}
+              className="rf-navlink"
+              // A section's first item must not also light up on a sibling item's deeper page.
+              end={items.some((other) => other.to.startsWith(`${to}/`))}
+            >
+              <Icon className="rf-navlink__icon" size={17} strokeWidth={1.75} aria-hidden="true" />
+              {t(label)}
+            </NavLink>
+          ))}
+        </nav>
+      )}
       <main id="contenu" ref={mainRef} tabIndex={-1} className="rf-shell__main">
         <Outlet />
       </main>
+      {me && <MobileNavigation key={location.pathname} role={me.role} currentPath={currentNav?.to} />}
     </div>
   );
 }

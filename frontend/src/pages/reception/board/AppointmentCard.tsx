@@ -57,11 +57,7 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
 
   return (
     <li
-      className={[
-        "rf-card",
-        `rf-card--${a.status}`, // Ajout de la classe de statut
-        signal?.attention && "rf-card--attention",
-      ]
+      className={["rf-card", `rf-card--${a.status}`, signal?.attention && "rf-card--attention"]
         .filter(Boolean)
         .join(" ")}
     >
@@ -69,15 +65,21 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
         <span className="rf-card__time">
           {formatTime(a.starts_at)} – {formatTime(a.ends_at)}
         </span>
-        {signal && <span className="rf-flag">{signal.text}</span>}
+        {signal && (
+          <span className="rf-flag" data-attention={signal.attention}>
+            {signal.text}
+          </span>
+        )}
       </div>
-      <span className="rf-card__name">
-        <Link to={paths.reception.patient(a.patient_id)}>{a.patient_name}</Link>
-      </span>
-      <p className="rf-card__meta">
-        {t("board.with", { name: a.professional_name })}
-        {a.cancel_reason && ` · ${t(`labels.cancelReason.${a.cancel_reason}`)}`}
-      </p>
+      <div className="rf-card__person">
+        <span className="rf-card__name">
+          <Link to={paths.reception.patient(a.patient_id)}>{a.patient_name}</Link>
+        </span>
+        <p className="rf-card__meta">
+          {t("board.with", { name: a.professional_name })}
+          {a.cancel_reason && ` · ${t(`labels.cancelReason.${a.cancel_reason}`)}`}
+        </p>
+      </div>
       {a.note && (
         <p className="rf-note">
           <span className="rf-visually-hidden">{t("board.notePrefix")}</span>

@@ -8,6 +8,8 @@ type Formatters = {
   time: Intl.DateTimeFormat;
   month: Intl.DateTimeFormat;
   monthShort: Intl.DateTimeFormat;
+  range: Intl.DateTimeFormat;
+  dayShort: Intl.DateTimeFormat;
   number: Intl.NumberFormat;
 };
 
@@ -30,6 +32,8 @@ function formatters(): Formatters {
       }),
       month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }),
       monthShort: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
+      range: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+      dayShort: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }),
       number: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
     };
     cache.set(language, set);
@@ -40,6 +44,16 @@ function formatters(): Formatters {
 /** "19 octobre 2026" · "19 October 2026" */
 export function formatDate(value: string): string {
   return formatters().date.format(new Date(value));
+}
+
+/** "30 nov. – 4 déc. 2026" style range between two "YYYY-MM-DD" days. */
+export function formatDayRange(from: string, to: string): string {
+  return formatters().range.formatRange(new Date(`${from}T12:00:00Z`), new Date(`${to}T12:00:00Z`));
+}
+
+/** "lun. 30" · "Mon 30", from a "YYYY-MM-DD" day: a compact column heading. */
+export function formatDayShort(day: string): string {
+  return formatters().dayShort.format(new Date(`${day}T12:00:00Z`));
 }
 
 /** "lundi 19 octobre" · "Monday 19 October" */

@@ -45,6 +45,7 @@
     }
   },
   "shell": {
+    "workspace": "Votre espace",
     "brand": "Cordi",
     "skipToContent": "Aller au contenu",
     "mainNav": "Navigation principale",
@@ -55,7 +56,14 @@
     "unreadCount_one": "{{count}} non lue",
     "unreadCount_other": "{{count}} non lues",
     "homeOf": "{{space}}, accueil",
-    "administration": "Administration"
+    "administration": "Administration",
+    "mobileHome": "Accueil",
+    "mobileAgenda": "Agenda",
+    "mobilePathway": "Parcours",
+    "mobilePatients": "Patients",
+    "mobileMore": "Plus",
+    "mobileAudit": "Journal",
+    "mobileDashboard": "Indicateurs"
   },
   "nav": {
     "faq": "Questions fréquentes",
@@ -184,6 +192,8 @@
     "empty": "Aucune question publiée pour le moment."
   },
   "login": {
+    "identityTitle": "Votre parcours, ensemble.",
+    "identityText": "Un espace partagé pour les patients et les équipes qui les accompagnent après le cancer.",
     "title": "Bienvenue sur Cordi.",
     "errorCredentials": "E-mail ou mot de passe incorrect.",
     "errorTooMany": "Trop de tentatives. Patientez une minute, puis réessayez.",
@@ -259,11 +269,14 @@
     "text": "Cette adresse ne correspond à aucune page."
   },
   "patientHome": {
+    "laterTitle": "Autres rendez-vous",
+    "laterEmpty": "Aucun autre rendez-vous prévu pour l’instant.",
     "title": "Mon espace",
     "greeting": "Bonjour, {{name}}.",
     "summary": "Voici ce qui vous attend.",
     "summaryDue": "Votre questionnaire du mois est disponible, quand vous êtes prêt·e.",
     "nextTitle": "Votre prochain rendez-vous",
+    "appointmentLabel": "Rendez-vous individuel",
     "nextMeta": "{{start}} – {{end}} · avec {{name}}",
     "noAppointments": "Aucun rendez-vous prévu pour l’instant.",
     "askTeam": "Écrire à mon équipe",
@@ -287,7 +300,20 @@
     "with": "Avec {{name}}",
     "coordinator": "Votre coordinateur·rice",
     "startedOn": "Commencé le",
-    "seePathway": "Voir votre parcours →"
+    "seePathway": "Voir votre parcours →",
+    "connectedSummary": "Votre parcours et les personnes qui vous accompagnent.",
+    "pathwayHeadline": "À chaque étape, ensemble.",
+    "nextMilestone": "Prochain bilan",
+    "notRecorded": "Non renseigné",
+    "viewPathway": "Voir mon parcours",
+    "contactsTitle": "Vos contacts de soins",
+    "contactsEmpty": "Votre équipe reste joignable par messagerie.",
+    "upcomingPractitioner": "Prochain rendez-vous",
+    "practitioner": "Votre praticien·ne",
+    "activityTitle": "Votre actualité",
+    "contactTeam": "Contacter mon équipe",
+    "viewActivityAppointments": "Consulter mon agenda",
+    "contactAppointment": "Rendez-vous · {{date}}"
   },
   "patientAppointments": {
     "title": "Mes rendez-vous",
@@ -427,7 +453,7 @@
     "noShowRate": "Taux d’absence",
     "recentNoShows_one": "{{count}} absence récente",
     "recentNoShows_other": "{{count}} absences récentes",
-    "recentNoShowsFew": "moins de 5 absences récentes",
+    "recentNoShowsFew": "Données masquées",
     "satisfaction": "Satisfaction",
     "outOf100": "/ 100",
     "atPathwayEnd": "En fin de parcours",
@@ -435,7 +461,7 @@
     "responseRate": "Taux de réponse global estimé",
     "basedOn_one": "Basé sur {{count}} réponse en fin de parcours.",
     "basedOn_other": "Basé sur {{count}} réponses en fin de parcours.",
-    "basedOnFew": "Basé sur moins de 5 réponses en fin de parcours.",
+    "basedOnFew": "Nombre de répondants masqué.",
     "qualityOfLife": "Évolution de la qualité de vie",
     "qualityCaption": "Sur 100 (6 derniers mois)",
     "selfAssessment": "Auto-évaluation (Début vs Fin)",
@@ -446,7 +472,10 @@
     "sessionSatisfaction": "Satisfaction après les séances",
     "sessionRatings_one": "{{count}} évaluation",
     "sessionRatings_other": "{{count}} évaluations",
-    "sessionRatingsFew": "Trop peu de patients pour l’afficher"
+    "sessionRatingsFew": "Trop peu de patients pour l’afficher",
+    "respondents": "Répondants en fin de parcours",
+    "notAvailable": "Aucune donnée affichable",
+    "assessmentScale": "Variation moyenne sur une échelle de 0 à 4"
   },
   "board": {
     "titleToday": "Accueil du jour",
@@ -504,7 +533,11 @@
     "previousDay": "Veille",
     "today": "Aujourd’hui",
     "nextDay": "Lendemain",
-    "day": "Jour"
+    "day": "Jour",
+    "searchDay": "Rechercher dans les rendez-vous du jour",
+    "bookAppointment": "Réserver un rendez-vous",
+    "noMatch": "Aucun rendez-vous correspondant.",
+    "arrivedAt": "Arrivé·e à {{time}}"
   },
   "patientForm": {
     "firstName": "Prénom",
@@ -543,6 +576,10 @@
     "registerAnyway": "C’est une autre personne : enregistrer quand même"
   },
   "accounts": {
+    "search": "Rechercher un compte",
+    "count_one": "{{count}} compte",
+    "count_other": "{{count}} comptes",
+    "noMatch": "Aucun compte ne correspond à cette recherche.",
     "title": "Comptes utilisateurs",
     "create": "Créer un nouveau compte",
     "empty": "Aucun compte enregistré.",
@@ -559,7 +596,11 @@
     "password": "Mot de passe initial",
     "passwordHint": "{{min}} caractères minimum, à transmettre à la personne en main propre.",
     "created": "Compte créé pour {{name}}.",
-    "submit": "Créer le compte"
+    "submit": "Créer le compte",
+    "allRoles": "Tous les rôles",
+    "resourcesTitle": "Organisation et ressources",
+    "auditHint": "Consulter les événements d’accès.",
+    "faqHint": "Gérer les articles d’aide."
   },
   "faqAdmin": {
     "title": "Gérer la FAQ",
@@ -818,17 +859,21 @@
     "title": "Planning partagé",
     "intro": "Choisissez jusqu’à 12 praticiens pour voir leur semaine côte à côte.",
     "whoTitle": "Qui afficher ?",
-    "chosen": "{{count}} sur {{max}} affichés",
+    "chosen": "{{count}} sur {{max}}",
     "search": "Chercher un praticien ou une discipline",
     "chooseWeek": "Choisir la semaine",
     "previousWeek": "Semaine précédente",
     "thisWeek": "Cette semaine",
     "nextWeek": "Semaine suivante",
-    "chooseSomeone": "Choisissez au moins une personne à gauche.",
+    "chooseSomeone": "Cochez une ou plusieurs personnes dans la liste pour voir leur semaine.",
     "caption": "Rendez-vous de la semaine, un praticien par ligne",
     "person": "Praticien",
     "free": "Libre",
-    "taken": "Occupé"
+    "taken": "Occupé",
+    "clear": "Tout effacer",
+    "limit": "Maximum : {{max}} personnes.",
+    "noMatch": "Aucun praticien ne correspond à cette recherche.",
+    "emptyTitle": "Aucun praticien choisi"
   },
   "groups": {
     "title": "Séances collectives",
@@ -1038,6 +1083,14 @@
     }
   },
   "staffHome": {
+    "sessionsLabel": "Séances aujourd’hui",
+    "tasksLabel": "Tâches ouvertes",
+    "needsLabel": "Besoins signalés",
+    "unreadLabel": "Notifications non lues",
+    "shortcuts": "Accès rapides",
+    "patientsDetail": "Retrouver les dossiers de votre équipe de soins.",
+    "groupsDetail": "Consulter vos séances collectives.",
+    "allPathways": "Tous les parcours",
     "title": "Accueil",
     "hello": "Bonjour, {{name}}.",
     "today": "Aujourd’hui",
@@ -1068,7 +1121,16 @@
     "needs_one": "{{count}} besoin signalé en attente",
     "needs_other": "{{count}} besoins signalés en attente",
     "needsDetail": "Demandes des praticiens de vos parcours.",
-    "seeTasks": "Voir toutes mes tâches"
+    "seeTasks": "Voir toutes mes tâches",
+    "prepare": "Préparer",
+    "evaluate": "Évaluations",
+    "nextPatient": "Prochaine consultation",
+    "workQueue": "Votre liste de travail",
+    "noOpenTasks": "Aucune tâche ouverte.",
+    "inspectTask": "Examiner la tâche",
+    "taskDetails": "Détail de la tâche",
+    "assignedTo": "Responsable",
+    "openPatient": "Ouvrir le dossier"
   },
   "export": {
     "csv": "Exporter (Excel)",

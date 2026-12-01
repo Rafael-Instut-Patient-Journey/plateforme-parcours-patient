@@ -18,12 +18,13 @@ const APPOINTMENT = {
   status: "scheduled",
 };
 
-function mockApi(replies: { due?: object[]; appointments?: object[]; scores?: object[] }) {
+function mockApi(replies: { due?: object[]; appointments?: object[]; scores?: object[]; pathways?: object[] }) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = (input as Request).url;
     if (url.endsWith("/auth/me")) return Response.json(ME);
     if (url.includes("/questionnaires/due")) return Response.json(replies.due ?? []);
     if (url.includes("/appointments/mine")) return Response.json(replies.appointments ?? []);
+    if (url.includes("/pathways/mine")) return Response.json(replies.pathways ?? []);
     if (url.includes("/scores")) return Response.json(replies.scores ?? []);
     return Response.json([]);
   });
@@ -52,7 +53,19 @@ describe("PatientHomePage", () => {
 
     expect(await screen.findByRole("heading", { name: "Bonjour, Alex." })).toBeInTheDocument();
     const next = screen.getByRole("region", { name: "Votre prochain rendez-vous" });
-    expect(await within(next).findByText(/avec Sam Exemple/)).toBeInTheDocument();
+    expect(await within(next).findByText(/avec Sam Exemple/i)).toBeInTheDocument();
+    expect(within(next).getByRole("link", { name: "Voir mes rendez-vous" })).toHaveAttribute(
+      "href",
+      "/patient/rendez-vous",
+    );
+  });
+
+  it("lists later appointments separately from the next appointment", async () => {
+    mockApi({ appointments: [APPOINTMENT, { ...APPOINTMENT, id: "a2", professional_name: "Lou Exemple" }] });
+    renderPage();
+    const later = screen.getByRole("region", { name: "Autres rendez-vous" });
+    expect(await within(later).findByText("Lou Exemple")).toBeInTheDocument();
+    expect(within(later).queryByText(/Sam Exemple/)).not.toBeInTheDocument();
   });
 
   it("offers the questionnaire gently when one is due", async () => {
@@ -64,6 +77,38 @@ describe("PatientHomePage", () => {
       "/patient/questionnaires",
     );
     expect(screen.getByText("Votre questionnaire du mois est disponible, quand vous êtes prêt·e.")).toBeInTheDocument();
+  });
+
+  it("shows recorded milestones and only the known care contacts", async () => {
+    mockApi({
+      appointments: [APPOINTMENT],
+      pathways: [
+        {
+          id: "pw1",
+          coordinator_name: "Lou Exemple",
+          opened_at: "2030-01-01T10:00:00Z",
+          status: "open",
+          closed_at: null,
+          milestones: [{ kind: "intake", recorded_at: "2030-01-01T10:00:00Z" }],
+        },
+      ],
+    });
+    renderPage();
+    const pathway = await screen.findByRole("region", { name: "Mon parcours" });
+    expect(within(pathway).getByText("Prochain bilan")).toBeInTheDocument();
+    const contacts = screen.getByRole("region", { name: "Vos contacts de soins" });
+    expect(await within(contacts).findByText("Lou Exemple")).toBeInTheDocument();
+    expect(within(contacts).getByText("Sam Exemple")).toBeInTheDocument();
+  });
+
+  it("keeps quality-of-life results off the homepage", async () => {
+    mockApi({ scores: [{ period: "2030-01", score: 75, change: null }] });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bonjour, Alex." });
+    expect(screen.queryByText("75")).not.toBeInTheDocument();
+    expect(vi.mocked(globalThis.fetch).mock.calls.some(([input]) => (input as Request).url.includes("/scores"))).toBe(
+      false,
+    );
   });
 
   it("says so when no appointment is planned", async () => {

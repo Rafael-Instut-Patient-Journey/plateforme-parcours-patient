@@ -32,17 +32,13 @@ export function PatientFilePage() {
     <QueryState query={patient}>
       {(record) => (
         <>
-          <PageHeader
-            title={`${record.first_name} ${record.last_name}`}
-            documentTitle={t("patientFile.documentTitle")}
-          />
-          {isDetail(record) && (
-            <p>
+          <PageHeader title={`${record.first_name} ${record.last_name}`} documentTitle={t("patientFile.documentTitle")}>
+            {isDetail(record) && (
               <Link className="rf-btn rf-btn--secondary" to={paths.pro.report(record.id)}>
                 {t("report.open")}
               </Link>
-            </p>
-          )}
+            )}
+          </PageHeader>
           <div className="rf-grid rf-section">
             <section className="rf-panel" aria-labelledby="info-title">
               <h2 id="info-title" className="rf-title">

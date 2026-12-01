@@ -51,7 +51,7 @@ describe("StaffHomePage", () => {
     vi.restoreAllMocks();
   });
 
-  it("puts the day's sessions first, then what is waiting", async () => {
+  it("shows the day’s sessions and outstanding work", async () => {
     mockApi(COORDINATOR);
     renderPage();
 
@@ -80,5 +80,6 @@ describe("StaffHomePage", () => {
     await screen.findByRole("link", { name: /3 notifications non lues/ });
     const urls = fetch.mock.calls.map(([input]) => (input as Request).url);
     expect(urls.some((u) => u.includes("/needs"))).toBe(false);
+    expect(urls.some((u) => u.includes("/pathways/led"))).toBe(false);
   });
 });

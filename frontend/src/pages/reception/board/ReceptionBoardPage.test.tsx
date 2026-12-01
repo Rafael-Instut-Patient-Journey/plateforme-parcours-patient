@@ -51,6 +51,16 @@ function renderBoard() {
 describe("ReceptionBoardPage", () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it("filters the visible day without changing operational totals", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(BOARD));
+    renderBoard();
+    await screen.findByText("Alex Synthetic");
+    await userEvent.type(screen.getByRole("searchbox"), "Sam");
+    expect(screen.queryByText("Alex Synthetic")).not.toBeInTheDocument();
+    expect(screen.getByText("Sam Exemple")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: /résumé/i })).toHaveTextContent(/1.*salle d’attente/i);
+  });
+
   it("shows who is waiting, for how long, and calls them in", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const request = input as Request;

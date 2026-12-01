@@ -58,7 +58,9 @@ describe("WeekPlanning", () => {
     renderPlanning();
 
     expect(await screen.findByLabelText(/Jordan Coach/)).toBeInTheDocument();
-    expect(screen.getByText("Choisissez au moins une personne à gauche.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Cochez une ou plusieurs personnes dans la liste pour voir leur semaine."),
+    ).toBeInTheDocument();
     expect(fetch.mock.calls.some(([input]) => (input as Request).url.includes("/planning"))).toBe(false);
   });
 

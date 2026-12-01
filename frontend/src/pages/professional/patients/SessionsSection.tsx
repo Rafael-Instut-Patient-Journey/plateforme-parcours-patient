@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import { useMe } from "../../../api/identity_access";
 import { usePatientSessions, useRateSessionAsPractitioner, type Session } from "../../../api/questionnaires";
@@ -60,10 +61,20 @@ export function SessionsSection({ patientId }: { patientId: string }) {
   const me = useMe().data;
   const sessions = usePatientSessions(patientId);
   const [editing, setEditing] = useState<string | null>(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash.startsWith("#session-") || !sessions.data) return;
+    const session = sessions.data.find((item) => hash === `#session-${encodeURIComponent(item.appointment_id)}`);
+    const target = session
+      ? document.getElementById(`session-${session.appointment_id}`)
+      : document.getElementById("sessions-title");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: "start" });
+  }, [hash, sessions.data]);
 
   return (
     <section className="rf-panel rf-section" aria-labelledby="sessions-title">
-      <h2 id="sessions-title" className="rf-title">
+      <h2 id="sessions-title" tabIndex={-1} className="rf-title">
         {t("sessions.title")}
       </h2>
       <QueryState query={sessions} empty={{ isEmpty: (list) => list.length === 0, title: t("sessions.empty") }}>
@@ -72,7 +83,12 @@ export function SessionsSection({ patientId }: { patientId: string }) {
             {list.map((session) => {
               const mine = me?.id === session.professional_id;
               return (
-                <li key={session.appointment_id} className="rf-stack">
+                <li
+                  key={session.appointment_id}
+                  id={`session-${session.appointment_id}`}
+                  tabIndex={-1}
+                  className="rf-stack rf-session-target"
+                >
                   <p>
                     <strong>{formatDate(session.starts_at)}</strong> · {session.professional_name}
                   </p>
