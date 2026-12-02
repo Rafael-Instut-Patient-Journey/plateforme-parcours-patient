@@ -1,6 +1,6 @@
 # Component anatomy: design before styling
 
-These are composition prescriptions and working proposals, not pixel-exact approved screenshots. Use local semantic primitives and accessible behavior. Prefer actual reference artifacts once approved. Do not copy fictional data into production.
+The building blocks themselves (every kind of element, its allowed variants and its consistency rule) are listed in `INVENTORY.md`; read it first. These are composition prescriptions and working proposals, not pixel-exact approved screenshots. Use local semantic primitives and accessible behavior. Prefer actual reference artifacts once approved. Do not copy fictional data into production.
 
 ## Card family: one skin, many layouts
 

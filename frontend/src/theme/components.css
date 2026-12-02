@@ -202,11 +202,14 @@ body {
 .rf-page:last-child {
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
 }
+/* Selected, never pressable-looking: a tint and the accent's outline, not a button's solid fill. */
 .rf-page[aria-current="page"] {
-  background: var(--accent);
+  background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--on-accent);
+  color: var(--accent);
+  font-weight: 600;
   position: relative;
+  z-index: 1;
 }
 
 /* App shell: the space's name on the left, the menu, then the person */
@@ -827,10 +830,12 @@ textarea.rf-input {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
+/* A picked choice is a selection, not an action: tinted with a firm outline, never the button's fill. */
 .rf-choice input:checked + span {
-  background: var(--accent);
+  background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--on-accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
   font-weight: 600;
 }
 .rf-choice input:focus-visible + span {
@@ -884,12 +889,15 @@ textarea.rf-input {
   border-radius: var(--radius-md);
 }
 .rf-segmented button {
-  font: inherit;
-  font-weight: 600;
-  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 40px;
   padding: 0 var(--space-4);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  min-height: 38px;
   background: transparent;
   color: var(--ink-muted);
   border: 0;
@@ -898,6 +906,14 @@ textarea.rf-input {
     background-color var(--motion-fast) var(--ease),
     color var(--motion-fast) var(--ease);
 }
+.rf-segmented button:hover {
+  color: var(--ink);
+}
+.rf-segmented button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+/* The one way to switch between views of the same list: the chosen segment lifts, it never fills. */
 .rf-segmented button[aria-pressed="true"] {
   background: var(--surface-raised);
   color: var(--ink);
@@ -2275,36 +2291,6 @@ textarea.rf-input {
 .rf-week__title {
   font-size: 17px;
   font-variant-numeric: tabular-nums;
-}
-.rf-segmented {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  background: var(--surface-tint);
-}
-.rf-segmented button {
-  display: inline-grid;
-  place-items: center;
-  min-width: 36px;
-  height: 32px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.rf-segmented button:hover {
-  background: var(--surface-raised);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
-}
-.rf-segmented button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
 }
 .rf-week__empty {
   display: grid;

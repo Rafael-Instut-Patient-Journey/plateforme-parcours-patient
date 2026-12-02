@@ -192,13 +192,13 @@ export function TasksPage() {
         {!creating && <Button onClick={() => setCreating(true)}>{t("tasks.new")}</Button>}
       </PageHeader>
       {creating && <NewTaskForm onDone={() => setCreating(false)} />}
-      <div className="rf-row rf-section" role="group" aria-label={t("tasks.whose")}>
-        <Button variant={given ? "secondary" : "primary"} aria-pressed={!given} onClick={() => setGiven(false)}>
+      <div className="rf-segmented rf-section" role="group" aria-label={t("tasks.whose")}>
+        <button type="button" aria-pressed={!given} onClick={() => setGiven(false)}>
           {t("tasks.mine")}
-        </Button>
-        <Button variant={given ? "primary" : "secondary"} aria-pressed={given} onClick={() => setGiven(true)}>
+        </button>
+        <button type="button" aria-pressed={given} onClick={() => setGiven(true)}>
           {t("tasks.given")}
-        </Button>
+        </button>
       </div>
       <QueryState query={tasks}>
         {(list) => (

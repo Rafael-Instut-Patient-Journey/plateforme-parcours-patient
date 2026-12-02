@@ -149,7 +149,7 @@ The design knowledge base governs every UI and UX change, including fixes and se
 | Cordi, coordination | coordinator | `design/workspaces/coordination.md` |
 | Cordi, administration | admin | `design/workspaces/administration.md` |
 
-Also read `design/components/ANATOMY.md` when creating or changing a component, and `design/reviews/2026-12-01.md` before revising sign-in or CordiDesk. Use `design/TEST-MATRIX.md` to pick the routes and states to check.
+Also read `design/components/INVENTORY.md` (every kind of UI element and its consistency rule) and `design/components/ANATOMY.md` when creating or changing a component, and `design/reviews/2026-12-01.md` before revising sign-in or CordiDesk. Use `design/TEST-MATRIX.md` to pick the routes and states to check.
 
 **Source of truth.** `DESIGN.md` states the intent. Code still takes its colours, fonts and spacing from `frontend/src/theme/tokens.css`. `design/tokens/working-tokens.json` mirrors the `DESIGN.md` front matter; it isn't wired to code. When you change one, update the other to match. Only artifacts listed as `approvedBaselines` in `design/references/manifest.json` are golden references. A rejected or unapproved screenshot, or the current UI, is never a target.
 
