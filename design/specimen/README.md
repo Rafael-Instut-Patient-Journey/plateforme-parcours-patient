@@ -25,13 +25,13 @@ You need the backend set up for its tests (`uv sync`) and the frontend installed
 3. **Screens** (terminal 3):
    ```bash
    cd frontend
-   VITE_API_URL=http://127.0.0.1:8110 npx vite --port 5190 --strictPort
+   NEXT_PUBLIC_API_URL=http://127.0.0.1:8110 npx next dev --port 5190
    ```
 4. **Build the page** (terminal 2):
    ```bash
    node design/specimen/build.mjs     # writes design/specimen/ui-elements.html
    ```
 
-Restarting the API recreates the database, so repeat step 2 after a restart. `npm run e2e` uses the same file: run step 2 again after it.
+Restarting the API recreates the database, so repeat step 2 after a restart. `npm run e2e` uses the same file: run step 2 again after it. Next.js runs one dev server per folder, so stop the step 3 server before `npm run e2e`.
 
 The same setup lets you look at any screen as any role: open http://localhost:5190, and in the browser console run `sessionStorage.setItem("rafael.token", "preview-coordinator"); location.assign("/")` (or `preview-practitioner`, `preview-patient`, `preview-admin`, `e2e-secretary`).

@@ -32,6 +32,7 @@ function detectLanguage(): Language {
   } catch {
     // Storage blocked: fall through to the browser's language.
   }
+  if (typeof navigator === "undefined") return DEFAULT_LANGUAGE;
   const browser = navigator.languages?.map((tag) => tag.slice(0, 2).toLowerCase()).find(isLanguage);
   return browser ?? DEFAULT_LANGUAGE;
 }
@@ -50,7 +51,7 @@ void i18n.use(initReactI18next).init({
 });
 
 function applyToDocument(language: string): void {
-  document.documentElement.lang = language;
+  if (typeof document !== "undefined") document.documentElement.lang = language;
 }
 applyToDocument(i18n.language);
 i18n.on("languageChanged", applyToDocument);

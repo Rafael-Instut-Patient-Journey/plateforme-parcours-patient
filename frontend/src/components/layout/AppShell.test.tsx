@@ -1,27 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Link, RouterProvider, createMemoryRouter } from "react-router";
+import Link from "next/link";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { setTestUrl, TestRoutes } from "@/test/router";
 
 import { AppShell } from "./AppShell";
 
 function renderShell() {
-  const router = createMemoryRouter(
-    [
-      {
-        element: <AppShell />,
-        children: [
-          { path: "/a", element: <Link to="/b">Page suivante</Link> },
-          { path: "/b", element: <h1>Page B</h1> },
-        ],
-      },
-    ],
-    { initialEntries: ["/a"] },
-  );
+  setTestUrl("/a");
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
+      <AppShell>
+        <TestRoutes routes={{ "/a": <Link href="/b">Page suivante</Link>, "/b": <h1>Page B</h1> }} />
+      </AppShell>
     </QueryClientProvider>,
   );
 }

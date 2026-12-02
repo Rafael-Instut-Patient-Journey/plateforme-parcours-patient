@@ -1,18 +1,20 @@
 import type { ParseKeys } from "i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell, Ellipsis, LogOut } from "lucide-react";
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
 import { useMe, type Role } from "../../api/identity_access";
 import { useNotifications } from "../../api/notifications";
 import { session } from "../../api/core/session";
-import { mobileNavigationFor, NAV_BY_ROLE } from "../../app/navigation";
-import { paths } from "../../app/paths";
+import { mobileNavigationFor, NAV_BY_ROLE } from "@/lib/navigation";
+import { paths } from "@/lib/paths";
 import { spaceFor, spaceName } from "../../lib/space";
 import { CordiMark } from "./CordiMark";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { NavLink } from "./NavLink";
 
 function initials(fullName: string): string {
   return fullName
@@ -58,7 +60,7 @@ function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: str
       {primary.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
-          to={to}
+          href={to}
           end={NAV_BY_ROLE[role].some((item) => item.to.startsWith(`${to}/`))}
           className="rf-mobile-tab"
           aria-current={currentPath === to ? "page" : false}
@@ -87,7 +89,7 @@ function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: str
             {overflow.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
-                to={to}
+                href={to}
                 end={NAV_BY_ROLE[role].some((item) => item.to.startsWith(`${to}/`))}
                 className="rf-navlink"
                 onClick={close}
@@ -103,19 +105,19 @@ function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: str
   );
 }
 
-export function AppShell() {
+export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { data: me } = useMe();
   const { data: inbox } = useNotifications(Boolean(me));
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const mainRef = useRef<HTMLElement>(null);
   const isFirstPage = useRef(true);
   const space = me ? spaceFor(me.role) : undefined;
   const currentNav = me
     ? NAV_BY_ROLE[me.role]
-        .filter((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`))
+        .filter((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))
         .sort((a, b) => b.to.length - a.to.length)[0]
     : undefined;
 
@@ -127,15 +129,15 @@ export function AppShell() {
       isFirstPage.current = false;
       return;
     }
-    if (location.hash) return;
+    if (window.location.hash) return;
     window.scrollTo(0, 0);
     mainRef.current?.focus({ preventScroll: true });
-  }, [location.pathname, location.hash]);
+  }, [pathname]);
 
   function signOut() {
     session.end();
     queryClient.clear();
-    navigate(paths.login);
+    router.push(paths.login);
   }
 
   return (
@@ -146,7 +148,7 @@ export function AppShell() {
       <header className="rf-shell__header">
         <div className="rf-shell__bar">
           <Link
-            to={paths.home}
+            href={paths.home}
             className="rf-shell__brand"
             aria-label={me ? t("shell.homeOf", { space: spaceName(me.role) }) : t("shell.brand")}
           >
@@ -169,7 +171,7 @@ export function AppShell() {
               <strong>
                 {currentNav
                   ? t(currentNav.label)
-                  : location.pathname === paths.notifications
+                  : pathname === paths.notifications
                     ? t("shell.notifications")
                     : spaceName(me.role)}
               </strong>
@@ -179,7 +181,7 @@ export function AppShell() {
             <LanguageSwitcher />
             {me ? (
               <>
-                <NavLink to={paths.notifications} className="rf-iconlink" title={t("shell.notifications")}>
+                <NavLink href={paths.notifications} className="rf-iconlink" title={t("shell.notifications")}>
                   <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span className="rf-visually-hidden">{t("shell.notifications")}</span>
                   {inbox && inbox.unread > 0 && (
@@ -201,8 +203,8 @@ export function AppShell() {
                 </button>
               </>
             ) : (
-              location.pathname !== paths.login && (
-                <Link to={paths.login} className="rf-btn rf-btn--secondary">
+              pathname !== paths.login && (
+                <Link href={paths.login} className="rf-btn rf-btn--secondary">
                   {t("shell.signIn")}
                 </Link>
               )
@@ -216,7 +218,7 @@ export function AppShell() {
           {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
             <NavLink
               key={to}
-              to={to}
+              href={to}
               className="rf-navlink"
               // A section's first item must not also light up on a sibling item's deeper page.
               end={items.some((other) => other.to.startsWith(`${to}/`))}
@@ -228,9 +230,9 @@ export function AppShell() {
         </nav>
       )}
       <main id="contenu" ref={mainRef} tabIndex={-1} className="rf-shell__main">
-        <Outlet />
+        {children}
       </main>
-      {me && <MobileNavigation key={location.pathname} role={me.role} currentPath={currentNav?.to} />}
+      {me && <MobileNavigation key={pathname} role={me.role} currentPath={currentNav?.to} />}
     </div>
   );
 }

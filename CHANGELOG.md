@@ -53,6 +53,7 @@ Start with a short bold title, then explain in one to three plain sentences what
 
 ### Changed
 
+- **The app now runs on Next.js, with Tailwind CSS and shadcn/ui, like the other groups.** The screens, addresses and behaviour stay the same for every role. What changes is underneath: the app is built with the same tools and the same Cordi design system as the rest of the platform, so screens and components can be shared between groups. Teammates who run the app locally now set `NEXT_PUBLIC_API_URL` instead of `VITE_API_URL`.
 - **The redesigned workspaces are in the app.**
   - The responsive redesign is now the live interface: the navigation for each role, the home page of each role, the patient directory, and the styles behind them.
 - **Every card has the same shape.**

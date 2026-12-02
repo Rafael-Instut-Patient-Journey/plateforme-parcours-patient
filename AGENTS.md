@@ -7,7 +7,7 @@ Rules for everyone working in this repo: people and AI coding agents (Claude Cod
 Patient journey and management platform for Institut Rafaël (integrative post-cancer care). The brief plans shared use with Institut Hartmann; nothing in the code separates the two institutes yet. Users: patients, healthcare professionals, care coordinators, reception, admins. In the code, reception's role is `secretary`; on screen it's "accueil".
 
 - **Backend:** FastAPI, SQLAlchemy 2.0, Alembic, Postgres (Supabase). Python 3.12+, managed with `uv`.
-- **Frontend:** React and TypeScript (Vite, TanStack Query, a client generated from the API); see `frontend/README.md`.
+- **Frontend:** Next.js (App Router), React and TypeScript, Tailwind CSS 4 and shadcn/ui, TanStack Query and a client generated from the API; see `frontend/README.md`. The same UI stack and the shared Cordi design system as the other groups.
 - **Data:** synthetic only. Never use, paste or ask for real patient data, in code, tests, prompts or screenshots.
 
 ## Repo map
@@ -124,7 +124,7 @@ New modules need no registration: any `app/modules/<name>/models.py` is picked u
 
 ## Frontend style (framework-neutral)
 
-- One folder per page under `pages/<role>/`. Shared pieces go in `components/` once two pages use them.
+- One folder per page under `screens/<role>/`, and a one-line route file in `app/` (Next.js) that points at it. Shared pieces go in `components/` once two pages use them.
 - `components/` holds UI only. Helpers that aren't components (formatting, dates, labels) go in `lib/`, shared hooks in `lib/hooks/`.
 - Dates and times go through `lib/time.ts`: the Institute's clock (Paris), whatever the browser's time zone.
 - Data comes only from the generated client in `api/`. Never hard-code URLs or call `fetch` ad hoc.
@@ -132,7 +132,7 @@ New modules need no registration: any `app/modules/<name>/models.py` is picked u
 - No permission logic. If the API returns 403, show a "not allowed" state.
 - Every page handles loading, empty and error states.
 - UI text is in French and English, from the locale files in `frontend/src/i18n/locales/` (never written in a page); code and comments are in English.
-- The look is our own design: don't copy the Institute's website (its fonts, colours or layouts). Colours, fonts and spacing come from `theme/tokens.css`, never raw values in a page.
+- The look is our own design: don't copy the Institute's website (its fonts, colours or layouts). Colours, fonts and spacing come from the shared tokens (`styles/design-tokens.css`, used through Tailwind classes such as `bg-primary`), never raw values in a page.
 - Accessible by default: every input has a label, buttons say what they do (to whom, when there are several), touch targets are at least 44px.
 
 ## Design (all frontend work)
@@ -152,7 +152,7 @@ The design knowledge base governs every UI and UX change, including fixes and se
 
 Also read `design/components/INVENTORY.md` (every kind of UI element and its consistency rule) and `design/components/ANATOMY.md` when creating or changing a component, and `design/reviews/2026-12-01.md` before revising sign-in or CordiDesk. Use `design/TEST-MATRIX.md` to pick the routes and states to check.
 
-**Source of truth.** `DESIGN.md` states the intent. Code still takes its colours, fonts and spacing from `frontend/src/theme/tokens.css`. `design/tokens/working-tokens.json` mirrors the `DESIGN.md` front matter; it isn't wired to code. When you change one, update the other to match. Only artifacts listed as `approvedBaselines` in `design/references/manifest.json` are golden references. A rejected or unapproved screenshot, or the current UI, is never a target.
+**Source of truth.** `DESIGN.md` states the intent. Code takes its colours, radii, shadows and font from `frontend/src/styles/design-tokens.css`, the design system shared with the other groups; `frontend/src/theme/tokens.css` only keeps the older names pointing at it while screens move to shadcn/ui. `design/tokens/working-tokens.json` mirrors the `DESIGN.md` front matter; it isn't wired to code. When you change one, update the other to match. Only artifacts listed as `approvedBaselines` in `design/references/manifest.json` are golden references. A rejected or unapproved screenshot, or the current UI, is never a target.
 
 **Creative responsibility.**
 - The existing frontend is a functional reference, not a creative boundary. Use the five role-specific art directions, not one dashboard with five accents.

@@ -1,0 +1,43 @@
+/*
+ * The app's one stylesheet entry.
+ *
+ * Cascade layers, lowest first:
+ *   theme      Tailwind's theme variables
+ *   base       the few element defaults shadcn components need (Tailwind's full reset is
+ *              left out while legacy screens remain, so they keep rendering as before)
+ *   legacy     the hand-written .rf- stylesheets, removed screen by screen as pages move to
+ *              shadcn/ui components
+ *   components shadcn component styles, if any
+ *   utilities  Tailwind utilities: win over legacy rules on the same element
+ * The shared Cordi tokens stay unlayered, so no layer can override them.
+ */
+@layer theme, base, legacy, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+
+@import "../styles/design-tokens.css";
+@import "../styles/tailwind-theme.css";
+
+@import "../theme/tokens.css" layer(legacy);
+@import "../theme/components.css" layer(legacy);
+@import "../theme/experience.css" layer(legacy);
+@import "../theme/connected-warmth.css" layer(legacy);
+@import "../theme/cards.css" layer(legacy);
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+}

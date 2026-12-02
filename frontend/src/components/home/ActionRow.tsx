@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { ChevronRight } from "lucide-react";
-import { Link } from "react-router";
+import Link from "next/link";
 
 type Props = {
   to: string;
@@ -15,7 +15,7 @@ type Props = {
 export function ActionRow({ to, icon: Icon, title, detail, count }: Props) {
   return (
     <li>
-      <Link to={to} className="rf-row-link">
+      <Link href={to} className="rf-row-link">
         <span className="rf-row-link__icon" aria-hidden="true">
           <Icon size={20} strokeWidth={1.75} />
         </span>

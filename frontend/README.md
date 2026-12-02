@@ -1,6 +1,6 @@
 # Frontend
 
-React and TypeScript, built with Vite. Data goes through TanStack Query (caching, loading and error states) and a typed client generated from the backend's OpenAPI schema.
+Next.js (App Router), React and TypeScript, with Tailwind CSS 4 and shadcn/ui: the same stack and design system as the other groups. Data goes through TanStack Query (caching, loading and error states) and a typed client generated from the backend's OpenAPI schema.
 
 ## Run
 
@@ -11,7 +11,9 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The API it calls comes from `.env.development` (a local backend at `http://localhost:8000`), unless `.env.development.local` sets another `VITE_API_URL`, e.g. `https://rafael-api.vercel.app`. That file stays on your machine. A deployed build without `VITE_API_URL` calls the API on its own domain.
+The API it calls comes from `.env.development` (a local backend at `http://localhost:8000`), unless `.env.development.local` sets another `NEXT_PUBLIC_API_URL`, e.g. `https://rafael-api.vercel.app`. That file stays on your machine. The value is read when the app is built; a deployed build without it calls the API on its own domain.
+
+The app renders in the browser only (`src/app/ClientApp.tsx`): the session token and the language live there, so a server render would first show the wrong page.
 
 | Command                                                                                      | Does                                                                                                                                                               |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -26,7 +28,8 @@ The API it calls comes from `.env.development` (a local backend at `http://local
 - `src/api/` has one file per backend module, with the module's name: `backend/app/modules/care_team/` is `src/api/care_team.ts`. A new backend module gets its file here under the same name.
 - No business rules or permission checks here. The backend decides who sees what; pages only display and submit.
 - Every page starts with `PageHeader` (title and browser tab) and shows its data through `QueryState`, which gives it the loading, empty, error and "not allowed" states for free.
-- Page addresses live in `src/app/paths.ts` only: routes, menus and links all use it. Never type a path in a page.
+- Page addresses live in `src/lib/paths.ts` only: menus and links all use it, and the folders under `src/app/` follow it. Never type a path in a page. Links are `next/link`; moving in code is `useRouter()` from `next/navigation`.
+- Who may open a group of pages is set by the `layout.tsx` next to them (`RequireAuth` with the roles). It only decides what to show: the API still checks every permission.
 - Which buttons a role sees is decided in `usePermissions` (`src/api/identity_access.ts`) only. The API still decides and enforces every permission.
 - Dates and times entered or compared go through `src/lib/time.ts`, which uses the Institute's clock (Paris), whatever the browser's time zone.
 - UI text is never written in a page: it lives in `src/i18n/locales/` (French `fr.json`, English `en.json`) and pages show it with `t("…")` from `useTranslation()` (react-i18next). Keys are typed from `fr.json`, so a missing key fails the typecheck, and a test checks every language has the same keys. Repeated vocabulary (statuses, roles, milestones) sits under `labels.*`. French is the default and the fallback. Code and comments are in English.
@@ -37,15 +40,22 @@ The API it calls comes from `.env.development` (a local backend at `http://local
 
 ## Styles
 
-Plain CSS, no framework. `main.tsx` loads the stylesheets in this order, and later files win:
+Tailwind CSS 4 and shadcn/ui, on the Cordi design system shared with the other groups. `src/app/globals.css` is the one entry; it loads, in order:
 
-| File                         | Holds                                                                                                                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme/tokens.css`           | Colours, type scale, spacing, radii and the `--card-*` card skin; one block per space (`[data-space="moi" \| "thera" \| "desk" \| "cordi"]`, `[data-role="admin"]`), chosen by the app shell from the person's role |
-| `theme/components.css`       | Shared components: buttons, fields, segmented control, choice chips, badges, tables, states, planning…                                                                                                              |
-| `theme/experience.css`       | Shell layout, page frame and per-page compositions                                                                                                                                                                  |
-| `theme/connected-warmth.css` | Per-space art direction (`.rf-shell[data-role="…"]` overrides)                                                                                                                                                      |
-| `theme/cards.css`            | The card family, loaded last so every card wears the same skin                                                                                                                                                      |
+| File                        | Holds                                                                                                                                                                                                    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/design-tokens.css`  | **The** source of colours, radii, shadows and font, with shadcn's variable names; one block per space and dark mode. Shared with the other groups: change it only through the shared design-system repo. |
+| `styles/tailwind-theme.css` | Maps those tokens to Tailwind classes (`bg-primary`, `text-muted-foreground`, `rounded-card`, `shadow-card`…)                                                                                            |
+
+The older hand-written stylesheets below sit in a `legacy` cascade layer, so any Tailwind class wins over them. They are removed screen by screen as pages move to the shared components:
+
+| File                         | Holds                                                                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `theme/tokens.css`           | Older token names (`--ink`, `--hairline`, `--card-*`…), each pointing at a shared token; spacing scale and type classes |
+| `theme/components.css`       | Shared components: buttons, fields, segmented control, choice chips, badges, tables, states, planning…                  |
+| `theme/experience.css`       | Shell layout, page frame and per-page compositions                                                                      |
+| `theme/connected-warmth.css` | Per-space art direction (`.rf-shell[data-role="…"]` overrides)                                                          |
+| `theme/cards.css`            | The card family, loaded last so every card wears the same skin                                                          |
 
 Colours, fonts and spacing come from tokens, never raw values in a page. To see every element as it renders today, open `design/specimen/ui-elements.html`.
 
@@ -56,13 +66,16 @@ All the source lives in `src/`. (Vercel would treat a top-level `api/` folder as
 ```
 e2e/                       Playwright browser tests of whole journeys (reception so far)
 src/
-  main.tsx                 entry point
-  app/                     app wiring: routes, page addresses (paths.ts), menus per role
-  theme/                   design tokens and stylesheets (see "Styles")
+  app/                     Next.js routes: one folder per address, each page.tsx pointing at a screen; layout.tsx files guard roles
+  screens/                 the pages themselves (see below)
+  styles/                  the shared Cordi design tokens and their Tailwind mapping
+  theme/                   legacy stylesheets, being removed (see "Styles")
+  fonts/                   Inter, self-hosted
+  test/                    a stand-in for Next.js navigation in unit tests
   api/                     data hooks, one file per backend module (same names)
     core/                  generated API types (schema.d.ts), HTTP client, session, query cache
   i18n/                    translations setup and locale files (fr, en)
-  lib/                     non-UI helpers: formatting, Paris time, label keys
+  lib/                     non-UI helpers: page addresses (paths.ts), menus per role (navigation.ts), formatting, Paris time, label keys
     hooks/                 shared React hooks (clock, debounce, page title)
   components/
     layout/                app shell (one per space), header, Cordi mark, language switcher, login guard
@@ -73,7 +86,7 @@ src/
     tables/                shared tables (milestones)
     feedback/              loading, empty, error and "not allowed" states, status badge
     patient/               patient-file sections shared by portals (care team, appointments, care plan, directory)
-  pages/
+  screens/
     public/                login · faq · scenarios · not_found
     patient/               home · appointments · pathway · questionnaires · messages
     professional/          home · schedule · patients (file, clinical profile, report) · pathways · needs · planning · groups · dashboard
@@ -89,27 +102,27 @@ One folder per page. A component used by one page lives in that page's folder; m
 Where to look on this side for each backend module. Pages are grouped by who uses them (the
 URLs are per role), and most pages draw on several modules, so this table is the map.
 
-| Backend module (`backend/app/modules/`) | Data hooks (`src/api/`) | Used by                                                                                                                                                                                                                                                |
-| --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `identity_access`                       | `identity_access.ts`    | `pages/public/login`, `pages/admin/users`, `audit`, app shell and menus, `usePermissions` everywhere                                                                                                                                                   |
-| `patients`                              | `patients.ts`           | `pages/reception/patients`, `pages/professional/patients` (file, clinical profile, printable report), `pages/admin/users`                                                                                                                              |
-| `care_team`                             | `care_team.ts`          | `components/patient` (care team section), `pages/professional/patients`                                                                                                                                                                                |
-| `pathways`                              | `pathways.ts`           | `pages/professional/patients`, `pathways`, `needs` · `pages/patient/home`, `pathway`, `messages` · `pages/shared/tasks` · `components/messaging`                                                                                                       |
-| `scheduling`                            | `scheduling.ts`         | `components/appointments` (incl. week planning), `components/forms` (booking), `pages/reception/board`, `planning`, `pages/professional/schedule`, `planning`, `groups` (also at `/accueil/seances-collectives`), `pages/patient/appointments`, `home` |
-| `reception`                             | `reception.ts`          | `pages/reception/board`, `call_backs`                                                                                                                                                                                                                  |
-| `questionnaires`                        | `questionnaires.ts`     | `pages/patient/questionnaires`, `home`, `appointments` (sessions to rate) · `pages/professional/patients` (scores, session ratings)                                                                                                                    |
-| `analytics`                             | `analytics.ts`          | `pages/professional/dashboard` (also shown to admins at `/admin/tableau-de-bord`)                                                                                                                                                                      |
-| `faq`                                   | `faq.ts`                | `pages/public/faq`, `pages/admin/faq`                                                                                                                                                                                                                  |
-| `notifications`                         | `notifications.ts`      | `pages/shared/notifications`, app shell (unread count)                                                                                                                                                                                                 |
-| `scenarios`                             | `scenarios.ts`          | `pages/public/scenarios`, the link on `pages/public/login`                                                                                                                                                                                             |
+| Backend module (`backend/app/modules/`) | Data hooks (`src/api/`) | Used by                                                                                                                                                                                                                                                      |
+| --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `identity_access`                       | `identity_access.ts`    | `screens/public/login`, `screens/admin/users`, `audit`, app shell and menus, `usePermissions` everywhere                                                                                                                                                     |
+| `patients`                              | `patients.ts`           | `screens/reception/patients`, `screens/professional/patients` (file, clinical profile, printable report), `screens/admin/users`                                                                                                                              |
+| `care_team`                             | `care_team.ts`          | `components/patient` (care team section), `screens/professional/patients`                                                                                                                                                                                    |
+| `pathways`                              | `pathways.ts`           | `screens/professional/patients`, `pathways`, `needs` · `screens/patient/home`, `pathway`, `messages` · `screens/shared/tasks` · `components/messaging`                                                                                                       |
+| `scheduling`                            | `scheduling.ts`         | `components/appointments` (incl. week planning), `components/forms` (booking), `screens/reception/board`, `planning`, `screens/professional/schedule`, `planning`, `groups` (also at `/accueil/seances-collectives`), `screens/patient/appointments`, `home` |
+| `reception`                             | `reception.ts`          | `screens/reception/board`, `call_backs`                                                                                                                                                                                                                      |
+| `questionnaires`                        | `questionnaires.ts`     | `screens/patient/questionnaires`, `home`, `appointments` (sessions to rate) · `screens/professional/patients` (scores, session ratings)                                                                                                                      |
+| `analytics`                             | `analytics.ts`          | `screens/professional/dashboard` (also shown to admins at `/admin/tableau-de-bord`)                                                                                                                                                                          |
+| `faq`                                   | `faq.ts`                | `screens/public/faq`, `screens/admin/faq`                                                                                                                                                                                                                    |
+| `notifications`                         | `notifications.ts`      | `screens/shared/notifications`, app shell (unread count)                                                                                                                                                                                                     |
+| `scenarios`                             | `scenarios.ts`          | `screens/public/scenarios`, the link on `screens/public/login`                                                                                                                                                                                               |
 
 ## Ownership
 
-| Folder                                                | Owner                                                |
-| ----------------------------------------------------- | ---------------------------------------------------- |
-| `src/pages/patient/`                                  | Téo                                                  |
-| `src/pages/professional/`                             | Hugo                                                 |
-| `src/pages/reception/`                                | Victoria                                             |
-| `src/pages/admin/`, `src/pages/public/`               | Louis                                                |
-| `src/pages/shared/` (pages every signed-in role uses) | shared: changes need one reviewer from another owner |
-| `src/components/`, `src/lib/`, `src/api/`, `src/app/` | shared: changes need one reviewer from another owner |
+| Folder                                                  | Owner                                                |
+| ------------------------------------------------------- | ---------------------------------------------------- |
+| `src/screens/patient/`                                  | Téo                                                  |
+| `src/screens/professional/`                             | Hugo                                                 |
+| `src/screens/reception/`                                | Victoria                                             |
+| `src/screens/admin/`, `src/screens/public/`             | Louis                                                |
+| `src/screens/shared/` (pages every signed-in role uses) | shared: changes need one reviewer from another owner |
+| `src/components/`, `src/lib/`, `src/api/`, `src/app/`   | shared: changes need one reviewer from another owner |

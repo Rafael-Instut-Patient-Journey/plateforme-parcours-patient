@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import Link from "next/link";
 
 import type { Schemas } from "../../api/core/client";
 import { formatDate, formatPhone } from "../../lib/format";
@@ -16,7 +16,7 @@ export function PatientDirectory({ patients, patientPath, showPhone = false }: P
   return (
     <div className="rf-directory">
       {patients.map((patient) => (
-        <Link key={patient.id} to={patientPath(patient.id)} className="rf-directory__row">
+        <Link key={patient.id} href={patientPath(patient.id)} className="rf-directory__row">
           <span className="rf-avatar rf-avatar--lg" aria-hidden="true">
             {`${patient.first_name[0] ?? ""}${patient.last_name[0] ?? ""}`.toUpperCase()}
           </span>

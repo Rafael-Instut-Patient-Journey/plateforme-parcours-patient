@@ -31,9 +31,10 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `npx vite --port ${WEB_PORT} --strictPort`,
+      command: `npx next dev --port ${WEB_PORT}`,
       url: WEB_URL,
-      env: { VITE_API_URL: `http://127.0.0.1:${API_PORT}` },
+      env: { NEXT_PUBLIC_API_URL: `http://127.0.0.1:${API_PORT}` },
+      timeout: 120_000,
       reuseExistingServer: false,
     },
   ],

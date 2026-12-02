@@ -25,7 +25,7 @@ Your login is the same in both: the live and local setups share one Supabase pro
 
 1. In `frontend/`, create a file named exactly `.env.development.local` with one line:
    ```
-   VITE_API_URL=https://rafael-api.vercel.app
+   NEXT_PUBLIC_API_URL=https://rafael-api.vercel.app
    ```
    It stays on your machine (Git ignores it) and overrides `.env.development`, which points at a local backend.
 2. Start the screens:
@@ -129,9 +129,9 @@ Two Vercel projects from this repository:
 | Project | Framework | Root Directory | Environment variables |
 |---|---|---|---|
 | API | FastAPI | `backend` | the values from `backend/.env`, with `CORS_ORIGINS=["https://<frontend>.vercel.app","http://localhost:5173"]` (the second lets local screens use the live API) |
-| App | Vite | `frontend` | `VITE_API_URL=https://<api>.vercel.app` |
+| App | Next.js | `frontend` | `NEXT_PUBLIC_API_URL=https://<api>.vercel.app` (read at build time: redeploy after changing it) |
 
-`backend/vercel.json` runs the API in Frankfurt, next to the Supabase database; `frontend/vercel.json` sends every page address to the app so links and refreshes work. Run `uv run alembic upgrade head` against the database before deploying a new migration.
+`backend/vercel.json` runs the API in Frankfurt, next to the Supabase database; `frontend/vercel.json` tells Vercel the app is Next.js. Run `uv run alembic upgrade head` against the database before deploying a new migration.
 
 ## Repo layout
 
@@ -184,7 +184,7 @@ Read before any change to the screens (the full list is in [AGENTS.md](AGENTS.md
 Rules the team has settled so far:
 
 - **Same kind, same look; different kind, different look.** Two elements doing the same job look the same in every space (only the space's accent colour changes). A selected option never looks like a button, a badge never looks like a button, an empty state never looks like an error.
-- **One card skin.** Every card shares the `--card-*` tokens (`frontend/src/theme/tokens.css`, applied by `theme/cards.css`): surface, border, radius, shadow, padding. What's inside differs; the shape doesn't. Status is a chip, a dot or words, never a coloured edge.
+- **One card skin.** Every card shares the `--card-*` tokens (`frontend/src/theme/tokens.css`, which points at the shared tokens in `frontend/src/styles/design-tokens.css`; applied by `theme/cards.css`): surface, border, radius, shadow, padding. What's inside differs; the shape doesn't. Status is a chip, a dot or words, never a coloured edge.
 - **Selection is a tint, an outline or a lift, never the button's solid fill.** View switches use the segmented control (`.rf-segmented`); answers and slots use choice chips (`.rf-choice`).
 - **Work screens use the width.** Boards, schedules, lists and planning fill the space beside the navigation; only reading pages (forms, FAQ, reports) keep a narrow measure. Being fixed: see the audit's proposed order.
 

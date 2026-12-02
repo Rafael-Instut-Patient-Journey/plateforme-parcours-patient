@@ -2,14 +2,14 @@ import createClient, { type Middleware } from "openapi-fetch";
 
 import type { components, paths as ApiPaths } from "./schema";
 import { session } from "./session";
-import { paths } from "../../app/paths";
+import { paths } from "@/lib/paths";
 import { currentLanguage } from "../../i18n";
 
 export type Schemas = components["schemas"];
 
 // Set per environment (.env.development for local work). Without it, the API is expected on the
 // same domain as the app, never on localhost.
-const API_URL = import.meta.env.VITE_API_URL ?? window.location.origin;
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? (typeof window === "undefined" ? "" : window.location.origin);
 
 /** An API error with the backend's own message (`detail`). */
 export class ApiError extends Error {

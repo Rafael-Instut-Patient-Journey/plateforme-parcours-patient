@@ -48,8 +48,8 @@
 }
 
 :root {
-  --font-body: var(--cordi-font);
-  --font-display: var(--cordi-font);
+  --font-body: var(--font-inter), var(--cordi-font);
+  --font-display: var(--font-inter), var(--cordi-font);
 
   --shadow-raised: var(--cordi-shadow-raised);
   --shadow-floating: var(--cordi-shadow-floating);
