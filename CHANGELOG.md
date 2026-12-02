@@ -1,178 +1,284 @@
 # Changelog
 
-All notable changes to the Rafaël patient journey platform (Cordi) are recorded here.
+This file records every notable change to the Rafaël patient journey platform (Cordi): the features we've built, what changed in how things work or look, and the problems we fixed. It is written for the whole team, including people who don't read code, so each entry explains what someone can now do and why it matters.
 
-The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The project is pre-1.0: a minor version marks a milestone, and anything may still change. Versions 0.1.0 to 0.5.0 were reconstructed from the commit history on 2 December 2026; they are milestones, not git tags.
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The newest changes are at the top. The project is still before its 1.0 release: each minor version (0.1, 0.2…) marks a milestone, and anything may still change. Versions 0.1.0 to 0.5.0 were reconstructed from the commit history on 2 December 2026. They describe real milestones, but they are not git tags.
 
-Each pull request adds its user-visible changes under **Unreleased**, in the right group: Added, Changed, Deprecated, Removed, Fixed or Security. Write for the team, not the code: say what someone can now do or what behaves differently. On release, rename Unreleased to the version and date and start a new empty Unreleased section.
+**How to add an entry.** Every pull request with a change people will notice adds its entry under **Unreleased**, in the right group:
+
+- **Added** for new features;
+- **Changed** for changes to existing behaviour or look;
+- **Deprecated** for features that will soon be removed;
+- **Removed** for features that are gone;
+- **Fixed** for bug fixes;
+- **Security** for vulnerabilities.
+
+Start with a short bold title, then explain in one to three plain sentences what someone can now do or what behaves differently, and for whom. Leave code details to the commit. On release, the Unreleased section is renamed to the version number and date, and a new empty Unreleased section starts above it.
 
 ## [Unreleased]
 
 ### Added
 
-- Design system documentation:
-  - The Cordi design kit: `DESIGN.md`, plus the `design/` knowledge base with UX principles, acceptance gates, test matrix, personas, references, one spec per space and component anatomy.
-  - Agents and contributors must read it before any change to the screens.
-  - The product owner's direction decisions of 1 December are recorded in `design/REFERENCES.md`.
-- UI element inventory (`design/components/INVENTORY.md`):
-  - every kind of element, with its allowed variants and its consistency rule;
-  - the measured drift of each family today.
-- Full audit of the rendered app, covering every route of every role on desktop and phone (`design/reviews/2026-12-02-full-audit.md`).
-- UI specimen (`design/specimen/ui-elements.html`):
-  - every visually distinct element as the app renders it, harvested with the real stylesheets;
-  - each variant has a reference to quote in feedback, and its generator is included.
-- Local preview of every role's screens with synthetic data and no Supabase account (README, "C. Screens with demo data").
-- Reception: finished, missed and cancelled appointments shown as cards in collapsible sections with a count, each with its undo behind a "⋯" menu.
-- Shared planning, rebuilt:
-  - a practitioner picker with search, avatars, a count, a limit and "Tout effacer";
-  - a week view with the date range, previous / this week / next, today's column highlighted, and an empty state.
-- This changelog.
+- **A design system the whole team works from.**
+  - The Cordi design kit is now in the repository:
+    - `DESIGN.md` sets out the five art directions, one per group of users, with their colours, typography, layout and tone of voice;
+    - the `design/` folder holds the UX principles, acceptance criteria, a test matrix, review personas, one specification per space and how components are put together.
+  - Anyone changing the screens, including AI coding agents, must read it first.
+  - The product owner's decisions of 1 December are recorded in `design/REFERENCES.md`:
+    - reception becomes navy and blue;
+    - coordination becomes almost monochrome;
+    - the sign-in page will be reimagined;
+    - every current screen is exploratory.
+- **An inventory of every kind of UI element.**
+  - `design/components/INVENTORY.md` lists all the building blocks the app may use: navigation, headings, buttons, selection controls, inputs, cards and panels, chips and badges, avatars, lists and tables, charts, and empty, loading and error states.
+  - For each, it states the allowed variants and the rule that keeps it consistent across all five spaces.
+  - It also records how much each family has drifted today, so the team can see where the inconsistencies are.
+- **A full audit of the app as people actually see it.**
+  - Every page of every role was captured on desktop and phone (79 screens), the styles of every element were measured, and three independent reviewers went through the screens.
+  - The findings are ranked, with the worst screens named and a proposed order of fixes, in `design/reviews/2026-12-02-full-audit.md`.
+- **A page showing every UI element as it looks today.**
+  - `design/specimen/ui-elements.html` gathers every visually distinct button, chip, card, panel, field, menu and heading from the running app, with the app's real styles, so hover effects work too.
+  - Each variant has a reference such as `BTN-4` or `CARD-19` to quote in feedback.
+  - The script that regenerates the page is in the same folder.
+- **Previewing every role's screens without an account.**
+  - Designers and developers can run the app locally with realistic synthetic data and switch between patient, practitioner, coordinator, reception and admin from the browser console.
+  - No Supabase access is needed. The steps are in the README, under "C. Screens with demo data".
+- **Clearer finished appointments at reception.**
+  - On the reception board, finished, missed and cancelled appointments now sit in collapsible sections with a count. Each appointment is a small card showing its status, length, patient, practitioner, times and arrival.
+  - Undoing a mistake stays possible, through a "⋯" menu on each card, without cluttering the day's view.
+- **A rebuilt shared planning.**
+  - Reception and coordinators pick the practitioners whose weeks they want to compare from a searchable list. Each person is shown with initials, name and discipline, and a counter shows how many are chosen out of the twelve allowed.
+  - The week view shows the date range, buttons for the previous week, this week and the next week, and today's column highlighted. When nobody is chosen yet, a clear message explains what to do.
+- **This changelog**, so the team can follow what has been built and what changed.
 
 ### Changed
 
-- The redesigned workspaces were ported into the app: navigation, app shell, the home page of each role, and the patient directory.
-- One card skin for every card. Surface, border, radius, shadow and padding come from the `--card-*` tokens (`theme/cards.css`, loaded last). Status is shown by a chip, a dot or words, never a coloured edge.
-- Selected states never use a button's solid fill:
-  - view switches ("Mes tâches / Tâches confiées", "Mes patients / Sans coordination", week navigation) use one segmented control;
-  - picked answers and slots, and the current page number, are tinted with an outline;
-  - the coordinator's current menu item is a quiet tint instead of solid black.
-- The shared planning fills the width and height of the screen, and the people list scrolls inside its own panel.
-- READMEs brought up to date:
-  - the root README has a Design section and the rules settled so far;
-  - the frontend README explains the stylesheets and lists every page;
-  - the design kit README has a status section.
+- **The redesigned workspaces are in the app.**
+  - The responsive redesign is now the live interface: the navigation for each role, the home page of each role, the patient directory, and the styles behind them.
+- **Every card has the same shape.**
+  - Before, cards differed from page to page: different corner rounding, borders, shadows and coloured stripes on the edge.
+  - Now every card shares one look, defined once in the design tokens, and only what is inside the card differs.
+  - Status (waiting, done, cancelled…) is shown with a chip, a dot or words, never with a coloured edge.
+- **A selected option no longer looks like a button.**
+  - Several places showed the chosen option with the same solid colour as a button, so it looked like an action to press:
+    - the "Mes tâches / Tâches confiées" switch;
+    - questionnaire answers;
+    - appointment slots;
+    - page numbers;
+    - the coordinator's current menu item.
+  - Switching between views now uses a segmented control, where the chosen side lifts.
+  - Picked answers and slots are tinted with an outline, and the current menu item is a soft grey.
+  - Only real actions are solid.
+- **The shared planning uses the whole screen.**
+  - It no longer stops at a fixed width with empty space beside it. Both panels run to the bottom of the screen, and the list of people scrolls inside its own panel.
+- **Documentation brought up to date.**
+  - The root README has a Design section with the documents to read and the rules settled so far.
+  - The frontend README explains the stylesheets and lists every page and component.
+  - The design kit README says what has been decided and done since it was installed.
 
 ### Fixed
 
-- The segmented control had two conflicting definitions (32 and 38 px high); there is now one, with larger touch targets.
-- Slot times in the week planning no longer wrap onto two lines.
+- **One switch control instead of two.**
+  - The segmented control was defined twice, with different heights (32 and 38 px), so it looked different from page to page.
+  - There is now one definition, with larger touch targets.
+- **Times in the week planning stay on one line.**
+  - Session times such as "09 h 00 – 09 h 45" no longer break across two lines.
 
 ## [0.5.0] - 2026-11-30
 
-Cordi identity and demo tools.
+The Cordi identity and tools for demos and testing.
 
 ### Added
 
-- The Cordi UI system. Each group has its own space: CordiMoi for patients, CordiThéra for practitioners, CordiDesk for reception, Cordi for coordination and administration. Each has its own accent, chosen from the person's role.
-- Quick login: the sign-in page lists demo accounts to enter by choosing one. This is enabled only when the API has a demo password.
-- Test scenarios page (`/scenarios-de-test`). Each run creates its own accounts and synthetic patients, so two testers never share data.
+- **A space of its own for each group of users.**
+  - Patients use CordiMoi, practitioners CordiThéra, reception CordiDesk, and coordinators and admins Cordi.
+  - The spaces share one warm base, the Cordi mark and self-hosted fonts, and each has its own accent colour, chosen automatically from the person's role.
+  - Home pages now start with what matters to that person today.
+- **Quick login for demos.**
+  - The sign-in page can list a few demo accounts and sign in as the chosen one, with nothing to type.
+  - It is switched off unless the API is configured with a demo password and a list of accounts, so it can't be used by accident on real data.
+- **Test scenarios.**
+  - On `/scenarios-de-test`, a tester picks a scenario (a day at reception, booking an appointment, coordinating a pathway, a practitioner's day, or the patient's space) and is signed in on data made for that run only.
+  - Each run creates its own accounts and synthetic patients, so two testers never see or change each other's data.
 
 ## [0.4.0] - 2026-11-26
 
-Second feature wave: communication, planning, structured clinical data and exports.
+The second wave of features: communication, planning, structured clinical data and exports.
 
 ### Added
 
-- French and English interface, with a language switcher.
-- Notifications: an in-app inbox, appointment reminders and a follow-up after a missed appointment.
-- Messages between a patient and their care team.
-- Patients and practitioners rate each finished session.
-- Reception: the list of patients to call back after a missed appointment.
-- Admins can read the audit trail.
-- Pathways: assessment-day tests and a structured care plan.
-- Shared week planning across several practitioners.
-- Group sessions, with places and attendance.
-- Patients: a structured clinical profile (cancer site, treatments, social life, habits) and a printable pathway report, saved as PDF from the browser.
-- A task board for reception and care staff, with priorities and due dates.
-- A home page for practitioners and coordinators.
-- Excel exports of the day's appointments, the call-back list and the dashboard.
-- Care team:
-  - a patient file can be shared with a colleague, with a reason and a note;
-  - the new member is told;
-  - practitioners in the care team can share it too.
-- Demo data now includes pathways, messages and session ratings.
+- **The interface in French and English.**
+  - Every word on screen now comes from translation files, and a switcher in the header changes the language. French stays the default.
+- **Notifications.**
+  - Every signed-in person has an inbox, with an unread count in the header.
+  - Patients and practitioners are told when someone else books, moves or cancels their appointment. Patients get a reminder the day before.
+  - When reception records a missed appointment, the practitioner is asked to check that the patient is still following their pathway.
+  - Notifications contain dates and staff names only, never health details or the patient's name.
+- **Messages between a patient and their care team.**
+  - Each patient has one conversation with their whole care team, and any member can answer. The conversation also appears in the patient's file.
+  - Reception, admins and practitioners outside the team can't read it.
+  - Every read and every message is recorded in the audit trail.
+- **Rating each session.**
+  - After a session, the patient rates from their phone, within two weeks, how hard it felt and how satisfied they were.
+  - The practitioner records how the patient coped and, for physical activity, its intensity.
+  - The care team sees both sides in the patient file. This replaces copying figures by hand into Easystat.
+- **A call-back list for reception.**
+  - Reception sees every patient who missed an appointment in the last 30 days, with their phone number, how many they missed and whether anything is booked. Patients with nothing booked come first.
+  - It replaces the call-back sheet kept by hand.
+- **The audit trail for admins.**
+  - Admins can see every time someone read or changed patient data, newest first, with who did it and their role. Refused attempts are flagged.
+  - They can narrow the list to one patient. Reading the trail is itself recorded.
+- **Assessment-day tests and a structured care plan.**
+  - Each practitioner records their test on the assessment day:
+    - K10 for distress;
+    - MNA screening for nutrition;
+    - Marshall and sitting time for activity;
+    - balance, sit-to-stand and grip strength.
+  - Scores are shown with the bands used in the Institute's reports, and compared from the start of the pathway to its review and final review.
+  - Each stage of the pathway can now hold up to three goals from the Institute's list and up to five disciplines from its catalogue.
+- **A shared week planning.**
+  - Reception and coordinators can see up to twelve practitioners' weeks side by side, one row per person and one column per weekday.
+  - Coordinators see patient names only for their own care teams. Other sessions show as "taken".
+- **Group sessions.**
+  - Reception, coordinators and practitioners plan classes and workshops with a number of places (12 by default), enrol patients until the session is full, record who came and cancel if needed. Enrolled patients are told.
+  - A practitioner can't be booked for an appointment and a group session at the same time.
+- **A structured clinical profile.**
+  - Each patient file holds the cancer site, treatments, social situation and habits in proper fields instead of free text.
+- **A printable pathway report.**
+  - The care team can print a patient's pathway report or save it as a PDF from the browser.
+- **A task board.**
+  - Reception and care staff can create tasks for themselves or colleagues, with a priority and a due date, and move them from to-do to in progress to done.
+- **A home page for practitioners and coordinators**, showing their day, their tasks and what needs their attention.
+- **Excel exports** of the day's appointments, the call-back list and the dashboard.
+- **Sharing a patient file with a colleague.**
+  - A coordinator, or a practitioner in the patient's care team, can add a colleague to the team with a reason and a note. The new member is told.
+- **Richer demo data:** pathways with their first stages, short conversations, session ratings, care plans and test scores.
 
 ### Fixed
 
-- The FAQ link appears in the patient menu only.
-- Each page opens at the top instead of scrolled down.
+- **The FAQ link appears in the patient menu only**, where it was meant to be.
+- **Pages open at the top.** Moving to a new page no longer keeps the previous page's scroll position.
 
 ## [0.3.0] - 2026-11-15
 
-First visual pass.
+The first visual pass on the interface.
 
 ### Added
 
-- The base brand palette, fonts and shadows.
-- A redesigned questionnaire experience: cards, answer pills and a progress bar.
-- The FAQ shown as an accordion.
-- Dashboard charts.
+- **A brand palette, fonts and shadows** applied across the app.
+- **A redesigned questionnaire.** Questions sit on cards, answers are pills, and a progress bar shows how far the patient has got.
+- **The FAQ as an accordion.** Click a question to open its answer.
+- **Charts on the dashboard**, including bars and a donut chart.
 
 ### Changed
 
-- The analytics dashboard was rebuilt with stat cards, progress bars and colour-coded change.
-- Accounts, the FAQ admin and patient lists are shown as card grids. The reception board is organised in lanes with a summary.
-- The sign-in page is centred.
-- The decorative background was removed in favour of a professional blue and grey palette.
+- **A rebuilt analytics dashboard**, with stat cards, progress bars and colours showing whether things improved.
+- **Lists shown as cards.** Accounts, the FAQ admin and the patient lists became grids of cards. The reception board was organised into lanes, with a summary at the top.
+- **A centred sign-in page.**
+- **A calmer background.** The decorative animated background and emojis were removed in favour of a professional blue and grey palette.
 
 ### Fixed
 
-- The reception patient page is restored, lanes have accessible names, and the questionnaire count is correct again.
-- The bars of the quality-of-life chart display correctly.
+- **The reception patient page works again.** The board's lanes have names that screen readers can announce, and the count of questionnaires waiting is correct.
+- **The quality-of-life chart shows its bars correctly.**
 
 ## [0.2.0] - 2026-11-08
 
-Reception in depth, data rules and production hardening.
+Reception in depth, data rules in the database, and getting ready for production.
 
 ### Added
 
-- Reception:
-  - a day board for any day, with the waiting room, session start and end times, no-shows and undo;
-  - booking from free slots;
-  - a patient directory.
-- Scheduling:
-  - rescheduling;
-  - practitioners' availability, and practitioners manage their own sessions;
-  - free slots on weekdays only;
-  - double booking blocked in the database.
-- A script that creates synthetic demo data.
-- The audit trail is protected in the database.
-- A health check that also tests the database connection.
-- A browser test of the whole reception journey.
+- **A full reception day board.**
+  - Reception can open any day and run it without paper or phone notes:
+    - the waiting room shows live waiting times;
+    - it shows who is in session and who is still to come;
+    - finished, missed and cancelled appointments are folded away.
+  - Each card shows one next step, with undo and other changes under "Plus d'options". Past days only allow closing what was left open.
+- **Booking from free slots.** Reception picks a time from the practitioner's free slots, and can move an appointment, cancel it with a reason, or add a note for the team (never shown to the patient).
+- **A patient directory.**
+  - Reception searches patients by name or phone and edits contact details in place.
+  - It is warned when a new patient looks like a duplicate of an existing one, with a link to that record.
+- **Practitioners manage their own sessions.** Patients book follow-ups directly with their practitioner, so a practitioner can book, move, cancel and annotate their own sessions with their own patients. Free-slot suggestions skip weekends.
+- **Data rules enforced by the database itself.**
+  - Two appointments can't overlap.
+  - Statuses and dates must be valid.
+  - Every table is closed to Supabase's public interface.
+  - When two people change the same appointment at once, only one change is applied.
+- **A protected audit trail.** Nobody, not even the database owner, can change or delete audit records less than a year old.
+- **Synthetic demo data.** A script fills the database with fictional staff, patients, care teams and a week of appointments spread around the moment it runs. It can remove its own data again without touching anything else.
+- **A health check that tests the database.** The API reports when the database doesn't answer, instead of saying all is well.
+- **An automated browser test of the reception journey.** It registers a patient, books an appointment, records the arrival, calls the patient in and finishes the session.
 
 ### Changed
 
-- Frontend structure:
-  - `api/` mirrors the backend modules one file per module;
-  - non-UI helpers moved into `lib/`;
-  - the source moved into `src/`.
-- Questions for the Institute are kept out of the code, in the team's knowledge base.
-- Commits are credited to people only, never to AI tools.
+- **A clearer frontend structure.**
+  - Data access mirrors the backend, with one file per module.
+  - Helpers that aren't screens live in `lib/`.
+  - The source moved into `src/`, which also fixed a deployment problem.
+- **Questions for the Institute live outside the code.** Comments now describe what the code does today. Open questions go to the team's knowledge base.
+- **Commits are credited to people only.** No commit or pull request may credit an AI tool, and CI checks this.
 
 ### Fixed
 
-- Translation crashes are gone, and unexpected errors show a friendly error page.
-- Identity-provider errors are clear, and logs carry request ids.
-- Database connections are safe on serverless hosting.
-- CI runs the browser tests on Ubuntu 24.04, and the config tests ignore the machine's own settings.
+- **No more crashes from automatic browser translation.** Browser translation rewrote the page and crashed it on first login. It is now turned off, and any unexpected error shows a friendly page with buttons to reload or go home.
+- **Clear sign-in errors.** A wrong password, too many attempts, an outage of the login service and a duplicate email each get their own message instead of a generic error.
+- **Traceable errors.** Every log line and response carries a request id, so a problem a user reports can be found in the logs. Logs never contain patient data.
+- **Reliable database connections on Vercel.** The serverless API now uses one connection per request through Supabase's pooler, instead of running out of connections.
+- **Stable continuous integration.** Browser tests run on Ubuntu 24.04, where Chromium installs correctly, and configuration tests no longer pick up settings from the machine they run on.
 
 ## [0.1.0] - 2026-10-21
 
-The integrated MVP: one backend, five portals.
+The first working version: one shared backend and a portal for each kind of user.
 
 ### Added
 
-- Backend modules:
-  - identity and access: admins create and list accounts;
-  - care team: add, remove and list members;
-  - public FAQ, with admin editing;
-  - scheduling: book, cancel and list appointments;
-  - reception: today's board and arrivals;
-  - care pathways, with intake, review and final review;
-  - practitioners flag new needs to the coordinator;
-  - monthly quality-of-life and end-of-pathway satisfaction questionnaires;
-  - a de-identified patient-experience dashboard;
-  - coordinators take on new patients;
-  - disciplines are shown.
-- Portals for patients, practitioners, coordinators, reception and admins. Admins can link a patient's login to their file.
-- Institut Rafaël design tokens and theme.
-- CI checks (format, lint, types, tests, migrations) and CORS settings.
-- Deployment on Vercel: the API in Frankfurt next to the database, and the app.
+- **Accounts and roles.** Admins create and list accounts for patients, practitioners, coordinators, reception and other admins. A patient's account can be linked to their patient record so they reach their own portal.
+- **Care teams.** Coordinators and admins add and remove the practitioners and coordinators caring for each patient. Care staff only see clinical data for the patients in their care team.
+- **A public FAQ.** Anyone can read published questions and answers grouped by category. Admins create, edit, publish, order and delete them.
+- **Appointments.**
+  - Coordinators and reception book appointments with a member of the patient's care team, with no double booking. Each appointment moves through one set of statuses: scheduled, arrived, done, missed or cancelled.
+  - Patients see their own appointments, and practitioners see their schedule.
+- **A reception board for the day.** Reception marks patients as arrived, done or absent, with an undo for mistakes. Practitioners see arrivals in their own schedule.
+- **Care pathways.**
+  - A coordinator opens the patient's pathway and becomes the referent.
+  - Each stage (intake, review, final review) records:
+    - the patient's self-assessment on five dimensions;
+    - symptoms and their intensity;
+    - goals;
+    - the agreed plan;
+    - a coordinator note.
+  - Patients see their own pathway without the notes.
+- **Flagging new needs.** A practitioner in the care team can flag a new need on the patient's pathway. It lands in the coordinator's inbox until they resolve it.
+- **Questionnaires.** Patients answer a monthly quality-of-life questionnaire and an end-of-pathway satisfaction questionnaire. Quality-of-life scores (0 to 100) are shown over time to the patient and their care team. Satisfaction answers are never shown individually.
+- **A de-identified dashboard.**
+  - It shows:
+    - active pathways;
+    - attendance and missed appointments;
+    - quality of life;
+    - satisfaction;
+    - the average change from intake to final review.
+  - Figures about fewer than five patients are hidden so no one can be identified.
+- **Coordinators take on new patients.** Coordinators see their own patients and those nobody coordinates yet. Accounts carry a discipline, so care teams show who does what.
+- **A portal for each role.**
+  - Patients see their questionnaire, next appointments, coordinator, pathway and results.
+  - Practitioners and coordinators see their schedule, their patients and each patient's file.
+  - Coordinators also build care teams, open and record pathways, and resolve flagged needs.
+  - Reception works from the day board and the patient list.
+  - Admins manage accounts and the FAQ.
+- **Institut Rafaël design tokens**: colours, fonts, spacing and corner rounding for the first theme.
+- **Automatic checks on every change.**
+  - CI checks formatting, code quality and types, runs the tests, and verifies that the database migrations apply cleanly.
+  - The API accepts calls only from the app's own addresses.
+- **Deployment on Vercel**: the API runs in Frankfurt, next to the database, alongside the app.
 
 ### Fixed
 
-- The findings of the backend and frontend audits before the MVP.
-- The pending-button translation is stable.
+- **Issues found by the backend and frontend audits before the first version.**
+  - Reception's day follows Paris time, including on clock-change days.
+  - The database refuses a second open pathway for the same patient.
+  - Small counts on the dashboard are hidden like small averages.
+  - Dates use the Institute's clock whatever the browser's time zone.
+- **Buttons waiting for an answer** keep their translated label.
 
 [Unreleased]: https://github.com/alajemba-vik/rafael-patient-journey/compare/f7b9dc3...HEAD
 [0.5.0]: https://github.com/alajemba-vik/rafael-patient-journey/compare/47078a1...f7b9dc3
