@@ -185,7 +185,7 @@ Also read `design/components/INVENTORY.md` (every kind of UI element and its con
 - **Commits** (Conventional Commits): `feat(patients): add patient search`, `fix(auth): handle expired token`, `test(...)`, `docs(...)`, `refactor(...)`, `chore(...)`.
 - **Merging:** always **Squash and merge** on GitHub. `main` only accepts signed commits, and GitHub signs the squashed commit, so nobody needs to sign locally. The squashed commit's message is the PR title and description.
 - **Authorship:** commits are authored by the person who opens the PR. AI tools are never credited: no `Co-Authored-By:` an AI, no "Generated with…" line, in commit messages, PR titles or PR descriptions. CI rejects them. If your tool adds such lines by itself, turn that off in its own settings.
-- **Changelog:** every PR with a user-visible change adds a line under `## [Unreleased]` in `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/) groups: Added, Changed, Deprecated, Removed, Fixed, Security). Write what someone can now do or what behaves differently, not the code change.
+- **Changelog:** every PR with a user-visible change adds a line under `## [Unreleased]` in `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/) groups: Added, Changed, Deprecated, Removed, Fixed, Security). Start with a short bold title, then one to three plain sentences on what someone can now do or what behaves differently, and for whom; readable by teammates who don't read code. Leave code details to the commit.
 - **PRs:**
   - One feature per PR, ideally under ~400 changed lines.
   - The description says what changed, why, and how it was tested.
