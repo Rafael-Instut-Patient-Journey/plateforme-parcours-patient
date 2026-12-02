@@ -12,6 +12,7 @@ import { Button } from "../../../components/forms/Button";
 import { SelectField } from "../../../components/forms/SelectField";
 import { TextArea } from "../../../components/forms/TextArea";
 import { TextField } from "../../../components/forms/TextField";
+import { FieldError } from "@/components/ui/field";
 import {
   CANCER_SITES,
   TREATMENT_KINDS,
@@ -23,6 +24,12 @@ import {
   type WorkSituation,
 } from "../../../lib/clinicalProfile";
 import { formatDate, formatNumber } from "../../../lib/format";
+
+// The profile reads as label-above-value lists, three groups side by side when there is room.
+const SUBTITLE = "mt-4 mb-2 text-base font-bold";
+const DT = "text-sm font-medium text-muted-foreground";
+const DD = "mb-3 font-semibold break-words";
+const ROW = "flex w-full flex-wrap gap-4 *:flex-1 *:basis-36";
 
 type Treatment = ClinicalProfileInput["treatments"] extends (infer T)[] | undefined ? T : never;
 
@@ -46,23 +53,23 @@ export function ClinicalSummary({ profile }: { profile: ClinicalProfile }) {
     );
 
   return (
-    <div className="rf-stack">
-      <div className="rf-grid">
+    <div className="flex flex-col gap-5">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <div>
-          <h3 className="rf-subtitle">{t("clinical.disease")}</h3>
-          <dl className="rf-dl">
-            <dt>{t("clinical.site")}</dt>
-            <dd>{site}</dd>
-            <dt>{t("clinical.diagnosedOn")}</dt>
-            <dd>{profile.diagnosed_on ? formatDate(profile.diagnosed_on) : "—"}</dd>
-            <dt>{t("clinical.metastatic")}</dt>
-            <dd>
+          <h3 className={SUBTITLE}>{t("clinical.disease")}</h3>
+          <dl>
+            <dt className={DT}>{t("clinical.site")}</dt>
+            <dd className={DD}>{site}</dd>
+            <dt className={DT}>{t("clinical.diagnosedOn")}</dt>
+            <dd className={DD}>{profile.diagnosed_on ? formatDate(profile.diagnosed_on) : "—"}</dd>
+            <dt className={DT}>{t("clinical.metastatic")}</dt>
+            <dd className={DD}>
               <YesNo value={profile.metastatic} />
             </dd>
-            <dt>{t("clinical.allergies")}</dt>
-            <dd>{profile.allergies ?? "—"}</dd>
-            <dt>{t("clinical.body")}</dt>
-            <dd>
+            <dt className={DT}>{t("clinical.allergies")}</dt>
+            <dd className={DD}>{profile.allergies ?? "—"}</dd>
+            <dt className={DT}>{t("clinical.body")}</dt>
+            <dd className={DD}>
               {profile.height_cm ? `${profile.height_cm} cm` : "—"} ·{" "}
               {profile.weight_kg ? `${profile.weight_kg} kg` : "—"}
               {bmi !== null && ` · ${t("clinical.bmi")} ${formatNumber(bmi)}`}
@@ -70,64 +77,66 @@ export function ClinicalSummary({ profile }: { profile: ClinicalProfile }) {
           </dl>
         </div>
         <div>
-          <h3 className="rf-subtitle">{t("clinical.social")}</h3>
-          <dl className="rf-dl">
-            <dt>{t("clinical.occupation")}</dt>
-            <dd>{profile.occupation ?? "—"}</dd>
-            <dt>{t("clinical.workSituation")}</dt>
-            <dd>{profile.work_situation ? t(`clinical.work.${profile.work_situation as WorkSituation}`) : "—"}</dd>
-            <dt>{t("clinical.livesAlone")}</dt>
-            <dd>
+          <h3 className={SUBTITLE}>{t("clinical.social")}</h3>
+          <dl>
+            <dt className={DT}>{t("clinical.occupation")}</dt>
+            <dd className={DD}>{profile.occupation ?? "—"}</dd>
+            <dt className={DT}>{t("clinical.workSituation")}</dt>
+            <dd className={DD}>
+              {profile.work_situation ? t(`clinical.work.${profile.work_situation as WorkSituation}`) : "—"}
+            </dd>
+            <dt className={DT}>{t("clinical.livesAlone")}</dt>
+            <dd className={DD}>
               <YesNo value={profile.lives_alone} />
             </dd>
-            <dt>{t("clinical.hasDependants")}</dt>
-            <dd>
+            <dt className={DT}>{t("clinical.hasDependants")}</dt>
+            <dd className={DD}>
               <YesNo value={profile.has_dependants} />
             </dd>
-            <dt>{t("clinical.hasCaregivers")}</dt>
-            <dd>
+            <dt className={DT}>{t("clinical.hasCaregivers")}</dt>
+            <dd className={DD}>
               <YesNo value={profile.has_caregivers} />
               {profile.caregivers && ` (${profile.caregivers})`}
             </dd>
           </dl>
         </div>
         <div>
-          <h3 className="rf-subtitle">{t("clinical.habits")}</h3>
-          <dl className="rf-dl">
-            <dt>{t("clinical.smoker")}</dt>
-            <dd>
+          <h3 className={SUBTITLE}>{t("clinical.habits")}</h3>
+          <dl>
+            <dt className={DT}>{t("clinical.smoker")}</dt>
+            <dd className={DD}>
               <YesNo value={profile.smoker} />
             </dd>
-            <dt>{t("clinical.drinksAlcohol")}</dt>
-            <dd>{drinks}</dd>
-            <dt>{t("clinical.takesSupplements")}</dt>
-            <dd>
+            <dt className={DT}>{t("clinical.drinksAlcohol")}</dt>
+            <dd className={DD}>{drinks}</dd>
+            <dt className={DT}>{t("clinical.takesSupplements")}</dt>
+            <dd className={DD}>
               <YesNo value={profile.takes_supplements} />
             </dd>
           </dl>
         </div>
       </div>
       <div>
-        <h3 className="rf-subtitle">{t("clinical.treatments")}</h3>
+        <h3 className={SUBTITLE}>{t("clinical.treatments")}</h3>
         {profile.treatments && profile.treatments.length > 0 ? (
-          <ul className="rf-plain-list">
+          <ul className="grid list-disc gap-2 pl-5">
             {profile.treatments.map((treatment) => (
               <li key={treatment.id}>
                 <strong>{t(`clinical.kinds.${treatment.kind as TreatmentKind}`)}</strong> ·{" "}
                 {t(`clinical.statuses.${treatment.status}`)}
                 {treatment.started_on && ` · ${t("clinical.from")} ${formatDate(treatment.started_on)}`}
                 {treatment.ended_on && ` ${t("clinical.to")} ${formatDate(treatment.ended_on)}`}
-                {treatment.details && <span className="rf-muted"> · {treatment.details}</span>}
+                {treatment.details && <span className="text-sm text-muted-foreground"> · {treatment.details}</span>}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="rf-muted">{t("clinical.noTreatment")}</p>
+          <p className="text-sm text-muted-foreground">{t("clinical.noTreatment")}</p>
         )}
       </div>
       {profile.notes && (
         <div>
-          <h3 className="rf-subtitle">{t("clinical.notes")}</h3>
+          <h3 className={SUBTITLE}>{t("clinical.notes")}</h3>
           <p>{profile.notes}</p>
         </div>
       )}
@@ -223,9 +232,9 @@ function ProfileForm({
   }
 
   return (
-    <form className="rf-stack" onSubmit={submit} aria-label={t("clinical.edit")}>
-      <h3 className="rf-subtitle">{t("clinical.disease")}</h3>
-      <div className="rf-row">
+    <form className="flex flex-col gap-5" onSubmit={submit} aria-label={t("clinical.edit")}>
+      <h3 className={SUBTITLE}>{t("clinical.disease")}</h3>
+      <div className={ROW}>
         <SelectField
           label={t("clinical.site")}
           value={draft.cancer_site ?? NO_ANSWER}
@@ -246,7 +255,7 @@ function ProfileForm({
         />
         <YesNoField label={t("clinical.metastatic")} value={draft.metastatic} onChange={(v) => set("metastatic", v)} />
       </div>
-      <div className="rf-row">
+      <div className={ROW}>
         <TextField
           label={t("clinical.height")}
           inputMode="numeric"
@@ -269,11 +278,11 @@ function ProfileForm({
         />
       </div>
 
-      <h3 className="rf-subtitle">{t("clinical.treatments")}</h3>
+      <h3 className={SUBTITLE}>{t("clinical.treatments")}</h3>
       {treatments.map((treatment, index) => (
-        <fieldset key={index} className="rf-fieldset">
-          <legend>{t("clinical.treatmentN", { n: index + 1 })}</legend>
-          <div className="rf-row">
+        <fieldset key={index} className="m-0 grid min-w-0 gap-3 rounded-md border border-border p-4">
+          <legend className="px-2 font-semibold">{t("clinical.treatmentN", { n: index + 1 })}</legend>
+          <div className={ROW}>
             <SelectField
               label={t("clinical.kind")}
               value={treatment.kind}
@@ -348,8 +357,8 @@ function ProfileForm({
         </Button>
       </div>
 
-      <h3 className="rf-subtitle">{t("clinical.social")}</h3>
-      <div className="rf-row">
+      <h3 className={SUBTITLE}>{t("clinical.social")}</h3>
+      <div className={ROW}>
         <TextField
           label={t("clinical.occupation")}
           value={draft.occupation ?? ""}
@@ -369,7 +378,7 @@ function ProfileForm({
           ))}
         </SelectField>
       </div>
-      <div className="rf-row">
+      <div className={ROW}>
         <YesNoField
           label={t("clinical.livesAlone")}
           value={draft.lives_alone}
@@ -395,8 +404,8 @@ function ProfileForm({
         />
       )}
 
-      <h3 className="rf-subtitle">{t("clinical.habits")}</h3>
-      <div className="rf-row">
+      <h3 className={SUBTITLE}>{t("clinical.habits")}</h3>
+      <div className={ROW}>
         <YesNoField label={t("clinical.smoker")} value={draft.smoker} onChange={(v) => set("smoker", v)} />
         <YesNoField
           label={t("clinical.drinksAlcohol")}
@@ -425,12 +434,8 @@ function ProfileForm({
         onChange={(event) => set("notes", event.target.value)}
       />
 
-      {save.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("clinical.failed")}
-        </p>
-      )}
-      <div className="rf-row">
+      {save.isError && <FieldError role="alert">{t("clinical.failed")}</FieldError>}
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={save.isPending} disabled={invalid || badDates}>
           {t("clinical.save")}
         </Button>
@@ -449,9 +454,12 @@ export function ClinicalProfileSection({ patientId }: { patientId: string }) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <section className="rf-panel rf-section" aria-labelledby="clinical-title">
-      <div className="rf-section-head">
-        <h2 id="clinical-title" className="rf-title">
+    <section
+      className="mb-8 flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
+      aria-labelledby="clinical-title"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="clinical-title" className="text-lg font-semibold tracking-tight">
           {t("clinical.title")}
         </h2>
         {!editing && profile.data && (
@@ -467,10 +475,12 @@ export function ClinicalProfileSection({ patientId }: { patientId: string }) {
           ) : data.updated_at ? (
             <>
               <ClinicalSummary profile={data} />
-              <p className="rf-muted">{t("clinical.updatedAt", { date: formatDate(data.updated_at) })}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("clinical.updatedAt", { date: formatDate(data.updated_at) })}
+              </p>
             </>
           ) : (
-            <p className="rf-muted">{t("clinical.empty")}</p>
+            <p className="text-sm text-muted-foreground">{t("clinical.empty")}</p>
           )
         }
       </QueryState>

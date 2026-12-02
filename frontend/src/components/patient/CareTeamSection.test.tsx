@@ -59,7 +59,7 @@ describe("CareTeamSection", () => {
     mockApi();
     renderSection();
 
-    expect(await screen.findByText("Pour convocation", { selector: ".rf-chip" })).toBeInTheDocument();
+    expect(await screen.findByText("Pour convocation", { selector: '[data-slot="badge"]' })).toBeInTheDocument();
     expect(screen.getByText(/^Ajouté par Claire Coordination le/)).toBeInTheDocument();
     expect(screen.getByText("« Bilan nutrition en janvier »")).toBeInTheDocument();
   });

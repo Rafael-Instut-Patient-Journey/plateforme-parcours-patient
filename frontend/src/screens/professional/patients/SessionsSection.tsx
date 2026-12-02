@@ -7,8 +7,12 @@ import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { LevelChoice } from "../../../components/forms/LevelChoice";
 import { TextField } from "../../../components/forms/TextField";
+import { FieldError } from "@/components/ui/field";
 import { formatDate, formatNumber } from "../../../lib/format";
 import { levelLabel, levelLabels } from "../../../lib/sessionLevels";
+
+const DT = "text-sm font-medium text-muted-foreground";
+const DD = "font-semibold";
 
 function PractitionerRatingForm({ session, onDone }: { session: Session; onDone: () => void }) {
   const { t } = useTranslation();
@@ -20,7 +24,7 @@ function PractitionerRatingForm({ session, onDone }: { session: Session; onDone:
 
   return (
     <form
-      className="rf-stack"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         if (coping === null || metsInvalid) return;
@@ -44,7 +48,7 @@ function PractitionerRatingForm({ session, onDone }: { session: Session; onDone:
         onChange={(event) => setMets(event.target.value)}
         error={metsInvalid ? t("sessions.metsError") : undefined}
       />
-      {rate.isError && <p className="rf-field__error">{t("sessions.rateError")}</p>}
+      {rate.isError && <FieldError>{t("sessions.rateError")}</FieldError>}
       <div>
         <Button type="submit" pending={rate.isPending} disabled={coping === null || metsInvalid}>
           {t("sessions.save")}
@@ -73,13 +77,16 @@ export function SessionsSection({ patientId }: { patientId: string }) {
   }, [hash, sessions.data]);
 
   return (
-    <section className="rf-panel rf-section" aria-labelledby="sessions-title">
-      <h2 id="sessions-title" tabIndex={-1} className="rf-title">
+    <section
+      className="mb-8 flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
+      aria-labelledby="sessions-title"
+    >
+      <h2 id="sessions-title" tabIndex={-1} className="text-lg font-semibold tracking-tight">
         {t("sessions.title")}
       </h2>
       <QueryState query={sessions} empty={{ isEmpty: (list) => list.length === 0, title: t("sessions.empty") }}>
         {(list) => (
-          <ul className="rf-list">
+          <ul className="divide-y divide-border">
             {list.map((session) => {
               const mine = me?.id === session.professional_id;
               return (
@@ -87,20 +94,30 @@ export function SessionsSection({ patientId }: { patientId: string }) {
                   key={session.appointment_id}
                   id={`session-${session.appointment_id}`}
                   tabIndex={-1}
-                  className="rf-stack rf-session-target"
+                  className="flex scroll-mt-24 flex-col gap-3 py-4 first:pt-0 last:pb-0"
                 >
                   <p>
                     <strong>{formatDate(session.starts_at)}</strong> · {session.professional_name}
                   </p>
-                  <dl className="rf-dl">
-                    <dt>{t("sessions.patientDifficulty")}</dt>
-                    <dd>{levelLabel("difficulty", session.patient_difficulty)}</dd>
-                    <dt>{t("sessions.patientSatisfaction")}</dt>
-                    <dd>{levelLabel("satisfaction", session.patient_satisfaction)}</dd>
-                    <dt>{t("sessions.coping")}</dt>
-                    <dd>{levelLabel("coping", session.coping)}</dd>
-                    <dt>{t("sessions.mets")}</dt>
-                    <dd>{session.intensity_mets === null ? "—" : formatNumber(session.intensity_mets)}</dd>
+                  <dl className="grid gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <dt className={DT}>{t("sessions.patientDifficulty")}</dt>
+                      <dd className={DD}>{levelLabel("difficulty", session.patient_difficulty)}</dd>
+                    </div>
+                    <div>
+                      <dt className={DT}>{t("sessions.patientSatisfaction")}</dt>
+                      <dd className={DD}>{levelLabel("satisfaction", session.patient_satisfaction)}</dd>
+                    </div>
+                    <div>
+                      <dt className={DT}>{t("sessions.coping")}</dt>
+                      <dd className={DD}>{levelLabel("coping", session.coping)}</dd>
+                    </div>
+                    <div>
+                      <dt className={DT}>{t("sessions.mets")}</dt>
+                      <dd className={DD}>
+                        {session.intensity_mets === null ? "—" : formatNumber(session.intensity_mets)}
+                      </dd>
+                    </div>
                   </dl>
                   {mine &&
                     (editing === session.appointment_id ? (

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useGroupSessions } from "../../../api/scheduling";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
+import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { formatTime, formatWeekday } from "../../../lib/format";
 import { GroupSessionDetail } from "./GroupSessionDetail";
@@ -19,11 +20,11 @@ export function GroupSessionsPage() {
   const [open, setOpen] = useState<string | null>(null);
 
   return (
-    <div className="rf-narrow">
+    <div className="max-w-2xl">
       <PageHeader title={t("groups.title")}>
         {!creating && <Button onClick={() => setCreating(true)}>{t("groups.new")}</Button>}
       </PageHeader>
-      <p className="rf-muted rf-section">{t("groups.intro")}</p>
+      <p className="mb-8 text-sm text-muted-foreground">{t("groups.intro")}</p>
       {creating && <GroupSessionForm onDone={() => setCreating(false)} />}
       <QueryState
         query={sessions}
@@ -34,19 +35,26 @@ export function GroupSessionsPage() {
         }}
       >
         {(list) => (
-          <ul className="rf-list rf-section">
+          <ul className="mb-8 divide-y divide-border">
             {list.map((session) => {
               const expanded = open === session.id;
               const cancelled = session.status === "cancelled";
               return (
-                <li key={session.id} className="rf-stack">
-                  <div className="rf-row">
-                    <div className="rf-stack">
+                <li key={session.id} className="flex flex-col gap-5 py-3">
+                  <div className="flex w-full flex-wrap items-center justify-between gap-4">
+                    <div className="flex min-w-0 flex-1 basis-70 flex-col gap-1">
                       <p>
                         <strong>{session.title}</strong> · {session.professional_name}
-                        {cancelled && <span className="rf-badge rf-badge--cancelled"> {t("groups.cancelled")}</span>}
+                        {cancelled && (
+                          <>
+                            {" "}
+                            <Badge variant="neutral" className="line-through">
+                              {t("groups.cancelled")}
+                            </Badge>
+                          </>
+                        )}
                       </p>
-                      <p className="rf-muted">
+                      <p className="text-sm text-muted-foreground">
                         {formatWeekday(session.starts_at)}, {formatTime(session.starts_at)}–
                         {formatTime(session.ends_at)} ·{" "}
                         {t("groups.places", { enrolled: session.enrolled, capacity: session.capacity })}
@@ -54,6 +62,7 @@ export function GroupSessionsPage() {
                     </div>
                     <Button
                       variant="secondary"
+                      className="h-auto min-h-11 max-w-full py-2 text-left whitespace-normal"
                       aria-expanded={expanded}
                       onClick={() => setOpen(expanded ? null : session.id)}
                     >

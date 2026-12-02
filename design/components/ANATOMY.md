@@ -4,7 +4,7 @@ The building blocks themselves (every kind of element, its allowed variants and 
 
 ## Card family: one skin, many layouts
 
-Every card in the product shares one skin: surface, 1px hairline border, corner radius, soft shadow and inner padding come from the `--card-*` tokens (`frontend/src/theme/tokens.css`, which points at the shared `frontend/src/styles/design-tokens.css`; enforced by `theme/cards.css`). Content and internal arrangement differ by purpose (an appointment card, a planning slot, a task card); the shape does not. Status is shown by a chip, a dot or the words themselves, never by a coloured edge, a thicker border or a different radius. Rows inside a list (the reception board, directories) are rows, not cards. Decided with the product owner on 1 December 2026 after rejected screens mixed 8, 9, 12 and 16 px radii and coloured left rails.
+Every card in the product shares one skin: surface, 1px hairline border, corner radius, soft shadow and inner padding come from the shared `Card` component (`frontend/src/components/ui/card.tsx`: `rounded-card border-border bg-card shadow-card`, from `frontend/src/styles/design-tokens.css`). Content and internal arrangement differ by purpose (an appointment card, a planning slot, a task card); the shape does not. Status is shown by a chip, a dot or the words themselves, never by a coloured edge, a thicker border or a different radius. Rows inside a list (the reception board, directories) are rows, not cards. Decided with the product owner on 1 December 2026 after rejected screens mixed 8, 9, 12 and 16 px radii and coloured left rails.
 
 ## Patient next appointment (Human Warmth)
 

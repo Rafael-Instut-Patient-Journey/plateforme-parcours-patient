@@ -21,6 +21,9 @@ import { AppointmentCard } from "./AppointmentCard";
 import { ClosedAppointmentCard } from "./ClosedAppointmentCard";
 import { actionsFor, groupBoard, type DayKind } from "./board";
 import { DayNavigator } from "./DayNavigator";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 
 const DAY_PARAM = "jour";
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,11 +59,11 @@ export function ReceptionBoardPage() {
   return (
     <>
       <PageHeader title={isToday ? t("board.titleToday") : t("board.title")}>
-        <Link className="rf-btn" href={paths.reception.patients}>
+        <Link className={cn(buttonVariants())} href={paths.reception.patients}>
           {t("board.bookAppointment")}
         </Link>
       </PageHeader>
-      <div className="rf-reception-tools">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <DayNavigator day={day} today={today} onChange={goTo} />
         {board.data && board.data.length > 0 && (
           <Button
@@ -83,19 +86,23 @@ export function ReceptionBoardPage() {
           </Button>
         )}
       </div>
-      <p className="rf-muted rf-section">
-        <span className="rf-capitalize">{dayLabel}</span>
+      <p className="mb-5 text-sm text-muted-foreground">
+        <span className="inline-block first-letter:uppercase">{dayLabel}</span>
         {isToday && t("board.autoUpdated")}
       </p>
-      <div className="rf-reception-search">
+      <div className="mb-6 flex flex-wrap items-end gap-x-4 gap-y-2">
         <TextField
+          className="min-w-0 flex-1 basis-full sm:max-w-xl sm:basis-auto"
           type="search"
           label={t("board.searchDay")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           autoComplete="off"
         />
-        <Link className="rf-link" href={paths.reception.patients}>
+        <Link
+          className="inline-flex min-h-11 items-center rounded-sm font-semibold underline decoration-primary underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          href={paths.reception.patients}
+        >
           {t("nav.receptionPatients")}
         </Link>
       </div>
@@ -116,13 +123,18 @@ export function ReceptionBoardPage() {
           // Appointments a past day left open: someone forgot to mark them, so they stay in view.
           const unresolved = [...lanes.waiting, ...lanes.inSession, ...lanes.upcoming];
           const unresolvedTotal = totals.waiting.length + totals.inSession.length + totals.upcoming.length;
+          const manageRow = (a: Appointment) => <AppointmentCard key={a.id} {...cardProps(a)} manageable row />;
           const manage = (a: Appointment) => <AppointmentCard key={a.id} {...cardProps(a)} manageable />;
           const show = (a: Appointment) => (
             <ClosedAppointmentCard key={a.id} appointment={a} actions={actionsFor(a, dayKind, now)} />
           );
           return (
             <>
-              <ul className="rf-summary" aria-live="polite" aria-label={t("board.summary")}>
+              <ul
+                className="mb-6 grid grid-cols-3 gap-y-1 rounded-card border border-border bg-card py-2 shadow-card md:flex md:py-3"
+                aria-live="polite"
+                aria-label={t("board.summary")}
+              >
                 {isToday && <Count value={totals.waiting.length} label={t("board.count.waiting")} active />}
                 {isToday && <Count value={totals.inSession.length} label={t("board.count.inSession")} active />}
                 {!isPast && <Count value={totals.upcoming.length} label={t("board.count.upcoming")} active />}
@@ -132,19 +144,19 @@ export function ReceptionBoardPage() {
                 <Count value={totals.cancelled.length} label={t("board.count.cancelled")} />
               </ul>
               {visible.length === 0 && (
-                <p role="status" className="rf-muted">
+                <p role="status" className="mb-4 text-sm text-muted-foreground">
                   {t("board.noMatch")}
                 </p>
               )}
               {isToday && (
-                <div className="rf-board">
+                <div className="mb-8 flex flex-col gap-5 rounded-card border border-border bg-card p-4 shadow-card md:p-5">
                   <Lane
                     icon={Armchair}
                     title={t("board.lane.waiting")}
                     items={lanes.waiting}
                     empty={t("board.lane.waitingEmpty")}
                   >
-                    {manage}
+                    {manageRow}
                   </Lane>
                   <Lane
                     icon={Stethoscope}
@@ -152,7 +164,7 @@ export function ReceptionBoardPage() {
                     items={lanes.inSession}
                     empty={t("board.lane.inSessionEmpty")}
                   >
-                    {manage}
+                    {manageRow}
                   </Lane>
                   <Lane
                     icon={CalendarClock}
@@ -160,7 +172,7 @@ export function ReceptionBoardPage() {
                     items={lanes.upcoming}
                     empty={t("board.lane.upcomingEmpty")}
                   >
-                    {manage}
+                    {manageRow}
                   </Lane>
                 </div>
               )}
@@ -181,7 +193,7 @@ export function ReceptionBoardPage() {
                 </Lane>
               )}
               {lanes.done.length + lanes.noShow.length + lanes.cancelled.length > 0 && (
-                <div className="rf-archive rf-section">
+                <div className="mb-8 grid gap-5">
                   <ClosedLane title={t("board.lane.done")} items={lanes.done} open={isPast}>
                     {show}
                   </ClosedLane>
@@ -203,9 +215,19 @@ export function ReceptionBoardPage() {
 
 function Count({ value, label, active = false }: { value: number; label: string; active?: boolean }) {
   return (
-    <li data-active={active}>
-      <strong>{value}</strong>
-      <span>{label}</span>
+    <li
+      data-active={active}
+      className="flex min-w-0 flex-col justify-end gap-1.5 px-3 py-2 md:flex-1 md:border-l md:border-border md:px-4 md:first:border-l-0"
+    >
+      <strong
+        className={cn(
+          "font-heading leading-none font-medium tracking-tight tabular-nums",
+          active ? "text-3xl text-primary md:text-4xl" : "text-2xl text-muted-foreground md:text-3xl",
+        )}
+      >
+        {value}
+      </strong>
+      <span className="text-sm leading-snug text-muted-foreground">{label}</span>
     </li>
   );
 }
@@ -223,20 +245,26 @@ function Lane({
   const { t } = useTranslation();
   const id = useId();
   return (
-    <section className={wide ? "rf-lane rf-section" : "rf-lane"} aria-labelledby={id}>
-      <div className="rf-lane__header">
+    <section className={cn("flex min-w-0 flex-col", wide && "mb-8 gap-3")} aria-labelledby={id}>
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-border pb-3">
         {/* The icon is decoration: the lane's accessible name stays its plain title. */}
-        <h2 id={id} className="rf-title">
+        <h2 id={id} className="flex items-center gap-2 text-base font-semibold tracking-tight">
           <Icon size={18} strokeWidth={1.75} aria-hidden="true" /> {title}
         </h2>
-        <span className="rf-lane__count" aria-label={t("board.laneCount", { count: items.length })}>
+        <Badge variant="count" aria-label={t("board.laneCount", { count: items.length })}>
           {items.length}
-        </span>
+        </Badge>
       </div>
       {items.length === 0 ? (
-        <p className="rf-lane__empty">{empty}</p>
+        <p className="pt-4 pb-1 text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <ul className={wide ? "rf-cards rf-cards--grid" : "rf-cards"}>{items.map(children)}</ul>
+        <ul
+          className={
+            wide ? "grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3" : "flex flex-col divide-y divide-border"
+          }
+        >
+          {items.map(children)}
+        </ul>
       )}
     </section>
   );
@@ -246,13 +274,18 @@ function Lane({
 function ClosedLane({ title, items, open, children }: LaneProps & { open?: boolean }) {
   if (items.length === 0) return null;
   return (
-    <details className="rf-closed" open={open}>
-      <summary>
+    <details className="group/closed" open={open}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-card border border-border bg-card pr-3 pl-4 text-sm font-semibold text-foreground shadow-card hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
-        <span className="rf-closed__count">{items.length}</span>
-        <ChevronDown className="rf-closed__chevron" size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Badge variant="count">{items.length}</Badge>
+        <ChevronDown
+          className="ml-auto text-muted-foreground transition-transform group-open/closed:rotate-180"
+          size={18}
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
       </summary>
-      <ul className="rf-closed-grid">{items.map(children)}</ul>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{items.map(children)}</ul>
     </details>
   );
 }

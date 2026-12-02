@@ -10,6 +10,7 @@ import { TextField } from "../../../components/forms/TextField";
 import { useDebouncedValue } from "../../../lib/hooks/useDebouncedValue";
 import { PatientDirectory } from "../../../components/patient/PatientDirectory";
 import { PageHeader } from "../../../components/layout/PageHeader";
+import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { paths } from "@/lib/paths";
 
 export function PatientsPage() {
@@ -20,21 +21,21 @@ export function PatientsPage() {
   const canTakeOn = usePermissions().takeOnPatients;
 
   return (
-    <div className="rf-directory-page">
+    <div className="mx-auto max-w-6xl">
       <PageHeader title={unassigned ? t("proPatients.titleUnassigned") : t("proPatients.titleMine")} />
 
-      <div className="rf-toolbar rf-directory-toolbar">
+      <div className="mb-5 flex flex-wrap items-end gap-4">
         {canTakeOn && (
-          <div className="rf-segmented" role="group" aria-label={t("proPatients.whichPatients")}>
-            <button type="button" aria-pressed={!unassigned} onClick={() => setUnassigned(false)}>
-              {t("proPatients.mine")}
-            </button>
-            <button type="button" aria-pressed={unassigned} onClick={() => setUnassigned(true)}>
-              {t("proPatients.unassigned")}
-            </button>
-          </div>
+          <Segmented
+            aria-label={t("proPatients.whichPatients")}
+            value={unassigned ? "unassigned" : "mine"}
+            onValueChange={(value) => setUnassigned(value === "unassigned")}
+          >
+            <SegmentedItem value="mine">{t("proPatients.mine")}</SegmentedItem>
+            <SegmentedItem value="unassigned">{t("proPatients.unassigned")}</SegmentedItem>
+          </Segmented>
         )}
-        <div className="rf-directory-search">
+        <div className="w-full max-w-md min-w-0 flex-1 sm:w-auto sm:min-w-60">
           <TextField
             label={t("proPatients.search")}
             type="search"

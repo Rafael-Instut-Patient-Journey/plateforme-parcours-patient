@@ -6,6 +6,8 @@ import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { SelectField } from "../../../components/forms/SelectField";
 import { TextField } from "../../../components/forms/TextField";
+import { FieldError } from "@/components/ui/field";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ASSESSMENT_TESTS, type AssessmentTest } from "../../../lib/carePlan";
 import { formatDate, formatNumber } from "../../../lib/format";
 
@@ -29,9 +31,9 @@ function RecordForm({ pathwayId }: { pathwayId: string }) {
   }
 
   return (
-    <form className="rf-stack" onSubmit={submit} aria-label={t("assessments.record")}>
-      <p className="rf-title">{t("assessments.record")}</p>
-      <div className="rf-row">
+    <form className="flex flex-col gap-5" onSubmit={submit} aria-label={t("assessments.record")}>
+      <p className="text-lg font-semibold tracking-tight">{t("assessments.record")}</p>
+      <div className="flex w-full flex-wrap gap-4 *:flex-1 *:basis-36">
         <SelectField
           label={t("assessments.test")}
           value={test}
@@ -62,11 +64,7 @@ function RecordForm({ pathwayId }: { pathwayId: string }) {
           onChange={(event) => setValue(event.target.value)}
         />
       </div>
-      {record.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("assessments.failed")}
-        </p>
-      )}
+      {record.isError && <FieldError role="alert">{t("assessments.failed")}</FieldError>}
       <div>
         <Button type="submit" pending={record.isPending} disabled={!valid}>
           {t("assessments.save")}
@@ -78,14 +76,14 @@ function RecordForm({ pathwayId }: { pathwayId: string }) {
 
 function ScoreCell({ score }: { score: Assessment | undefined }) {
   const { t } = useTranslation();
-  if (!score) return <span className="rf-muted">—</span>;
+  if (!score) return <span className="text-sm text-muted-foreground">—</span>;
   return (
     <span title={t("assessments.recordedBy", { name: score.recorded_by_name, date: formatDate(score.recorded_at) })}>
       <strong>{formatNumber(score.value)}</strong>
       {score.band && (
         <>
           <br />
-          <span className="rf-muted">{t(`assessments.bands.${score.band as "well"}`)}</span>
+          <span className="text-sm text-muted-foreground">{t(`assessments.bands.${score.band as "well"}`)}</span>
         </>
       )}
     </span>
@@ -97,31 +95,35 @@ export function AssessmentTable({ scores }: { scores: Assessment[] }) {
   const { t } = useTranslation();
   const tests = ASSESSMENT_TESTS.filter((r) => scores.some((s) => s.test === r.test));
   return (
-    <div className="rf-table-wrap">
-      <table className="rf-table">
-        <thead>
-          <tr>
-            <th scope="col">{t("assessments.test")}</th>
+    <div className="overflow-hidden rounded-card border border-border bg-card">
+      <Table className="tabular-nums">
+        <TableHeader>
+          <TableRow className="bg-muted hover:bg-muted">
+            <TableHead scope="col" className="px-4 text-xs font-semibold text-muted-foreground">
+              {t("assessments.test")}
+            </TableHead>
             {KINDS.map((k) => (
-              <th key={k} scope="col">
+              <TableHead key={k} scope="col" className="px-4 text-xs font-semibold text-muted-foreground">
                 {t(`labels.milestone.${k}`)}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {tests.map((r) => (
-            <tr key={r.test}>
-              <th scope="row">{t(`assessments.tests.${r.test}`)}</th>
+            <TableRow key={r.test}>
+              <TableHead scope="row" className="h-auto px-4 py-3 font-medium whitespace-normal">
+                {t(`assessments.tests.${r.test}`)}
+              </TableHead>
               {KINDS.map((k) => (
-                <td key={k}>
+                <TableCell key={k} className="px-4 py-3 whitespace-normal">
                   <ScoreCell score={scores.find((s) => s.test === r.test && s.kind === k)} />
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -134,18 +136,21 @@ export function AssessmentSection({ patientId }: { patientId: string }) {
   const open = pathways.data?.find((p) => p.status === "open");
 
   return (
-    <section className="rf-panel rf-section" aria-labelledby="assessment-title">
-      <h2 id="assessment-title" className="rf-title">
+    <section
+      className="mb-8 flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
+      aria-labelledby="assessment-title"
+    >
+      <h2 id="assessment-title" className="text-lg font-semibold tracking-tight">
         {t("assessments.title")}
       </h2>
-      <p className="rf-muted">{t("assessments.intro")}</p>
+      <p className="text-sm text-muted-foreground">{t("assessments.intro")}</p>
       <QueryState query={scores} empty={{ isEmpty: (list) => list.length === 0, title: t("assessments.empty") }}>
         {(list) => <AssessmentTable scores={list} />}
       </QueryState>
       {open ? (
         <RecordForm pathwayId={open.id} />
       ) : (
-        pathways.data && <p className="rf-muted">{t("assessments.noPathway")}</p>
+        pathways.data && <p className="text-sm text-muted-foreground">{t("assessments.noPathway")}</p>
       )}
     </section>
   );

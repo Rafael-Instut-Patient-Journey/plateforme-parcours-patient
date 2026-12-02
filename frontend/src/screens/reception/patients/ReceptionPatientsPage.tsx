@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,19 +19,27 @@ export function ReceptionPatientsPage() {
   const patients = usePatients(useDebouncedValue(search));
 
   return (
-    <div className="rf-directory-page">
+    <div className="mx-auto max-w-5xl">
       <PageHeader title={t("receptionPatients.title")} />
 
-      {/* Formulaire d'enregistrement dans un accordéon */}
-      <details className="rf-disclosure rf-section" style={{ marginBottom: "var(--space-6)" }}>
-        <summary>{t("receptionPatients.register")}</summary>
-        <div className="rf-disclosure__body">
+      {/* The registration form folds away: searching the directory comes first. */}
+      <details className="group/register mb-6 rounded-card border border-border bg-card shadow-card open:border-border-strong">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          {t("receptionPatients.register")}
+          <ChevronDown
+            className="text-primary transition-transform group-open/register:rotate-180"
+            size={20}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="px-5 pb-5">
           <RegisterPatientForm />
         </div>
       </details>
 
-      <div className="rf-toolbar rf-directory-toolbar">
-        <div className="rf-directory-search">
+      <div className="mb-5 flex flex-wrap items-end gap-4">
+        <div className="min-w-60 max-w-md flex-1">
           <TextField
             label={t("receptionPatients.search")}
             hint={t("receptionPatients.searchHint")}

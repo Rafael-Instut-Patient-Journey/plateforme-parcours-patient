@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 import { useDueQuestionnaires, useMyScores } from "../../../api/questionnaires";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { formatChange, formatMonth, formatNumber } from "../../../lib/format";
@@ -16,21 +18,18 @@ export function PatientQuestionnairesPage() {
   const [lastScore, setLastScore] = useState<number | null>(null);
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+    <div className="mx-auto max-w-3xl">
       <PageHeader title={t("patientQuestionnaires.title")} />
 
       {lastScore !== null && (
-        <div
-          className="rf-panel rf-panel--highlight"
-          style={{ marginBottom: "var(--space-6)", background: "var(--secondary-green)" }}
-        >
-          <p style={{ margin: 0, fontWeight: 600, color: "var(--ink)" }} role="status">
+        <div className="mb-6 rounded-card bg-success-soft p-5 md:p-6">
+          <p className="font-semibold text-foreground" role="status">
             {t("patientQuestionnaires.thanks", { score: formatNumber(lastScore) })}
           </p>
         </div>
       )}
 
-      <section className="rf-section" aria-labelledby="due-title">
+      <section className="mb-8" aria-labelledby="due-title">
         <QueryState
           query={due}
           empty={{
@@ -40,8 +39,8 @@ export function PatientQuestionnairesPage() {
           }}
         >
           {([next]) => (
-            <div className="rf-panel" style={{ padding: "var(--space-7)" }}>
-              <h2 id="due-title" className="rf-title" style={{ fontSize: "26px", marginBottom: "var(--space-2)" }}>
+            <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-8">
+              <h2 id="due-title" className="text-2xl font-semibold tracking-tight">
                 {next.title}
               </h2>
               <QuestionnaireForm key={next.instrument} questionnaire={next} onSubmitted={setLastScore} />
@@ -50,8 +49,8 @@ export function PatientQuestionnairesPage() {
         </QueryState>
       </section>
 
-      <section className="rf-section" aria-labelledby="results-title">
-        <h2 id="results-title" className="rf-title">
+      <section className="mb-8" aria-labelledby="results-title">
+        <h2 id="results-title" className="mb-4 text-lg font-semibold tracking-tight">
           {t("patientQuestionnaires.resultsTitle")}
         </h2>
         <QueryState
@@ -59,39 +58,36 @@ export function PatientQuestionnairesPage() {
           empty={{ isEmpty: (list) => list.length === 0, title: t("patientQuestionnaires.noResults") }}
         >
           {(list) => (
-            <div className="rf-table-wrap rf-panel" style={{ padding: "0", overflow: "hidden" }}>
-              <table className="rf-table" style={{ margin: 0 }}>
-                <caption
-                  className="rf-muted"
-                  style={{ padding: "var(--space-4)", textAlign: "left", borderBottom: "1px solid var(--hairline)" }}
-                >
+            <div className="overflow-hidden rounded-card border border-border bg-card">
+              <Table className="tabular-nums">
+                <TableCaption className="mt-0 caption-top border-b border-border p-4 text-left">
                   {t("patientQuestionnaires.caption")}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" style={{ paddingLeft: "var(--space-5)" }}>
+                </TableCaption>
+                <TableHeader className="bg-muted">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead scope="col" className="pl-5 text-muted-foreground">
                       {t("patientQuestionnaires.month")}
-                    </th>
-                    <th scope="col" className="rf-num">
+                    </TableHead>
+                    <TableHead scope="col" className="px-4 text-right text-muted-foreground">
                       {t("patientQuestionnaires.score")}
-                    </th>
-                    <th scope="col" className="rf-num" style={{ paddingRight: "var(--space-5)" }}>
+                    </TableHead>
+                    <TableHead scope="col" className="pr-5 text-right text-muted-foreground">
                       {t("patientQuestionnaires.change")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {[...list].reverse().map((s) => (
-                    <tr key={s.period}>
-                      <td style={{ paddingLeft: "var(--space-5)" }}>{formatMonth(s.period)}</td>
-                      <td className="rf-num">{formatNumber(s.score)}</td>
-                      <td className="rf-num" style={{ paddingRight: "var(--space-5)" }}>
+                    <TableRow key={s.period}>
+                      <TableCell className="py-3 pl-5 first-letter:uppercase">{formatMonth(s.period)}</TableCell>
+                      <TableCell className="px-4 py-3 text-right">{formatNumber(s.score)}</TableCell>
+                      <TableCell className="py-3 pr-5 text-right">
                         {s.change === null ? "—" : formatChange(s.change)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </QueryState>

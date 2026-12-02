@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { cn } from "cn";
+
+import { buttonVariants } from "@/components/ui/button";
 import { paths } from "@/lib/paths";
 
 import { useAddToCareTeam } from "../../../api/care_team";
@@ -23,6 +26,10 @@ import { PathwaySection } from "./PathwaySection";
 import { ScoresSection } from "./ScoresSection";
 import { SessionsSection } from "./SessionsSection";
 
+// A label above its value, as in every panel of the file.
+const DT = "text-sm font-medium text-muted-foreground";
+const DD = "mb-3 font-semibold break-words";
+
 export function PatientFilePage() {
   const { t } = useTranslation();
   const { patientId = "" } = useParams<{ patientId: string }>();
@@ -37,27 +44,30 @@ export function PatientFilePage() {
         <>
           <PageHeader title={`${record.first_name} ${record.last_name}`} documentTitle={t("patientFile.documentTitle")}>
             {isDetail(record) && (
-              <Link className="rf-btn rf-btn--secondary" href={paths.pro.report(record.id)}>
+              <Link className={cn(buttonVariants({ variant: "outline" }))} href={paths.pro.report(record.id)}>
                 {t("report.open")}
               </Link>
             )}
           </PageHeader>
-          <div className="rf-grid rf-section">
-            <section className="rf-panel" aria-labelledby="info-title">
-              <h2 id="info-title" className="rf-title">
+          <div className="mb-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <section
+              className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
+              aria-labelledby="info-title"
+            >
+              <h2 id="info-title" className="text-lg font-semibold tracking-tight">
                 {t("patientFile.info")}
               </h2>
-              <dl className="rf-dl">
-                <dt>{t("patientFile.birthDate")}</dt>
-                <dd>{formatDate(record.birth_date)}</dd>
-                <dt>{t("patientFile.email")}</dt>
-                <dd>{record.email ?? "—"}</dd>
-                <dt>{t("patientFile.phone")}</dt>
-                <dd>{record.phone ?? "—"}</dd>
+              <dl>
+                <dt className={DT}>{t("patientFile.birthDate")}</dt>
+                <dd className={DD}>{formatDate(record.birth_date)}</dd>
+                <dt className={DT}>{t("patientFile.email")}</dt>
+                <dd className={DD}>{record.email ?? "—"}</dd>
+                <dt className={DT}>{t("patientFile.phone")}</dt>
+                <dd className={DD}>{record.phone ?? "—"}</dd>
                 {isDetail(record) && record.medical_summary && (
                   <>
-                    <dt>{t("patientFile.medicalSummary")}</dt>
-                    <dd>{record.medical_summary}</dd>
+                    <dt className={DT}>{t("patientFile.medicalSummary")}</dt>
+                    <dd className={DD}>{record.medical_summary}</dd>
                   </>
                 )}
               </dl>
@@ -75,7 +85,7 @@ export function PatientFilePage() {
               <MessagesSection patientId={record.id} />
             </>
           ) : (
-            <div className="rf-banner rf-stack">
+            <div className="mb-5 flex flex-col gap-5 rounded-lg bg-primary-soft px-4 py-3">
               <p>{t("patientFile.noCoordinator")}</p>
               {can.takeOnPatients && me && (
                 <div>

@@ -16,10 +16,12 @@ type Props = {
 export function TodayHeader({ greeting, summary, documentTitle }: Props) {
   usePageTitle(documentTitle);
   return (
-    <header className="rf-today">
-      <p className="rf-today__date rf-capitalize">{formatWeekday(new Date().toISOString())}</p>
-      <h1 className="rf-display-xl">{greeting}</h1>
-      {summary && <p className="rf-today__summary">{summary}</p>}
+    <header className="mb-8 grid max-w-3xl gap-2">
+      <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">
+        {formatWeekday(new Date().toISOString())}
+      </p>
+      <h1 className="text-3xl leading-tight font-semibold tracking-tighter md:text-4xl">{greeting}</h1>
+      {summary && <p className="mt-1 max-w-prose text-base leading-relaxed text-muted-foreground">{summary}</p>}
     </header>
   );
 }

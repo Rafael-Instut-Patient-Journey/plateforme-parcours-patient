@@ -184,8 +184,8 @@ Read before any change to the screens (the full list is in [AGENTS.md](AGENTS.md
 Rules the team has settled so far:
 
 - **Same kind, same look; different kind, different look.** Two elements doing the same job look the same in every space (only the space's accent colour changes). A selected option never looks like a button, a badge never looks like a button, an empty state never looks like an error.
-- **One card skin.** Every card shares the `--card-*` tokens (`frontend/src/theme/tokens.css`, which points at the shared tokens in `frontend/src/styles/design-tokens.css`; applied by `theme/cards.css`): surface, border, radius, shadow, padding. What's inside differs; the shape doesn't. Status is a chip, a dot or words, never a coloured edge.
-- **Selection is a tint, an outline or a lift, never the button's solid fill.** View switches use the segmented control (`.rf-segmented`); answers and slots use choice chips (`.rf-choice`).
+- **One card skin.** Every card is the shared `Card` (or `rounded-card border border-border bg-card shadow-card`), from the shared tokens in `frontend/src/styles/design-tokens.css`: surface, border, radius, shadow, padding. What's inside differs; the shape doesn't. Status is a chip, a dot or words, never a coloured edge.
+- **Selection is a tint, an outline or a lift, never the button's solid fill.** View switches use the shared `Segmented`; answers and slots use `ChoiceChips`.
 - **Work screens use the width.** Boards, schedules, lists and planning fill the space beside the navigation; only reading pages (forms, FAQ, reports) keep a narrow measure. Being fixed: see the audit's proposed order.
 
 ## Team rules

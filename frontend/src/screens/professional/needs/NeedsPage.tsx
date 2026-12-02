@@ -16,7 +16,7 @@ export function NeedsPage() {
   const resolve = useResolveNeed();
 
   return (
-    <div className="rf-narrow">
+    <div className="max-w-2xl">
       <PageHeader title={t("needs.title")} />
       <QueryState
         query={needs}
@@ -27,19 +27,22 @@ export function NeedsPage() {
         }}
       >
         {(list) => (
-          <ul className="rf-list">
+          <ul className="divide-y divide-border">
             {list.map((need) => (
-              <li key={need.id}>
-                <div className="rf-stack">
+              <li key={need.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <p>
-                    <Link className="rf-link" href={paths.pro.patient(need.patient_id)}>
+                    <Link
+                      className="inline-flex min-h-11 items-center font-semibold underline decoration-primary underline-offset-4"
+                      href={paths.pro.patient(need.patient_id)}
+                    >
                       {need.patient_name}
                     </Link>{" "}
-                    <span className="rf-muted">
+                    <span className="text-sm text-muted-foreground">
                       {t("needs.raisedBy", { name: need.raised_by_name, date: formatDate(need.raised_at) })}
                     </span>
                   </p>
-                  <p>{need.note}</p>
+                  <p className="wrap-anywhere">{need.note}</p>
                 </div>
                 <Button
                   variant="secondary"

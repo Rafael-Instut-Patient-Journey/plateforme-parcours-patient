@@ -9,9 +9,9 @@ export function PatientMessagesPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="rf-narrow">
+    <div className="max-w-2xl">
       <PageHeader title={t("messages.title")} />
-      <p className="rf-section">{t("messages.intro")}</p>
+      <p className="mb-8 leading-relaxed">{t("messages.intro")}</p>
       <MessageThread patientId={null} asPatient />
     </div>
   );

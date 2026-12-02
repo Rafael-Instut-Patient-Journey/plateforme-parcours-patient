@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useRateSessionAsPatient, useSessionsToRate, type Session } from "../../../api/questionnaires";
+import { FieldError } from "@/components/ui/field";
+
 import { Button } from "../../../components/forms/Button";
 import { LevelChoice } from "../../../components/forms/LevelChoice";
 import { formatDate } from "../../../lib/format";
@@ -15,7 +17,7 @@ function RateOne({ session }: { session: Session }) {
 
   return (
     <form
-      className="rf-panel rf-stack"
+      className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 md:p-6"
       aria-label={t("sessions.rateFormLabel", { name: session.professional_name, date: formatDate(session.starts_at) })}
       onSubmit={(event) => {
         event.preventDefault();
@@ -23,7 +25,7 @@ function RateOne({ session }: { session: Session }) {
         rate.mutate({ appointmentId: session.appointment_id, difficulty, satisfaction });
       }}
     >
-      <p className="rf-title">
+      <p className="text-lg font-semibold tracking-tight">
         {t("sessions.sessionWith", { name: session.professional_name, date: formatDate(session.starts_at) })}
       </p>
       <LevelChoice
@@ -38,7 +40,7 @@ function RateOne({ session }: { session: Session }) {
         value={satisfaction}
         onChange={setSatisfaction}
       />
-      {rate.isError && <p className="rf-field__error">{t("sessions.rateError")}</p>}
+      {rate.isError && <FieldError>{t("sessions.rateError")}</FieldError>}
       <div>
         <Button type="submit" pending={rate.isPending} disabled={difficulty === null || satisfaction === null}>
           {t("sessions.send")}
@@ -55,11 +57,11 @@ export function RateSessions() {
   if (!sessions.data || sessions.data.length === 0) return null;
 
   return (
-    <section className="rf-section rf-stack" aria-labelledby="rate-title">
-      <h2 id="rate-title" className="rf-title">
+    <section className="mb-8 flex flex-col gap-4" aria-labelledby="rate-title">
+      <h2 id="rate-title" className="text-lg font-semibold tracking-tight">
         {t("sessions.toRateTitle")}
       </h2>
-      <p className="rf-muted">{t("sessions.toRateIntro")}</p>
+      <p className="text-sm text-muted-foreground">{t("sessions.toRateIntro")}</p>
       {sessions.data.map((session) => (
         <RateOne key={session.appointment_id} session={session} />
       ))}

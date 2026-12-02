@@ -8,6 +8,9 @@ import { useChangeStatus } from "../../../api/reception";
 import type { Appointment } from "../../../api/scheduling";
 import { ManageAppointment } from "../../../components/appointments/ManageAppointment";
 import { Button } from "../../../components/forms/Button";
+import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field";
+import { cn } from "cn";
 import { formatMinutes, formatTime } from "../../../lib/format";
 import { minutesBetween } from "../../../lib/time";
 import { paths } from "@/lib/paths";
@@ -22,10 +25,12 @@ type Props = {
   actions: StatusAction[];
   /** Move, cancel and annotate: off in the closed lists (done, no-show, cancelled). */
   manageable?: boolean;
+  /** A row inside today's board lanes; otherwise a standalone card in a grid (other days). */
+  row?: boolean;
 };
 
 /** One appointment on the board: who, when, how long they've waited, and the next step. */
-export function AppointmentCard({ appointment: a, now, live, actions, manageable }: Props) {
+export function AppointmentCard({ appointment: a, now, live, actions, manageable, row = false }: Props) {
   // One status change per card: clicks on two cards never cancel each other's progress.
   const { t } = useTranslation();
   const change = useChangeStatus();
@@ -45,73 +50,105 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
       <Button
         key={action.status}
         variant={action.primary ? "primary" : "secondary"}
-        className={action.primary ? "rf-btn--compact" : "rf-btn--compact rf-btn--quiet"}
+        size="sm"
         pending={change.isPending && change.variables.status === action.status}
         disabled={change.isPending}
         onClick={() => change.mutate({ appointmentId: a.id, status: action.status })}
       >
         {t(action.label)}
-        <span className="rf-visually-hidden"> · {a.patient_name}</span>
+        <span className="sr-only"> · {a.patient_name}</span>
       </Button>
     ));
 
+  // Rows span the lane: time, person and next step on one line; notes and menus below, full width.
+  const full = row ? "lg:col-span-12" : undefined;
+
   return (
     <li
-      className={["rf-card", `rf-card--${a.status}`, signal?.attention && "rf-card--attention"]
-        .filter(Boolean)
-        .join(" ")}
+      data-status={a.status}
+      data-attention={signal?.attention || undefined}
+      className={cn(
+        "grid min-w-0 gap-2",
+        row
+          ? "py-4 lg:grid-cols-12 lg:items-center lg:gap-x-5 lg:gap-y-3"
+          : "rounded-card border border-border bg-card p-4 shadow-card transition-colors hover:border-border-strong",
+        !row && signal?.attention && "border-warning",
+      )}
     >
-      <div className="rf-card__head">
-        <span className="rf-card__time">
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-x-3 gap-y-1",
+          row && "lg:col-span-3 lg:flex-col lg:items-start lg:justify-center lg:gap-2",
+        )}
+      >
+        <span
+          className={cn(
+            "font-heading text-sm font-semibold tabular-nums",
+            row ? "text-muted-foreground" : "text-foreground",
+          )}
+        >
           {formatTime(a.starts_at)} – {formatTime(a.ends_at)}
         </span>
         {signal && (
-          <span className="rf-flag" data-attention={signal.attention}>
+          <Badge variant={signal.tone} className={cn("whitespace-normal", signal.attention && "font-semibold")}>
             {signal.text}
-          </span>
+          </Badge>
         )}
       </div>
-      <div className="rf-card__person">
-        <span className="rf-card__name">
-          <Link href={paths.reception.patient(a.patient_id)}>{a.patient_name}</Link>
+      <div className={cn("flex min-w-0 flex-col gap-1 break-words", row && "lg:col-span-5")}>
+        <span className="text-base leading-snug font-semibold">
+          <Link
+            className="rounded-sm text-foreground decoration-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            href={paths.reception.patient(a.patient_id)}
+          >
+            {a.patient_name}
+          </Link>
         </span>
-        <p className="rf-card__meta">
+        <p className="text-sm text-muted-foreground">
           {t("board.with", { name: a.professional_name })}
           {a.cancel_reason && ` · ${t(`labels.cancelReason.${a.cancel_reason}`)}`}
         </p>
       </div>
       {a.note && (
-        <p className="rf-note">
-          <span className="rf-visually-hidden">{t("board.notePrefix")}</span>
+        <p className={cn("rounded-md bg-muted px-3 py-2 text-sm leading-normal break-words", full)}>
+          <span className="sr-only">{t("board.notePrefix")}</span>
           {a.note}
         </p>
       )}
-      {change.isError && (
-        <p className="rf-field__error" role="alert">
-          {statusErrorMessage(change.error, t)}
-        </p>
+      {change.isError && <FieldError className={full}>{statusErrorMessage(change.error, t)}</FieldError>}
+      {direct && (
+        <div className={full}>
+          <ManageAppointment appointment={a} />
+        </div>
       )}
-      {direct && <ManageAppointment appointment={a} />}
       {(visible.length > 0 || hasMenu) && (
-        <div className="rf-card__actions">
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-2 pt-2",
+            row && "lg:col-span-4 lg:justify-end lg:pt-0",
+            // Notes and errors sit between the person and the buttons on small screens only.
+            row && "lg:row-start-1 lg:col-start-9",
+          )}
+        >
           {buttons(visible)}
           {hasMenu && (
             <Button
-              variant="secondary"
-              className="rf-btn--compact rf-btn--quiet rf-card__more"
+              variant="quiet"
+              size="sm"
+              className={row ? undefined : "ml-auto"}
               aria-expanded={managing}
               aria-controls={managing ? manageId : undefined}
               onClick={() => setManaging(!managing)}
             >
               {managing ? t("board.fewerOptions") : t("board.moreOptions")}
-              <span className="rf-visually-hidden"> · {a.patient_name}</span>
+              <span className="sr-only"> · {a.patient_name}</span>
             </Button>
           )}
         </div>
       )}
       {managing && (
-        <div id={manageId} className="rf-card__menu">
-          {tucked.length > 0 && <div className="rf-card__actions">{buttons(tucked)}</div>}
+        <div id={manageId} className={cn("mt-2 flex flex-col gap-2 border-t border-border pt-2", full)}>
+          {tucked.length > 0 && <div className="flex flex-wrap items-center gap-2">{buttons(tucked)}</div>}
           <ManageAppointment appointment={a} />
         </div>
       )}
@@ -124,18 +161,25 @@ function statusErrorMessage(error: Error, t: TFunction): string {
 }
 
 /** What the clock says about this appointment, if anything worth reading at a glance. */
-function timeSignal(a: Appointment, now: Date, t: TFunction): { text: string; attention: boolean } | null {
+type Signal = { text: string; attention: boolean; tone: "warning" | "neutral" };
+
+function timeSignal(a: Appointment, now: Date, t: TFunction): Signal | null {
   if (a.status === "arrived" && a.arrived_at) {
     const waited = minutesBetween(a.arrived_at, now);
-    return { text: t("board.waitingFor", { duration: formatMinutes(waited) }), attention: waited >= LONG_WAIT_MINUTES };
+    return {
+      text: t("board.waitingFor", { duration: formatMinutes(waited) }),
+      attention: waited >= LONG_WAIT_MINUTES,
+      tone: "warning",
+    };
   }
   if (a.status === "in_session" && a.called_in_at) {
     return {
       text: t("board.inSessionFor", { duration: formatMinutes(minutesBetween(a.called_in_at, now)) }),
       attention: false,
+      tone: "neutral",
     };
   }
   const late = minutesLate(a, now);
-  if (late > 0) return { text: t("board.late", { duration: formatMinutes(late) }), attention: true };
+  if (late > 0) return { text: t("board.late", { duration: formatMinutes(late) }), attention: true, tone: "warning" };
   return null;
 }

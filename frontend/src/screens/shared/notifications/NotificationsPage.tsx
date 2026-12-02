@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+
+import { cn } from "cn";
 import Link from "next/link";
 
 import { useMe } from "../../../api/identity_access";
@@ -33,7 +35,7 @@ export function NotificationsPage() {
   const textOf = useNotificationText();
 
   return (
-    <div className="rf-narrow">
+    <div className="max-w-2xl">
       <PageHeader title={t("notifications.title")}>
         {inbox.data && inbox.data.unread > 0 && (
           <Button variant="secondary" onClick={() => markAllRead.mutate()} pending={markAllRead.isPending}>
@@ -43,22 +45,19 @@ export function NotificationsPage() {
       </PageHeader>
       <QueryState query={inbox} empty={{ isEmpty: (data) => data.items.length === 0, title: t("notifications.empty") }}>
         {(data) => (
-          <ul className="rf-list">
+          <ul className="divide-y divide-border">
             {data.items.map((notification) => {
               const unread = notification.status === "unread";
               const link = me ? notificationLink(notification, me.role) : null;
               const text = textOf(notification);
               return (
-                <li
-                  key={notification.id}
-                  className={unread ? "rf-notification rf-notification--unread" : "rf-notification"}
-                >
-                  <div className="rf-stack">
-                    <p>
-                      {unread && <span className="rf-visually-hidden">{t("notifications.unread")} </span>}
+                <li key={notification.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                  <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1">
+                    <p className={cn("break-words", unread && "font-bold")}>
+                      {unread && <span className="sr-only">{t("notifications.unread")} </span>}
                       {link ? (
                         <Link
-                          className="rf-link"
+                          className="inline-flex min-h-11 items-center font-semibold underline decoration-primary underline-offset-4"
                           href={link}
                           onClick={() => unread && markRead.mutate(notification.id)}
                         >
@@ -68,7 +67,7 @@ export function NotificationsPage() {
                         text
                       )}
                     </p>
-                    <p className="rf-muted">
+                    <p className="text-sm text-muted-foreground">
                       {t("notifications.sentAt", {
                         date: formatDate(notification.sent_at),
                         time: formatTime(notification.sent_at),

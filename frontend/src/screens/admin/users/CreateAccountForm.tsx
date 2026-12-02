@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { FieldError } from "@/components/ui/field";
+
 import { ApiError } from "../../../api/core/client";
 import { useCreateAccount, type AccountCreate } from "../../../api/identity_access";
 import { usePatients } from "../../../api/patients";
@@ -53,7 +55,7 @@ export function CreateAccountForm() {
         : undefined;
 
   return (
-    <form className="rf-form rf-narrow" onSubmit={submit}>
+    <form className="flex max-w-2xl flex-col items-start gap-5" onSubmit={submit}>
       <SelectField label={t("accounts.role")} value={role} onChange={(e) => setRole(e.target.value as Role)}>
         {ROLES.map((r) => (
           <option key={r} value={r}>
@@ -111,13 +113,9 @@ export function CreateAccountForm() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      {error && (
-        <p className="rf-field__error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
       {created && (
-        <p className="rf-banner" role="status">
+        <p className="w-full rounded-lg bg-primary-soft px-4 py-3" role="status">
           {t("accounts.created", { name: created })}
         </p>
       )}

@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field";
+
 import { useAddToCareTeam, useCareStaff, useCareTeam, useRemoveFromCareTeam } from "../../api/care_team";
 import { usePermissions } from "../../api/identity_access";
 import { QueryState } from "../feedback/QueryState";
@@ -21,39 +24,30 @@ export function CareTeamSection({ patientId }: { patientId: string }) {
   const remove = useRemoveFromCareTeam();
 
   return (
-    <section className="rf-panel" aria-labelledby="team-title">
-      <h2 id="team-title" className="rf-title">
+    <section
+      className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+      aria-labelledby="team-title"
+    >
+      <h2 id="team-title" className="text-lg font-semibold tracking-tight">
         {t("careTeam.title")}
       </h2>
       <QueryState query={team} empty={{ isEmpty: (list) => list.length === 0, title: t("careTeam.empty") }}>
         {(members) => (
-          <ul className="rf-list">
+          <ul className="divide-y divide-border">
             {members.map((m) => (
-              <li key={m.assignment_id}>
-                <span>
-                  {m.full_name}
-                  <br />
-                  <span className="rf-muted">{m.discipline ?? t(`labels.role.${m.role}`)}</span>
+              <li key={m.assignment_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                <span className="flex min-w-0 flex-col items-start gap-1">
+                  <span>{m.full_name}</span>
+                  <span className="text-sm text-muted-foreground">{m.discipline ?? t(`labels.role.${m.role}`)}</span>
                   {m.reason && m.reason !== "care_team" && (
-                    <>
-                      <br />
-                      <span className="rf-chip">{t(`careTeam.reasons.${m.reason}`)}</span>
-                    </>
+                    <Badge variant="tag">{t(`careTeam.reasons.${m.reason}`)}</Badge>
                   )}
                   {m.added_by_name && m.added_at && (
-                    <>
-                      <br />
-                      <span className="rf-muted">
-                        {t("careTeam.sharedBy", { name: m.added_by_name, date: formatDate(m.added_at) })}
-                      </span>
-                    </>
+                    <span className="text-sm text-muted-foreground">
+                      {t("careTeam.sharedBy", { name: m.added_by_name, date: formatDate(m.added_at) })}
+                    </span>
                   )}
-                  {m.note && (
-                    <>
-                      <br />
-                      <span className="rf-muted">« {m.note} »</span>
-                    </>
-                  )}
+                  {m.note && <span className="text-sm break-words text-muted-foreground">« {m.note} »</span>}
                 </span>
                 {canManage && (
                   <ConfirmButton
@@ -103,7 +97,7 @@ function AddMemberForm({ patientId, memberIds }: { patientId: string; memberIds:
   }
 
   return (
-    <form className="rf-form" onSubmit={submit}>
+    <form className="flex flex-col items-start gap-5 *:data-[slot=field]:w-full" onSubmit={submit}>
       <SelectField label={t("careTeam.addLabel")} required value={chosen} onChange={(e) => setChosen(e.target.value)}>
         <option value="">{t("careTeam.choosePerson")}</option>
         {available.map((s) => (
@@ -126,11 +120,7 @@ function AddMemberForm({ patientId, memberIds }: { patientId: string; memberIds:
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
       />
-      {add.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("careTeam.addFailed")}
-        </p>
-      )}
+      {add.isError && <FieldError role="alert">{t("careTeam.addFailed")}</FieldError>}
       <Button type="submit" variant="secondary" pending={add.isPending}>
         {t("careTeam.add")}
       </Button>

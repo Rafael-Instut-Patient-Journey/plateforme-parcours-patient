@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { usePatientScores } from "../../../api/questionnaires";
 import { QueryState } from "../../../components/feedback/QueryState";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { formatChange, formatMonth, formatNumber } from "../../../lib/format";
 
 const MONTHS_SHOWN = 4;
@@ -11,27 +12,34 @@ export function ScoresSection({ patientId }: { patientId: string }) {
   const scores = usePatientScores(patientId);
 
   return (
-    <section className="rf-panel" aria-labelledby="scores-title">
-      <h2 id="scores-title" className="rf-title">
+    <section
+      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
+      aria-labelledby="scores-title"
+    >
+      <h2 id="scores-title" className="text-lg font-semibold tracking-tight">
         {t("scores.title")}
       </h2>
       <QueryState query={scores} empty={{ isEmpty: (list) => list.length === 0, title: t("scores.empty") }}>
         {(list) => (
-          <table className="rf-table">
-            <caption className="rf-muted">{t("scores.caption")}</caption>
-            <tbody>
+          <Table className="text-base tabular-nums">
+            <TableCaption className="mt-0 caption-top pb-2 text-left">{t("scores.caption")}</TableCaption>
+            <TableBody>
               {list
                 .slice(-MONTHS_SHOWN)
                 .reverse()
                 .map((s) => (
-                  <tr key={s.period}>
-                    <th scope="row">{formatMonth(s.period)}</th>
-                    <td className="rf-num">{formatNumber(s.score)}</td>
-                    <td className="rf-num rf-muted">{s.change === null ? "" : formatChange(s.change)}</td>
-                  </tr>
+                  <TableRow key={s.period}>
+                    <TableHead scope="row" className="h-auto py-3 font-medium">
+                      {formatMonth(s.period)}
+                    </TableHead>
+                    <TableCell className="py-3 text-right font-semibold">{formatNumber(s.score)}</TableCell>
+                    <TableCell className="py-3 text-right text-sm text-muted-foreground">
+                      {s.change === null ? "" : formatChange(s.change)}
+                    </TableCell>
+                  </TableRow>
                 ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </QueryState>
     </section>

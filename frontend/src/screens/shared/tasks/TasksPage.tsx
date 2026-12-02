@@ -3,6 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { cn } from "cn";
+import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field";
+import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+
 import { useMe } from "../../../api/identity_access";
 import {
   useChangeTaskStatus,
@@ -27,6 +32,12 @@ import { formatDate } from "../../../lib/format";
 const LANES: TaskStatus[] = ["todo", "in_progress", "done"];
 const PRIORITIES: TaskPriority[] = ["high", "medium", "low"];
 const PRIORITY_ORDER: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
+// A priority is the label someone chose, not an urgency the app works out: only "high" stands out.
+const PRIORITY_BADGE = { high: "warning", medium: "neutral", low: "tag" } as const;
+// A task's details: the term in a fixed column beside its value, the value below it when space runs out.
+const PAIR = "flex flex-wrap gap-x-4";
+const TERM = "w-32 shrink-0 text-muted-foreground";
+const VALUE = "min-w-0 flex-1 basis-32 font-semibold break-words";
 // What each lane's main button moves the task to.
 const NEXT: Record<TaskStatus, TaskStatus> = { todo: "in_progress", in_progress: "done", done: "todo" };
 
@@ -61,8 +72,12 @@ function NewTaskForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form className="rf-panel rf-stack rf-section" onSubmit={submit} aria-label={t("tasks.new")}>
-      <p className="rf-title">{t("tasks.new")}</p>
+    <form
+      className="mb-8 flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+      onSubmit={submit}
+      aria-label={t("tasks.new")}
+    >
+      <p className="text-lg font-semibold tracking-tight">{t("tasks.new")}</p>
       <TextField
         label={t("tasks.titleField")}
         value={title}
@@ -70,8 +85,13 @@ function NewTaskForm({ onDone }: { onDone: () => void }) {
         required
         onChange={(event) => setTitle(event.target.value)}
       />
-      <div className="rf-row">
-        <SelectField label={t("tasks.assignedTo")} value={assignee} onChange={(e) => setAssignedTo(e.target.value)}>
+      <div className="flex w-full flex-wrap gap-4">
+        <SelectField
+          className="flex-1 basis-36"
+          label={t("tasks.assignedTo")}
+          value={assignee}
+          onChange={(e) => setAssignedTo(e.target.value)}
+        >
           {assignees.data?.map((person) => (
             <option key={person.id} value={person.id}>
               {person.id === me?.id ? t("tasks.me") : person.full_name}
@@ -80,6 +100,7 @@ function NewTaskForm({ onDone }: { onDone: () => void }) {
           ))}
         </SelectField>
         <SelectField
+          className="flex-1 basis-36"
           label={t("tasks.patient")}
           hint={t("tasks.patientHint")}
           value={patientId}
@@ -93,8 +114,9 @@ function NewTaskForm({ onDone }: { onDone: () => void }) {
           ))}
         </SelectField>
       </div>
-      <div className="rf-row">
+      <div className="flex w-full flex-wrap gap-4">
         <SelectField
+          className="flex-1 basis-36"
           label={t("tasks.priority")}
           value={priority}
           onChange={(e) => setPriority(e.target.value as TaskPriority)}
@@ -105,15 +127,17 @@ function NewTaskForm({ onDone }: { onDone: () => void }) {
             </option>
           ))}
         </SelectField>
-        <TextField label={t("tasks.dueOn")} type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} />
+        <TextField
+          className="flex-1 basis-36"
+          label={t("tasks.dueOn")}
+          type="date"
+          value={dueOn}
+          onChange={(e) => setDueOn(e.target.value)}
+        />
       </div>
       <TextArea label={t("tasks.note")} value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} />
-      {create.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("tasks.createFailed")}
-        </p>
-      )}
-      <div className="rf-row">
+      {create.isError && <FieldError>{t("tasks.createFailed")}</FieldError>}
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={create.isPending} disabled={!title.trim() || !assignee}>
           {t("tasks.create")}
         </Button>
@@ -125,7 +149,7 @@ function NewTaskForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function TaskCard({ task, given }: { task: Task; given: boolean }) {
+function TaskCard({ task, given, desk }: { task: Task; given: boolean; desk: boolean }) {
   const { t } = useTranslation();
   const me = useMe().data;
   const move = useChangeTaskStatus();
@@ -133,32 +157,53 @@ function TaskCard({ task, given }: { task: Task; given: boolean }) {
   const overdue = task.status !== "done" && task.due_on !== null && task.due_on < new Date().toISOString().slice(0, 10);
 
   return (
-    <li className="rf-card">
-      <div className="rf-section-head">
-        <strong>{task.title}</strong>
-        <span className={`rf-badge rf-badge--priority-${task.priority}`}>{t(`tasks.priorities.${task.priority}`)}</span>
+    <li
+      className={cn(
+        "flex min-w-0 flex-col gap-3",
+        // Reception reads its tasks as rows of one list; care staff as cards in three columns.
+        desk
+          ? "border-b border-border py-4 last:border-b-0 lg:grid lg:grid-cols-3 lg:items-center lg:gap-x-5"
+          : "rounded-card border border-border bg-card p-4 shadow-card transition-colors hover:border-border-strong",
+      )}
+    >
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1", desk && "lg:justify-start")}>
+        <strong className="font-semibold break-words">{task.title}</strong>
+        <Badge variant={PRIORITY_BADGE[task.priority]}>{t(`tasks.priorities.${task.priority}`)}</Badge>
       </div>
-      <dl className="rf-dl">
+      <dl className="flex flex-col gap-2 text-sm">
         {task.patient_name && (
-          <>
-            <dt>{t("tasks.patient")}</dt>
-            <dd>{task.patient_name}</dd>
-          </>
+          <div className={PAIR}>
+            <dt className={TERM}>{t("tasks.patient")}</dt>
+            <dd className={VALUE}>{task.patient_name}</dd>
+          </div>
         )}
-        <dt>{given ? t("tasks.assignedTo") : t("tasks.givenBy")}</dt>
-        <dd>{given ? task.assigned_to_name : task.created_by === me?.id ? t("tasks.me") : task.created_by_name}</dd>
+        <div className={PAIR}>
+          <dt className={TERM}>{given ? t("tasks.assignedTo") : t("tasks.givenBy")}</dt>
+          <dd className={VALUE}>
+            {given ? task.assigned_to_name : task.created_by === me?.id ? t("tasks.me") : task.created_by_name}
+          </dd>
+        </div>
         {task.due_on && (
-          <>
-            <dt>{t("tasks.dueOn")}</dt>
-            <dd className={overdue ? "rf-overdue" : undefined}>
+          <div className={PAIR}>
+            <dt className={TERM}>{t("tasks.dueOn")}</dt>
+            <dd className={cn(VALUE, overdue && "font-bold text-warning")}>
               {formatDate(task.due_on)}
               {overdue && ` · ${t("tasks.overdue")}`}
             </dd>
-          </>
+          </div>
         )}
       </dl>
-      {task.note && <p className="rf-muted">{task.note}</p>}
-      <div className="rf-row">
+      {task.note && (
+        <p
+          className={cn(
+            "rounded-md bg-muted px-3 py-2 text-sm leading-normal break-words",
+            desk && "lg:col-span-2 lg:col-start-1",
+          )}
+        >
+          {task.note}
+        </p>
+      )}
+      <div className={cn("flex flex-wrap items-center gap-2", desk && "lg:col-start-3 lg:row-start-1 lg:justify-end")}>
         <Button
           variant={task.status === "done" ? "secondary" : "primary"}
           pending={move.isPending}
@@ -187,6 +232,8 @@ export function TasksPage() {
   const [given, setGiven] = useState(false);
   const [creating, setCreating] = useState(false);
   const tasks = useTasks(given);
+  // CordiDesk lays the board out as one list; the role only changes the look, never what is shown.
+  const desk = useMe().data?.role === "secretary";
 
   return (
     <>
@@ -194,35 +241,58 @@ export function TasksPage() {
         {!creating && <Button onClick={() => setCreating(true)}>{t("tasks.new")}</Button>}
       </PageHeader>
       {creating && <NewTaskForm onDone={() => setCreating(false)} />}
-      <div className="rf-segmented rf-section" role="group" aria-label={t("tasks.whose")}>
-        <button type="button" aria-pressed={!given} onClick={() => setGiven(false)}>
-          {t("tasks.mine")}
-        </button>
-        <button type="button" aria-pressed={given} onClick={() => setGiven(true)}>
-          {t("tasks.given")}
-        </button>
-      </div>
+      <Segmented
+        className="mb-8"
+        aria-label={t("tasks.whose")}
+        value={given ? "given" : "mine"}
+        onValueChange={(value) => setGiven(value === "given")}
+      >
+        <SegmentedItem value="mine">{t("tasks.mine")}</SegmentedItem>
+        <SegmentedItem value="given">{t("tasks.given")}</SegmentedItem>
+      </Segmented>
       <QueryState query={tasks}>
         {(list) => (
-          <div className="rf-board">
+          <div
+            className={
+              desk
+                ? "flex flex-col gap-5 rounded-card border border-border bg-card p-4 shadow-card md:p-5"
+                : "grid items-stretch gap-4 md:grid-cols-3"
+            }
+          >
             {LANES.map((lane) => {
               const items = list
                 .filter((task) => task.status === lane)
                 .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
               return (
-                <section key={lane} className="rf-lane" aria-labelledby={`lane-${lane}`}>
-                  <div className="rf-lane__header">
-                    <h2 id={`lane-${lane}`} className="rf-title">
+                <section
+                  key={lane}
+                  className={cn(
+                    "flex min-w-0 flex-col",
+                    desk ? "gap-0" : "gap-3 rounded-card border border-border bg-muted p-3",
+                  )}
+                  aria-labelledby={`lane-${lane}`}
+                >
+                  <div
+                    className={cn(
+                      "flex min-h-11 items-center justify-between gap-3",
+                      desk ? "border-b border-border pb-3" : "px-1 pb-2",
+                    )}
+                  >
+                    <h2 id={`lane-${lane}`} className={cn("font-semibold", desk ? "text-base" : "text-sm")}>
                       {t(`tasks.lanes.${lane}`)}
                     </h2>
-                    <span className="rf-lane__count">{items.length}</span>
+                    <Badge variant="count" className={desk ? undefined : "bg-card"}>
+                      {items.length}
+                    </Badge>
                   </div>
                   {items.length === 0 ? (
-                    <p className="rf-lane__empty">{t(`tasks.empty.${lane}`)}</p>
+                    <p className={cn("text-sm text-muted-foreground", desk ? "py-3" : "px-1 py-4")}>
+                      {t(`tasks.empty.${lane}`)}
+                    </p>
                   ) : (
-                    <ul className="rf-cards">
+                    <ul className={cn("flex flex-col", !desk && "gap-3")}>
                       {items.map((task) => (
-                        <TaskCard key={task.id} task={task} given={given} />
+                        <TaskCard key={task.id} task={task} given={given} desk={desk} />
                       ))}
                     </ul>
                   )}

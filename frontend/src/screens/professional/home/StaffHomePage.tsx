@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bell, CalendarDays, Flag, ListChecks, Route, Users } from "lucide-react";
+import { ArrowRight, Bell, CalendarDays, Flag, ListChecks, Route, Users, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -11,6 +11,10 @@ import { useNotifications } from "../../../api/notifications";
 import { useLedPathways, useOpenNeeds, useTasks } from "../../../api/pathways";
 import { useMyAppointments, type Appointment } from "../../../api/scheduling";
 import { paths } from "@/lib/paths";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
+import { Button } from "../../../components/forms/Button";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { StatusBadge } from "../../../components/feedback/StatusBadge";
 import { ActionRow } from "../../../components/home/ActionRow";
@@ -31,37 +35,71 @@ function nextSession(list: Appointment[], now: Date): Appointment | undefined {
   return list.find((a) => !FINISHED.has(a.status) && new Date(a.ends_at) > now);
 }
 
+const SECTION = "flex min-w-0 flex-col gap-3";
+const SECTION_HEAD = "flex items-center justify-between gap-3";
+const SECTION_TITLE = "flex min-h-7 items-center text-lg font-semibold tracking-tight";
+const SECTION_LINK =
+  "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline";
+// Rows of things to look at, one ActionRow each.
+const ROWS = "rounded-card border border-border bg-card p-1 divide-y divide-border";
+// Two rows side by side from tablet width, divided by a hairline.
+const ROWS_TWO_UP = `${ROWS} grid md:grid-cols-2 md:divide-x md:divide-y-0`;
+
 function Agenda({ appointments, coordinator }: { appointments: Appointment[]; coordinator: boolean }) {
   const { t } = useTranslation();
   const now = new Date();
   const next = nextSession(appointments, now);
   return (
-    <ol className="rf-agenda">
-      {appointments.map((a) => {
+    <ol className={coordinator ? "flex flex-col" : "flex flex-col rounded-card border border-border bg-card px-4 py-3"}>
+      {appointments.map((a, index) => {
         const isNext = a.id === next?.id;
+        const afterNext = index > 0 && appointments[index - 1].id === next?.id;
         const isPast = !isNext && (FINISHED.has(a.status) || new Date(a.ends_at) <= now);
-        const classes = ["rf-agenda__item", isNext && "rf-agenda__item--next", isPast && "rf-agenda__item--past"];
         return (
-          <li key={a.id} className={classes.filter(Boolean).join(" ")}>
-            <span className="rf-agenda__time">
-              {formatTime(a.starts_at)}
-              <span className="rf-muted">{formatTime(a.ends_at)}</span>
-            </span>
-            <span className="rf-agenda__who">
-              {isNext && <span className="rf-agenda__next-label">{t("staffHome.next")}</span>}
-              <Link href={paths.pro.patient(a.patient_id)}>{a.patient_name}</Link>
-            </span>
-            <div className="rf-agenda__actions">
-              <StatusBadge status={a.status} />
-              {!coordinator && (a.status === "done" || isNext) && (
-                <Link
-                  className="rf-btn rf-btn--secondary"
-                  href={`${paths.pro.patient(a.patient_id)}${a.status === "done" ? `#session-${encodeURIComponent(a.id)}` : ""}`}
-                  aria-label={`${t(a.status === "done" ? "staffHome.evaluate" : "staffHome.prepare")} · ${a.patient_name}`}
-                >
-                  {t(a.status === "done" ? "staffHome.evaluate" : "staffHome.prepare")}
-                </Link>
+          <li
+            key={a.id}
+            className={cn(
+              "flex items-center gap-3 py-3",
+              coordinator ? "min-h-18" : "min-h-19",
+              index > 0 && !isNext && !afterNext && "border-t border-border",
+              isNext && "-mx-2 rounded-md bg-primary-soft px-3",
+            )}
+          >
+            <span
+              className={cn(
+                "flex w-16 shrink-0 flex-col gap-0.5 font-semibold tabular-nums md:w-20",
+                isPast && "text-muted-foreground",
               )}
+            >
+              {formatTime(a.starts_at)}
+              <span className="text-xs font-normal text-muted-foreground">{formatTime(a.ends_at)}</span>
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-3">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                {isNext && <span className="text-xs font-semibold text-primary">{t("staffHome.next")}</span>}
+                <Link
+                  className={cn(
+                    "text-sm font-semibold no-underline hover:underline md:text-base",
+                    coordinator ? "truncate" : "wrap-anywhere",
+                    isPast ? "text-muted-foreground" : "text-foreground",
+                  )}
+                  href={paths.pro.patient(a.patient_id)}
+                >
+                  {a.patient_name}
+                </Link>
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5 md:justify-end">
+                <StatusBadge status={a.status} />
+                {!coordinator && (a.status === "done" || isNext) && (
+                  <Link
+                    className={cn(buttonVariants({ variant: "outline" }))}
+                    href={`${paths.pro.patient(a.patient_id)}${a.status === "done" ? `#session-${encodeURIComponent(a.id)}` : ""}`}
+                    aria-label={`${t(a.status === "done" ? "staffHome.evaluate" : "staffHome.prepare")} · ${a.patient_name}`}
+                  >
+                    {t(a.status === "done" ? "staffHome.evaluate" : "staffHome.prepare")}
+                  </Link>
+                )}
+              </div>
             </div>
           </li>
         );
@@ -84,74 +122,90 @@ function WorkQueue({ tasks }: { tasks: Schemas["TaskOut"][] }) {
     );
   const selected = open.slice(0, 5).find((task) => task.id === selectedId);
   return (
-    <section className="rf-work-queue" aria-labelledby="work-queue-title">
-      <div className="rf-home-section__head">
-        <h2 id="work-queue-title" className="rf-title">
+    <section className={SECTION} aria-labelledby="work-queue-title">
+      <div className={SECTION_HEAD}>
+        <h2 id="work-queue-title" className={SECTION_TITLE}>
           {t("staffHome.workQueue")}
         </h2>
-        <Link href={paths.tasks}>
+        <Link className={SECTION_LINK} href={paths.tasks}>
           {t("nav.tasks")} <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
       {open.length ? (
-        <ul className="rf-work-queue__list">
+        <ul className="flex flex-col">
           {open.slice(0, 5).map((task) => (
-            <li key={task.id}>
-              <div>
-                <strong>{task.title}</strong>
-                {task.patient_name && <span className="rf-muted">{task.patient_name}</span>}
-                {task.assigned_to_name && <span className="rf-muted">{task.assigned_to_name}</span>}
+            <li key={task.id} className="flex items-center gap-2 border-b border-border py-4 md:gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <strong className="font-semibold">{task.title}</strong>
+                  {task.patient_name && <span className="text-sm text-muted-foreground">{task.patient_name}</span>}
+                  {task.assigned_to_name && (
+                    <span className="text-sm text-muted-foreground">{task.assigned_to_name}</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                  {task.priority && (
+                    <span className={task.priority === "high" ? "font-semibold text-warning" : "text-muted-foreground"}>
+                      {t(`tasks.priorities.${task.priority}`)}
+                    </span>
+                  )}
+                  {task.due_on && <span className="text-muted-foreground">{formatDate(task.due_on)}</span>}
+                </div>
               </div>
-              <div className="rf-work-queue__meta">
-                {task.priority && <span data-priority={task.priority}>{t(`tasks.priorities.${task.priority}`)}</span>}
-                {task.due_on && <span className="rf-muted">{formatDate(task.due_on)}</span>}
-              </div>
-              <button
-                type="button"
-                className="rf-btn rf-btn--secondary"
+              <Button
+                variant="secondary"
+                size="icon"
+                className="aria-expanded:border-selected-border aria-expanded:bg-selected aria-expanded:text-selected-foreground"
                 aria-expanded={selected?.id === task.id}
                 aria-controls={selected?.id === task.id ? "work-queue-details" : undefined}
                 onClick={() => setSelectedId((previous) => (previous === task.id ? null : task.id))}
                 aria-label={`${t("staffHome.inspectTask")} · ${task.title}`}
               >
                 <ArrowRight size={17} aria-hidden="true" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="rf-muted">{t("staffHome.noOpenTasks")}</p>
+        <p className="text-sm text-muted-foreground">{t("staffHome.noOpenTasks")}</p>
       )}
       {selected && (
-        <section id="work-queue-details" className="rf-work-queue__detail" aria-labelledby="selected-task-title">
+        <section
+          id="work-queue-details"
+          className="mt-4 grid gap-4 rounded-card border border-border bg-muted p-5"
+          aria-labelledby="selected-task-title"
+        >
           <div>
-            <p className="rf-muted">{t("staffHome.taskDetails")}</p>
-            <h3 id="selected-task-title" className="rf-title">
+            <p className="text-sm text-muted-foreground">{t("staffHome.taskDetails")}</p>
+            <h3 id="selected-task-title" className="text-lg font-semibold tracking-tight">
               {selected.title}
             </h3>
-            {selected.note && <p className="rf-task-note">{selected.note}</p>}
+            {selected.note && <p className="mt-3 whitespace-pre-wrap wrap-anywhere">{selected.note}</p>}
           </div>
-          <dl className="rf-dl">
+          <dl className="grid grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-3">
             {selected.assigned_to_name && (
               <>
-                <dt>{t("staffHome.assignedTo")}</dt>
-                <dd>{selected.assigned_to_name}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">{t("staffHome.assignedTo")}</dt>
+                <dd className="font-semibold sm:col-span-2">{selected.assigned_to_name}</dd>
               </>
             )}
             {selected.due_on && (
               <>
-                <dt>{t("tasks.dueOn")}</dt>
-                <dd>{formatDate(selected.due_on)}</dd>
+                <dt className="text-sm font-medium text-muted-foreground">{t("tasks.dueOn")}</dt>
+                <dd className="font-semibold sm:col-span-2">{formatDate(selected.due_on)}</dd>
               </>
             )}
           </dl>
-          <div className="rf-work-queue__links">
+          <div className="flex flex-wrap gap-2.5">
             {selected.patient_id && (
-              <Link className="rf-btn rf-btn--secondary" href={paths.pro.patient(selected.patient_id)}>
+              <Link
+                className={cn(buttonVariants({ variant: "outline" }))}
+                href={paths.pro.patient(selected.patient_id)}
+              >
                 {t("staffHome.openPatient")}
               </Link>
             )}
-            <Link className="rf-btn" href={paths.tasks}>
+            <Link className={cn(buttonVariants())} href={paths.tasks}>
               {t("nav.tasks")}
             </Link>
           </div>
@@ -166,35 +220,40 @@ function NextConsultation({ appointments }: { appointments: Appointment[] }) {
   const next = nextSession(appointments, new Date());
   if (!next) return null;
   return (
-    <section className="rf-panel rf-consultation-preview" aria-labelledby="next-consultation-title">
-      <div className="rf-hero__label">
+    <section
+      className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 md:flex-row md:flex-wrap md:items-center md:gap-x-5"
+      aria-labelledby="next-consultation-title"
+    >
+      <div className="flex items-center justify-between gap-3 text-sm font-semibold text-primary md:basis-full">
         <h2 id="next-consultation-title">{t("staffHome.nextPatient")}</h2>
         <CalendarDays size={21} aria-hidden="true" />
       </div>
-      <div className="rf-appointment-person">
-        <span className="rf-avatar rf-avatar--lg" aria-hidden="true">
-          {next.patient_name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((part) => part[0].toUpperCase())
-            .join("")}
-        </span>
-        <div>
-          <h3 className="rf-title">{next.patient_name}</h3>
+      <div className="flex min-w-0 items-center gap-3 md:flex-1">
+        <Avatar className="size-12" aria-hidden="true">
+          <AvatarFallback className="bg-primary-soft font-semibold text-primary">
+            {next.patient_name
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((part) => part[0].toUpperCase())
+              .join("")}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold tracking-tight wrap-anywhere">{next.patient_name}</h3>
         </div>
       </div>
-      <div className="rf-appointment-date">
-        <CalendarDays size={20} aria-hidden="true" />
-        <div>
-          <p className="rf-capitalize">{formatDate(next.starts_at)}</p>
-          <p className="rf-muted">
+      <div className="flex flex-wrap items-center gap-3 md:flex-1">
+        <CalendarDays className="shrink-0 text-muted-foreground" size={20} aria-hidden="true" />
+        <div className="min-w-24 flex-1">
+          <p className="font-semibold first-letter:uppercase">{formatDate(next.starts_at)}</p>
+          <p className="text-sm text-muted-foreground">
             {formatTime(next.starts_at)} – {formatTime(next.ends_at)}
           </p>
         </div>
         <StatusBadge status={next.status} />
       </div>
-      <Link className="rf-btn" href={paths.pro.patient(next.patient_id)}>
+      <Link className={cn(buttonVariants())} href={paths.pro.patient(next.patient_id)}>
         {t("staffHome.prepare")} <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </section>
@@ -205,16 +264,21 @@ function CoordinatorPathways() {
   const { t } = useTranslation();
   const pathways = useLedPathways();
   return (
-    <section className="rf-home-section rf-coordination-pathways" aria-labelledby="home-pathways">
-      <div className="rf-home-section__head">
-        <h2 id="home-pathways" className="rf-title">
+    <section
+      className={`${SECTION} border-t border-border pt-4 max-md:order-4 md:col-span-5`}
+      aria-labelledby="home-pathways"
+    >
+      <div className={SECTION_HEAD}>
+        <h2 id="home-pathways" className={SECTION_TITLE}>
           {t("ledPathways.title")}
         </h2>
-        <Link href={paths.pro.pathways}>{t("staffHome.allPathways")}</Link>
+        <Link className={SECTION_LINK} href={paths.pro.pathways}>
+          {t("staffHome.allPathways")}
+        </Link>
       </div>
       <QueryState query={pathways} empty={{ isEmpty: (list) => list.length === 0, title: t("ledPathways.empty") }}>
         {(list) => (
-          <ul className="rf-rows">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 *:rounded-card *:border *:border-border *:bg-card">
             {list.slice(0, 3).map((pathway) => (
               <ActionRow
                 key={pathway.id}
@@ -228,6 +292,43 @@ function CoordinatorPathways() {
         )}
       </QueryState>
     </section>
+  );
+}
+
+type OverviewProps = { href: string; icon: LucideIcon; value: number | undefined; label: string; coordinator: boolean };
+
+/**
+ * One of the three counts above the home. Practitioners get a card with an icon on wide screens;
+ * coordinators (and everyone on a phone) get bare figures divided by hairlines.
+ */
+function OverviewItem({ href, icon: Icon, value, label, coordinator }: OverviewProps) {
+  return (
+    <Link
+      className={cn(
+        "flex min-w-0 flex-col justify-start gap-2 px-3 py-2 md:justify-center text-foreground no-underline first:pl-0 wrap-anywhere",
+        coordinator
+          ? "min-h-16 md:min-h-19 md:gap-1 md:px-5"
+          : "min-h-16 md:min-h-22 md:flex-row md:items-center md:justify-start md:gap-4 md:rounded-card md:border md:border-border md:bg-card md:px-5 md:py-4 md:first:pl-5 md:hover:border-border-strong md:hover:bg-accent",
+      )}
+      href={href}
+    >
+      {!coordinator && (
+        <span className="hidden size-11 shrink-0 place-items-center rounded-md bg-primary-soft text-primary md:grid">
+          <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-col gap-2 md:gap-1">
+        <strong
+          className={cn(
+            "leading-none font-medium tracking-tight tabular-nums",
+            coordinator ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl",
+          )}
+        >
+          {value ?? "—"}
+        </strong>
+        <span className="text-xs text-muted-foreground md:text-sm">{label}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -261,52 +362,56 @@ export function StaffHomePage() {
         summary={summary || undefined}
       />
 
-      <div className="rf-staff-overview">
-        <Link className="rf-overview-item" href={paths.pro.schedule}>
-          <span className="rf-overview-icon">
-            <CalendarDays size={20} strokeWidth={1.7} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{sessions?.length ?? "—"}</strong>
-            <span>{t("staffHome.sessionsLabel")}</span>
-          </span>
-        </Link>
-        <Link className="rf-overview-item" href={paths.tasks}>
-          <span className="rf-overview-icon">
-            <ListChecks size={20} strokeWidth={1.7} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{openTasks?.length ?? "—"}</strong>
-            <span>{t("staffHome.tasksLabel")}</span>
-          </span>
-        </Link>
-        <Link className="rf-overview-item" href={coordinator ? paths.pro.needs : paths.notifications}>
-          <span className="rf-overview-icon">
-            <Bell size={20} strokeWidth={1.7} aria-hidden="true" />
-          </span>
-          <span>
-            <strong>{(coordinator ? needs.data?.length : notifications.data?.unread) ?? "—"}</strong>
-            <span>{t(coordinator ? "staffHome.needsLabel" : "staffHome.unreadLabel")}</span>
-          </span>
-        </Link>
+      <div
+        className={cn(
+          "mb-6 grid grid-cols-3 divide-x divide-border border-b border-border pb-4",
+          coordinator ? "md:pb-6" : "md:gap-4 md:divide-x-0 md:border-b-0 md:pb-0",
+        )}
+      >
+        <OverviewItem
+          coordinator={coordinator}
+          href={paths.pro.schedule}
+          icon={CalendarDays}
+          value={sessions?.length}
+          label={t("staffHome.sessionsLabel")}
+        />
+        <OverviewItem
+          coordinator={coordinator}
+          href={paths.tasks}
+          icon={ListChecks}
+          value={openTasks?.length}
+          label={t("staffHome.tasksLabel")}
+        />
+        <OverviewItem
+          coordinator={coordinator}
+          href={coordinator ? paths.pro.needs : paths.notifications}
+          icon={Bell}
+          value={coordinator ? needs.data?.length : notifications.data?.unread}
+          label={t(coordinator ? "staffHome.needsLabel" : "staffHome.unreadLabel")}
+        />
       </div>
-      <div className={`rf-home rf-home--staff ${coordinator ? "rf-coordination-home" : "rf-practitioner-home"}`}>
+      <div className={coordinator ? "grid gap-6 md:grid-cols-5" : "flex flex-col gap-6"}>
         {coordinator && (
-          <div className="rf-coordination-queue">
+          <div className="min-w-0 max-md:order-1 md:col-span-5">
             <QueryState query={tasks}>{(list) => <WorkQueue tasks={list} />}</QueryState>
           </div>
         )}
         {!coordinator && (
-          <div className="rf-staff-consultation">
+          <div className="min-w-0 empty:hidden">
             <QueryState query={appointments}>{(list) => <NextConsultation appointments={list} />}</QueryState>
           </div>
         )}
-        <section className="rf-home-section rf-staff-agenda-section" aria-labelledby="home-today">
-          <div className="rf-home-section__head">
-            <h2 id="home-today" className="rf-title">
+        <section
+          className={cn(SECTION, coordinator && "border-t border-border pt-4 max-md:order-3 md:col-span-3")}
+          aria-labelledby="home-today"
+        >
+          <div className={SECTION_HEAD}>
+            <h2 id="home-today" className={SECTION_TITLE}>
               {t("staffHome.today")}
             </h2>
-            <Link href={paths.pro.schedule}>{t("staffHome.seeSchedule")}</Link>
+            <Link className={SECTION_LINK} href={paths.pro.schedule}>
+              {t("staffHome.seeSchedule")}
+            </Link>
           </div>
           <QueryState
             query={appointments}
@@ -316,11 +421,14 @@ export function StaffHomePage() {
           </QueryState>
         </section>
 
-        <section className="rf-home-section rf-staff-inbox" aria-labelledby="home-inbox">
-          <h2 id="home-inbox" className="rf-title">
+        <section
+          className={cn(SECTION, coordinator && "border-t border-border pt-4 max-md:order-2 md:col-span-2")}
+          aria-labelledby="home-inbox"
+        >
+          <h2 id="home-inbox" className={SECTION_TITLE}>
             {t("staffHome.inbox")}
           </h2>
-          <ul className="rf-rows">
+          <ul className={coordinator ? "flex flex-col divide-y divide-border" : ROWS_TWO_UP}>
             {coordinator && (
               <ActionRow
                 to={paths.pro.needs}
@@ -353,11 +461,11 @@ export function StaffHomePage() {
         </section>
         {coordinator && <CoordinatorPathways />}
         {!coordinator && (
-          <section className="rf-home-section rf-staff-shortcuts" aria-labelledby="home-shortcuts">
-            <h2 id="home-shortcuts" className="rf-title">
+          <section className={SECTION} aria-labelledby="home-shortcuts">
+            <h2 id="home-shortcuts" className={SECTION_TITLE}>
               {t("staffHome.shortcuts")}
             </h2>
-            <ul className="rf-rows">
+            <ul className={ROWS_TWO_UP}>
               <ActionRow
                 to={paths.pro.patients}
                 icon={Users}

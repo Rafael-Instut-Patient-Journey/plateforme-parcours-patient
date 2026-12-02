@@ -9,11 +9,14 @@ import {
   useRecordAttendance,
   useUnenroll,
 } from "../../../api/scheduling";
+import { FieldError } from "@/components/ui/field";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { ConfirmButton } from "../../../components/forms/ConfirmButton";
 import { TextField } from "../../../components/forms/TextField";
 import { useDebouncedValue } from "../../../lib/hooks/useDebouncedValue";
+
+const ROW = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3";
 
 function EnrollPatient({ sessionId, enrolledIds }: { sessionId: string; enrolledIds: string[] }) {
   const { t } = useTranslation();
@@ -24,15 +27,15 @@ function EnrollPatient({ sessionId, enrolledIds }: { sessionId: string; enrolled
   const candidates = (results.data ?? []).filter((p) => !enrolledIds.includes(p.id)).slice(0, 6);
 
   return (
-    <div className="rf-stack">
+    <div className="flex flex-col gap-5">
       <TextField label={t("groups.findPatient")} value={search} onChange={(e) => setSearch(e.target.value)} />
       {debounced.length >= 2 && (
-        <ul className="rf-list">
-          {candidates.length === 0 && <li className="rf-muted">{t("groups.noMatch")}</li>}
+        <ul className="divide-y divide-border">
+          {candidates.length === 0 && <li className="py-3 text-sm text-muted-foreground">{t("groups.noMatch")}</li>}
           {candidates.map((patient) => {
             const name = `${patient.first_name} ${patient.last_name}`;
             return (
-              <li key={patient.id}>
+              <li key={patient.id} className={ROW}>
                 <span>{name}</span>
                 <Button
                   variant="secondary"
@@ -46,11 +49,7 @@ function EnrollPatient({ sessionId, enrolledIds }: { sessionId: string; enrolled
           })}
         </ul>
       )}
-      {enroll.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("groups.enrollFailed")}
-        </p>
-      )}
+      {enroll.isError && <FieldError>{t("groups.enrollFailed")}</FieldError>}
     </div>
   );
 }
@@ -70,21 +69,23 @@ export function GroupSessionDetail({ sessionId }: { sessionId: string }) {
         const over = new Date(session.ends_at) < new Date();
         const open = session.status === "scheduled" && !over;
         return (
-          <div className="rf-stack">
-            <p className="rf-muted">{t("groups.places", { enrolled: session.enrolled, capacity: session.capacity })}</p>
+          <div className="flex flex-col gap-5">
+            <p className="text-sm text-muted-foreground">
+              {t("groups.places", { enrolled: session.enrolled, capacity: session.capacity })}
+            </p>
             {session.participants.length === 0 ? (
-              <p className="rf-muted">{t("groups.nobody")}</p>
+              <p className="text-sm text-muted-foreground">{t("groups.nobody")}</p>
             ) : (
-              <ul className="rf-list" aria-label={t("groups.participants")}>
+              <ul className="divide-y divide-border" aria-label={t("groups.participants")}>
                 {session.participants.map((p) => (
-                  <li key={p.patient_id}>
+                  <li key={p.patient_id} className={ROW}>
                     <span>
                       {p.patient_name}
                       {p.status !== "enrolled" && (
-                        <span className="rf-muted"> · {t(`groups.attendance.${p.status}`)}</span>
+                        <span className="text-sm text-muted-foreground"> · {t(`groups.attendance.${p.status}`)}</span>
                       )}
                     </span>
-                    <span className="rf-actions">
+                    <span className="flex flex-wrap gap-2">
                       {started && session.status === "scheduled" && (
                         <>
                           <Button

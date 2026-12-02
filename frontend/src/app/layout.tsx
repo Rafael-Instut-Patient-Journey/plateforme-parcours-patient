@@ -24,7 +24,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" translate="no" className={inter.variable}>
+    // The interface sets `lang` itself once it knows the chosen language (src/i18n).
+    <html lang="fr" translate="no" className={inter.variable} suppressHydrationWarning>
       <body>
         <ClientApp>{children}</ClientApp>
       </body>

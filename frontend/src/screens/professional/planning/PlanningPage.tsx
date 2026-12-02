@@ -9,9 +9,9 @@ export function PlanningPage() {
   const { t } = useTranslation();
 
   return (
-    <div>
+    <div data-layout="full">
       <PageHeader title={t("planning.title")} />
-      <p className="rf-muted rf-section">{t("planning.intro")}</p>
+      <p className="mb-8 text-sm text-muted-foreground">{t("planning.intro")}</p>
       <WeekPlanning />
     </div>
   );

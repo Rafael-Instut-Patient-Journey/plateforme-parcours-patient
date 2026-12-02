@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { FieldError } from "@/components/ui/field";
+
 import type { FaqCategory, FaqEntry } from "../../../api/faq";
 import { Button } from "../../../components/forms/Button";
 import { SelectField } from "../../../components/forms/SelectField";
@@ -34,7 +36,7 @@ export function EntryForm({ categories, initial, submitLabel, pending, failed, o
   }
 
   return (
-    <form className="rf-form" onSubmit={submit}>
+    <form className="flex flex-col items-start gap-5" onSubmit={submit}>
       <SelectField
         label={t("faqAdmin.category")}
         required
@@ -61,12 +63,8 @@ export function EntryForm({ categories, initial, submitLabel, pending, failed, o
         value={fields.answer}
         onChange={(e) => setFields({ ...fields, answer: e.target.value })}
       />
-      {failed && (
-        <p className="rf-field__error" role="alert">
-          {t("faqAdmin.saveFailed")}
-        </p>
-      )}
-      <div className="rf-actions">
+      {failed && <FieldError>{t("faqAdmin.saveFailed")}</FieldError>}
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={pending}>
           {submitLabel}
         </Button>

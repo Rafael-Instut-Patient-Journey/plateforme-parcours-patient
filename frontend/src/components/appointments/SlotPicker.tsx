@@ -1,6 +1,9 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ChoiceChip, ChoiceChips } from "@/components/ui/choice-chips";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
+
 import { useAvailability, type AvailabilityFor } from "../../api/scheduling";
 import { formatTime } from "../../lib/format";
 import { instituteClock } from "../../lib/time";
@@ -22,25 +25,25 @@ const NOON = "12:00";
 export function SlotPicker({ professionalId, day, minutes, value, onChange, context }: Props) {
   const { t } = useTranslation();
   const availability = useAvailability(professionalId, day, minutes, context);
-  const name = useId();
+  const legendId = useId();
 
   if (!professionalId || !day) {
-    return <p className="rf-muted">{t("slots.chooseFirst")}</p>;
+    return <p className="text-sm text-muted-foreground">{t("slots.chooseFirst")}</p>;
   }
   if (availability.isPending) {
     return (
-      <p className="rf-muted" role="status">
+      <p className="text-sm text-muted-foreground" role="status">
         {t("slots.searching")}
       </p>
     );
   }
   if (availability.isError) {
-    return <p className="rf-muted">{t("slots.unavailable")}</p>;
+    return <p className="text-sm text-muted-foreground">{t("slots.unavailable")}</p>;
   }
 
   const slots = availability.data.free.map((slot) => ({ time: instituteClock(slot.starts_at), at: slot.starts_at }));
   if (slots.length === 0) {
-    return <p className="rf-muted">{t("slots.none", { minutes })}</p>;
+    return <p className="text-sm text-muted-foreground">{t("slots.none", { minutes })}</p>;
   }
 
   const groups = [
@@ -49,27 +52,25 @@ export function SlotPicker({ professionalId, day, minutes, value, onChange, cont
   ].filter((group) => group.slots.length > 0);
 
   return (
-    <div className="rf-stack">
-      {groups.map((group) => (
-        <fieldset key={group.label} className="rf-question">
-          <legend>
-            {group.label} <span className="rf-muted">{t("slots.freeOf", { minutes })}</span>
-          </legend>
-          <div className="rf-choices">
+    <div className="flex flex-col gap-5">
+      {groups.map((group, index) => (
+        <FieldSet key={group.label} className="gap-2">
+          <FieldLegend id={`${legendId}-${index}`} variant="label">
+            {group.label}{" "}
+            <span className="text-sm font-normal text-muted-foreground">{t("slots.freeOf", { minutes })}</span>
+          </FieldLegend>
+          <ChoiceChips
+            aria-labelledby={`${legendId}-${index}`}
+            value={group.slots.some((slot) => slot.time === value) ? value : ""}
+            onValueChange={onChange}
+          >
             {group.slots.map((slot) => (
-              <label key={slot.at} className="rf-choice">
-                <input
-                  type="radio"
-                  name={name}
-                  value={slot.time}
-                  checked={value === slot.time}
-                  onChange={() => onChange(slot.time)}
-                />
-                <span>{formatTime(slot.at)}</span>
-              </label>
+              <ChoiceChip key={slot.at} value={slot.time} className="tabular-nums">
+                {formatTime(slot.at)}
+              </ChoiceChip>
             ))}
-          </div>
-        </fieldset>
+          </ChoiceChips>
+        </FieldSet>
       ))}
     </div>
   );

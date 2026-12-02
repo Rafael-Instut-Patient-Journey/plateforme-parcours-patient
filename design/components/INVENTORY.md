@@ -4,6 +4,8 @@ Every kind of element the product may use, the variants allowed for each, and th
 
 Each family lists **Today**, the state measured on the rendered app (2 December 2026, every route of every role at 1440 and 390 px, computed styles), so drift is visible, and **Rule**, the target. Space accents (green, blue, navy, ink) may change colour between workspaces; nothing else in a family may change shape, size or weight between workspaces.
 
+**Code names.** The `.rf-…` class names below are those of the legacy stylesheets, removed on 2 December 2026 when the app moved to Tailwind CSS and shadcn/ui. Each family now maps to a shared component in `frontend/src/components/ui/`: buttons `Button`, segmented control `Segmented`, choice chips `ChoiceChips`, statuses and chips `Badge`, cards `Card`, tables `Table`, fields `Field` + `Input`/`Textarea`, empty `Empty`, errors `Alert`, loading `Skeleton`; titles use `PageHeader` and Tailwind type classes. The rules stay the same.
+
 Two principles sit above every family:
 
 1. **Same kind, same look.** Two elements that do the same job look the same everywhere: one button shape, one card skin, one chip vocabulary, one heading scale.

@@ -47,17 +47,13 @@ Tailwind CSS 4 and shadcn/ui, on the Cordi design system shared with the other g
 | `styles/design-tokens.css`  | **The** source of colours, radii, shadows and font, with shadcn's variable names; one block per space and dark mode. Shared with the other groups: change it only through the shared design-system repo. |
 | `styles/tailwind-theme.css` | Maps those tokens to Tailwind classes (`bg-primary`, `text-muted-foreground`, `rounded-card`, `shadow-card`…)                                                                                            |
 
-The older hand-written stylesheets below sit in a `legacy` cascade layer, so any Tailwind class wins over them. They are removed screen by screen as pages move to the shared components:
+Screens use the shared components in `src/components/ui/` (generated with the shadcn CLI, identical in every group's app: never edit them here) and our thin wrappers in `components/forms` and `components/feedback` (`Button`, `TextField`, `SelectField`, `StatusBadge`, `QueryState`…). Layout and spacing are Tailwind classes on the elements themselves; there is no other stylesheet.
 
-| File                         | Holds                                                                                                                   |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `theme/tokens.css`           | Older token names (`--ink`, `--hairline`, `--card-*`…), each pointing at a shared token; spacing scale and type classes |
-| `theme/components.css`       | Shared components: buttons, fields, segmented control, choice chips, badges, tables, states, planning…                  |
-| `theme/experience.css`       | Shell layout, page frame and per-page compositions                                                                      |
-| `theme/connected-warmth.css` | Per-space art direction (`.rf-shell[data-role="…"]` overrides)                                                          |
-| `theme/cards.css`            | The card family, loaded last so every card wears the same skin                                                          |
+- Only theme classes: `bg-card`, `text-muted-foreground`, `border-border`, `rounded-card`, `shadow-card`, the spacing scale. No raw colours or arbitrary values (`bg-[#123]`, `p-[13px]`) in a page.
+- Wrap `buttonVariants(...)` in `cn(...)` (from `cn`) when you put a button look on a link, or the outline border disappears.
+- A working surface that needs the whole width (the plannings) puts `data-layout="full"` on its root; the app shell then drops its maximum width.
 
-Colours, fonts and spacing come from tokens, never raw values in a page. To see every element as it renders today, open `design/specimen/ui-elements.html`.
+Colours, fonts and spacing come from tokens, never raw values in a page. The shared repository's `design-system` app (`/design-system` page) shows every shared component in each space.
 
 ## Layout
 
@@ -69,7 +65,6 @@ src/
   app/                     Next.js routes: one folder per address, each page.tsx pointing at a screen; layout.tsx files guard roles
   screens/                 the pages themselves (see below)
   styles/                  the shared Cordi design tokens and their Tailwind mapping
-  theme/                   legacy stylesheets, being removed (see "Styles")
   fonts/                   Inter, self-hosted
   test/                    a stand-in for Next.js navigation in unit tests
   api/                     data hooks, one file per backend module (same names)

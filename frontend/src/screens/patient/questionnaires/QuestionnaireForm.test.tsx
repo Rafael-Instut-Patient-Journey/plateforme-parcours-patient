@@ -36,7 +36,7 @@ describe("QuestionnaireForm", () => {
     renderForm();
     const send = screen.getByRole("button", { name: "Envoyer mes réponses" });
 
-    await userEvent.click(screen.getAllByLabelText("Bon")[0]);
+    await userEvent.click(screen.getAllByRole("radio", { name: "Bon" })[0]);
 
     expect(send).toBeDisabled();
     expect(screen.getByText("1 réponse sur 2")).toBeInTheDocument();
@@ -53,8 +53,8 @@ describe("QuestionnaireForm", () => {
       );
     const onSubmitted = renderForm();
 
-    await userEvent.click(screen.getAllByLabelText("Bon")[0]);
-    await userEvent.click(screen.getAllByLabelText("Mauvais")[1]);
+    await userEvent.click(screen.getAllByRole("radio", { name: "Bon" })[0]);
+    await userEvent.click(screen.getAllByRole("radio", { name: "Mauvais" })[1]);
     await userEvent.click(screen.getByRole("button", { name: "Envoyer mes réponses" }));
 
     expect(onSubmitted).toHaveBeenCalledWith(50);

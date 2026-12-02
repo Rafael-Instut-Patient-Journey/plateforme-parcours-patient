@@ -5,12 +5,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "cn";
 
 import { useMe, type Role } from "../../api/identity_access";
 import { useNotifications } from "../../api/notifications";
 import { session } from "../../api/core/session";
 import { mobileNavigationFor, NAV_BY_ROLE } from "@/lib/navigation";
 import { paths } from "@/lib/paths";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Button } from "../forms/Button";
 import { spaceFor, spaceName } from "../../lib/space";
 import { CordiMark } from "./CordiMark";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -39,6 +44,25 @@ const MOBILE_LABELS: Partial<Record<ParseKeys, ParseKeys>> = {
   "nav.dashboard": "shell.mobileDashboard",
 };
 
+/** Every menu link: a quiet row whose current page is a tint, never a button's solid fill. */
+const NAV_LINK =
+  "flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:font-semibold";
+
+/** The current page per space: the space's tint; coordination's monochrome uses a quiet outlined tint. */
+function currentLinkClass(role: Role): string {
+  if (role === "coordinator")
+    return "aria-[current=page]:bg-muted aria-[current=page]:text-foreground aria-[current=page]:ring-1 aria-[current=page]:ring-border aria-[current=page]:ring-inset";
+  return "aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary";
+}
+
+/** Reception's menu sits on its navy bar: light text, the current page a lighter navy. */
+const DESK_LINK =
+  "flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-sidebar-foreground no-underline transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-accent-foreground";
+
+/** A tab of the phone's bottom bar: icon above a short label, the current one tinted. */
+const MOBILE_TAB =
+  "flex h-full min-h-14 min-w-0 flex-1 basis-0 cursor-pointer list-none flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-xs leading-tight font-medium break-words text-muted-foreground no-underline aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary data-[active=true]:bg-primary-soft data-[active=true]:font-semibold data-[active=true]:text-primary [&::-webkit-details-marker]:hidden";
+
 function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: string }) {
   const { t } = useTranslation();
   const { primary, overflow } = mobileNavigationFor(role);
@@ -56,13 +80,16 @@ function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: str
     return () => document.removeEventListener("pointerdown", dismissOutside);
   }, []);
   return (
-    <nav className="rf-mobile-nav" aria-label={t("shell.mainNav")}>
+    <nav
+      className="fixed inset-x-0 bottom-0 z-20 flex items-stretch gap-1 border-t border-border bg-card px-2 pt-1 pb-[max(--spacing(1),env(safe-area-inset-bottom))] lg:hidden print:hidden"
+      aria-label={t("shell.mainNav")}
+    >
       {primary.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           href={to}
           end={NAV_BY_ROLE[role].some((item) => item.to.startsWith(`${to}/`))}
-          className="rf-mobile-tab"
+          className={MOBILE_TAB}
           aria-current={currentPath === to ? "page" : false}
           onClick={close}
         >
@@ -73,7 +100,7 @@ function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: str
       {overflow.length > 0 && (
         <details
           ref={moreRef}
-          className="rf-mobile-more"
+          className="group flex min-w-0 flex-1 basis-0"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               close();
@@ -81,17 +108,20 @@ function MobileNavigation({ role, currentPath }: { role: Role; currentPath?: str
             }
           }}
         >
-          <summary className="rf-mobile-tab" data-active={moreActive}>
+          <summary
+            className={cn(MOBILE_TAB, "group-open:bg-primary-soft group-open:font-semibold group-open:text-primary")}
+            data-active={moreActive}
+          >
             <Ellipsis size={22} aria-hidden="true" />
             <span>{t("shell.mobileMore")}</span>
           </summary>
-          <div className="rf-mobile-more__panel">
+          <div className="absolute inset-x-3 bottom-full mb-2 ml-auto max-h-[65dvh] max-w-md overflow-auto rounded-card border border-border-strong bg-card p-2 shadow-floating">
             {overflow.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 href={to}
                 end={NAV_BY_ROLE[role].some((item) => item.to.startsWith(`${to}/`))}
-                className="rf-navlink"
+                className={cn(NAV_LINK, currentLinkClass(role), "min-h-12 w-full break-words")}
                 onClick={close}
               >
                 <Icon size={20} aria-hidden="true" />
@@ -140,35 +170,63 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.push(paths.login);
   }
 
+  const role = me?.role;
+  // Reception works under a navy top bar; every other space has a left sidebar.
+  const isDesk = role === "secretary";
+
   return (
-    <div className="rf-root rf-shell" data-space={space?.key} data-role={me?.role}>
-      <a className="rf-skip-link" href="#contenu">
+    <div
+      className="flex min-h-dvh flex-col bg-background font-sans text-base leading-normal text-foreground antialiased max-lg:**:scroll-mb-24"
+      data-space={space?.key}
+      data-role={role}
+    >
+      <a
+        className="absolute top-4 left-4 z-30 inline-flex min-h-11 -translate-y-32 items-center rounded-lg bg-card px-4 text-foreground shadow-floating focus:translate-y-0 print:hidden"
+        href="#contenu"
+      >
         {t("shell.skipToContent")}
       </a>
-      <header className="rf-shell__header">
-        <div className="rf-shell__bar">
+      <header
+        className={cn(
+          "sticky top-0 z-10 border-b border-border print:hidden",
+          me ? "bg-card" : "bg-background/90 backdrop-blur-md backdrop-saturate-150",
+          isDesk && "lg:static lg:border-b-0",
+        )}
+      >
+        <div
+          className={cn(
+            "flex min-h-16 items-center gap-2 px-4 py-2 md:gap-4 md:px-6 md:py-3",
+            me ? "md:min-h-17" : "md:min-h-18",
+          )}
+        >
           <Link
             href={paths.home}
-            className="rf-shell__brand"
+            className={cn(
+              "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg text-foreground no-underline md:gap-3",
+              me && !isDesk && "lg:min-w-48",
+            )}
             aria-label={me ? t("shell.homeOf", { space: spaceName(me.role) }) : t("shell.brand")}
           >
-            <CordiMark />
-            <span className="rf-wordmark" aria-hidden="true">
-              Cordi<span className="rf-wordmark__suffix">{space?.suffix}</span>
+            <CordiMark className="size-7.5 md:size-8.5" />
+            <span className="text-xl font-bold tracking-tight" aria-hidden="true">
+              Cordi<span className="text-primary">{space?.suffix}</span>
             </span>
             {me?.role === "admin" && (
-              <span className="rf-space-label" aria-hidden="true">
+              <span
+                className="ml-1 hidden rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary md:inline"
+                aria-hidden="true"
+              >
                 {t("shell.administration")}
               </span>
             )}
           </Link>
-          {me && (
-            <span className="rf-shell__context">
-              <span>{t("shell.brand")}</span>
-              <span className="rf-shell__context-divider" aria-hidden="true">
+          {me && !isDesk && (
+            <span className="hidden min-w-0 items-center gap-3 text-sm text-muted-foreground lg:flex">
+              <span className="hidden xl:inline">{t("shell.brand")}</span>
+              <span className="hidden text-border-strong xl:inline" aria-hidden="true">
                 /
               </span>
-              <strong>
+              <strong className="truncate font-medium text-foreground">
                 {currentNav
                   ? t(currentNav.label)
                   : pathname === paths.notifications
@@ -177,34 +235,44 @@ export function AppShell({ children }: { children: ReactNode }) {
               </strong>
             </span>
           )}
-          <div className="rf-shell__account">
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-3">
             <LanguageSwitcher />
             {me ? (
               <>
-                <NavLink href={paths.notifications} className="rf-iconlink" title={t("shell.notifications")}>
+                <NavLink
+                  href={paths.notifications}
+                  className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground"
+                  title={t("shell.notifications")}
+                >
                   <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
-                  <span className="rf-visually-hidden">{t("shell.notifications")}</span>
+                  <span className="sr-only">{t("shell.notifications")}</span>
                   {inbox && inbox.unread > 0 && (
-                    <span className="rf-count">
+                    <Badge variant="default" className="absolute top-0 right-0 h-4 min-w-4 px-1 ring-2 ring-card">
                       <span aria-hidden="true">{inbox.unread}</span>
-                      <span className="rf-visually-hidden">{t("shell.unreadCount", { count: inbox.unread })}</span>
-                    </span>
+                      <span className="sr-only">{t("shell.unreadCount", { count: inbox.unread })}</span>
+                    </Badge>
                   )}
                 </NavLink>
-                <span className="rf-shell__user">
-                  <span className="rf-avatar" aria-hidden="true">
-                    {initials(me.full_name)}
-                  </span>
-                  <span className="rf-shell__username">{me.full_name}</span>
+                <span className="hidden items-center gap-2 text-sm font-medium text-foreground md:inline-flex">
+                  <Avatar className="size-8.5" aria-hidden="true">
+                    <AvatarFallback className="bg-primary-soft text-xs font-semibold text-primary">
+                      {initials(me.full_name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span>{me.full_name}</span>
                 </span>
-                <button type="button" className="rf-btn rf-btn--quiet rf-btn--compact" onClick={signOut}>
+                <Button
+                  variant="quiet"
+                  className="min-w-11 px-2 text-sm font-medium text-muted-foreground hover:text-foreground md:px-3"
+                  onClick={signOut}
+                >
                   <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t("shell.signOut")}</span>
-                </button>
+                  <span className="sr-only md:not-sr-only">{t("shell.signOut")}</span>
+                </Button>
               </>
             ) : (
               pathname !== paths.login && (
-                <Link href={paths.login} className="rf-btn rf-btn--secondary">
+                <Link href={paths.login} className={cn(buttonVariants({ variant: "outline" }))}>
                   {t("shell.signIn")}
                 </Link>
               )
@@ -212,26 +280,59 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      {me && (
-        <nav className="rf-nav" aria-label={t("shell.mainNav")}>
-          <span className="rf-nav__heading">{t("shell.workspace")}</span>
-          {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
-            <NavLink
-              key={to}
-              href={to}
-              className="rf-navlink"
-              // A section's first item must not also light up on a sibling item's deeper page.
-              end={items.some((other) => other.to.startsWith(`${to}/`))}
+      <div className={cn("flex flex-1 flex-col", me && !isDesk && "lg:flex-row lg:items-start")}>
+        {me &&
+          (isDesk ? (
+            <nav className="sticky top-0 z-9 hidden bg-sidebar lg:block print:hidden" aria-label={t("shell.mainNav")}>
+              <div className="mx-auto flex max-w-330 items-center gap-1 overflow-x-auto px-8 py-2">
+                {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
+                  <NavLink
+                    key={to}
+                    href={to}
+                    className={DESK_LINK}
+                    end={items.some((other) => other.to.startsWith(`${to}/`))}
+                  >
+                    <Icon className="shrink-0" size={17} strokeWidth={1.75} aria-hidden="true" />
+                    {t(label)}
+                  </NavLink>
+                ))}
+              </div>
+            </nav>
+          ) : (
+            <nav
+              className="hidden border-r border-border bg-card px-3 py-6 lg:sticky lg:top-17.25 lg:flex lg:h-[calc(100dvh-(--spacing(17.25)))] lg:w-54 lg:shrink-0 lg:flex-col lg:gap-1 lg:overflow-auto print:hidden"
+              aria-label={t("shell.mainNav")}
             >
-              <Icon className="rf-navlink__icon" size={17} strokeWidth={1.75} aria-hidden="true" />
-              {t(label)}
-            </NavLink>
+              <span className="px-4 pb-3 text-xs font-medium text-muted-foreground">{t("shell.workspace")}</span>
+              {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
+                <NavLink
+                  key={to}
+                  href={to}
+                  className={cn(NAV_LINK, currentLinkClass(me.role), "min-h-12 w-full")}
+                  // A section's first item must not also light up on a sibling item's deeper page.
+                  end={items.some((other) => other.to.startsWith(`${to}/`))}
+                >
+                  <Icon className="shrink-0" size={17} strokeWidth={1.75} aria-hidden="true" />
+                  {t(label)}
+                </NavLink>
+              ))}
+            </nav>
           ))}
-        </nav>
-      )}
-      <main id="contenu" ref={mainRef} tabIndex={-1} className="rf-shell__main">
-        {children}
-      </main>
+        <main
+          id="contenu"
+          ref={mainRef}
+          tabIndex={-1}
+          className={cn(
+            // A working surface such as the shared planning marks itself data-layout="full" to take the whole width.
+            "mx-auto w-full min-w-0 flex-1 focus:outline-none has-data-[layout=full]:max-w-none print:max-w-none print:p-0",
+            me
+              ? "max-w-330 px-4 pt-5 pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:px-6 md:pt-6 lg:px-8 lg:pt-8 lg:pb-12 xl:px-11 xl:pt-11"
+              : "max-w-7xl px-6 pt-8 pb-12",
+          )}
+        >
+          {children}
+        </main>
+      </div>
       {me && <MobileNavigation key={pathname} role={me.role} currentPath={currentNav?.to} />}
     </div>
   );

@@ -1,6 +1,9 @@
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ChoiceChip, ChoiceChips } from "@/components/ui/choice-chips";
+import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
+
 import { ApiError } from "../../api/core/client";
 import {
   NOTE_MAX_LENGTH,
@@ -37,7 +40,7 @@ export function ManageAppointment({ appointment }: { appointment: Appointment })
 
   return (
     <>
-      <div className="rf-card__actions">
+      <div className="flex flex-wrap items-center gap-2 pt-2">
         {scheduled && (
           <ToggleButton panel="move" open={open} panelId={panelId} onToggle={toggle} who={appointment.patient_name}>
             {t("manage.move")}
@@ -53,7 +56,7 @@ export function ManageAppointment({ appointment }: { appointment: Appointment })
         </ToggleButton>
       </div>
       {open && (
-        <div id={panelId} className="rf-inline-panel">
+        <div id={panelId} className="mt-2 flex flex-col gap-4 rounded-md bg-muted p-4">
           {open === "move" && <MoveForm appointment={appointment} onDone={close} />}
           {open === "cancel" && <CancelForm appointment={appointment} onDone={close} />}
           {open === "note" && <NoteForm appointment={appointment} onDone={close} />}
@@ -75,13 +78,13 @@ function ToggleButton(props: {
   return (
     <Button
       variant="secondary"
-      className="rf-btn--compact rf-btn--quiet"
+      size="sm"
       aria-expanded={expanded}
       aria-controls={expanded ? props.panelId : undefined}
       onClick={() => props.onToggle(props.panel)}
     >
       {props.children}
-      <span className="rf-visually-hidden"> · {props.who}</span>
+      <span className="sr-only"> · {props.who}</span>
     </Button>
   );
 }
@@ -111,11 +114,11 @@ function MoveForm({ appointment, onDone }: { appointment: Appointment; onDone: (
 
   return (
     <form
-      className="rf-form"
+      className="flex flex-col items-start gap-4 *:data-[slot=field]:w-full"
       onSubmit={submit}
       aria-label={t("manage.moveFormLabel", { name: appointment.patient_name })}
     >
-      <p className="rf-muted">
+      <p className="text-sm text-muted-foreground">
         {t("manage.moveIntro", {
           minutes,
           professional: appointment.professional_name,
@@ -151,11 +154,11 @@ function MoveForm({ appointment, onDone }: { appointment: Appointment; onDone: (
         onChange={(event) => setTime(event.target.value)}
       />
       {move.isError && (
-        <p className="rf-field__error" role="alert">
+        <FieldError role="alert">
           {move.error instanceof ApiError && move.error.status === 409 ? t("manage.moveTaken") : t("manage.moveFailed")}
-        </p>
+        </FieldError>
       )}
-      <div className="rf-actions">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={move.isPending}>
           {t("manage.moveSubmit")}
         </Button>
@@ -171,7 +174,7 @@ function CancelForm({ appointment, onDone }: { appointment: Appointment; onDone:
   const { t } = useTranslation();
   const cancel = useCancelAppointment();
   const [reason, setReason] = useState<CancelReason>("patient_request");
-  const name = useId();
+  const legendId = useId();
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -180,33 +183,28 @@ function CancelForm({ appointment, onDone }: { appointment: Appointment; onDone:
 
   return (
     <form
-      className="rf-form"
+      className="flex flex-col items-start gap-4 *:data-[slot=field]:w-full"
       onSubmit={submit}
       aria-label={t("manage.cancelFormLabel", { name: appointment.patient_name })}
     >
-      <fieldset className="rf-question">
-        <legend>{t("manage.cancelQuestion")}</legend>
-        <div className="rf-choices">
+      <FieldSet className="gap-2">
+        <FieldLegend id={legendId} variant="label">
+          {t("manage.cancelQuestion")}
+        </FieldLegend>
+        <ChoiceChips
+          aria-labelledby={legendId}
+          value={reason}
+          onValueChange={(next) => setReason(next as CancelReason)}
+        >
           {CANCEL_REASONS.map((value) => (
-            <label key={value} className="rf-choice">
-              <input
-                type="radio"
-                name={name}
-                value={value}
-                checked={reason === value}
-                onChange={() => setReason(value)}
-              />
-              <span>{t(`labels.cancelReason.${value}`)}</span>
-            </label>
+            <ChoiceChip key={value} value={value}>
+              {t(`labels.cancelReason.${value}`)}
+            </ChoiceChip>
           ))}
-        </div>
-      </fieldset>
-      {cancel.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("manage.cancelFailed")}
-        </p>
-      )}
-      <div className="rf-actions">
+        </ChoiceChips>
+      </FieldSet>
+      {cancel.isError && <FieldError role="alert">{t("manage.cancelFailed")}</FieldError>}
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={cancel.isPending}>
           {t("manage.cancelSubmit")}
         </Button>
@@ -230,7 +228,7 @@ function NoteForm({ appointment, onDone }: { appointment: Appointment; onDone: (
 
   return (
     <form
-      className="rf-form"
+      className="flex flex-col items-start gap-4 *:data-[slot=field]:w-full"
       onSubmit={submit}
       aria-label={t("manage.noteFormLabel", { name: appointment.patient_name })}
     >
@@ -243,12 +241,8 @@ function NoteForm({ appointment, onDone }: { appointment: Appointment; onDone: (
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
-      {save.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("manage.noteFailed")}
-        </p>
-      )}
-      <div className="rf-actions">
+      {save.isError && <FieldError role="alert">{t("manage.noteFailed")}</FieldError>}
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={save.isPending}>
           {t("manage.noteSave")}
         </Button>
@@ -257,7 +251,7 @@ function NoteForm({ appointment, onDone }: { appointment: Appointment; onDone: (
             {t("manage.noteClear")}
           </Button>
         )}
-        <Button variant="secondary" className="rf-btn--quiet" onClick={onDone} disabled={save.isPending}>
+        <Button variant="quiet" onClick={onDone} disabled={save.isPending}>
           {t("common.back")}
         </Button>
       </div>

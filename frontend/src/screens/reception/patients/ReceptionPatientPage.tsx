@@ -24,7 +24,7 @@ export function ReceptionPatientPage() {
             title={`${record.first_name} ${record.last_name}`}
             documentTitle={t("receptionPatient.documentTitle")}
           />
-          <div className="rf-grid rf-section">
+          <div className="mb-8 grid gap-5 md:grid-cols-2">
             <PatientDetailsSection patient={record} />
             <CareTeamSection patientId={record.id} />
           </div>

@@ -7,6 +7,7 @@ import { ApiError } from "../../../api/core/client";
 import { usePatients, useRegisterPatient } from "../../../api/patients";
 import { Button } from "../../../components/forms/Button";
 import { TextField } from "../../../components/forms/TextField";
+import { FieldError } from "@/components/ui/field";
 import { formatDate } from "../../../lib/format";
 import { instituteToday } from "../../../lib/time";
 import { paths } from "@/lib/paths";
@@ -45,10 +46,11 @@ export function RegisterPatientForm() {
   }
 
   return (
-    <form className="rf-form rf-narrow" onSubmit={submit}>
-      <p className="rf-muted">{t("register.intro")}</p>
-      <div className="rf-row">
+    <form className="flex max-w-2xl flex-col items-start gap-5" onSubmit={submit}>
+      <p className="text-sm text-muted-foreground">{t("register.intro")}</p>
+      <div className="flex w-full flex-wrap gap-4">
         <TextField
+          className="flex-1 basis-36"
           label={t("patientForm.firstName")}
           required
           autoComplete="off"
@@ -56,6 +58,7 @@ export function RegisterPatientForm() {
           onChange={(e) => set("first_name", e.target.value)}
         />
         <TextField
+          className="flex-1 basis-36"
           label={t("patientForm.lastName")}
           required
           autoComplete="off"
@@ -64,6 +67,7 @@ export function RegisterPatientForm() {
         />
       </div>
       <TextField
+        className="sm:max-w-xs"
         label={t("patientForm.birthDate")}
         type="date"
         required
@@ -72,8 +76,9 @@ export function RegisterPatientForm() {
         value={fields.birth_date}
         onChange={(e) => set("birth_date", e.target.value)}
       />
-      <div className="rf-row">
+      <div className="flex w-full flex-wrap gap-4">
         <TextField
+          className="flex-1 basis-36"
           label={t("patientForm.emailOptional")}
           type="email"
           autoComplete="off"
@@ -81,6 +86,7 @@ export function RegisterPatientForm() {
           onChange={(e) => set("email", e.target.value)}
         />
         <TextField
+          className="flex-1 basis-36"
           label={t("patientForm.phoneOptional")}
           type="tel"
           autoComplete="off"
@@ -92,11 +98,7 @@ export function RegisterPatientForm() {
       {duplicate ? (
         <DuplicateWarning fields={fields} pending={register.isPending} onConfirm={() => save(true)} />
       ) : (
-        register.isError && (
-          <p className="rf-field__error" role="alert">
-            {t("register.failed")}
-          </p>
-        )
+        register.isError && <FieldError>{t("register.failed")}</FieldError>
       )}
       {!duplicate && (
         <Button type="submit" pending={register.isPending}>
@@ -122,15 +124,18 @@ function DuplicateWarning(props: { fields: Fields; pending: boolean; onConfirm: 
   );
 
   return (
-    <div className="rf-panel rf-panel--highlight" role="alert">
+    <div className="flex w-full flex-col gap-4 rounded-card bg-primary-soft p-5 text-foreground md:p-6" role="alert">
       <p>
         <Trans i18nKey="register.duplicate" components={{ strong: <strong /> }} />
       </p>
       {matches && matches.length > 0 && (
-        <ul className="rf-list">
+        <ul className="divide-y divide-border">
           {matches.map((p) => (
-            <li key={p.id}>
-              <Link className="rf-link" href={paths.reception.patient(p.id)}>
+            <li key={p.id} className="py-1">
+              <Link
+                className="inline-flex min-h-11 items-center rounded-sm font-semibold underline decoration-primary underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                href={paths.reception.patient(p.id)}
+              >
                 {t("register.openExisting", {
                   name: `${p.first_name} ${p.last_name}`,
                   date: formatDate(p.birth_date),
@@ -140,7 +145,7 @@ function DuplicateWarning(props: { fields: Fields; pending: boolean; onConfirm: 
           ))}
         </ul>
       )}
-      <div className="rf-actions">
+      <div className="flex flex-wrap gap-2">
         <Button variant="secondary" pending={props.pending} onClick={props.onConfirm}>
           {t("register.registerAnyway")}
         </Button>

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { cn } from "cn";
+
 import { useMessages, useSendMessage } from "../../api/pathways";
 import { formatDate, formatTime } from "../../lib/format";
 import { QueryState } from "../feedback/QueryState";
@@ -30,7 +32,7 @@ export function MessageThread({ patientId, asPatient }: Props) {
   }
 
   return (
-    <div className="rf-stack">
+    <div className="flex flex-col gap-5">
       <QueryState
         query={messages}
         empty={{
@@ -40,26 +42,29 @@ export function MessageThread({ patientId, asPatient }: Props) {
         }}
       >
         {(list) => (
-          <ol className="rf-thread" aria-label={t("messages.thread")}>
+          <ol className="flex flex-col gap-3" aria-label={t("messages.thread")}>
             {list.map((message) => {
               const mine = message.from_patient === asPatient;
               return (
-                <li key={message.id} className={mine ? "rf-thread__item rf-thread__item--mine" : "rf-thread__item"}>
-                  <p className="rf-muted">
+                <li
+                  key={message.id}
+                  className={cn("max-w-5/6 rounded-lg px-4 py-3", mine ? "self-end bg-primary-soft" : "bg-muted")}
+                >
+                  <p className="text-sm text-muted-foreground">
                     {t("messages.meta", {
                       name: asPatient && mine ? t("messages.you") : message.sender_name,
                       date: formatDate(message.sent_at),
                       time: formatTime(message.sent_at),
                     })}
                   </p>
-                  <p className="rf-thread__body">{message.body}</p>
+                  <p className="break-words whitespace-pre-wrap">{message.body}</p>
                 </li>
               );
             })}
           </ol>
         )}
       </QueryState>
-      <form className="rf-stack" onSubmit={submit}>
+      <form className="flex flex-col gap-5" onSubmit={submit}>
         <TextArea
           label={asPatient ? t("messages.writeToTeam") : t("messages.writeToPatient")}
           hint={t("messages.hint")}

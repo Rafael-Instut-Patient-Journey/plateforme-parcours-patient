@@ -37,7 +37,7 @@ describe("ManageAppointment", () => {
     renderManage();
 
     await userEvent.click(screen.getByRole("button", { name: /^Annuler/ }));
-    await userEvent.click(screen.getByLabelText(/indisponible/i));
+    await userEvent.click(screen.getByRole("radio", { name: /indisponible/i }));
     await userEvent.click(screen.getByRole("button", { name: "Annuler le rendez-vous" }));
 
     const request = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.url.endsWith("/cancel"));

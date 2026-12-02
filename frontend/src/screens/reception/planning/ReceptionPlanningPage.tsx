@@ -9,9 +9,10 @@ export function ReceptionPlanningPage() {
   const { t } = useTranslation();
 
   return (
-    <div>
+    // Full width: the shell widens its main area for this marker, so the week has room for every practitioner.
+    <div data-layout="full" className="w-full min-w-0">
       <PageHeader title={t("planning.title")} />
-      <p className="rf-muted rf-section">{t("planning.intro")}</p>
+      <p className="mb-8 text-sm text-muted-foreground">{t("planning.intro")}</p>
       <WeekPlanning />
     </div>
   );

@@ -3,6 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 import { useAuditEvents } from "../../../api/identity_access";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
@@ -12,6 +15,8 @@ import { formatDate, formatTime } from "../../../lib/format";
 
 // The backend sends this many events at most per page; a full page means there may be more.
 const PAGE_SIZE = 200;
+// Table cells: roomy on a desktop, plain stacked lines on a phone.
+const CELL = "px-4 py-3 max-md:block max-md:p-0 max-md:whitespace-normal";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function AuditPage() {
@@ -32,8 +37,11 @@ export function AuditPage() {
   return (
     <div>
       <PageHeader title={t("audit.title")} />
-      <p className="rf-muted rf-section">{t("audit.intro")}</p>
-      <form className="rf-panel rf-audit-filter rf-section" onSubmit={filter}>
+      <p className="mb-8 text-sm text-muted-foreground">{t("audit.intro")}</p>
+      <form
+        className="mb-8 flex max-w-3xl flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+        onSubmit={filter}
+      >
         <TextField
           label={t("audit.patientFilter")}
           hint={t("audit.patientFilterHint")}
@@ -41,7 +49,7 @@ export function AuditPage() {
           onChange={(event) => setDraft(event.target.value)}
           error={invalid ? t("audit.invalidId") : undefined}
         />
-        <div className="rf-actions">
+        <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={invalid}>
             {t("audit.filter")}
           </Button>
@@ -62,39 +70,55 @@ export function AuditPage() {
       <QueryState query={events} empty={{ isEmpty: (list) => list.length === 0, title: t("audit.empty") }}>
         {(list) => (
           <>
-            <div className="rf-table-wrap">
-              <table className="rf-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t("audit.when")}</th>
-                    <th scope="col">{t("audit.who")}</th>
-                    <th scope="col">{t("audit.action")}</th>
-                    <th scope="col">{t("audit.patient")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+            {/* On a phone each event becomes a short stacked row instead of a squeezed four-column table. */}
+            <div className="overflow-hidden rounded-card border border-border bg-card">
+              <Table className="max-md:block">
+                <TableHeader className="bg-muted max-md:sr-only">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead scope="col" className="h-11 px-4 text-muted-foreground">
+                      {t("audit.when")}
+                    </TableHead>
+                    <TableHead scope="col" className="h-11 px-4 text-muted-foreground">
+                      {t("audit.who")}
+                    </TableHead>
+                    <TableHead scope="col" className="h-11 px-4 text-muted-foreground">
+                      {t("audit.action")}
+                    </TableHead>
+                    <TableHead scope="col" className="h-11 px-4 text-muted-foreground">
+                      {t("audit.patient")}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="max-md:block">
                   {list.map((e) => (
-                    <tr key={e.id}>
-                      <td>
+                    <TableRow key={e.id} className="max-md:flex max-md:flex-col max-md:gap-1 max-md:px-4 max-md:py-3">
+                      <TableCell className={CELL + " tabular-nums max-md:text-muted-foreground"}>
                         {formatDate(e.occurred_at)} {formatTime(e.occurred_at)}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell className={CELL + " max-md:font-semibold"}>
                         {e.actor_name || t("audit.unknown")}
-                        {e.actor_role && <span className="rf-muted"> · {t(`labels.role.${e.actor_role}`)}</span>}
-                      </td>
-                      <td>
-                        <code>{e.action}</code>{" "}
-                        {e.action.endsWith(".denied") && (
-                          <span className="rf-badge rf-badge--no_show">{t("audit.denied")}</span>
+                        {e.actor_role && (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}
+                            · {t(`labels.role.${e.actor_role}`)}
+                          </span>
                         )}
-                      </td>
-                      <td>{e.patient_id ? <code>{e.patient_id}</code> : "—"}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className={CELL}>
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <code className="font-mono break-all">{e.action}</code>
+                          {e.action.endsWith(".denied") && <Badge variant="destructive">{t("audit.denied")}</Badge>}
+                        </span>
+                      </TableCell>
+                      <TableCell className={CELL + " max-md:text-muted-foreground"}>
+                        {e.patient_id ? <code className="font-mono break-all">{e.patient_id}</code> : "—"}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
-            <div className="rf-actions rf-section">
+            <div className="mt-5 mb-8 flex flex-wrap gap-2">
               {before && (
                 <Button variant="secondary" onClick={() => setBefore(null)}>
                   {t("audit.newest")}

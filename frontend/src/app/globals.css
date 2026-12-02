@@ -1,32 +1,13 @@
 /*
- * The app's one stylesheet entry.
- *
- * Cascade layers, lowest first:
- *   theme      Tailwind's theme variables
- *   base       the few element defaults shadcn components need (Tailwind's full reset is
- *              left out while legacy screens remain, so they keep rendering as before)
- *   legacy     the hand-written .rf- stylesheets, removed screen by screen as pages move to
- *              shadcn/ui components
- *   components shadcn component styles, if any
- *   utilities  Tailwind utilities: win over legacy rules on the same element
- * The shared Cordi tokens stay unlayered, so no layer can override them.
+ * The app's one stylesheet entry, the same as in the shared Cordi design system
+ * (design-system/src/app/globals.css in the shared repository): Tailwind, shadcn's variants, the
+ * shared tokens and their mapping to Tailwind classes.
  */
-@layer theme, base, legacy, components, utilities;
-
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-
 @import "../styles/design-tokens.css";
 @import "../styles/tailwind-theme.css";
-
-@import "../theme/tokens.css" layer(legacy);
-@import "../theme/components.css" layer(legacy);
-@import "../theme/experience.css" layer(legacy);
-@import "../theme/connected-warmth.css" layer(legacy);
-@import "../theme/cards.css" layer(legacy);
 
 /* The font loaded by next/font in app/layout.tsx, with the Cordi stack as fallback. */
 @theme inline {
@@ -34,18 +15,15 @@
 }
 
 @layer base {
-  *,
-  ::before,
-  ::after {
-    border-color: var(--border);
-    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  * {
+    @apply border-border outline-ring/50;
   }
-  button,
-  input,
-  select,
-  textarea {
-    font: inherit;
-    color: inherit;
-    letter-spacing: inherit;
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  /* A visible focus ring on links and native controls; shadcn components draw their own. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }

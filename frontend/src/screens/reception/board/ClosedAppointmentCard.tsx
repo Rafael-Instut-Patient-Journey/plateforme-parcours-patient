@@ -1,4 +1,4 @@
-import { Ban, CircleCheck, Clock, Ellipsis, LogIn, Timer, UserX, type LucideIcon } from "lucide-react";
+import { Clock, Ellipsis, LogIn, Timer } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -7,16 +7,14 @@ import { useChangeStatus } from "../../../api/reception";
 import type { Appointment } from "../../../api/scheduling";
 import { paths } from "@/lib/paths";
 import { Button } from "../../../components/forms/Button";
+import { StatusBadge } from "../../../components/feedback/StatusBadge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field";
 import { formatMinutes, formatTime } from "../../../lib/format";
 import { initials } from "../../../lib/initials";
 import { minutesBetween } from "../../../lib/time";
 import type { StatusAction } from "./board";
-
-const STATUS_ICON: Partial<Record<Appointment["status"], LucideIcon>> = {
-  done: CircleCheck,
-  no_show: UserX,
-  cancelled: Ban,
-};
 
 type Props = { appointment: Appointment; actions: StatusAction[] };
 
@@ -26,7 +24,6 @@ export function ClosedAppointmentCard({ appointment: a, actions }: Props) {
   const change = useChangeStatus();
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const StatusIcon = STATUS_ICON[a.status] ?? CircleCheck;
   const detail = a.cancel_reason
     ? t(`labels.cancelReason.${a.cancel_reason}`)
     : a.arrived_at
@@ -34,51 +31,57 @@ export function ClosedAppointmentCard({ appointment: a, actions }: Props) {
       : null;
 
   return (
-    <li className="rf-closed-card" data-status={a.status}>
-      <div className="rf-closed-card__top">
-        <span className="rf-meta-chip rf-meta-chip--status">
-          <StatusIcon size={14} strokeWidth={2} aria-hidden="true" />
-          {t(`labels.status.${a.status}`)}
-        </span>
-        <span className="rf-meta-chip">
-          <Timer size={14} strokeWidth={2} aria-hidden="true" />
+    <li
+      className="grid min-w-0 gap-3 rounded-card border border-border bg-card px-4 py-3.5 shadow-card"
+      data-status={a.status}
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        <StatusBadge status={a.status} />
+        <Badge variant="tag" className="tabular-nums">
+          <Timer strokeWidth={2} aria-hidden="true" />
           {formatMinutes(minutesBetween(a.starts_at, a.ends_at))}
-        </span>
+        </Badge>
         {actions.length > 0 && (
-          <button
-            type="button"
-            className="rf-icon-btn"
+          <Button
+            variant="quiet"
+            size="icon-sm"
+            className="ml-auto text-muted-foreground aria-expanded:text-foreground"
             aria-label={`${t("board.moreOptions")} · ${a.patient_name}`}
             aria-expanded={open}
             aria-controls={open ? menuId : undefined}
             onClick={() => setOpen(!open)}
           >
-            <Ellipsis size={16} aria-hidden="true" />
-          </button>
+            <Ellipsis aria-hidden="true" />
+          </Button>
         )}
       </div>
 
-      <div className="rf-closed-card__who">
-        <span className="rf-avatar" aria-hidden="true">
-          {initials(a.patient_name)}
-        </span>
-        <div className="rf-closed-card__names">
-          <Link className="rf-closed-card__name" href={paths.reception.patient(a.patient_id)}>
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar className="size-11" aria-hidden="true">
+          <AvatarFallback className="font-semibold">{initials(a.patient_name)}</AvatarFallback>
+        </Avatar>
+        <div className="grid min-w-0 gap-0.5">
+          <Link
+            className="truncate rounded-sm text-base font-semibold text-foreground decoration-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            href={paths.reception.patient(a.patient_id)}
+          >
             {a.patient_name}
           </Link>
-          <span className="rf-closed-card__with">{t("board.with", { name: a.professional_name })}</span>
+          <span className="truncate text-sm text-muted-foreground">
+            {t("board.with", { name: a.professional_name })}
+          </span>
         </div>
       </div>
 
-      {a.note && <p className="rf-closed-card__note">{a.note}</p>}
+      {a.note && <p className="rounded-md bg-muted px-3 py-1.5 text-sm text-muted-foreground break-words">{a.note}</p>}
 
-      <div className="rf-closed-card__foot">
-        <span>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-dashed border-border-strong pt-3 text-sm text-muted-foreground tabular-nums">
+        <span className="inline-flex items-center gap-1.5">
           <Clock size={14} strokeWidth={2} aria-hidden="true" />
           {formatTime(a.starts_at)} – {formatTime(a.ends_at)}
         </span>
         {detail && (
-          <span>
+          <span className="inline-flex items-center gap-1.5">
             {a.arrived_at && !a.cancel_reason && <LogIn size={14} strokeWidth={2} aria-hidden="true" />}
             {detail}
           </span>
@@ -86,27 +89,23 @@ export function ClosedAppointmentCard({ appointment: a, actions }: Props) {
       </div>
 
       {open && (
-        <div id={menuId} className="rf-closed-card__menu">
+        <div id={menuId} className="flex flex-wrap gap-2">
           {actions.map((action) => (
             <Button
               key={action.status}
               variant="secondary"
-              className="rf-btn--compact"
+              size="sm"
               pending={change.isPending && change.variables.status === action.status}
               disabled={change.isPending}
               onClick={() => change.mutate({ appointmentId: a.id, status: action.status })}
             >
               {t(action.label)}
-              <span className="rf-visually-hidden"> · {a.patient_name}</span>
+              <span className="sr-only"> · {a.patient_name}</span>
             </Button>
           ))}
         </div>
       )}
-      {change.isError && (
-        <p className="rf-field__error" role="alert">
-          {t("board.statusFailed")}
-        </p>
-      )}
+      {change.isError && <FieldError>{t("board.statusFailed")}</FieldError>}
     </li>
   );
 }

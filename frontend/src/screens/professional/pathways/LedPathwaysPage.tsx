@@ -9,6 +9,11 @@ import { formatDate } from "../../../lib/format";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { instituteToday } from "../../../lib/time";
 import { paths } from "@/lib/paths";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+const HEAD = "h-11 px-4 text-xs font-semibold text-muted-foreground";
+const CELL = "px-4 py-3 whitespace-normal wrap-anywhere";
 
 export function LedPathwaysPage() {
   const { t } = useTranslation();
@@ -24,44 +29,60 @@ export function LedPathwaysPage() {
           isEmpty: (list) => list.length === 0,
           title: t("ledPathways.empty"),
           children: (
-            <Link className="rf-link" href={paths.pro.patients}>
+            <Link
+              className="inline-flex min-h-11 items-center font-semibold underline decoration-primary underline-offset-4"
+              href={paths.pro.patients}
+            >
               {t("ledPathways.seeUnassigned")}
             </Link>
           ),
         }}
       >
         {(list) => (
-          <div className="rf-table-wrap">
-            <table className="rf-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t("ledPathways.patient")}</th>
-                  <th scope="col">{t("ledPathways.openedOn")}</th>
-                  <th scope="col">{t("ledPathways.nextMilestone")}</th>
-                  <th scope="col">{t("ledPathways.dueAround")}</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="overflow-hidden rounded-card border border-border bg-card">
+            <Table className="tabular-nums">
+              <TableHeader className="bg-muted">
+                <TableRow>
+                  <TableHead scope="col" className={HEAD}>
+                    {t("ledPathways.patient")}
+                  </TableHead>
+                  <TableHead scope="col" className={HEAD}>
+                    {t("ledPathways.openedOn")}
+                  </TableHead>
+                  <TableHead scope="col" className={HEAD}>
+                    {t("ledPathways.nextMilestone")}
+                  </TableHead>
+                  <TableHead scope="col" className={HEAD}>
+                    {t("ledPathways.dueAround")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {list.map((p) => {
                   const late = p.next_due_on !== null && p.next_due_on < today;
                   return (
-                    <tr key={p.id}>
-                      <td>
-                        <Link className="rf-link" href={paths.pro.patient(p.patient_id)}>
+                    <TableRow key={p.id}>
+                      <TableCell className={CELL}>
+                        <Link
+                          className="inline-flex min-h-11 items-center font-semibold underline decoration-primary underline-offset-4"
+                          href={paths.pro.patient(p.patient_id)}
+                        >
                           {p.patient_name}
                         </Link>
-                      </td>
-                      <td>{formatDate(p.opened_at)}</td>
-                      <td>{p.next_milestone ? t(`labels.milestone.${p.next_milestone}`) : t("ledPathways.allDone")}</td>
-                      <td>
+                      </TableCell>
+                      <TableCell className={CELL}>{formatDate(p.opened_at)}</TableCell>
+                      <TableCell className={CELL}>
+                        {p.next_milestone ? t(`labels.milestone.${p.next_milestone}`) : t("ledPathways.allDone")}
+                      </TableCell>
+                      <TableCell className={CELL}>
                         {p.next_due_on ? formatDate(p.next_due_on) : "—"}{" "}
-                        {late && <span className="rf-badge rf-badge--no_show">{t("ledPathways.late")}</span>}
-                      </td>
-                    </tr>
+                        {late && <Badge variant="destructive">{t("ledPathways.late")}</Badge>}
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </QueryState>

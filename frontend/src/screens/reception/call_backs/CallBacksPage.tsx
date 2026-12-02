@@ -7,6 +7,9 @@ import { useCallBacks } from "../../../api/reception";
 import { paths } from "@/lib/paths";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { downloadCsv } from "../../../lib/csv";
 import { formatDate, formatPhone, formatTime } from "../../../lib/format";
@@ -16,7 +19,7 @@ export function CallBacksPage() {
   const callBacks = useCallBacks();
 
   return (
-    <div className="rf-narrow">
+    <div className="max-w-2xl">
       <PageHeader title={t("callBacks.title")}>
         {callBacks.data && callBacks.data.length > 0 && (
           <Button
@@ -41,7 +44,7 @@ export function CallBacksPage() {
           </Button>
         )}
       </PageHeader>
-      <p className="rf-muted rf-section">{t("callBacks.intro")}</p>
+      <p className="mb-8 text-sm text-muted-foreground">{t("callBacks.intro")}</p>
       <QueryState
         query={callBacks}
         empty={{
@@ -51,21 +54,21 @@ export function CallBacksPage() {
         }}
       >
         {(list) => (
-          <ul className="rf-list">
+          <ul className="divide-y divide-border rounded-card border border-border bg-card px-4 shadow-card md:px-5">
             {list.map((c) => (
-              <li key={c.patient_id}>
-                <div className="rf-stack">
-                  <p>
+              <li key={c.patient_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <p className="flex flex-wrap items-center gap-x-2">
                     <Link
-                      className="rf-link"
+                      className="inline-flex min-h-11 items-center rounded-sm font-semibold underline decoration-primary underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       href={paths.reception.patient(c.patient_id)}
                       aria-label={t("callBacks.open", { name: c.patient_name })}
                     >
                       {c.patient_name}
                     </Link>{" "}
-                    <span className="rf-badge rf-badge--no_show">{t("callBacks.missed", { count: c.missed })}</span>
+                    <Badge variant="destructive">{t("callBacks.missed", { count: c.missed })}</Badge>
                   </p>
-                  <p className="rf-muted">
+                  <p className="text-sm text-muted-foreground">
                     {t("callBacks.lastMissed", { date: formatDate(c.last_missed_at) })} ·{" "}
                     {c.next_appointment_at
                       ? t("callBacks.next", {
@@ -77,14 +80,14 @@ export function CallBacksPage() {
                 </div>
                 {c.phone ? (
                   <a
-                    className="rf-btn rf-btn--secondary"
+                    className={cn(buttonVariants({ variant: "outline" }), "tabular-nums")}
                     href={`tel:${c.phone}`}
                     aria-label={t("callBacks.call", { name: c.patient_name })}
                   >
                     {formatPhone(c.phone)}
                   </a>
                 ) : (
-                  <span className="rf-muted">{t("callBacks.noPhone")}</span>
+                  <span className="text-sm text-muted-foreground">{t("callBacks.noPhone")}</span>
                 )}
               </li>
             ))}

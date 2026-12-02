@@ -5,6 +5,7 @@ import { useCareStaff } from "../../../api/care_team";
 import { ApiError } from "../../../api/core/client";
 import { useMe } from "../../../api/identity_access";
 import { useCreateGroupSession } from "../../../api/scheduling";
+import { FieldError } from "@/components/ui/field";
 import { Button } from "../../../components/forms/Button";
 import { SelectField } from "../../../components/forms/SelectField";
 import { TextField } from "../../../components/forms/TextField";
@@ -45,8 +46,12 @@ export function GroupSessionForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <form className="rf-panel rf-stack" onSubmit={submit} aria-label={t("groups.newTitle")}>
-      <p className="rf-title">{t("groups.newTitle")}</p>
+    <form
+      className="mb-8 flex flex-col gap-5 rounded-card border border-border bg-card p-5 md:p-6"
+      onSubmit={submit}
+      aria-label={t("groups.newTitle")}
+    >
+      <p className="text-lg font-semibold tracking-tight">{t("groups.newTitle")}</p>
       <TextField
         label={t("groups.titleLabel")}
         hint={t("groups.titleHint")}
@@ -65,10 +70,27 @@ export function GroupSessionForm({ onDone }: { onDone: () => void }) {
           ))}
         </SelectField>
       )}
-      <div className="rf-row">
-        <TextField label={t("groups.day")} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-        <TextField label={t("groups.time")} type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        <SelectField label={t("groups.duration")} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+      <div className="flex w-full flex-wrap gap-4">
+        <TextField
+          className="flex-1 basis-36"
+          label={t("groups.day")}
+          type="date"
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+        />
+        <TextField
+          className="flex-1 basis-36"
+          label={t("groups.time")}
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+        />
+        <SelectField
+          className="flex-1 basis-36"
+          label={t("groups.duration")}
+          value={minutes}
+          onChange={(e) => setMinutes(Number(e.target.value))}
+        >
           {DURATIONS.map((m) => (
             <option key={m} value={m}>
               {t("groups.minutes", { count: m })}
@@ -76,6 +98,7 @@ export function GroupSessionForm({ onDone }: { onDone: () => void }) {
           ))}
         </SelectField>
         <TextField
+          className="flex-1 basis-36"
           label={t("groups.capacity")}
           hint={t("groups.capacityHint")}
           type="number"
@@ -86,13 +109,13 @@ export function GroupSessionForm({ onDone }: { onDone: () => void }) {
         />
       </div>
       {create.isError && (
-        <p className="rf-field__error" role="alert">
+        <FieldError>
           {create.error instanceof ApiError && create.error.status === 409
             ? t("groups.busy")
             : t("groups.createFailed")}
-        </p>
+        </FieldError>
       )}
-      <div className="rf-actions">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={create.isPending} disabled={!ready}>
           {t("groups.create")}
         </Button>

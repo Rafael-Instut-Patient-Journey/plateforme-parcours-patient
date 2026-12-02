@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import { FieldError } from "@/components/ui/field";
+
 import { ApiError } from "../../api/core/client";
 import { useCareTeam } from "../../api/care_team";
 import { NOTE_MAX_LENGTH, useBookAppointment } from "../../api/scheduling";
@@ -75,9 +77,9 @@ export function BookingForm({ patientId, practitioner }: Props) {
           : undefined;
 
   return (
-    <form className="rf-form rf-narrow" onSubmit={submit}>
+    <form className="flex max-w-2xl flex-col items-start gap-5 *:data-[slot=field]:w-full" onSubmit={submit}>
       {practitioner ? (
-        <p className="rf-muted">{t("booking.withYou", { name: practitioner.name })}</p>
+        <p className="text-sm text-muted-foreground">{t("booking.withYou", { name: practitioner.name })}</p>
       ) : (
         <SelectField
           label={t("booking.with")}
@@ -94,7 +96,7 @@ export function BookingForm({ patientId, practitioner }: Props) {
           ))}
         </SelectField>
       )}
-      <div className="rf-row">
+      <div className="flex w-full flex-wrap gap-4 *:flex-1 *:basis-36">
         <TextField
           label={t("booking.date")}
           type="date"
@@ -143,13 +145,9 @@ export function BookingForm({ patientId, practitioner }: Props) {
         value={note}
         onChange={(event) => setNote(event.target.value)}
       />
-      {error && (
-        <p className="rf-field__error" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FieldError role="alert">{error}</FieldError>}
       {booked && (
-        <p className="rf-banner" role="status">
+        <p className="w-full rounded-lg bg-primary-soft px-4 py-3" role="status">
           {t("booking.booked")}
         </p>
       )}

@@ -2,6 +2,8 @@
 
 import { useTranslation } from "react-i18next";
 
+import { Badge } from "@/components/ui/badge";
+
 import { useMyPathways } from "../../../api/pathways";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { formatDate } from "../../../lib/format";
@@ -14,7 +16,7 @@ export function PatientPathwayPage() {
   const pathways = useMyPathways();
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+    <div className="mx-auto max-w-3xl">
       <PageHeader title={t("patientPathway.title")} />
 
       <QueryState
@@ -27,134 +29,83 @@ export function PatientPathwayPage() {
       >
         {([current]) => (
           <>
-            {/* Bandeau d'introduction du parcours */}
-            <section
-              className="rf-panel"
-              style={{
-                marginBottom: "var(--space-7)",
-                borderLeft: "6px solid var(--space-accent)",
-                background: "var(--secondary-blue)",
-              }}
-            >
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-6)" }}>
+            {/* The pathway at a glance: who coordinates it and since when. */}
+            <section className="mb-8 rounded-card bg-primary-soft p-5 md:p-6">
+              <div className="flex flex-wrap gap-x-8 gap-y-4">
                 <div>
-                  <span className="rf-muted" style={{ display: "block", marginBottom: "4px" }}>
-                    {t("patientPathway.coordinator")}
-                  </span>
-                  <strong style={{ fontSize: "18px", color: "var(--ink)" }}>{current.coordinator_name}</strong>
+                  <span className="mb-1 block text-sm text-muted-foreground">{t("patientPathway.coordinator")}</span>
+                  <strong className="text-lg font-semibold text-foreground">{current.coordinator_name}</strong>
                 </div>
                 <div>
-                  <span className="rf-muted" style={{ display: "block", marginBottom: "4px" }}>
-                    {t("patientPathway.start")}
-                  </span>
-                  <strong style={{ fontSize: "18px", color: "var(--ink)" }}>{formatDate(current.opened_at)}</strong>
+                  <span className="mb-1 block text-sm text-muted-foreground">{t("patientPathway.start")}</span>
+                  <strong className="text-lg font-semibold text-foreground">{formatDate(current.opened_at)}</strong>
                 </div>
                 {current.closed_at && (
                   <div>
-                    <span className="rf-muted" style={{ display: "block", marginBottom: "4px" }}>
-                      {t("patientPathway.end")}
-                    </span>
-                    <strong style={{ fontSize: "18px", color: "var(--ink)" }}>{formatDate(current.closed_at)}</strong>
+                    <span className="mb-1 block text-sm text-muted-foreground">{t("patientPathway.end")}</span>
+                    <strong className="text-lg font-semibold text-foreground">{formatDate(current.closed_at)}</strong>
                   </div>
                 )}
               </div>
             </section>
 
             {current.milestones.length === 0 ? (
-              <p className="rf-lead">{t("patientPathway.noMilestones")}</p>
+              <p className="text-lg leading-relaxed">{t("patientPathway.noMilestones")}</p>
             ) : (
               <>
-                {/* Le tableau d'auto-évaluation, mis en valeur */}
-                <section className="rf-section" aria-labelledby="scores-title">
-                  <h2 id="scores-title" className="rf-title" style={{ marginBottom: "var(--space-4)" }}>
+                {/* The self-assessment table: it carries its own frame. */}
+                <section className="mb-8" aria-labelledby="scores-title">
+                  <h2 id="scores-title" className="mb-4 text-lg font-semibold tracking-tight">
                     {t("patientPathway.scoresTitle")}
                   </h2>
-                  <div className="rf-panel" style={{ padding: "var(--space-4) 0" }}>
-                    <MilestonesTable milestones={current.milestones} />
-                  </div>
+                  <MilestonesTable milestones={current.milestones} />
                 </section>
 
-                {/* La chronologie des bilans */}
-                <section className="rf-section">
-                  <h2 className="rf-title" style={{ marginBottom: "var(--space-4)" }}>
-                    {t("patientPathway.stepsTitle")}
-                  </h2>
-
-                  <div className="rf-timeline">
+                {/* The reviews, in order, on a line. */}
+                <section className="mb-8">
+                  <h2 className="mb-4 text-lg font-semibold tracking-tight">{t("patientPathway.stepsTitle")}</h2>
+                  <div className="relative mt-5 flex flex-col gap-6 before:absolute before:top-2.5 before:bottom-0 before:left-5 before:w-0.75 before:rounded-full before:bg-border">
                     {current.milestones.map((m) => (
-                      <div key={m.kind} className="rf-timeline-item">
-                        <div className="rf-panel" style={{ padding: "var(--space-5)" }}>
-                          {/* Titre de l'étape */}
-                          <h3
-                            style={{
-                              fontFamily: "var(--font-display)",
-                              fontSize: "20px",
-                              color: "var(--ink)",
-                              marginBottom: "var(--space-4)",
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "baseline",
-                              flexWrap: "wrap",
-                              gap: "8px",
-                            }}
-                          >
+                      <div key={m.kind} className="relative pl-15 max-sm:pl-10">
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1.5 left-3.5 z-10 size-4 rounded-full border-4 border-card bg-primary ring-2 ring-primary"
+                        />
+                        <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-5">
+                          <h3 className="mb-4 flex flex-wrap items-baseline justify-between gap-2 text-xl font-medium text-foreground">
                             <span>{t(`labels.milestone.${m.kind}`)}</span>
-                            <span style={{ fontSize: "14px", color: "var(--space-accent)", fontWeight: 700 }}>
-                              {formatDate(m.recorded_at)}
-                            </span>
+                            <span className="text-sm font-bold text-primary">{formatDate(m.recorded_at)}</span>
                           </h3>
 
-                          {/* Contenu détaillé de l'étape */}
-                          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+                          <div className="flex flex-col gap-4">
                             <CarePlan goals={m.goal_codes} disciplines={m.discipline_codes} />
                             {m.goals && (
                               <div>
-                                <strong
-                                  style={{
-                                    color: "var(--space-accent)",
-                                    display: "block",
-                                    marginBottom: "4px",
-                                    fontSize: "14px",
-                                  }}
-                                >
+                                <strong className="mb-1 block text-sm font-semibold text-primary">
                                   {t("patientPathway.goals")}
                                 </strong>
-                                <span style={{ color: "var(--ink)" }}>{m.goals}</span>
+                                <span className="text-foreground">{m.goals}</span>
                               </div>
                             )}
                             {m.plan && (
                               <div>
-                                <strong
-                                  style={{
-                                    color: "var(--space-accent)",
-                                    display: "block",
-                                    marginBottom: "4px",
-                                    fontSize: "14px",
-                                  }}
-                                >
+                                <strong className="mb-1 block text-sm font-semibold text-primary">
                                   {t("patientPathway.plan")}
                                 </strong>
-                                <span style={{ color: "var(--ink)" }}>{m.plan}</span>
+                                <span className="text-foreground">{m.plan}</span>
                               </div>
                             )}
                             {m.symptoms.length > 0 && (
                               <div>
-                                <strong
-                                  style={{
-                                    color: "var(--space-accent)",
-                                    display: "block",
-                                    marginBottom: "4px",
-                                    fontSize: "14px",
-                                  }}
-                                >
+                                <strong className="mb-1 block text-sm font-semibold text-primary">
                                   {t("patientPathway.symptoms")}
                                 </strong>
-                                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}>
+                                <div className="mt-2 flex flex-wrap gap-2">
                                   {m.symptoms.map((s, idx) => (
-                                    <span key={idx} className="rf-badge" style={{ borderColor: "var(--hairline)" }}>
+                                    <Badge key={idx} variant="tag">
                                       {t("patientPathway.symptom", { name: s.name })}
-                                      <strong style={{ color: "var(--ink)" }}>{s.intensity}</strong>
-                                    </span>
+                                      <strong className="text-foreground">{s.intensity}</strong>
+                                    </Badge>
                                   ))}
                                 </div>
                               </div>

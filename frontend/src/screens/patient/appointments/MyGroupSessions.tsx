@@ -11,17 +11,17 @@ export function MyGroupSessions() {
   if (upcoming.length === 0) return null;
 
   return (
-    <section className="rf-section rf-stack" aria-labelledby="my-groups-title">
-      <h2 id="my-groups-title" className="rf-title">
+    <section className="mb-8 flex flex-col gap-4" aria-labelledby="my-groups-title">
+      <h2 id="my-groups-title" className="text-lg font-semibold tracking-tight">
         {t("groups.mineTitle")}
       </h2>
-      <ul className="rf-list">
+      <ul className="divide-y divide-border rounded-card border border-border bg-card">
         {upcoming.map((session) => (
-          <li key={session.id}>
+          <li key={session.id} className="px-4 py-3 md:px-5">
             <span>
               <strong>{session.title}</strong> {t("groups.mineWith", { name: session.professional_name })}
               <br />
-              <span className="rf-muted">
+              <span className="text-sm text-muted-foreground">
                 {formatWeekday(session.starts_at)}, {formatTime(session.starts_at)}–{formatTime(session.ends_at)}
               </span>
             </span>

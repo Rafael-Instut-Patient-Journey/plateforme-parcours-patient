@@ -5,10 +5,14 @@ import { ApiError, type Schemas } from "../../../api/core/client";
 import { useUpdatePatient } from "../../../api/patients";
 import { Button } from "../../../components/forms/Button";
 import { TextField } from "../../../components/forms/TextField";
+import { FieldError } from "@/components/ui/field";
 import { formatDate, formatPhone } from "../../../lib/format";
 import { instituteToday } from "../../../lib/time";
 
 type Patient = Schemas["PatientAdministrative"];
+
+const TERM = "text-sm font-medium text-muted-foreground";
+const VALUE = "mb-3 font-semibold break-words";
 
 /** Contact details, correctable in place: a typo or a new number no longer waits on paper. */
 export function PatientDetailsSection({ patient }: { patient: Patient }) {
@@ -16,24 +20,27 @@ export function PatientDetailsSection({ patient }: { patient: Patient }) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <section className="rf-panel" aria-labelledby="info-title">
-      <h2 id="info-title" className="rf-title">
+    <section
+      className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+      aria-labelledby="info-title"
+    >
+      <h2 id="info-title" className="text-lg font-semibold tracking-tight">
         {t("patientDetails.title")}
       </h2>
       {editing ? (
         <DetailsForm patient={patient} onDone={() => setEditing(false)} />
       ) : (
         <>
-          <dl className="rf-dl">
-            <dt>{t("patientForm.birthDate")}</dt>
-            <dd>{formatDate(patient.birth_date)}</dd>
-            <dt>{t("patientForm.email")}</dt>
-            <dd>{patient.email ?? "—"}</dd>
-            <dt>{t("patientForm.phone")}</dt>
-            <dd>{patient.phone ? formatPhone(patient.phone) : "—"}</dd>
+          <dl className="flex flex-col">
+            <dt className={TERM}>{t("patientForm.birthDate")}</dt>
+            <dd className={VALUE}>{formatDate(patient.birth_date)}</dd>
+            <dt className={TERM}>{t("patientForm.email")}</dt>
+            <dd className={VALUE}>{patient.email ?? "—"}</dd>
+            <dt className={TERM}>{t("patientForm.phone")}</dt>
+            <dd className={`${VALUE} tabular-nums`}>{patient.phone ? formatPhone(patient.phone) : "—"}</dd>
           </dl>
-          <div className="rf-actions">
-            <Button variant="secondary" className="rf-btn--quiet" onClick={() => setEditing(true)}>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setEditing(true)}>
               {t("patientDetails.edit")}
             </Button>
           </div>
@@ -62,9 +69,10 @@ function DetailsForm({ patient, onDone }: { patient: Patient; onDone: () => void
   }
 
   return (
-    <form className="rf-form" onSubmit={submit} aria-label={t("patientDetails.edit")}>
-      <div className="rf-row">
+    <form className="flex flex-col items-start gap-5" onSubmit={submit} aria-label={t("patientDetails.edit")}>
+      <div className="flex w-full flex-wrap gap-4">
         <TextField
+          className="flex-1 basis-36"
           label={t("patientForm.firstName")}
           required
           autoComplete="off"
@@ -72,6 +80,7 @@ function DetailsForm({ patient, onDone }: { patient: Patient; onDone: () => void
           onChange={(e) => set("first_name", e.target.value)}
         />
         <TextField
+          className="flex-1 basis-36"
           label={t("patientForm.lastName")}
           required
           autoComplete="off"
@@ -80,6 +89,7 @@ function DetailsForm({ patient, onDone }: { patient: Patient; onDone: () => void
         />
       </div>
       <TextField
+        className="sm:max-w-xs"
         label={t("patientForm.birthDate")}
         type="date"
         required
@@ -104,13 +114,13 @@ function DetailsForm({ patient, onDone }: { patient: Patient; onDone: () => void
         onChange={(e) => set("phone", e.target.value)}
       />
       {update.isError && (
-        <p className="rf-field__error" role="alert">
+        <FieldError>
           {update.error instanceof ApiError && update.error.status === 422
             ? t("patientDetails.invalid")
             : t("patientDetails.failed")}
-        </p>
+        </FieldError>
       )}
-      <div className="rf-actions">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" pending={update.isPending}>
           {t("common.save")}
         </Button>

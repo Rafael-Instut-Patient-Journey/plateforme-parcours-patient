@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { usePublishedFaq } from "../../../api/faq";
@@ -11,36 +12,33 @@ export function FaqPage() {
   const faq = usePublishedFaq();
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+    <div className="mx-auto max-w-3xl">
       <PageHeader title={t("faq.title")} />
 
-      <p className="rf-lead" style={{ color: "var(--ink-muted)", marginBottom: "var(--space-6)" }}>
-        {t("faq.intro")}
-      </p>
+      <p className="mb-6 text-lg leading-relaxed text-muted-foreground">{t("faq.intro")}</p>
 
       <QueryState query={faq} empty={{ isEmpty: (categories) => categories.length === 0, title: t("faq.empty") }}>
         {(categories) =>
           categories.map((category) => (
-            <section key={category.id} className="rf-section" aria-labelledby={`faq-${category.id}`}>
-              <h2
-                id={`faq-${category.id}`}
-                className="rf-title"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--space-2)",
-                  marginBottom: "var(--space-4)",
-                  fontSize: "22px",
-                }}
-              >
+            <section key={category.id} className="mb-8" aria-labelledby={`faq-${category.id}`}>
+              <h2 id={`faq-${category.id}`} className="mb-4 text-xl font-semibold tracking-tight">
                 {category.name}
               </h2>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+              <div className="flex flex-col gap-3">
                 {category.entries.map((entry) => (
-                  <details key={entry.id} className="rf-disclosure">
-                    <summary>{entry.question}</summary>
-                    <div className="rf-disclosure__body">{entry.answer}</div>
+                  <details
+                    key={entry.id}
+                    className="group rounded-card border border-border bg-card transition-colors open:border-border-strong"
+                  >
+                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                      {entry.question}
+                      <ChevronDown
+                        className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <div className="px-5 pb-5 leading-relaxed text-muted-foreground">{entry.answer}</div>
                   </details>
                 ))}
               </div>

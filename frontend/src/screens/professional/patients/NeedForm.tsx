@@ -26,7 +26,7 @@ export function NeedForm({ pathwayId, coordinatorName }: { pathwayId: string; co
   }
 
   return (
-    <form className="rf-form" onSubmit={send}>
+    <form className="flex flex-col items-start gap-5 *:data-[slot=field]:w-full" onSubmit={send}>
       <TextArea
         label={t("need.label", { name: coordinatorName })}
         hint={t("need.hint")}
@@ -40,7 +40,7 @@ export function NeedForm({ pathwayId, coordinatorName }: { pathwayId: string; co
         error={raise.isError ? t("need.failed") : undefined}
       />
       {sent && (
-        <p className="rf-banner" role="status">
+        <p className="w-full rounded-lg bg-primary-soft px-4 py-3" role="status">
           {t("need.sent", { name: coordinatorName })}
         </p>
       )}

@@ -53,7 +53,8 @@ Start with a short bold title, then explain in one to three plain sentences what
 
 ### Changed
 
-- **The app now runs on Next.js, with Tailwind CSS and shadcn/ui, like the other groups.** The screens, addresses and behaviour stay the same for every role. What changes is underneath: the app is built with the same tools and the same Cordi design system as the rest of the platform, so screens and components can be shared between groups. Teammates who run the app locally now set `NEXT_PUBLIC_API_URL` instead of `VITE_API_URL`.
+- **The app now runs on Next.js, with Tailwind CSS and shadcn/ui, like the other groups.** Addresses and behaviour stay the same for every role, and every screen is now built from the shared Cordi components (buttons, fields, badges, cards, tables, choice chips, segmented controls), so it looks and behaves the same as the other groups' screens. Teammates who run the app locally now set `NEXT_PUBLIC_API_URL` instead of `VITE_API_URL`.
+- **Clearer screens after the move to the shared components.** On reception's board, appointments are rows within each lane, and a note or the options panel sits under its row instead of breaking the buttons. Waiting times and high-priority tasks are warning badges rather than solid fills that looked like buttons. On phones the audit log is a list of events instead of a squeezed table, and the practitioner home shows the day's agenda first. The questionnaire is a single card with a full-width progress bar, and printed reports no longer include the app's header.
 - **The redesigned workspaces are in the app.**
   - The responsive redesign is now the live interface: the navigation for each role, the home page of each role, the patient directory, and the styles behind them.
 - **Every card has the same shape.**

@@ -2,7 +2,7 @@
 
 `ui-elements.html` shows every visually distinct UI element the app renders today: buttons, chips, cards, panels, inputs, selection controls, navigation, headings, states and more, for every role, on desktop (1440 px) and phone (390 px). Open it in a browser; it is one self-contained file.
 
-The elements are harvested from the running app, not redrawn. The page uses the real stylesheets from `frontend/src/theme/` and the real markup, so it looks exactly like the product, hover states included. Each variant has a reference (`BTN-4`, `CHIP-12`, `CARD-19`…) to quote in feedback, the space it comes from, its classes and the pages where it appears. The counts in the top bar show how many visual variants each element kind has today; compare them with the targets in `design/components/INVENTORY.md`.
+The elements are harvested from the running app, not redrawn. It was built from the legacy stylesheets (`frontend/src/theme/`, removed when the app moved to Tailwind and shadcn/ui on 2 December 2026), so it records the look before that move; the shared components are now shown by the design-system app in the shared repository. It used the real markup, so it looks exactly like the product, hover states included. Each variant has a reference (`BTN-4`, `CHIP-12`, `CARD-19`…) to quote in feedback, the space it comes from, its classes and the pages where it appears. The counts in the top bar show how many visual variants each element kind has today; compare them with the targets in `design/components/INVENTORY.md`.
 
 It is a picture of the current state, not an approved reference. Regenerate it after a visual change.
 

@@ -53,31 +53,36 @@ export function LoginPage() {
           : undefined;
 
   return (
-    <div className="rf-login">
-      <div className="rf-login__identity">
-        <CordiMark size={48} />
-        <div>
-          <p className="rf-login__identity-kicker">Institut Rafaël</p>
-          <h2>{t("login.identityTitle")}</h2>
-          <p>{t("login.identityText")}</p>
+    <div className="mx-auto grid w-full max-w-5xl items-stretch gap-4 md:grid-cols-2 md:gap-8 lg:gap-12">
+      <div className="relative flex min-h-48 flex-col justify-between gap-6 overflow-hidden rounded-card bg-primary-soft p-5 md:min-h-144 md:p-8">
+        <CordiMark size={48} className="relative z-10 size-9 md:size-12" />
+        <div className="relative z-10 flex max-w-sm flex-col gap-3">
+          <p className="text-sm font-semibold text-primary">Institut Rafaël</p>
+          <h2 className="text-3xl leading-tight font-semibold tracking-tighter lg:text-5xl">
+            {t("login.identityTitle")}
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{t("login.identityText")}</p>
         </div>
-        <div className="rf-login__motif" aria-hidden="true">
-          <i />
-          <i />
-          <i />
+        <div
+          className="pointer-events-none absolute -top-28 -right-30 grid size-95 place-items-center"
+          aria-hidden="true"
+        >
+          <i className="absolute size-86 rounded-full border border-primary/25" />
+          <i className="absolute size-66 rounded-full border border-primary/25" />
+          <i className="absolute size-48 rounded-full border border-primary/25" />
         </div>
       </div>
-      <div className="rf-login__card">
-        <h1 className="rf-display-xl rf-login__title">{t("login.title")}</h1>
-        <p className="rf-login__intro">{t("login.intro")}</p>
+      <div className="flex w-full flex-col gap-2 self-center p-4 md:p-6">
+        <h1 className="text-3xl leading-tight font-medium tracking-tight md:text-4xl">{t("login.title")}</h1>
+        <p className="mb-5 text-muted-foreground">{t("login.intro")}</p>
 
         {params.get("session") === "expiree" && (
-          <p className="rf-banner" role="status">
+          <p className="mb-5 rounded-lg bg-primary-soft px-4 py-3" role="status">
             {t("login.expired")}
           </p>
         )}
 
-        <form className="rf-form rf-login__form" onSubmit={submit}>
+        <form className="flex w-full flex-col items-stretch gap-5" onSubmit={submit}>
           <TextField
             label={t("login.email")}
             type="email"
@@ -97,15 +102,13 @@ export function LoginPage() {
             error={error}
           />
 
-          <div className="rf-login__submit">
-            <Button type="submit" pending={login.isPending}>
-              {t("login.submit")}
-            </Button>
-          </div>
+          <Button type="submit" size="lg" className="w-full" pending={login.isPending}>
+            {t("login.submit")}
+          </Button>
         </form>
 
         {quickAccounts.length > 0 && (
-          <div className="rf-login__quick">
+          <div className="mt-5 border-t border-border pt-5">
             <SelectField
               label={t("login.quickLabel")}
               hint={quickLogin.isError ? t("login.quickError") : t("login.quickHint")}
@@ -126,8 +129,11 @@ export function LoginPage() {
         )}
 
         {hasScenarios && (
-          <p className="rf-login__scenarios">
-            <Link className="rf-link" href={paths.scenarios}>
+          <p className="mt-4 text-center">
+            <Link
+              className="inline-flex min-h-11 items-center font-semibold underline decoration-primary underline-offset-4"
+              href={paths.scenarios}
+            >
               {t("scenarios.loginLink")}
             </Link>
           </p>
