@@ -29,7 +29,8 @@ backend/tests/<name>/  tests per module
 frontend/          pages per role + shared components
 DESIGN.md          design foundation: five workspace directions, working tokens, layout and voice rules
 design/            design knowledge base: UX, acceptance gates, test matrix, personas, references,
-                   one spec per workspace, component anatomy, reviews (see "Design" below)
+                   one spec per workspace, element inventory, component anatomy, reviews, and
+                   specimen/ (every UI element as rendered, with its generator) (see "Design" below)
 ```
 
 Modules: `identity_access` (Louis), `patients` (Victoria), `care_team` (Hugo), `pathways` (Hugo), `scheduling` (Victoria), `reception` (Victoria), `questionnaires` (Téo), `analytics` (no owner yet), `faq` (Louis), `notifications` (no owner yet), `scenarios` (no owner yet; test scenarios, on only for demos).

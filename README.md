@@ -60,6 +60,10 @@ This works because the live API's `CORS_ORIGINS` on Vercel includes `http://loca
    ```
 5. Log in.
 
+### C. Screens with demo data, without Supabase
+
+To look at every role's screens with realistic synthetic data and no account (design work, screenshots), run the e2e test API on a throwaway SQLite database and sign in by setting a token in the browser console. Step by step in [`design/specimen/README.md`](design/specimen/README.md).
+
 ### When it doesn't work
 
 | You see | It means | Fix |
@@ -140,6 +144,8 @@ backend/
   migrations/           Alembic schema history
   tests/
 frontend/               React app: pages per role + shared components (see frontend/README.md)
+DESIGN.md               design foundation: the five workspace directions, colours, type, layout, voice
+design/                 design knowledge base (see "Design" below)
 AGENTS.md               code guidelines and rules for people and AI agents
 ```
 
@@ -157,6 +163,29 @@ AGENTS.md               code guidelines and rules for people and AI agents
 | `notifications` | reminders, emails | no owner yet | files ready, not started |
 
 **Database admin: Victoria** (migrations, Supabase, data rules in the database, demo data).
+
+## Design
+
+The product is **Cordi**, with one space per group, each with its own art direction: CordiMoi (patients, warm sage), CordiThéra (practitioners, blue), CordiDesk (reception, navy and blue), Cordi coordination (almost monochrome) and administration (neutral). Every screen is still exploratory: no visual baseline has been approved yet.
+
+Read before any change to the screens (the full list is in [AGENTS.md](AGENTS.md), "Design"):
+
+| File | What it holds |
+|---|---|
+| [`DESIGN.md`](DESIGN.md) | The foundation: directions, colours, type, layout, voice |
+| [`design/REFERENCES.md`](design/REFERENCES.md) | Decisions taken with the product owner, and inspiration |
+| [`design/components/INVENTORY.md`](design/components/INVENTORY.md) | Every kind of UI element, its allowed variants and its consistency rule |
+| [`design/components/ANATOMY.md`](design/components/ANATOMY.md) | How particular components are composed (cards, toolbars, pickers…) |
+| `design/workspaces/` | One spec per space |
+| [`design/reviews/`](design/reviews/) | Audits of the rendered app; the latest is `2026-12-02-full-audit.md` |
+| [`design/specimen/ui-elements.html`](design/specimen/) | Every UI element as rendered today, to review visually |
+
+Rules the team has settled so far:
+
+- **Same kind, same look; different kind, different look.** Two elements doing the same job look the same in every space (only the space's accent colour changes). A selected option never looks like a button, a badge never looks like a button, an empty state never looks like an error.
+- **One card skin.** Every card shares the `--card-*` tokens (`frontend/src/theme/tokens.css`, applied by `theme/cards.css`): surface, border, radius, shadow, padding. What's inside differs; the shape doesn't. Status is a chip, a dot or words, never a coloured edge.
+- **Selection is a tint, an outline or a lift, never the button's solid fill.** View switches use the segmented control (`.rf-segmented`); answers and slots use choice chips (`.rf-choice`).
+- **Work screens use the width.** Boards, schedules, lists and planning fill the space beside the navigation; only reading pages (forms, FAQ, reports) keep a narrow measure. Being fixed: see the audit's proposed order.
 
 ## Team rules
 

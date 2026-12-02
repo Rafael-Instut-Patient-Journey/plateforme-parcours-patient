@@ -14,6 +14,12 @@ AGENTS.md -> DESIGN.md -> design/UX.md -> workspace file -> component anatomy ->
 
 The user selected the five directions, but the latest implementation screenshots are not approved golden designs. The registry starts without approved pixel-level baselines. Before a major redesign, create actual high-fidelity desktop/mobile studies and obtain visual approval. Do not turn the current flawed application into the golden baseline. Implement components and visual tests after approval and verify actual rendered screens. This package does not include full interactive prototypes, Figma assets, an animated illustration, a Storybook library, executable Playwright tests or a repository patch. It provides the requirements and test matrix for producing these. User-supplied screenshots are described, not copied, to avoid unnecessary exposure of potentially identifiable information. No live code or backend was inspected in this turn.
 
+## Status in this repository
+
+- **1 December 2026:** kit installed; the product owner's direction decisions are recorded in `design/REFERENCES.md` (CordiDesk navy and blue, coordination almost monochrome, radii as judgement calls, sign-in to be reimagined, every current screen exploratory). The card family rule was added to `design/components/ANATOMY.md`.
+- **2 December 2026:** `design/components/INVENTORY.md` lists every kind of UI element with its allowed variants and rule; `design/reviews/2026-12-02-full-audit.md` audits every route of every role; `design/specimen/` shows every element as rendered and explains how to regenerate it.
+- Still true: no approved visual baselines exist yet (`design/references/manifest.json`).
+
 ## Standards references
 
 - Google Labs DESIGN.md draft specification: https://github.com/google-labs-code/design.md/blob/main/docs/spec.md

@@ -33,6 +33,21 @@ The API it calls comes from `.env.development` (a local backend at `http://local
 - Dates and numbers go through `src/lib/format.ts`, which follows the interface's language (still on Paris time).
 - Adding a language: add `src/i18n/locales/<code>.json` with every key, and an entry in `LANGUAGES` (`src/i18n/index.ts`). The switcher in the header lists it by itself.
 - Synthetic data only.
+- Before changing how anything looks, read the design documents listed in the root README's "Design" section, at least `design/components/INVENTORY.md` (every kind of element and its rule).
+
+## Styles
+
+Plain CSS, no framework. `main.tsx` loads the stylesheets in this order, and later files win:
+
+| File | Holds |
+|---|---|
+| `theme/tokens.css` | Colours, type scale, spacing, radii and the `--card-*` card skin; one block per space (`[data-space="moi" \| "thera" \| "desk" \| "cordi"]`, `[data-role="admin"]`), chosen by the app shell from the person's role |
+| `theme/components.css` | Shared components: buttons, fields, segmented control, choice chips, badges, tables, states, planning… |
+| `theme/experience.css` | Shell layout, page frame and per-page compositions |
+| `theme/connected-warmth.css` | Per-space art direction (`.rf-shell[data-role="…"]` overrides) |
+| `theme/cards.css` | The card family, loaded last so every card wears the same skin |
+
+Colours, fonts and spacing come from tokens, never raw values in a page. To see every element as it renders today, open `design/specimen/ui-elements.html`.
 
 ## Layout
 
@@ -43,26 +58,28 @@ e2e/                       Playwright browser tests of whole journeys (reception
 src/
   main.tsx                 entry point
   app/                     app wiring: routes, page addresses (paths.ts), menus per role
-  theme/                   design tokens and shared styles
+  theme/                   design tokens and stylesheets (see "Styles")
   api/                     data hooks, one file per backend module (same names)
     core/                  generated API types (schema.d.ts), HTTP client, session, query cache
   i18n/                    translations setup and locale files (fr, en)
   lib/                     non-UI helpers: formatting, Paris time, label keys
     hooks/                 shared React hooks (clock, debounce, page title)
   components/
-    layout/                app shell, header, login guard
-    forms/                 inputs, buttons, booking form
-    appointments/          move, cancel and annotate an appointment; free-slot picker
+    layout/                app shell (one per space), header, Cordi mark, language switcher, login guard
+    home/                  pieces shared by the role home pages (today header, action rows)
+    forms/                 inputs, buttons, level choice, booking form
+    appointments/          move, cancel and annotate an appointment; free-slot picker; week planning
+    messaging/             patient ↔ care team message thread
     tables/                shared tables (milestones)
     feedback/              loading, empty, error and "not allowed" states, status badge
-    patient/               patient-file sections shared by portals (care team, appointments)
+    patient/               patient-file sections shared by portals (care team, appointments, care plan, directory)
   pages/
     public/                login · faq · scenarios · not_found
-    patient/               home · appointments · pathway · questionnaires
-    professional/          home · schedule · patients (file, clinical profile, report) · pathways · needs · dashboard
+    patient/               home · appointments · pathway · questionnaires · messages
+    professional/          home · schedule · patients (file, clinical profile, report) · pathways · needs · planning · groups · dashboard
     shared/                notifications · tasks
-    reception/             board (arrivals, waiting room) · patients
-    admin/                 users · faq
+    reception/             board (arrivals, waiting room) · planning · patients · call_backs
+    admin/                 users · faq · audit
 ```
 
 One folder per page. A component used by one page lives in that page's folder; move it to `components/` once a second page needs it.
