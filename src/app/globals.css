@@ -1,0 +1,237 @@
+/* AI Clinic — feuille de style provisoire.
+ *
+ * Volontairement minimale : le template graphique sera fourni plus tard.
+ * Tout tient dans quelques variables et des classes au nom explicite, pour
+ * qu'un remplacement se fasse ici sans toucher aux composants.
+ */
+
+:root {
+  --fond: #f7f7f6;
+  --surface: #ffffff;
+  --trait: #dcdcd8;
+  --trait-fort: #b8b8b2;
+  --texte: #1c1c1a;
+  --texte-doux: #5c5c56;
+  --accent: #2f5d50;
+  --accent-texte: #ffffff;
+  --danger: #9b2c2c;
+  --succes-fond: #e8f0ea;
+  --rayon: 8px;
+  --espace: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+h1 { font-size: 1.75rem; margin: 0 0 0.25rem; }
+h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+
+a { color: var(--accent); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Mise en page ---------------------------------------------------------- */
+
+.page { display: flex; flex-direction: column; min-height: 100vh; }
+
+.bandeau {
+  background: var(--surface);
+  border-bottom: 1px solid var(--trait);
+}
+
+.bandeau-contenu,
+.contenu {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--espace);
+}
+
+.contenu { flex-grow: 1; padding-bottom: 48px; }
+
+.bandeau-contenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.marque { font-weight: 600; }
+.marque small { display: block; font-weight: 400; color: var(--texte-doux); }
+.pousse-droite { margin-left: auto; }
+
+.pied {
+  border-top: 1px solid var(--trait);
+  color: var(--texte-doux);
+  font-size: 0.875rem;
+}
+
+/* Navigation ------------------------------------------------------------ */
+
+.onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border-bottom: 1px solid var(--trait);
+  margin-bottom: 24px;
+}
+
+.onglet {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  color: var(--texte-doux);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.onglet[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--texte);
+}
+
+/* Blocs ----------------------------------------------------------------- */
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  padding: 20px;
+}
+
+.grille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace);
+}
+
+.grille > * { flex: 1 1 280px; min-width: 0; }
+
+.pile { display: flex; flex-direction: column; gap: 12px; }
+
+.note {
+  background: var(--succes-fond);
+  border: 1px solid var(--trait);
+  border-left: 4px solid var(--accent);
+  border-radius: 0;
+  padding: 12px 16px;
+}
+
+.discret { color: var(--texte-doux); font-size: 0.9rem; }
+.erreur { color: var(--danger); font-weight: 600; }
+
+.chiffre { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+
+/* Contrôles ------------------------------------------------------------- */
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--accent);
+  color: var(--accent-texte);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bouton[disabled] { opacity: 0.55; cursor: default; }
+
+.bouton.secondaire {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--trait-fort);
+}
+
+.bouton.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+
+/* Échelle de réponse ---------------------------------------------------- */
+
+.echelle { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.echelle input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.echelle label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.echelle input:checked + label {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-texte);
+}
+
+.echelle input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Tableaux et barres ---------------------------------------------------- */
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--trait); }
+th { font-size: 0.875rem; color: var(--texte-doux); }
+
+.barre { height: 12px; background: #e6e6e2; border-radius: 6px; overflow: hidden; }
+.barre > span { display: block; height: 100%; background: var(--accent); }
+
+details.faq {
+  background: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  padding: 4px 20px;
+}
+
+details.faq summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
