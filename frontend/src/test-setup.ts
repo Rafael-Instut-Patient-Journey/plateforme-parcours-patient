@@ -10,6 +10,13 @@ import { setTestUrl } from "./test/router";
 vi.mock("next/navigation", async () => (await import("./test/router")).navigationMock);
 vi.mock("next/link", async () => ({ default: (await import("./test/router")).TestLink }));
 
+// jsdom has no ResizeObserver; Radix components (choice chips, tooltips) ask for one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 // Tests read the French texts, whatever language the machine running them uses.
 void i18n.changeLanguage("fr");
 

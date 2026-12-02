@@ -89,7 +89,7 @@ describe("SessionsSection", () => {
     const rate = await screen.findByRole("button", { name: /^Évaluer la séance du/ });
     expect(screen.getAllByRole("button", { name: /Évaluer|Modifier/ })).toHaveLength(1);
     await userEvent.click(rate);
-    await userEvent.click(screen.getByLabelText("À l’aise"));
+    await userEvent.click(screen.getByRole("radio", { name: "À l’aise" }));
     await userEvent.type(screen.getByLabelText("Intensité de la séance en MET (facultatif)"), "5,5");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
@@ -103,7 +103,7 @@ describe("SessionsSection", () => {
     renderSection();
 
     await userEvent.click(await screen.findByRole("button", { name: /^Évaluer la séance du/ }));
-    await userEvent.click(screen.getByLabelText("À l’aise"));
+    await userEvent.click(screen.getByRole("radio", { name: "À l’aise" }));
     await userEvent.type(screen.getByLabelText("Intensité de la séance en MET (facultatif)"), "40");
 
     expect(screen.getByText("Entre 0,5 et 25.")).toBeInTheDocument();

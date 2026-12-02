@@ -25,9 +25,9 @@ export function ConfirmButton({ children, question, confirmLabel, onConfirm, pen
     );
   }
   return (
-    <span className="rf-confirm" role="group" aria-label={question}>
-      <span>{question}</span>
-      <Button onClick={onConfirm} pending={pending}>
+    <span className="inline-flex flex-wrap items-center gap-2" role="group" aria-label={question}>
+      <span className="text-sm font-medium">{question}</span>
+      <Button variant="destructive" onClick={onConfirm} pending={pending}>
         {confirmLabel}
       </Button>
       <Button variant="secondary" onClick={() => setAsking(false)} disabled={pending}>

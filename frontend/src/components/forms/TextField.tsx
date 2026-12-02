@@ -1,5 +1,8 @@
 import { useId, type InputHTMLAttributes } from "react";
 
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
 type Props = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
@@ -7,29 +10,26 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 /** Label above the input, hint or error below it, wired up for screen readers. */
-export function TextField({ label, error, hint, id, ...rest }: Props) {
+export function TextField({ label, error, hint, id, className, ...rest }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const noteId = `${inputId}-note`;
   const note = error ?? hint;
 
   return (
-    <div className="rf-field">
-      <label className="rf-field__label" htmlFor={inputId}>
-        {label}
-      </label>
-      <input
+    <Field data-invalid={error ? true : undefined} className={className}>
+      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+      <Input
         {...rest}
         id={inputId}
-        className="rf-input"
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? noteId : undefined}
       />
-      {note && (
-        <p id={noteId} className={error ? "rf-field__error" : "rf-field__hint"}>
-          {note}
-        </p>
+      {error ? (
+        <FieldError id={noteId}>{error}</FieldError>
+      ) : (
+        hint && <FieldDescription id={noteId}>{hint}</FieldDescription>
       )}
-    </div>
+    </Field>
   );
 }

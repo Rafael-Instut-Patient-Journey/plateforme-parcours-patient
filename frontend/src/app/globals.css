@@ -14,8 +14,10 @@
 @layer theme, base, legacy, components, utilities;
 
 @import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @import "../styles/design-tokens.css";
 @import "../styles/tailwind-theme.css";
@@ -26,11 +28,17 @@
 @import "../theme/connected-warmth.css" layer(legacy);
 @import "../theme/cards.css" layer(legacy);
 
+/* The font loaded by next/font in app/layout.tsx, with the Cordi stack as fallback. */
+@theme inline {
+  --font-sans: var(--font-inter), var(--cordi-font);
+}
+
 @layer base {
   *,
   ::before,
   ::after {
     border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
   button,
   input,

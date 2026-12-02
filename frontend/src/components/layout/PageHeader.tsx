@@ -13,9 +13,9 @@ type Props = {
 export function PageHeader({ title, documentTitle, children }: Props) {
   usePageTitle(documentTitle ?? title);
   return (
-    <div className="rf-page-header">
-      <h1 className="rf-display-lg">{title}</h1>
-      {children && <div className="rf-page-header__actions">{children}</div>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <h1 className="text-[clamp(25px,2.6vw,34px)] leading-tight font-semibold tracking-tight">{title}</h1>
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }

@@ -40,8 +40,8 @@ describe("RateSessions", () => {
     const send = within(form).getByRole("button", { name: "Envoyer mon avis" });
     expect(send).toBeDisabled();
 
-    await userEvent.click(within(form).getByLabelText("Adaptée"));
-    await userEvent.click(within(form).getByLabelText("J’ai hâte de revenir"));
+    await userEvent.click(within(form).getByRole("radio", { name: "Adaptée" }));
+    await userEvent.click(within(form).getByRole("radio", { name: "J’ai hâte de revenir" }));
     await userEvent.click(send);
 
     const post = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.method === "POST");

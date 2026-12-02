@@ -1,5 +1,8 @@
 import { useId } from "react";
 
+import { ChoiceChip, ChoiceChips } from "@/components/ui/choice-chips";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
+
 import { LEVELS } from "../../lib/sessionLevels";
 
 type Props = {
@@ -10,20 +13,25 @@ type Props = {
   onChange: (value: number) => void;
 };
 
-/** A 0–4 scale as five labelled radio buttons, the way the Institute's grids are filled. */
+/** A 0–4 scale as five labelled choices, the way the Institute's grids are filled. */
 export function LevelChoice({ legend, labels, value, onChange }: Props) {
-  const name = useId();
+  const legendId = useId();
   return (
-    <fieldset className="rf-question">
-      <legend>{legend}</legend>
-      <div className="rf-choices">
+    <FieldSet className="gap-2">
+      <FieldLegend id={legendId} variant="label">
+        {legend}
+      </FieldLegend>
+      <ChoiceChips
+        aria-labelledby={legendId}
+        value={value === null ? "" : String(value)}
+        onValueChange={(next) => onChange(Number(next))}
+      >
         {LEVELS.map((level) => (
-          <label key={level} className="rf-choice">
-            <input type="radio" name={name} value={level} checked={value === level} onChange={() => onChange(level)} />
-            <span>{labels[level]}</span>
-          </label>
+          <ChoiceChip key={level} value={String(level)}>
+            {labels[level]}
+          </ChoiceChip>
         ))}
-      </div>
-    </fieldset>
+      </ChoiceChips>
+    </FieldSet>
   );
 }
