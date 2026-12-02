@@ -36,6 +36,10 @@ git commit -m "feat: MVP groupe <numéro>"
 git push -u origin groupe-<numéro>/mvp
 ```
 
+## Documentation
+
+- [Cahier des charges, répartition du travail et comptes rendus de réunion](docs/cahier-des-charges-et-comptes-rendus.md) : copie du Google Doc partagé de l'équipe. Le Google Doc reste la référence.
+
 ## Suite prévue
 
 1. Chaque groupe pousse son MVP.
