@@ -58,7 +58,7 @@ export function MilestonesTable({ milestones }: { milestones: Milestone[] }) {
                         style={{
                           fontSize: "24px",
                           fontWeight: 800,
-                          fontFamily: "var(--font-heading)",
+                          fontFamily: "var(--font-display)",
                           color: getScoreColor(score),
                         }}
                       >

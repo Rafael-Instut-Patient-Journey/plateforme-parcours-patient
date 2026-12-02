@@ -36,7 +36,7 @@
   min-height: 48px;
   gap: var(--space-3);
   padding-inline: var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--legacy-radius-md);
   font-weight: 500;
 }
 .rf-shell > .rf-nav .rf-navlink[aria-current="page"] {
@@ -95,7 +95,7 @@
 .rf-hero {
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   padding: var(--space-6);
   gap: var(--space-5);
   align-content: start;
@@ -105,7 +105,7 @@
   font-weight: 500;
 }
 .rf-hero__label svg {
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-hero__title {
   font-size: clamp(20px, 2vw, 25px);
@@ -134,9 +134,9 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--legacy-radius-md);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-appointment-date svg {
   flex: none;
@@ -155,7 +155,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  color: var(--accent);
+  color: var(--space-accent);
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
@@ -199,10 +199,10 @@
   flex: none;
   width: min(100%, 32px);
   max-width: none;
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  border-radius: var(--legacy-radius-xs) var(--legacy-radius-xs) 0 0;
 }
 .rf-trend__column:not(:last-child) .rf-trend__bar {
-  background: color-mix(in srgb, var(--accent) 25%, var(--surface-raised));
+  background: color-mix(in srgb, var(--space-accent) 25%, var(--surface-raised));
 }
 .rf-trend__month,
 .rf-trend__value {
@@ -240,7 +240,7 @@
 }
 .rf-row-link__icon {
   background: var(--accent-soft);
-  border-radius: var(--radius-md);
+  border-radius: var(--legacy-radius-md);
 }
 .rf-agenda {
   padding: var(--space-2);
@@ -276,7 +276,7 @@
 .rf-table-wrap {
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
 }
 .rf-table th {
   background: var(--surface-tint);
@@ -300,7 +300,7 @@
   gap: 0;
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   padding: var(--space-4) var(--space-2);
 }
 .rf-summary li {
@@ -330,7 +330,7 @@
 .rf-lane {
   padding: var(--space-3);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   background: var(--surface-tint);
   gap: var(--space-3);
 }
@@ -349,14 +349,14 @@
   flex: none;
 }
 .rf-card {
-  border-radius: var(--radius-md);
+  border-radius: var(--legacy-radius-md);
   box-shadow: none;
 }
 .rf-card__name {
   font-weight: 600;
 }
 .rf-badge {
-  border-radius: var(--radius-xs);
+  border-radius: var(--legacy-radius-xs);
   font-weight: 500;
 }
 .rf-badge--arrived {
@@ -369,7 +369,7 @@
   gap: 0;
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
 }
 .rf-person-card {
   border: 0;
@@ -401,14 +401,14 @@
 }
 .rf-login__card {
   box-shadow: var(--shadow-raised);
-  border-radius: var(--radius-xl);
+  border-radius: var(--legacy-radius-xl);
 }
 .rf-directory {
   display: grid;
   gap: 0;
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
 }
 .rf-directory__row {
   display: flex;
@@ -442,7 +442,7 @@
 .rf-appointment-list {
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
 }
 .rf-appointment-list__row {
   display: grid;
@@ -669,7 +669,7 @@
   border: 1px solid var(--hairline);
   background: var(--surface-raised);
   padding: var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   gap: var(--space-2);
 }
 .rf-home--patient .rf-home-section--actions > h2 {
@@ -697,7 +697,7 @@
 }
 .rf-home--patient .rf-row-link__icon {
   background: var(--surface-tint);
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-home--patient .rf-row-link__detail {
   font-size: 13px;
@@ -759,9 +759,9 @@
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--legacy-radius-md);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--space-accent);
   flex: none;
 }
 .rf-upcoming__text {
@@ -799,7 +799,7 @@
   gap: var(--space-4);
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   padding: var(--space-4) var(--space-5);
   color: var(--ink);
   text-decoration: none;
@@ -833,8 +833,8 @@
   width: 44px;
   height: 44px;
   background: var(--accent-soft);
-  color: var(--accent);
-  border-radius: var(--radius-md);
+  color: var(--space-accent);
+  border-radius: var(--legacy-radius-md);
 }
 .rf-staff-context {
   display: grid;
@@ -866,7 +866,7 @@
 }
 .rf-agenda__item--next {
   background: var(--accent-soft);
-  border-radius: var(--radius-md);
+  border-radius: var(--legacy-radius-md);
   padding-inline: var(--space-3);
   margin-inline: calc(-1 * var(--space-2));
 }
@@ -904,10 +904,10 @@
   padding-bottom: var(--space-3);
 }
 .rf-directory__row:first-child {
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--legacy-radius-lg) var(--legacy-radius-lg) 0 0;
 }
 .rf-directory__row:last-child {
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border-radius: 0 0 var(--legacy-radius-lg) var(--legacy-radius-lg);
 }
 .rf-directory__row .rf-directory__phone {
   font-variant-numeric: tabular-nums;
@@ -921,7 +921,7 @@
   gap: var(--space-3) !important;
 }
 .rf-appointment-list__date svg {
-  color: var(--accent);
+  color: var(--space-accent);
   flex: none;
 }
 .rf-appointment-list__date > div {
@@ -954,7 +954,7 @@
 }
 .rf-login__identity {
   background: var(--accent-soft);
-  border-radius: var(--radius-xl);
+  border-radius: var(--legacy-radius-xl);
   padding: var(--space-7);
   display: flex;
   flex-direction: column;
@@ -983,7 +983,7 @@
   margin: 0;
 }
 .rf-login__identity .rf-login__identity-kicker {
-  color: var(--accent);
+  color: var(--space-accent);
   font-weight: 600;
   font-size: 14px;
 }
@@ -999,7 +999,7 @@
 }
 .rf-login__motif i {
   position: absolute;
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--space-accent) 25%, transparent);
   border-radius: 50%;
   width: 90%;
   height: 90%;
@@ -1197,7 +1197,7 @@
   max-width: 760px;
   padding: var(--space-6);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   background: var(--surface-raised);
 }
 .rf-questionnaire__progress {
@@ -1216,7 +1216,7 @@
   height: 6px;
   border: 0;
   border-radius: 999px;
-  accent-color: var(--accent);
+  accent-color: var(--space-accent);
 }
 .rf-questionnaire .rf-question {
   border: 0;
@@ -1257,7 +1257,7 @@
   padding: var(--space-4);
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
 }
 .rf-analytics-stat h2 {
   display: flex;
@@ -1270,7 +1270,7 @@
 }
 .rf-analytics-stat h2 svg {
   flex: none;
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-analytics-stat__value {
   font-size: clamp(24px, 2.8vw, 36px);

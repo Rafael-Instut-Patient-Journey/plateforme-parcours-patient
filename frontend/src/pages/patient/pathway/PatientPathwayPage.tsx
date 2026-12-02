@@ -30,7 +30,7 @@ export function PatientPathwayPage() {
               className="rf-panel"
               style={{
                 marginBottom: "var(--space-7)",
-                borderLeft: "6px solid var(--accent)",
+                borderLeft: "6px solid var(--space-accent)",
                 background: "var(--secondary-blue)",
               }}
             >
@@ -85,7 +85,7 @@ export function PatientPathwayPage() {
                           {/* Titre de l'étape */}
                           <h3
                             style={{
-                              fontFamily: "var(--font-heading)",
+                              fontFamily: "var(--font-display)",
                               fontSize: "20px",
                               color: "var(--ink)",
                               marginBottom: "var(--space-4)",
@@ -97,7 +97,7 @@ export function PatientPathwayPage() {
                             }}
                           >
                             <span>{t(`labels.milestone.${m.kind}`)}</span>
-                            <span style={{ fontSize: "14px", color: "var(--accent)", fontWeight: 700 }}>
+                            <span style={{ fontSize: "14px", color: "var(--space-accent)", fontWeight: 700 }}>
                               {formatDate(m.recorded_at)}
                             </span>
                           </h3>
@@ -109,7 +109,7 @@ export function PatientPathwayPage() {
                               <div>
                                 <strong
                                   style={{
-                                    color: "var(--accent)",
+                                    color: "var(--space-accent)",
                                     display: "block",
                                     marginBottom: "4px",
                                     fontSize: "14px",
@@ -124,7 +124,7 @@ export function PatientPathwayPage() {
                               <div>
                                 <strong
                                   style={{
-                                    color: "var(--accent)",
+                                    color: "var(--space-accent)",
                                     display: "block",
                                     marginBottom: "4px",
                                     fontSize: "14px",
@@ -139,7 +139,7 @@ export function PatientPathwayPage() {
                               <div>
                                 <strong
                                   style={{
-                                    color: "var(--accent)",
+                                    color: "var(--space-accent)",
                                     display: "block",
                                     marginBottom: "4px",
                                     fontSize: "14px",

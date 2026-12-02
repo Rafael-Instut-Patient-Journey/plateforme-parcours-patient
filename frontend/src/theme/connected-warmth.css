@@ -130,19 +130,19 @@
   color: var(--on-accent);
 }
 .rf-care-steps li[data-state="complete"] .rf-care-steps__node {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--space-accent);
+  border-color: var(--space-accent);
 }
 .rf-care-steps li[data-state="next"] .rf-care-steps__node {
   background: var(--surface-raised);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--space-accent);
 }
 .rf-care-steps li[data-state="next"] .rf-care-steps__node::after {
   content: "";
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--space-accent);
 }
 .rf-care-steps strong,
 .rf-care-steps li > div > span {
@@ -563,7 +563,7 @@
 }
 .rf-shell[data-role="secretary"] .rf-lane__count {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-shell[data-role="secretary"] .rf-card {
   min-height: 0;
@@ -633,7 +633,7 @@
   gap: 10px;
 }
 .rf-work-queue__list button[aria-expanded="true"] {
-  background: var(--accent);
+  background: var(--space-accent);
   color: var(--on-accent);
 }
 .rf-consultation-preview .rf-appointment-date {
@@ -671,7 +671,7 @@
 }
 .rf-admin-resource > svg {
   flex: none;
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-admin-resource:hover {
   border-color: var(--hairline-strong);
@@ -749,7 +749,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr));
   background: var(--surface-raised);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   gap: 0;
   padding: var(--space-3) 0;
 }
@@ -780,7 +780,7 @@
   gap: var(--space-5);
   padding: var(--space-5);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--legacy-radius-lg);
   background: var(--surface-raised);
 }
 .rf-shell[data-role="secretary"] .rf-board .rf-lane {
@@ -910,14 +910,14 @@
     font-size: 12px;
     line-height: 1.25;
     font-weight: 500;
-    border-radius: var(--radius-md);
+    border-radius: var(--legacy-radius-md);
     cursor: pointer;
     overflow-wrap: anywhere;
   }
   .rf-mobile-tab[aria-current="page"],
   .rf-mobile-tab[data-active="true"],
   .rf-mobile-more[open] > summary {
-    color: var(--accent);
+    color: var(--space-accent);
     background: var(--accent-soft);
     font-weight: 600;
   }
@@ -939,7 +939,7 @@
     overflow: auto;
     background: var(--surface-raised);
     border: 1px solid var(--hairline-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--legacy-radius-lg);
     box-shadow: var(--shadow-floating);
     padding: var(--space-2);
   }
@@ -1100,7 +1100,7 @@
   grid-template-columns: minmax(140px, 0.75fr) minmax(0, 1.4fr) minmax(200px, 1fr);
 }
 .rf-shell[data-role="secretary"] .rf-summary li[data-active="true"] strong {
-  color: var(--accent);
+  color: var(--space-accent);
 }
 .rf-shell[data-role="secretary"] .rf-summary li[data-active="false"] strong {
   font-size: 26px;

@@ -36,7 +36,7 @@ export function FaqAdminPage() {
         style={{
           background: "var(--secondary-blue)",
           padding: "var(--space-3) var(--space-4)",
-          borderRadius: "var(--radius-xs)",
+          borderRadius: "var(--legacy-radius-xs)",
           display: "inline-block",
           marginBottom: "var(--space-6)",
         }}
@@ -121,7 +121,7 @@ function CategoriesSection({ categories }: { categories: FaqCategory[] }) {
                 background: "var(--surface-raised)",
                 border: "1px solid var(--hairline)",
                 padding: "var(--space-2) var(--space-4)",
-                borderRadius: "var(--radius-xs)",
+                borderRadius: "var(--legacy-radius-xs)",
                 boxShadow: "0 2px 4px rgba(0,0,0,0.02)",
               }}
             >
@@ -148,7 +148,7 @@ function CategoriesSection({ categories }: { categories: FaqCategory[] }) {
       <form
         className="rf-toolbar"
         onSubmit={submit}
-        style={{ background: "var(--surface-tint)", padding: "var(--space-4)", borderRadius: "var(--radius-md)" }}
+        style={{ background: "var(--surface-tint)", padding: "var(--space-4)", borderRadius: "var(--legacy-radius-md)" }}
       >
         <div style={{ width: "100%", maxWidth: "300px" }}>
           <TextField
@@ -209,8 +209,8 @@ function EntryRow({ entry, categories }: { entry: FaqEntry; categories: FaqCateg
 
   if (editing) {
     return (
-      <div className="rf-panel" style={{ gridColumn: "1 / -1", border: "2px solid var(--accent)" }}>
-        <h3 style={{ margin: "0 0 var(--space-4) 0", color: "var(--accent)" }}>{t("faqAdmin.editQuestion")}</h3>
+      <div className="rf-panel" style={{ gridColumn: "1 / -1", border: "2px solid var(--space-accent)" }}>
+        <h3 style={{ margin: "0 0 var(--space-4) 0", color: "var(--space-accent)" }}>{t("faqAdmin.editQuestion")}</h3>
         <EntryForm
           categories={categories}
           initial={entry}
