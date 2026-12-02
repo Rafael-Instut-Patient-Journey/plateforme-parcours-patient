@@ -147,6 +147,7 @@ frontend/               React app: pages per role + shared components (see front
 DESIGN.md               design foundation: the five workspace directions, colours, type, layout, voice
 design/                 design knowledge base (see "Design" below)
 AGENTS.md               code guidelines and rules for people and AI agents
+CHANGELOG.md            what changed, milestone by milestone; each PR adds its line under Unreleased
 ```
 
 | Module | Owns | Owner | Status |
