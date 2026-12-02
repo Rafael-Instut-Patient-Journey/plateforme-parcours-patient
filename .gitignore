@@ -35,3 +35,6 @@ coverage/
 Thumbs.db
 # Logs
 *.log
+
+# Vercel CLI link (per machine)
+.vercel/
