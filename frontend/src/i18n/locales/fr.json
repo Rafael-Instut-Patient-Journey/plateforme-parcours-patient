@@ -213,7 +213,6 @@
   "scenarios": {
     "title": "Scénarios de test",
     "intro": "Choisissez un scénario : nous créons des données fictives rien que pour vous et vous connectons avec le bon profil. Vos patients s’appellent « Démo » suivi du code affiché dans votre nom de compte, en haut de l’écran.",
-    "empty": "Les scénarios de test sont désactivés.",
     "error": "Le scénario n’a pas pu démarrer. Réessayez dans un instant.",
     "start": "Démarrer : {{title}}",
     "steps": "Voir les étapes",

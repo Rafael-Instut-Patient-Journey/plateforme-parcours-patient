@@ -213,7 +213,6 @@
   "scenarios": {
     "title": "Test scenarios",
     "intro": "Choose a scenario: we create synthetic data just for you and sign you in with the right profile. Your patients are called “Démo” followed by the code shown in your account name, at the top of the screen.",
-    "empty": "Test scenarios are turned off.",
     "error": "The scenario couldn’t start. Try again in a moment.",
     "start": "Start: {{title}}",
     "steps": "See the steps",

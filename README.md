@@ -114,7 +114,7 @@ QUICK_LOGIN_EMAILS=["accueil@example.org","coordination@example.org"]   # option
 
 Set them in `backend/.env` locally, or in the API project's environment variables on Vercel (then redeploy). Remove the password to turn both off.
 
-**Test scenarios** (on the login page, under "Essayer Cordi", and at `/scenarios-de-test`). The tester picks a scenario (a day at reception, booking, coordinating a pathway, a practitioner's day, the patient's space). Each click creates accounts and synthetic patients for that run only, all carrying the same code in their name, and logs the tester in on the right screen. Two testers never share data. Scenarios live in `backend/app/modules/scenarios/service.py`; their titles and steps are in the locale files. There is no admin scenario: an admin could create accounts that outlive the demo.
+**Test scenarios** (on the login page, under "Essayer Cordi"). The tester picks a scenario (a day at reception, booking, coordinating a pathway, a practitioner's day, the patient's space). Each click creates accounts and synthetic patients for that run only, all carrying the same code in their name, and logs the tester in on the right screen. Two testers never share data. Scenarios live in `backend/app/modules/scenarios/service.py`; their titles and steps are in the locale files. There is no admin scenario: an admin could create accounts that outlive the demo.
 
 **Quick login.** The login page shows the accounts named in `QUICK_LOGIN_EMAILS` as buttons: one click enters that account. As admin, create each of them on the "Comptes" page with the demo password (at least 6 characters, e.g. 123456). Accounts that aren't listed still need their own password.
 

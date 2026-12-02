@@ -82,7 +82,7 @@ src/
     feedback/              loading, empty, error and "not allowed" states, status badge
     patient/               patient-file sections shared by portals (care team, appointments, care plan, directory)
   screens/
-    public/                login · faq · scenarios · not_found
+    public/                login (with the demo shortcuts) · faq · not_found
     patient/               home · appointments · pathway · questionnaires · messages
     professional/          home · schedule · patients (file, clinical profile, report) · pathways · needs · planning · groups · dashboard
     shared/                notifications · tasks
@@ -109,7 +109,7 @@ URLs are per role), and most pages draw on several modules, so this table is the
 | `analytics`                             | `analytics.ts`          | `screens/professional/dashboard` (also shown to admins at `/admin/tableau-de-bord`)                                                                                                                                                                          |
 | `faq`                                   | `faq.ts`                | `screens/public/faq`, `screens/admin/faq`                                                                                                                                                                                                                    |
 | `notifications`                         | `notifications.ts`      | `screens/shared/notifications`, app shell (unread count)                                                                                                                                                                                                     |
-| `scenarios`                             | `scenarios.ts`          | `screens/public/scenarios`, the link on `screens/public/login`                                                                                                                                                                                               |
+| `scenarios`                             | `scenarios.ts`          | `components/demo` (on `screens/public/login`)                                                                                                                                                                                                                |
 
 ## Ownership
 
