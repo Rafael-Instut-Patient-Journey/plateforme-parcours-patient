@@ -1,10 +1,37 @@
-node_modules/
-.next/
-dist/
-build/
+# Secrets and local config
 .env
 .env.*
 !.env.example
+# The frontend's local API address: not a secret, and needed by `npm run dev`.
+!frontend/.env.development
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+# Local databases
+*.db
+*.sqlite3
+# Node
+node_modules/
+.next/
+.vite/
+coverage/
+# Editors, AI tools and OS: personal settings, with paths from one machine
+.claude/
+.vscode/
+.idea/
+*.swp
 .DS_Store
 Thumbs.db
+# Logs
 *.log

@@ -1,0 +1,1231 @@
+.rf-shell[data-role] {
+  --sidebar-width: 216px;
+  --workspace-width: 1320px;
+  min-height: 100dvh;
+}
+.rf-shell[data-role="patient"] {
+  --sidebar-width: 218px;
+}
+.rf-shell[data-role] .rf-shell__main {
+  padding: clamp(24px, 3vw, 44px) clamp(20px, 3vw, 44px) 48px;
+}
+.rf-shell[data-role] .rf-shell__bar {
+  min-height: 68px;
+}
+.rf-shell > .rf-nav {
+  top: 69px;
+  height: calc(100dvh - 69px);
+  gap: 4px;
+}
+.rf-shell > .rf-nav .rf-navlink {
+  font-size: 14px;
+  gap: 10px;
+  padding-inline: 12px;
+}
+.rf-today .rf-display-xl {
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 580;
+  letter-spacing: -0.045em;
+}
+.rf-today__summary {
+  line-height: 1.65;
+}
+.rf-panel,
+.rf-hero,
+.rf-table-wrap,
+.rf-rows,
+.rf-agenda {
+  box-shadow: none;
+}
+.rf-connected-home {
+  display: grid;
+  gap: 28px;
+}
+.rf-connected-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.rf-connected-grid > *,
+.rf-connected-section,
+.rf-connected-section > * {
+  min-width: 0;
+}
+.rf-connected-grid > .rf-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(20px, 2.3vw, 28px);
+  border-radius: 16px;
+}
+.rf-connected-grid .rf-hero__label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.rf-connected-grid .rf-hero__title {
+  font-size: clamp(23px, 2.1vw, 29px);
+  font-weight: 590;
+  line-height: 1.23;
+  letter-spacing: -0.035em;
+}
+.rf-connected-grid .rf-appointment-link {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 14px;
+}
+.rf-connected-grid .rf-appointment-person {
+  margin-block: 4px;
+}
+.rf-person-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rf-connected-grid .rf-appointment-person .rf-muted {
+  font-size: 14px;
+}
+.rf-appointment-status {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+}
+.rf-pathway-preview {
+  background: var(--accent-soft);
+}
+.rf-care-steps {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: grid;
+  gap: 18px;
+  position: relative;
+}
+.rf-care-steps::before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: var(--hairline-strong);
+  top: 12px;
+  bottom: 36px;
+  left: 12px;
+}
+.rf-care-steps li {
+  display: flex;
+  position: relative;
+  gap: 12px;
+  align-items: flex-start;
+}
+.rf-care-steps__node {
+  width: 25px;
+  height: 25px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--accent-soft);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  color: var(--on-accent);
+}
+.rf-care-steps li[data-state="complete"] .rf-care-steps__node {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.rf-care-steps li[data-state="next"] .rf-care-steps__node {
+  background: var(--surface-raised);
+  border: 2px solid var(--accent);
+}
+.rf-care-steps li[data-state="next"] .rf-care-steps__node::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rf-care-steps strong,
+.rf-care-steps li > div > span {
+  display: block;
+  font-size: 14px;
+}
+.rf-care-steps strong {
+  font-weight: 550;
+}
+.rf-care-steps li > div > span {
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+.rf-care-start {
+  font-size: 14px;
+  margin: 0;
+}
+.rf-connected-section {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+}
+.rf-connected-section > h2 {
+  margin: 0;
+}
+.rf-connected-section > .rf-panel {
+  padding: 6px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 16px;
+}
+.rf-contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rf-contact-list li {
+  padding: 13px 0;
+  min-height: 76px;
+  box-sizing: border-box;
+}
+.rf-contact-list li + li {
+  border-top: 1px solid var(--hairline);
+}
+.rf-contact-panel > .rf-muted {
+  padding-top: 16px;
+}
+.rf-connected-section .rf-appointment-link {
+  border-top: 1px solid var(--hairline);
+}
+.rf-activity-panel .rf-rows {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+.rf-activity-panel .rf-rows + .rf-rows {
+  border-top: 1px solid var(--hairline);
+}
+.rf-activity-panel .rf-row-link {
+  padding: 14px 0;
+  margin: 0;
+  min-height: 76px;
+}
+.rf-activity-panel .rf-row-link__title {
+  font-size: 15px;
+}
+.rf-activity-panel .rf-row-link__detail {
+  font-size: 14px;
+}
+.rf-connected-upcoming {
+  border-top: 1px solid var(--hairline);
+  padding-block: 16px;
+}
+.rf-connected-upcoming h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.rf-connected-upcoming .rf-muted {
+  font-size: 14px;
+}
+.rf-connected-upcoming .rf-upcoming__list {
+  padding: 0;
+  margin: 0;
+}
+.rf-connected-upcoming .rf-upcoming__list li {
+  padding: 8px 0;
+}
+.rf-connected-home > .rf-wellbeing {
+  max-width: none;
+}
+.rf-practitioner-home {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+}
+.rf-practitioner-home .rf-home-section,
+.rf-practitioner-home .rf-panel {
+  border-radius: 11px;
+}
+.rf-practitioner-home .rf-home-section > .rf-agenda {
+  padding: 12px 16px;
+}
+.rf-consultation-preview {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 18px;
+}
+.rf-consultation-preview h2 {
+  font: inherit;
+  margin: 0;
+}
+.rf-consultation-preview .rf-btn {
+  align-self: stretch;
+}
+.rf-agenda__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.rf-agenda__actions .rf-btn {
+  font-size: 13px;
+  padding: 8px 12px;
+  min-height: 44px;
+}
+#sessions-title {
+  scroll-margin-top: 100px;
+}
+/* Monochrome, so the current page is a quiet tint: solid ink is reserved for primary buttons. */
+.rf-shell[data-role="coordinator"] .rf-navlink[aria-current="page"] {
+  background: var(--surface-tint);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.rf-shell[data-role="coordinator"] .rf-staff-overview {
+  gap: 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hairline);
+}
+.rf-shell[data-role="coordinator"] .rf-overview-item {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-height: 76px;
+  padding: 0 22px;
+}
+.rf-shell[data-role="coordinator"] .rf-overview-item:first-child {
+  padding-left: 0;
+}
+.rf-shell[data-role="coordinator"] .rf-overview-item + .rf-overview-item {
+  border-left: 1px solid var(--hairline);
+}
+.rf-shell[data-role="coordinator"] .rf-overview-icon {
+  display: none;
+}
+.rf-shell[data-role="coordinator"] .rf-overview-item strong {
+  font-size: 38px;
+  font-weight: 550;
+}
+.rf-coordination-home {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+}
+.rf-coordination-queue {
+  grid-column: 1 / -1;
+}
+.rf-work-queue__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rf-work-queue__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.rf-work-queue__list li > div {
+  display: grid;
+  gap: 4px;
+}
+.rf-work-queue__list strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.rf-work-queue__list .rf-muted,
+.rf-work-queue__meta {
+  font-size: 13px;
+}
+.rf-work-queue__meta [data-priority="high"] {
+  color: var(--warning);
+  font-weight: 600;
+}
+.rf-coordination-home .rf-rows,
+.rf-coordination-home .rf-agenda {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+.rf-shell[data-role="secretary"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.rf-shell[data-role="secretary"] .rf-shell__header {
+  position: static;
+  border: 0;
+}
+.rf-shell[data-role="secretary"] .rf-shell__bar {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "brand account";
+}
+.rf-shell[data-role="secretary"] .rf-shell__context {
+  display: none;
+}
+.rf-shell[data-role="secretary"] > .rf-nav {
+  position: sticky;
+  z-index: 9;
+  top: 0;
+  height: auto;
+  padding: 9px max(16px, calc((100% - var(--workspace-width)) / 2 + 32px));
+  flex-direction: row;
+  align-items: center;
+  background: var(--desk-nav);
+  border: 0;
+  overflow-x: auto;
+}
+.rf-shell[data-role="secretary"] > .rf-nav .rf-nav__heading {
+  display: none;
+}
+.rf-shell[data-role="secretary"] > .rf-nav .rf-navlink {
+  color: var(--desk-nav-muted);
+  width: auto;
+  white-space: nowrap;
+}
+.rf-shell[data-role="secretary"] > .rf-nav .rf-navlink[aria-current="page"],
+.rf-shell[data-role="secretary"] > .rf-nav .rf-navlink:hover {
+  background: var(--desk-nav-active);
+  color: var(--on-accent);
+}
+.rf-shell[data-role="secretary"] > .rf-nav .rf-navlink:focus-visible {
+  outline-color: var(--on-accent);
+}
+.rf-reception-search {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.rf-reception-search .rf-field {
+  flex: 1;
+  max-width: 560px;
+}
+.rf-reception-search .rf-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.rf-shell[data-role="secretary"] .rf-summary {
+  border: 0;
+  background: transparent;
+  gap: 10px;
+  padding: 0;
+}
+.rf-shell[data-role="secretary"] .rf-summary li {
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--card-radius);
+  padding: 16px;
+}
+.rf-shell[data-role="secretary"] .rf-lane {
+  border-radius: 10px;
+  background: var(--surface-tint);
+  padding: 15px;
+}
+.rf-shell[data-role="admin"] .rf-directory-page {
+  max-width: 1120px;
+}
+.rf-shell[data-role="admin"] .rf-person-card {
+  border-radius: 0;
+  box-shadow: none;
+}
+.rf-shell[data-role="admin"] .rf-person-card:first-child {
+  border-radius: 11px 11px 0 0;
+}
+.rf-shell[data-role="admin"] .rf-person-card:last-child {
+  border-radius: 0 0 11px 11px;
+}
+.rf-shell[data-role="admin"] .rf-person-card:only-child {
+  border-radius: 11px;
+}
+@media (max-width: 1000px) {
+  .rf-shell > .rf-nav {
+    height: auto;
+    top: auto;
+  }
+  .rf-shell[data-role] .rf-shell__main {
+    padding: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .rf-connected-grid,
+  .rf-practitioner-home,
+  .rf-coordination-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rf-connected-grid {
+    gap: 18px;
+  }
+  .rf-connected-home {
+    gap: 24px;
+  }
+  .rf-connected-grid > .rf-hero {
+    padding: 20px;
+  }
+  .rf-connected-grid:first-child > .rf-hero:not(.rf-pathway-preview) {
+    grid-row: 1;
+  }
+  .rf-shell[data-role] .rf-shell__main {
+    padding: 20px 16px 36px;
+  }
+  .rf-shell[data-role="coordinator"] .rf-overview-item {
+    padding: 8px 0;
+    border-left: 0 !important;
+  }
+  .rf-shell[data-role="coordinator"] .rf-overview-item strong {
+    font-size: 27px;
+  }
+  .rf-shell[data-role="secretary"] .rf-summary {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+  .rf-reception-search {
+    flex-wrap: wrap;
+  }
+  .rf-reception-search .rf-field {
+    min-width: 100%;
+  }
+  .rf-work-queue__list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .rf-work-queue__list li > .rf-btn {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .rf-work-queue__meta {
+    grid-column: 1;
+  }
+  .rf-agenda__actions {
+    justify-content: flex-start;
+  }
+}
+@media print {
+  .rf-shell[data-role="secretary"] > .rf-nav {
+    display: none;
+  }
+  .rf-shell[data-role] .rf-shell__main {
+    padding: 0;
+  }
+}
+.rf-staff-shortcuts {
+  grid-column: 1 / -1;
+}
+.rf-staff-shortcuts .rf-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rf-staff-shortcuts .rf-rows > li + li {
+  border-top: 0;
+  border-left: 1px solid var(--hairline);
+}
+.rf-practitioner-home > .rf-home-section:first-child {
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+}
+.rf-practitioner-home .rf-agenda {
+  display: flex;
+  flex-direction: column;
+}
+.rf-practitioner-home .rf-agenda__item {
+  flex: 1;
+}
+.rf-practitioner-home {
+  align-items: stretch;
+}
+.rf-practitioner-home .rf-staff-context {
+  align-self: start;
+}
+.rf-shell[data-role="admin"] .rf-shell__bar {
+  grid-template-columns: minmax(240px, auto) minmax(0, 1fr) auto;
+}
+.rf-directory-role {
+  flex: 0 1 240px;
+  min-width: 180px;
+}
+.rf-session-target {
+  scroll-margin-top: 100px;
+}
+.rf-shell[data-role="secretary"] .rf-board {
+  align-items: start;
+}
+.rf-shell[data-role="secretary"] .rf-lane {
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.rf-shell[data-role="secretary"] .rf-lane__header {
+  padding: 9px 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.rf-shell[data-role="secretary"] .rf-lane__count {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rf-shell[data-role="secretary"] .rf-card {
+  min-height: 0;
+}
+.rf-connected-upcoming {
+  padding-block: 12px;
+}
+.rf-activity-panel .rf-row-link {
+  min-height: 68px;
+  padding-block: 10px;
+}
+.rf-contact-list li {
+  min-height: 70px;
+  padding-block: 10px;
+}
+@media (max-width: 1000px) {
+  .rf-shell[data-role="admin"] .rf-shell__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 760px) {
+  .rf-staff-shortcuts .rf-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rf-staff-shortcuts .rf-rows > li + li {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .rf-directory-role {
+    flex: 1 1 100%;
+  }
+  .rf-shell[data-role="secretary"] .rf-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rf-connected-grid .rf-appointment-date {
+  flex-wrap: wrap;
+}
+.rf-connected-grid .rf-appointment-date > div:nth-child(2) {
+  flex: 1;
+  min-width: 120px;
+}
+.rf-connected-grid .rf-appointment-status {
+  margin-left: auto;
+}
+.rf-work-queue__detail {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  margin-top: 16px;
+  background: var(--surface-tint);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+}
+.rf-work-queue__detail h3,
+.rf-work-queue__detail p {
+  margin: 0;
+}
+.rf-work-queue__detail .rf-task-note {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rf-work-queue__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rf-work-queue__list button[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.rf-consultation-preview .rf-appointment-date {
+  flex-wrap: wrap;
+}
+.rf-consultation-preview .rf-appointment-date > div {
+  flex: 1;
+  min-width: 100px;
+}
+.rf-admin-resources {
+  margin-top: 30px;
+}
+.rf-admin-resource {
+  display: flex;
+  min-height: 80px;
+  box-sizing: border-box;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: 11px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rf-admin-resource > span {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rf-admin-resource > span > span {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.rf-admin-resource > svg {
+  flex: none;
+  color: var(--accent);
+}
+.rf-admin-resource:hover {
+  border-color: var(--hairline-strong);
+}
+
+.rf-mobile-nav {
+  display: none;
+}
+.rf-staff-shortcuts .rf-rows > li + li,
+.rf-staff-inbox .rf-rows > li + li {
+  margin-inline: 0;
+}
+.rf-staff-shortcuts .rf-rows > li + li .rf-row-link,
+.rf-staff-inbox .rf-rows > li + li .rf-row-link {
+  margin-inline: 0;
+}
+.rf-staff-shortcuts .rf-rows .rf-row-link {
+  padding: var(--space-4);
+}
+.rf-coordination-pathways,
+.rf-practitioner-home .rf-staff-inbox {
+  grid-column: 1 / -1;
+}
+.rf-coordination-home {
+  align-items: stretch;
+}
+.rf-coordination-home > .rf-home-section {
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--space-4);
+}
+.rf-coordination-home .rf-staff-agenda-section,
+.rf-coordination-home .rf-staff-inbox {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+}
+.rf-coordination-home .rf-staff-inbox .rf-rows {
+  margin: 0;
+  align-content: start;
+}
+.rf-coordination-home .rf-staff-agenda-section .rf-agenda {
+  align-content: start;
+}
+.rf-coordination-pathways .rf-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+}
+.rf-coordination-pathways .rf-rows > li {
+  border: 0;
+  margin: 0;
+}
+.rf-coordination-pathways .rf-rows > li .rf-row-link {
+  margin: 0;
+  border: 1px solid var(--hairline);
+  padding: var(--space-4);
+}
+.rf-practitioner-home .rf-staff-consultation {
+  min-width: 0;
+  align-self: start;
+}
+.rf-practitioner-home .rf-staff-inbox .rf-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rf-practitioner-home .rf-staff-inbox .rf-rows > li + li {
+  border-top: 0;
+  border-left: 1px solid var(--hairline);
+}
+.rf-practitioner-home .rf-staff-inbox .rf-row-link {
+  padding: var(--space-4);
+}
+.rf-shell[data-role="secretary"] .rf-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr));
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  gap: 0;
+  padding: var(--space-3) 0;
+}
+.rf-shell[data-role="secretary"] .rf-summary li {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-3) var(--space-4);
+  min-width: 0;
+  gap: var(--space-2);
+}
+.rf-shell[data-role="secretary"] .rf-summary li + li {
+  border-left: 1px solid var(--hairline);
+}
+.rf-shell[data-role="secretary"] .rf-summary strong {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+.rf-shell[data-role="secretary"] .rf-summary li > span {
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+.rf-shell[data-role="secretary"] .rf-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-lane {
+  gap: 0;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-lane__header {
+  min-height: 44px;
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-lane__header h2 {
+  font-size: 16px;
+  color: var(--ink);
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-lane__count {
+  background: var(--surface-tint);
+  color: var(--ink);
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card {
+  display: grid;
+  grid-template-columns: minmax(138px, 0.8fr) minmax(180px, 1.35fr) minmax(170px, auto);
+  gap: var(--space-3) var(--space-5);
+  align-items: center;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  background: transparent;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card:last-child {
+  border-bottom: 0;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card__head {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.rf-shell[data-role="secretary"] .rf-card__person {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card__time {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--ink-muted);
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card__name {
+  font-size: 16px;
+  font-weight: 600;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card__actions {
+  padding: 0;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card__more {
+  margin: 0;
+  text-decoration: none;
+  font-weight: 500;
+}
+.rf-shell[data-role="secretary"]
+  .rf-board
+  .rf-card
+  > :is(.rf-note, .rf-field__error, .rf-inline-panel, .rf-card__menu) {
+  grid-column: 1 / -1;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-flag {
+  white-space: normal;
+  font-size: 12px;
+  font-weight: 550;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-lane__empty {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) 0;
+  color: var(--ink-muted);
+}
+@media (max-width: 1000px) {
+  .rf-shell[data-role] > .rf-nav {
+    display: none;
+  }
+  .rf-shell[data-role] .rf-shell__main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .rf-mobile-nav {
+    display: flex;
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    align-items: stretch;
+    background: var(--surface-raised);
+    border-top: 1px solid var(--hairline);
+    padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right, 0px))
+      calc(var(--space-1) + env(safe-area-inset-bottom, 0px)) max(var(--space-2), env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    gap: var(--space-1);
+  }
+  .rf-mobile-tab,
+  .rf-mobile-more {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .rf-mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 56px;
+    padding: var(--space-1) 2px;
+    box-sizing: border-box;
+    text-decoration: none;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .rf-mobile-tab[aria-current="page"],
+  .rf-mobile-tab[data-active="true"],
+  .rf-mobile-more[open] > summary {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  .rf-mobile-more > summary {
+    list-style: none;
+    height: 100%;
+  }
+  .rf-mobile-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .rf-mobile-more__panel {
+    position: absolute;
+    bottom: calc(100% + var(--space-2));
+    right: var(--space-3);
+    left: var(--space-3);
+    max-width: 420px;
+    margin-left: auto;
+    max-height: 65dvh;
+    overflow: auto;
+    background: var(--surface-raised);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-floating);
+    padding: var(--space-2);
+  }
+  .rf-mobile-more__panel .rf-navlink {
+    display: flex;
+    min-height: 48px;
+    width: 100%;
+    padding: var(--space-3);
+  }
+  .rf-root :is(a, button, input, select, textarea, summary) {
+    scroll-margin-bottom: 96px;
+  }
+}
+@media (max-width: 760px) {
+  .rf-shell[data-role] .rf-shell__main {
+    padding: var(--space-5) var(--space-4) calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .rf-connected-home {
+    gap: var(--space-5);
+  }
+  .rf-connected-grid:first-child .rf-hero {
+    gap: var(--space-4);
+  }
+  .rf-connected-grid .rf-appointment-date {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .rf-connected-grid .rf-appointment-date > div:nth-child(2) {
+    min-width: 0;
+  }
+  .rf-connected-grid .rf-appointment-date {
+    flex-wrap: wrap;
+  }
+  .rf-connected-grid .rf-appointment-status {
+    margin-left: 0;
+  }
+  .rf-connected-grid .rf-hero__title {
+    font-size: 23px;
+  }
+  .rf-connected-grid--lower {
+    gap: var(--space-6);
+  }
+  .rf-connected-grid--lower .rf-connected-section:last-child {
+    grid-row: 1;
+  }
+  .rf-practitioner-home .rf-staff-consultation {
+    grid-row: 1;
+  }
+  .rf-practitioner-home .rf-staff-agenda-section {
+    grid-row: 2;
+  }
+  .rf-shell[data-role="professional"] .rf-staff-overview,
+  .rf-shell[data-role="coordinator"] .rf-staff-overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border-bottom: 1px solid var(--hairline);
+    padding-bottom: var(--space-4);
+  }
+  .rf-shell[data-role] .rf-staff-overview .rf-overview-item {
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    padding: var(--space-2) var(--space-3);
+    min-height: 70px;
+  }
+  .rf-shell[data-role] .rf-staff-overview .rf-overview-item + .rf-overview-item {
+    border-left: 1px solid var(--hairline) !important;
+  }
+  .rf-shell[data-role] .rf-staff-overview .rf-overview-item:first-child {
+    padding-left: 0;
+  }
+  .rf-staff-overview .rf-overview-icon {
+    display: none;
+  }
+  .rf-staff-overview .rf-overview-item > span:last-child {
+    display: grid;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+  .rf-staff-overview .rf-overview-item > span:last-child > span {
+    font-size: 12px;
+  }
+  .rf-staff-agenda-section .rf-agenda__item {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+  }
+  .rf-staff-agenda-section .rf-agenda__actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .rf-practitioner-home .rf-agenda__item {
+    flex: initial;
+  }
+  .rf-practitioner-home .rf-staff-inbox .rf-rows {
+    grid-template-columns: 1fr;
+  }
+  .rf-practitioner-home .rf-staff-inbox .rf-rows > li + li {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .rf-coordination-home .rf-staff-inbox {
+    grid-row: 2;
+  }
+  .rf-shell[data-role="secretary"] .rf-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+  }
+  .rf-shell[data-role="secretary"] .rf-summary li {
+    padding: var(--space-3);
+  }
+  .rf-shell[data-role="secretary"] .rf-summary li:nth-child(3n + 1) {
+    border-left: 0;
+  }
+  .rf-shell[data-role="secretary"] .rf-summary li:nth-child(n + 4) {
+    border-top: 1px solid var(--hairline);
+  }
+  .rf-shell[data-role="secretary"] .rf-board {
+    padding: var(--space-4);
+  }
+  .rf-shell[data-role="secretary"] .rf-board .rf-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .rf-shell[data-role="secretary"] .rf-board .rf-card__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rf-shell[data-role="secretary"] .rf-board .rf-card__actions {
+    justify-content: flex-start;
+    padding-top: var(--space-2);
+  }
+}
+@media (max-width: 360px) {
+  .rf-mobile-tab {
+    font-size: 11px;
+  }
+  .rf-shell[data-role] .rf-shell__bar .rf-mark {
+    display: none;
+  }
+  .rf-shell[data-role] .rf-wordmark {
+    font-size: 20px;
+  }
+}
+@media print {
+  .rf-mobile-nav {
+    display: none;
+  }
+  .rf-shell[data-role] .rf-shell__main {
+    padding-bottom: 0;
+  }
+}
+
+.rf-shell[data-role="secretary"] .rf-board {
+  align-items: stretch;
+}
+.rf-shell[data-role="secretary"] .rf-board .rf-card {
+  grid-template-columns: minmax(140px, 0.75fr) minmax(0, 1.4fr) minmax(200px, 1fr);
+}
+.rf-shell[data-role="secretary"] .rf-summary li[data-active="true"] strong {
+  color: var(--accent);
+}
+.rf-shell[data-role="secretary"] .rf-summary li[data-active="false"] strong {
+  font-size: 26px;
+  color: var(--ink-muted);
+}
+.rf-reception-tools {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.rf-reception-tools .rf-daynav {
+  min-width: 0;
+  max-width: 100%;
+}
+.rf-reception-tools + .rf-section {
+  margin-bottom: var(--space-5);
+}
+.rf-reception-search .rf-field {
+  min-width: 0;
+}
+.rf-practitioner-home {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rf-practitioner-home .rf-staff-consultation,
+.rf-practitioner-home .rf-staff-agenda-section {
+  grid-column: 1 / -1;
+}
+.rf-practitioner-home .rf-staff-consultation:empty {
+  display: none;
+}
+.rf-practitioner-home .rf-consultation-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+.rf-practitioner-home .rf-consultation-preview .rf-hero__label {
+  grid-column: 1 / -1;
+}
+.rf-practitioner-home .rf-consultation-preview .rf-appointment-date {
+  margin: 0;
+}
+.rf-practitioner-home .rf-consultation-preview .rf-btn {
+  align-self: center;
+}
+.rf-practitioner-home .rf-staff-agenda-section .rf-agenda__item {
+  flex: initial;
+  min-height: 76px;
+}
+.rf-practitioner-home .rf-staff-agenda-section .rf-agenda__item .rf-agenda__who a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .rf-shell[data-role] .rf-shell__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rf-shell[data-role="secretary"] .rf-shell__header {
+    position: sticky;
+    border-bottom: 1px solid var(--hairline);
+  }
+}
+@media (max-width: 760px) {
+  .rf-practitioner-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rf-practitioner-home .rf-consultation-preview {
+    display: flex;
+  }
+  .rf-practitioner-home .rf-consultation-preview .rf-btn {
+    align-self: stretch;
+  }
+  .rf-shell[data-role="secretary"] .rf-board .rf-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rf-reception-tools .rf-daynav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: var(--space-2);
+  }
+  .rf-reception-tools .rf-daynav .rf-field {
+    grid-column: 1 / -1;
+  }
+  .rf-reception-tools .rf-daynav .rf-btn {
+    min-width: 0;
+    padding-inline: var(--space-1);
+    font-size: 13px;
+  }
+  .rf-shell[data-role="secretary"] .rf-page-header__actions {
+    width: 100%;
+  }
+  .rf-shell[data-role="secretary"] .rf-page-header__actions .rf-btn {
+    width: 100%;
+  }
+  .rf-shell[data-role="secretary"] .rf-summary strong {
+    font-size: 28px;
+  }
+  .rf-shell[data-role="secretary"] .rf-summary li[data-active="false"] strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 360px) {
+  .rf-shell[data-role] .rf-shell__bar {
+    padding-inline: var(--space-3);
+    column-gap: var(--space-1);
+  }
+  .rf-shell[data-role] .rf-shell__account {
+    gap: 0;
+  }
+  .rf-shell[data-role] .rf-language__select {
+    max-width: 92px;
+    padding-inline: var(--space-1);
+  }
+  .rf-shell[data-role] .rf-wordmark {
+    font-size: 18px;
+  }
+}
+
+.rf-shell[data-role="secretary"] .rf-board .rf-flag[data-attention="false"] {
+  color: var(--ink-muted);
+  background: var(--surface-tint);
+}
+.rf-mobile-more__panel .rf-navlink {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

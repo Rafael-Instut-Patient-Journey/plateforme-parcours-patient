@@ -1,0 +1,34 @@
+/*
+ * The card family. Loaded last so no older rule can reshape a card.
+ *
+ * Every card in the app wears the same skin: surface, border, radius and shadow come from the
+ * --card-* tokens. What a card holds and how it is arranged inside is its own business. Status
+ * is never drawn as a coloured edge or a different shape: it is a chip, a dot or the text itself.
+ * Rows inside a list (the reception board, account and patient directories) are not cards and
+ * keep their flat row styling.
+ */
+.rf-card,
+.rf-closed-card,
+.rf-slot {
+  background: var(--card-surface);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+.rf-card,
+.rf-closed-card {
+  padding: var(--card-pad);
+}
+.rf-slot {
+  padding: var(--card-pad-compact);
+}
+.rf-card:hover,
+.rf-closed-card:hover {
+  border-color: var(--card-border-hover);
+}
+.rf-card--attention {
+  border-color: color-mix(in srgb, var(--warning) 40%, var(--hairline));
+}
+.rf-card--quiet {
+  background: var(--card-surface);
+}
