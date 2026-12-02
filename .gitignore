@@ -18,17 +18,14 @@ htmlcov/
 *.egg-info/
 build/
 dist/
-
 # Local databases
 *.db
 *.sqlite3
-
 # Node
 node_modules/
 .next/
 .vite/
 coverage/
-
 # Editors, AI tools and OS: personal settings, with paths from one machine
 .claude/
 .vscode/
@@ -36,6 +33,5 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
-
 # Logs
 *.log
