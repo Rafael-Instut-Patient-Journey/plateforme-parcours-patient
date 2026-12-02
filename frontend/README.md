@@ -39,13 +39,13 @@ The API it calls comes from `.env.development` (a local backend at `http://local
 
 Plain CSS, no framework. `main.tsx` loads the stylesheets in this order, and later files win:
 
-| File | Holds |
-|---|---|
-| `theme/tokens.css` | Colours, type scale, spacing, radii and the `--card-*` card skin; one block per space (`[data-space="moi" \| "thera" \| "desk" \| "cordi"]`, `[data-role="admin"]`), chosen by the app shell from the person's role |
-| `theme/components.css` | Shared components: buttons, fields, segmented control, choice chips, badges, tables, states, planning… |
-| `theme/experience.css` | Shell layout, page frame and per-page compositions |
-| `theme/connected-warmth.css` | Per-space art direction (`.rf-shell[data-role="…"]` overrides) |
-| `theme/cards.css` | The card family, loaded last so every card wears the same skin |
+| File                         | Holds                                                                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme/tokens.css`           | Colours, type scale, spacing, radii and the `--card-*` card skin; one block per space (`[data-space="moi" \| "thera" \| "desk" \| "cordi"]`, `[data-role="admin"]`), chosen by the app shell from the person's role |
+| `theme/components.css`       | Shared components: buttons, fields, segmented control, choice chips, badges, tables, states, planning…                                                                                                              |
+| `theme/experience.css`       | Shell layout, page frame and per-page compositions                                                                                                                                                                  |
+| `theme/connected-warmth.css` | Per-space art direction (`.rf-shell[data-role="…"]` overrides)                                                                                                                                                      |
+| `theme/cards.css`            | The card family, loaded last so every card wears the same skin                                                                                                                                                      |
 
 Colours, fonts and spacing come from tokens, never raw values in a page. To see every element as it renders today, open `design/specimen/ui-elements.html`.
 
