@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../styles/design-tokens.css";
+@import "../styles/tailwind-theme.css";
+
+/* The font loaded by next/font in app/layout.tsx, with the Cordi stack as fallback. */
+@theme inline {
+  --font-sans: var(--font-inter), var(--cordi-font);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

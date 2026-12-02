@@ -40,6 +40,16 @@ git push -u origin groupe-<numéro>/mvp
 
 - [Cahier des charges, répartition du travail et comptes rendus de réunion](docs/cahier-des-charges-et-comptes-rendus.md) : copie du Google Doc partagé de l'équipe. Le Google Doc reste la référence.
 
+## Système de design commun
+
+Les trois groupes partagent un même système de design, dans `design-system/` : les couleurs de chaque espace, les composants (shadcn/ui), la police et les règles. Pile visée : **Next.js 16 · React 19 · Tailwind CSS 4 · shadcn/ui**.
+
+- [`design-system/README.md`](design-system/README.md) : ce qu'il contient, comment l'utiliser dans son application, les règles et comment proposer un changement.
+- [`design-system/docs/`](design-system/docs/) : les cinq directions artistiques (patients, praticiens, accueil, coordination, administration), la mise en page, le ton, les critères d'acceptation et les personas.
+- Aperçu : `cd design-system && npm install && npm run dev`, puis http://localhost:3000/design-system.
+
+Les composants partagés ne se modifient pas dans la branche d'un groupe : tout changement passe par une pull request sur `main`, relue par les trois groupes.
+
 ## Suite prévue
 
 1. Chaque groupe pousse son MVP.
