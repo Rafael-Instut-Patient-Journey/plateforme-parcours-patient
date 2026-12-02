@@ -19,6 +19,7 @@ Start with a short bold title, then explain in one to three plain sentences what
 
 ### Added
 
+- **Demo accounts and test scenarios right on the login page.** When the demo shortcuts are on, the login page shows each demo account as a button that signs in with one click, and every test scenario as a card with its steps and a start button, so testers no longer go to a separate page. The local preview server can now switch both on (`E2E_DEMO=1`) to try them without Supabase.
 - **A design system the whole team works from.**
   - The Cordi design kit is now in the repository:
     - `DESIGN.md` sets out the five art directions, one per group of users, with their colours, typography, layout and tone of voice;

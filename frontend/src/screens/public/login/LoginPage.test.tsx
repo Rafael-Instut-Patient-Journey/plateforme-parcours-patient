@@ -58,13 +58,21 @@ describe("LoginPage", () => {
     expect(session.getToken()).toBeNull();
   });
 
+  it("offers the test scenarios on the login page itself", async () => {
+    apiReplies({ "/api/v1/scenarios": () => Response.json([{ key: "reception_day", role: "secretary" }]) });
+    renderLogin();
+
+    expect(await screen.findByRole("heading", { name: "Essayer Cordi" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Démarrer : Une journée à l’accueil" })).toBeInTheDocument();
+  });
+
   it("offers no quick login when the API lists no accounts", async () => {
     apiReplies({});
     renderLogin();
 
     await screen.findByLabelText("Adresse e-mail");
 
-    expect(screen.queryByLabelText("Connexion rapide (démo)")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Essayer Cordi" })).not.toBeInTheDocument();
   });
 
   it("logs in as the profile chosen in the quick login list", async () => {
@@ -75,10 +83,7 @@ describe("LoginPage", () => {
     });
     renderLogin();
 
-    await userEvent.selectOptions(
-      await screen.findByLabelText("Connexion rapide (démo)"),
-      "Chargé·e d’accueil · Alex Synthetic",
-    );
+    await userEvent.click(await screen.findByRole("button", { name: /Alex Synthetic/ }));
 
     expect(await screen.findByText("Accueil")).toBeInTheDocument();
     expect(session.getToken()).toBe("quick-tok");

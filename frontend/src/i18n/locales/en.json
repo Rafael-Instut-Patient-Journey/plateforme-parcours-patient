@@ -205,9 +205,10 @@
     "heading": "Sign in",
     "intro": "Sign in to find your space.",
     "quickLabel": "Quick login (demo)",
-    "quickChoose": "Choose a profile",
     "quickHint": "Signs you in as this demo account, with no password.",
-    "quickError": "Quick login failed. Try again, or sign in with a password."
+    "quickError": "Quick login failed. Try again, or sign in with a password.",
+    "demoTitle": "Try Cordi",
+    "demoText": "Go straight into a space with a demo account, or start a guided scenario. Synthetic data only."
   },
   "scenarios": {
     "title": "Test scenarios",
@@ -215,7 +216,7 @@
     "empty": "Test scenarios are turned off.",
     "error": "The scenario couldn’t start. Try again in a moment.",
     "start": "Start: {{title}}",
-    "loginLink": "Test a scenario",
+    "steps": "See the steps",
     "items": {
       "reception_day": {
         "title": "A day at reception",

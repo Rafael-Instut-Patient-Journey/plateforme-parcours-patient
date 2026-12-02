@@ -13,7 +13,7 @@ You need the backend set up for its tests (`uv sync`) and the frontend installed
 1. **API** (terminal 1). The e2e test server, which accepts a user's `auth_subject` as their token:
    ```bash
    cd backend
-   E2E_API_PORT=8110 E2E_WEB_ORIGIN=http://localhost:5190 uv run python -m tests.e2e.server
+   E2E_DEMO=1 E2E_API_PORT=8110 E2E_WEB_ORIGIN=http://localhost:5190 uv run python -m tests.e2e.server
    ```
 2. **Demo data and one account per role** (terminal 2, once the API is up):
    ```bash

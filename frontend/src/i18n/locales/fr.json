@@ -205,9 +205,10 @@
     "heading": "Connexion",
     "intro": "Connectez-vous pour retrouver votre espace.",
     "quickLabel": "Connexion rapide (démo)",
-    "quickChoose": "Choisir un profil",
     "quickHint": "Vous connecte avec ce compte de démonstration, sans mot de passe.",
-    "quickError": "La connexion rapide a échoué. Réessayez, ou connectez-vous avec un mot de passe."
+    "quickError": "La connexion rapide a échoué. Réessayez, ou connectez-vous avec un mot de passe.",
+    "demoTitle": "Essayer Cordi",
+    "demoText": "Entrez directement dans un espace avec un compte de démonstration, ou lancez un scénario guidé. Données fictives uniquement."
   },
   "scenarios": {
     "title": "Scénarios de test",
@@ -215,7 +216,7 @@
     "empty": "Les scénarios de test sont désactivés.",
     "error": "Le scénario n’a pas pu démarrer. Réessayez dans un instant.",
     "start": "Démarrer : {{title}}",
-    "loginLink": "Tester un scénario",
+    "steps": "Voir les étapes",
     "items": {
       "reception_day": {
         "title": "Une journée à l’accueil",
