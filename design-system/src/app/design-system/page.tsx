@@ -19,7 +19,6 @@ import { Progress } from "@/components/ui/progress"
 import { Segmented, SegmentedItem } from "@/components/ui/segmented"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
@@ -88,7 +87,7 @@ function Specimen() {
             <Checkbox /> Malo Bertin
           </Label>
           <Label className="gap-2">
-            <Switch defaultChecked /> Rappels par SMS
+            <Checkbox /> Rappels par SMS
           </Label>
         </div>
       </section>
@@ -249,9 +248,10 @@ export default function DesignSystemPage() {
           <h1 className="text-3xl font-semibold tracking-tight">Système de design Cordi</h1>
           <p className="text-muted-foreground">Les composants partagés, dans chacun des cinq espaces.</p>
         </div>
-        <Label className="gap-2">
-          <Switch checked={dark} onCheckedChange={setDark} /> Mode sombre
-        </Label>
+        <Segmented value={dark ? "dark" : "light"} onValueChange={(v) => setDark(v === "dark")} aria-label="Apparence">
+          <SegmentedItem value="light">Clair</SegmentedItem>
+          <SegmentedItem value="dark">Sombre</SegmentedItem>
+        </Segmented>
       </header>
       <div className="grid gap-6">
         {SPACES.map((space) => (

@@ -1,6 +1,6 @@
 # Authentication | Brand introduction (proposed direction)
 
-Status: not approved as a final composition. Review R04 in design/reviews/2026-12-01.md. Authentication serves all five roles, not just patients. It should communicate trust and connected care without becoming a marketing billboard or slowing access.
+Status: not approved as a final composition. Review R04 in ../reviews/2026-12-01.md. Authentication serves all five roles, not just patients. It should communicate trust and connected care without becoming a marketing billboard or slowing access.
 
 Explore at least two meaningful compositions: one with integrated, original illustration and quiet movement, another with a strong static visual or compact typographic concept. One intentional brand signature; avoid duplicate floating logos and generic rings. Artwork and headline should belong to the same composition; avoid a large empty slab of color with text stranded at bottom. Preserve a clear form and language selection. Art direct image proportions, optical balance, line breaks, margins and relation to form at desktop and mobile. No generic stock clinical imagery unless genuinely appropriate. Use approved brand assets and licensed local illustration assets. Never generate or embed actual patient images or personal data.
 

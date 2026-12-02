@@ -4,7 +4,7 @@ A compile pass is not design approval. All changed routes and their affected sha
 
 ## Gate A: creative intent
 
-For major changes: produce independently conceived high-fidelity screen references for desktop and mobile; check functional feasibility and alternatives. Record the approved reference IDs, viewport, locale, fixture, date and human approver. An unapproved prototype may guide exploration but cannot be a golden reference. User approval of an art direction does not approve each screen. Use design/REFERENCES.md and its manifest. For minor corrective work, preserve the approved intent and document the change.
+For major changes: produce independently conceived high-fidelity screen references for desktop and mobile; check functional feasibility and alternatives. Record the approved reference IDs, viewport, locale, fixture, date and human approver. An unapproved prototype may guide exploration but cannot be a golden reference. User approval of an art direction does not approve each screen. Use REFERENCES.md and its manifest. For minor corrective work, preserve the approved intent and document the change.
 
 ## Gate B: visual craftsmanship
 
@@ -25,7 +25,7 @@ Use Chromium plus WebKit and Firefox where supported; test real mobile browser/d
 
 ## Gate D: functional and state verification
 
-Use the route/state matrix in design/TEST-MATRIX.md. At minimum, verify normal, empty, long/many items, loading, failure, restricted access, translated text and mobile for each changed flow; include no matches and interrupted operations where relevant. Use deterministic synthetic fixtures, local test accounts, stable time/timezone and fonts. Do not write real appointments or accounts. Inspect console and redacted network status; distinguish mocked rendering from live backend tests. Confirm existing state transitions, server validation, permission boundaries and no clinical leakage. Run repository lint/type/unit/integration/build checks with the actual supported commands. Record blockers and test environment. No claim of production readiness if material verification is missing.
+Use the route/state matrix in TEST-MATRIX.md. At minimum, verify normal, empty, long/many items, loading, failure, restricted access, translated text and mobile for each changed flow; include no matches and interrupted operations where relevant. Use deterministic synthetic fixtures, local test accounts, stable time/timezone and fonts. Do not write real appointments or accounts. Inspect console and redacted network status; distinguish mocked rendering from live backend tests. Confirm existing state transitions, server validation, permission boundaries and no clinical leakage. Run repository lint/type/unit/integration/build checks with the actual supported commands. Record blockers and test environment. No claim of production readiness if material verification is missing.
 
 ## Gate E: visual regression
 

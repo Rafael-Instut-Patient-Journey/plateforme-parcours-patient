@@ -25,6 +25,7 @@ npm run dev
 | `public/brand/cordi-mark.svg`, `src/app/icon.svg` | Le logo Cordi et l'icône d'onglet. |
 | `src/app/design-system/page.tsx` | La page d'aperçu de tous les composants. |
 | `components.json` | La configuration shadcn commune : chaque groupe génère ses composants de la même manière. |
+| `docs/` | Les principes de design : les cinq directions (`DESIGN.md`), une spécification par espace (`workspaces/`), la composition des composants complexes, les critères d'acceptation, la matrice de tests, les personas et les références. |
 
 ## Les cinq espaces
 
@@ -82,15 +83,18 @@ Le mode sombre s'active avec `data-theme="dark"` (ou la classe `.dark` de shadcn
 | Compteur | `Badge variant="count"` |
 | Discipline, rôle, catégorie | `Badge variant="tag"` |
 | Champ avec libellé, aide et erreur | `Field`, `FieldLabel`, `FieldDescription`, `FieldError` + `Input` / `Textarea` / `Select` |
-| Chargement | `Skeleton`, `Spinner` |
+| Chargement | `Skeleton` |
 | Vide | `Empty` |
 | Erreur | `Alert variant="destructive"` |
 | Menu d'actions | `DropdownMenu` |
-| Fenêtre, confirmation, panneau latéral | `Dialog`, `AlertDialog`, `Sheet` |
-| Message temporaire | `Toaster` (`sonner`) |
+| Fenêtre, confirmation | `Dialog`, `AlertDialog` |
+| Progression | `Progress` |
+| Infobulle | `Tooltip` |
+
+Seuls les composants dont les écrans ont besoin aujourd'hui sont inclus. Pour en ajouter un autre (panneau latéral, interrupteur, notifications…), le générer avec la même configuration (`npx shadcn add sheet`), l'adapter aux règles ci-dessus et le proposer par une pull request.
 
 ## Proposer un changement
 
 Les composants partagés ne se modifient pas dans la branche d'un groupe. Un groupe qui a besoin d'une variante ou d'un composant ouvre une pull request sur `main` qui modifie ce dossier, avec une capture de la page `/design-system` avant et après. Les trois groupes la relisent ; une fois fusionnée, chaque groupe reporte le changement dans son application.
 
-Les principes de design (les cinq directions, la mise en page, le ton) sont dans `DESIGN.md` et le dossier `design/` à la racine du dépôt.
+Les principes de design (les cinq directions, la mise en page, le ton, les critères d'acceptation, les personas) sont dans [`docs/`](docs/) : commencer par [`docs/DESIGN.md`](docs/DESIGN.md).

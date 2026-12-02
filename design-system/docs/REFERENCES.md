@@ -16,15 +16,15 @@ The user selected these identities in the conversation. They did not approve all
 
 - **CordiDesk:** the terracotta palette in code is a remnant of an earlier direction. Operational Clarity means a confident, structured, professional identity; navy and blue are the preferred direction. Colour alone fixes nothing: rework composition, component anatomy, navigation, hierarchy, spacing and the operational workflows.
 - **Coordination:** the purple palette in code is a remnant. Timeless Utility is an almost-monochromatic identity in the spirit of Uber, Linear and Apple's professional apps, with colour used only for meaningful operational states and interactions. The goal is a sophisticated environment that stays comfortable over a full working day, not an interface stripped of colour.
-- **Corner radii:** the `rounded` values in DESIGN.md are working tokens, not requirements. Choose radii from each component's proportion, scale, purpose and surroundings within a coherent system. If a different radius is demonstrably better, use it and update DESIGN.md.
+- **Corner radii:** the radii in `../src/styles/design-tokens.css` are working values, not requirements. Choose radii from each component's proportion, scale, purpose and surroundings within a coherent system. If a different radius is demonstrably better, use it and update DESIGN.md.
 - **Authentication:** the current screen is rejected. Reimagine it as one cohesive composition, not a form beside a decorative panel. It should convey human connection, continuity, trust and companionship without generic healthcare imagery. Illustration with restrained motion is one option, not a requirement.
 - **Approval:** only the five directions are approved. Every existing screen, component, layout and interaction is exploratory; nothing is kept merely because it exists in code.
 - **Creative independence:** the kit sets the standard, not the limits. Challenge existing decisions, explore alternatives, and evolve these documents when a better decision is established. Craft over compliance.
 
 ## Rejected examples
 
-See design/reviews/2026-12-01.md for four screenshots reviewed from the user's latest upload and historical issues. Their screenshots are not bundled because they may contain identifiable information. They are evidence of deficiencies, not targets. Recreate with synthetic data if visual anti-pattern fixtures are desired.
+See reviews/2026-12-01.md for four screenshots reviewed from the user's latest upload and historical issues. Their screenshots are not bundled because they may contain identifiable information. They are evidence of deficiencies, not targets. Recreate with synthetic data if visual anti-pattern fixtures are desired.
 
 ## Proposed next visual studies
 
-Authentication: meaningful illustration, static/reduced-motion variant, form-first mobile. Reception: shared planning selector/calendar, unified operational toolbar/board, patient directory and error states. These are proposed, not approved. Review and approve actual visual artifacts independently. Use the manifest at design/references/manifest.json to register real artifacts as they become available.
+Authentication: meaningful illustration, static/reduced-motion variant, form-first mobile. Reception: shared planning selector/calendar, unified operational toolbar/board, patient directory and error states. These are proposed, not approved. Review and approve actual visual artifacts independently. Use the manifest at references/manifest.json to register real artifacts as they become available.

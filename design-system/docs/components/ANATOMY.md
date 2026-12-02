@@ -1,10 +1,10 @@
 # Component anatomy: design before styling
 
-The building blocks themselves (the shared shadcn/ui components, their variants and the rules they enforce) are described in `design-system/README.md`; read it first. These are composition prescriptions and working proposals, not pixel-exact approved screenshots. Use local semantic primitives and accessible behavior. Prefer actual reference artifacts once approved. Do not copy fictional data into production.
+The building blocks themselves (the shared shadcn/ui components, their variants and the rules they enforce) are described in `../../README.md` (design-system); read it first. These are composition prescriptions and working proposals, not pixel-exact approved screenshots. Use local semantic primitives and accessible behavior. Prefer actual reference artifacts once approved. Do not copy fictional data into production.
 
 ## Card family: one skin, many layouts
 
-Every card in the product shares one skin: surface, 1px hairline border, corner radius, soft shadow and inner padding come from the shared `Card` component and the `rounded-card` and `shadow-card` tokens (`design-system/src/styles/design-tokens.css`). Content and internal arrangement differ by purpose (an appointment card, a planning slot, a task card); the shape does not. Status is shown by a chip, a dot or the words themselves, never by a coloured edge, a thicker border or a different radius. Rows inside a list (the reception board, directories) are rows, not cards. Decided with the product owner on 1 December 2026 after rejected screens mixed 8, 9, 12 and 16 px radii and coloured left rails.
+Every card in the product shares one skin: surface, 1px hairline border, corner radius, soft shadow and inner padding come from the shared `Card` component and the `rounded-card` and `shadow-card` tokens (`../../src/styles/design-tokens.css`). Content and internal arrangement differ by purpose (an appointment card, a planning slot, a task card); the shape does not. Status is shown by a chip, a dot or the words themselves, never by a coloured edge, a thicker border or a different radius. Rows inside a list (the reception board, directories) are rows, not cards. Decided with the product owner on 1 December 2026 after rejected screens mixed 8, 9, 12 and 16 px radii and coloured left rails.
 
 ## Patient next appointment (Human Warmth)
 

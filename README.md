@@ -45,7 +45,7 @@ git push -u origin groupe-<numéro>/mvp
 Les trois groupes partagent un même système de design, dans `design-system/` : les couleurs de chaque espace, les composants (shadcn/ui), la police et les règles. Pile visée : **Next.js 16 · React 19 · Tailwind CSS 4 · shadcn/ui**.
 
 - [`design-system/README.md`](design-system/README.md) : ce qu'il contient, comment l'utiliser dans son application, les règles et comment proposer un changement.
-- [`DESIGN.md`](DESIGN.md) et [`design/`](design/) : les cinq directions artistiques (patients, praticiens, accueil, coordination, administration), la mise en page, le ton, les critères d'acceptation et les personas.
+- [`design-system/docs/`](design-system/docs/) : les cinq directions artistiques (patients, praticiens, accueil, coordination, administration), la mise en page, le ton, les critères d'acceptation et les personas.
 - Aperçu : `cd design-system && npm install && npm run dev`, puis http://localhost:3000/design-system.
 
 Les composants partagés ne se modifient pas dans la branche d'un groupe : tout changement passe par une pull request sur `main`, relue par les trois groupes.
