@@ -22,17 +22,20 @@ import { instituteDate, instituteDateTime, instituteToday, minutesBetween } from
 import { SlotPicker } from "./SlotPicker";
 
 type Panel = "move" | "cancel" | "note";
+/** default: 44px touch targets · sm: 36px, for genuinely dense rows such as reception's board. */
+type Size = "default" | "sm";
 
 /**
  * Move, cancel or annotate one appointment: what reception used to do with a phone and a
  * sticky note. One panel opens at a time, right under the appointment it changes.
  */
-export function ManageAppointment({ appointment }: { appointment: Appointment }) {
+export function ManageAppointment({ appointment, size = "default" }: { appointment: Appointment; size?: Size }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<Panel | null>(null);
   const panelId = useId();
   const scheduled = appointment.status === "scheduled";
   const close = () => setOpen(null);
+  const shared = { open, panelId, size, onToggle: toggle, who: appointment.patient_name };
 
   function toggle(panel: Panel) {
     setOpen((current) => (current === panel ? null : panel));
@@ -42,16 +45,16 @@ export function ManageAppointment({ appointment }: { appointment: Appointment })
     <>
       <div className="flex flex-wrap items-center gap-2 pt-2">
         {scheduled && (
-          <ToggleButton panel="move" open={open} panelId={panelId} onToggle={toggle} who={appointment.patient_name}>
+          <ToggleButton {...shared} panel="move">
             {t("manage.move")}
           </ToggleButton>
         )}
         {scheduled && (
-          <ToggleButton panel="cancel" open={open} panelId={panelId} onToggle={toggle} who={appointment.patient_name}>
+          <ToggleButton {...shared} panel="cancel">
             {t("manage.cancel")}
           </ToggleButton>
         )}
-        <ToggleButton panel="note" open={open} panelId={panelId} onToggle={toggle} who={appointment.patient_name}>
+        <ToggleButton {...shared} panel="note">
           {appointment.note ? t("manage.editNote") : t("manage.addNote")}
         </ToggleButton>
       </div>
@@ -70,6 +73,7 @@ function ToggleButton(props: {
   panel: Panel;
   open: Panel | null;
   panelId: string;
+  size: Size;
   who: string;
   onToggle: (panel: Panel) => void;
   children: string;
@@ -78,7 +82,8 @@ function ToggleButton(props: {
   return (
     <Button
       variant="secondary"
-      size="sm"
+      size={props.size}
+      className="aria-expanded:border-selected-border aria-expanded:bg-selected aria-expanded:text-selected-foreground"
       aria-expanded={expanded}
       aria-controls={expanded ? props.panelId : undefined}
       onClick={() => props.onToggle(props.panel)}

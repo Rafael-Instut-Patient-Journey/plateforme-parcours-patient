@@ -40,6 +40,17 @@ describe("QuestionnaireForm", () => {
 
     expect(send).toBeDisabled();
     expect(screen.getByText("1 réponse sur 2")).toBeInTheDocument();
+    expect(screen.getByText("Encore 1 question, à votre rythme.")).toBeInTheDocument();
+  });
+
+  it("numbers each question and marks the answered ones in the overview", async () => {
+    renderForm();
+
+    expect(screen.getByText("Question 2 sur 2")).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole("radio", { name: "Bon" })[0]);
+
+    expect(screen.getByRole("link", { name: /^Votre niveau d’énergie\s*·\s*répondu$/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Votre sommeil" })).toBeInTheDocument();
   });
 
   it("sends the answers and reports the score", async () => {

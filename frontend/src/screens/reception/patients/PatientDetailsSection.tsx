@@ -37,7 +37,19 @@ export function PatientDetailsSection({ patient }: { patient: Patient }) {
             <dt className={TERM}>{t("patientForm.email")}</dt>
             <dd className={VALUE}>{patient.email ?? "—"}</dd>
             <dt className={TERM}>{t("patientForm.phone")}</dt>
-            <dd className={`${VALUE} tabular-nums`}>{patient.phone ? formatPhone(patient.phone) : "—"}</dd>
+            <dd className={`${VALUE} tabular-nums`}>
+              {patient.phone ? (
+                // Reception calls from here: a tap on a phone dials.
+                <a
+                  className="rounded-sm text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  href={`tel:${patient.phone}`}
+                >
+                  {formatPhone(patient.phone)}
+                </a>
+              ) : (
+                "—"
+              )}
+            </dd>
           </dl>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setEditing(true)}>

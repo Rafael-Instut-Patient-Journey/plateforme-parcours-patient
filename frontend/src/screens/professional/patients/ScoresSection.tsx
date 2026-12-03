@@ -13,7 +13,7 @@ export function ScoresSection({ patientId }: { patientId: string }) {
 
   return (
     <section
-      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
+      className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-5"
       aria-labelledby="scores-title"
     >
       <h2 id="scores-title" className="text-lg font-semibold tracking-tight">

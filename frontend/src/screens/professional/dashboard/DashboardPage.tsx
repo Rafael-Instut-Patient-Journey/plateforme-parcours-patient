@@ -1,47 +1,120 @@
 "use client";
 
-import { Download, MessageSquare, Route, Star, TrendingDown, type LucideIcon } from "lucide-react";
+import { Download, Lock, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
+import { cn } from "cn";
 
 import { useDashboard } from "../../../api/analytics";
 import { QueryState } from "../../../components/feedback/QueryState";
-import { formatChange, formatMonthShort, formatNumber } from "../../../lib/format";
+import { formatChange, formatDate, formatMonthShort, formatNumber, formatTime } from "../../../lib/format";
 import { DIMENSIONS } from "../../../lib/labels";
 import { Button } from "../../../components/forms/Button";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { downloadCsv, type Cell } from "../../../lib/csv";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 
-const STAT_VALUE =
-  "text-2xl leading-tight font-semibold tracking-tight tabular-nums wrap-anywhere md:text-3xl xl:text-4xl";
-const PANEL = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6";
-const PANEL_TITLE = "text-lg font-semibold tracking-tight";
+const SECTION_TITLE = "text-base font-semibold tracking-tight";
+// The self-assessment scale: an average change can go from -4 to +4.
+const SCALE = 4;
 
-function StatCard({
-  title,
+/**
+ * A figure the API withheld because too few patients are behind it. Shown as a deliberate state
+ * (a lock and the reason), never as a broken number; nothing about the value is guessed.
+ */
+function Suppressed({ minGroup, compact = false }: { minGroup: number; compact?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <span
+      className={cn(
+        "inline-flex gap-1.5 text-muted-foreground",
+        compact ? "items-center text-sm" : "items-start text-base",
+      )}
+    >
+      <Lock
+        size={compact ? 14 : 16}
+        strokeWidth={1.7}
+        className={cn("shrink-0", !compact && "mt-1")}
+        aria-hidden="true"
+      />
+      <span>
+        <span className="font-medium text-foreground">{t("dashboard.hidden")}</span>
+        {!compact && <span className="block text-xs">{t("dashboard.suppressedReason", { count: minGroup })}</span>}
+        {compact && <span className="sr-only"> · {t("dashboard.suppressedReason", { count: minGroup })}</span>}
+      </span>
+    </span>
+  );
+}
+
+/** One key figure: its name, the value (or the suppressed state) and a line of context. */
+function Figure({
+  label,
   value,
-  suffix,
-  subtitle,
-  icon: Icon,
+  unit,
+  note,
+  minGroup,
+  className,
 }: {
-  title: string;
-  value: string | number;
-  suffix?: string;
-  subtitle?: string;
-  icon: LucideIcon;
+  className?: string;
+  label: string;
+  value: number | null;
+  unit?: string;
+  note?: string;
+  minGroup: number;
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-2 rounded-card border border-border bg-card p-4" aria-label={title}>
-      <h2 className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Icon className="shrink-0 text-primary" size={18} strokeWidth={1.7} aria-hidden="true" />
-        {title}
-      </h2>
-      <p className={`mt-2 ${STAT_VALUE}`}>
-        {value}
-        {suffix && <small className="ms-1 text-sm font-normal tracking-normal text-muted-foreground">{suffix}</small>}
-      </p>
-      {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+    <div className={cn("flex min-w-0 flex-col gap-2 border-border px-5 py-5", className)}>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="flex min-h-12 items-end">
+        {value === null ? (
+          <Suppressed minGroup={minGroup} />
+        ) : (
+          <span className="text-3xl leading-none font-semibold tracking-tight tabular-nums lg:text-4xl">
+            {formatNumber(value)}
+            {unit && <span className="ms-1 text-sm font-normal tracking-normal text-muted-foreground">{unit}</span>}
+          </span>
+        )}
+      </dd>
+      {note && <dd className="text-xs text-muted-foreground">{note}</dd>}
+    </div>
+  );
+}
+
+function Panel({
+  title,
+  caption,
+  className,
+  children,
+}: {
+  title: string;
+  caption?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={cn("flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6", className)}
+    >
+      <header className="grid gap-1">
+        <h2 className={SECTION_TITLE}>{title}</h2>
+        {caption && <p className="text-sm text-muted-foreground">{caption}</p>}
+      </header>
+      {children}
     </section>
+  );
+}
+
+/** A centred bar from -4 to +4: the direction and size of the average change, beside its number. */
+function ChangeBar({ value }: { value: number }) {
+  const width = `${(Math.min(SCALE, Math.abs(value)) / SCALE) * 50}%`;
+  return (
+    <span className="relative block h-2 w-full rounded-full bg-muted" aria-hidden="true">
+      <span className="absolute inset-y-0 left-1/2 w-px bg-border-strong" />
+      <span
+        className={cn("absolute inset-y-0 rounded-full bg-primary", value >= 0 ? "left-1/2" : "right-1/2")}
+        style={{ width }}
+      />
+    </span>
   );
 }
 
@@ -49,10 +122,9 @@ export function DashboardPage() {
   const { t } = useTranslation();
   const dashboard = useDashboard();
   const hidden = t("dashboard.hidden");
-  const shown = (value: number | null) => (value === null ? hidden : formatNumber(value));
 
   return (
-    <>
+    <div className="mx-auto max-w-6xl">
       <PageHeader title={t("dashboard.title")}>
         {dashboard.data && (
           <Button
@@ -81,109 +153,162 @@ export function DashboardPage() {
         )}
       </PageHeader>
       <QueryState query={dashboard}>
-        {(data) => (
-          <div className="grid gap-5">
-            <p className="text-sm text-muted-foreground">{t("dashboard.privacy", { count: data.min_group_size })}</p>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <StatCard title={t("dashboard.activePathways")} value={data.active_pathways} icon={Route} />
-              <StatCard
-                title={t("dashboard.noShowRate")}
-                value={shown(data.attendance.no_show_rate)}
-                suffix={data.attendance.no_show_rate === null ? undefined : "%"}
-                subtitle={
-                  data.attendance.no_show === null
-                    ? t("dashboard.recentNoShowsFew")
-                    : t("dashboard.recentNoShows", { count: data.attendance.no_show })
-                }
-                icon={TrendingDown}
-              />
-              <StatCard
-                title={t("dashboard.satisfaction")}
-                value={shown(data.satisfaction.average)}
-                suffix={data.satisfaction.average === null ? undefined : t("dashboard.outOf100")}
-                subtitle={t("dashboard.atPathwayEnd")}
-                icon={Star}
-              />
-              <StatCard
-                title={t("dashboard.sessionSatisfaction")}
-                value={shown(data.session_satisfaction.average)}
-                suffix={data.session_satisfaction.average === null ? undefined : t("dashboard.outOf100")}
-                subtitle={
-                  data.session_satisfaction.ratings === null
-                    ? t("dashboard.sessionRatingsFew")
-                    : t("dashboard.sessionRatings", { count: data.session_satisfaction.ratings })
-                }
-                icon={MessageSquare}
-              />
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              <section className={`${PANEL} md:col-span-2`} aria-labelledby="quality-title">
-                <h2 id="quality-title" className={PANEL_TITLE}>
-                  {t("dashboard.qualityOfLife")}
+        {(data) => {
+          const minGroup = data.min_group_size;
+          const months = data.quality_of_life.slice(-6);
+          return (
+            <div className="grid gap-6">
+              <p className="flex gap-2 text-sm text-muted-foreground">
+                <ShieldCheck size={16} strokeWidth={1.7} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {t("dashboard.privacy", { count: minGroup })}{" "}
+                  <span className="block sm:inline">
+                    {t("dashboard.generatedAt", {
+                      date: formatDate(data.generated_at),
+                      time: formatTime(data.generated_at),
+                    })}
+                  </span>
+                </span>
+              </p>
+              <section aria-labelledby="key-figures-title">
+                <h2 id="key-figures-title" className="sr-only">
+                  {t("dashboard.keyFigures")}
                 </h2>
-                <p className="text-sm text-muted-foreground">{t("dashboard.qualityCaption")}</p>
-                {data.quality_of_life.length > 0 ? (
-                  <div className="flex gap-3" role="group" aria-labelledby="quality-title">
-                    {data.quality_of_life.slice(-6).map((month, index, months) => (
-                      <div className="grid min-w-0 flex-1 gap-1 text-center" key={month.period}>
-                        <div className="flex h-30 items-end justify-center border-b border-border">
-                          {month.average !== null && (
-                            <span
-                              className={`block min-h-1 w-full max-w-8 rounded-t-sm ${index === months.length - 1 ? "bg-primary" : "bg-primary/25"}`}
-                              style={{ height: `${Math.min(100, Math.max(0, month.average))}%` }}
-                            />
-                          )}
-                        </div>
-                        <span className="text-xs text-muted-foreground tabular-nums">
-                          {formatMonthShort(month.period)}
-                        </span>
-                        <span className="text-xs font-medium tabular-nums">{shown(month.average)}</span>
-                      </div>
-                    ))}
+                <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-border bg-card lg:grid-cols-4">
+                  <Figure
+                    className="border-r border-b lg:border-b-0"
+                    label={t("dashboard.activePathways")}
+                    value={data.active_pathways}
+                    minGroup={minGroup}
+                  />
+                  <Figure
+                    className="border-b lg:border-r lg:border-b-0"
+                    label={t("dashboard.noShowRate")}
+                    value={data.attendance.no_show_rate}
+                    unit="%"
+                    note={
+                      data.attendance.no_show === null
+                        ? undefined
+                        : t("dashboard.recentNoShows", { count: data.attendance.no_show })
+                    }
+                    minGroup={minGroup}
+                  />
+                  <Figure
+                    className="border-r"
+                    label={t("dashboard.satisfaction")}
+                    value={data.satisfaction.average}
+                    unit={t("dashboard.outOf100")}
+                    note={t("dashboard.atPathwayEnd")}
+                    minGroup={minGroup}
+                  />
+                  <Figure
+                    label={t("dashboard.sessionSatisfaction")}
+                    value={data.session_satisfaction.average}
+                    unit={t("dashboard.outOf100")}
+                    note={
+                      data.session_satisfaction.ratings === null
+                        ? undefined
+                        : t("dashboard.sessionRatings", { count: data.session_satisfaction.ratings })
+                    }
+                    minGroup={minGroup}
+                  />
+                </dl>
+              </section>
+              <div className="grid gap-6 lg:grid-cols-12">
+                <Panel
+                  className="lg:col-span-8"
+                  title={t("dashboard.qualityOfLife")}
+                  caption={t("dashboard.qualityCaption")}
+                >
+                  {months.length > 0 ? (
+                    <ol className="flex gap-3" aria-label={t("dashboard.qualityOfLife")}>
+                      {months.map((month, index) => (
+                        <li className="grid min-w-0 flex-1 gap-1.5 text-center" key={month.period}>
+                          <div className="flex h-32 items-end justify-center border-b border-border">
+                            {month.average !== null ? (
+                              <span
+                                className={cn(
+                                  "block min-h-1 w-full max-w-10 rounded-t",
+                                  index === months.length - 1 ? "bg-primary" : "bg-primary/30",
+                                )}
+                                style={{ height: `${Math.min(100, Math.max(0, month.average))}%` }}
+                              />
+                            ) : (
+                              <Lock
+                                size={14}
+                                strokeWidth={1.7}
+                                className="mb-2 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {formatMonthShort(month.period)}
+                          </span>
+                          <span className="text-sm font-medium tabular-nums">
+                            {month.average === null ? (
+                              <span className="font-normal text-muted-foreground">{hidden}</span>
+                            ) : (
+                              formatNumber(month.average)
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("dashboard.notAvailable")}</p>
+                  )}
+                </Panel>
+                <Panel
+                  className="lg:col-span-4"
+                  title={t("dashboard.participation")}
+                  caption={t("dashboard.respondents")}
+                >
+                  <div className="flex min-h-12 items-end">
+                    {data.satisfaction.respondents === null ? (
+                      <Suppressed minGroup={minGroup} />
+                    ) : (
+                      <span className="text-4xl leading-none font-semibold tracking-tight tabular-nums">
+                        {formatNumber(data.satisfaction.respondents)}
+                      </span>
+                    )}
                   </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t("dashboard.notAvailable")}</p>
-                )}
-              </section>
-              <section className={PANEL}>
-                <h2 className={PANEL_TITLE}>{t("dashboard.participation")}</h2>
-                <p className={STAT_VALUE}>{shown(data.satisfaction.respondents)}</p>
-                <p className="text-sm text-muted-foreground">{t("dashboard.respondents")}</p>
-              </section>
-            </div>
-            <section className={PANEL} aria-labelledby="change-title">
-              <h2 id="change-title" className={PANEL_TITLE}>
-                {t("dashboard.selfAssessment")}
-              </h2>
-              <p className="text-sm text-muted-foreground">{t("dashboard.assessmentScale")}</p>
-              <div className="overflow-hidden rounded-card border border-border bg-card">
-                <Table className="tabular-nums">
-                  <TableBody>
+                </Panel>
+              </div>
+              <Panel title={t("dashboard.selfAssessment")} caption={t("dashboard.assessmentScale")}>
+                <table className="w-full text-sm tabular-nums">
+                  <thead className="sr-only">
+                    <tr>
+                      <th scope="col">{t("dashboard.dimension")}</th>
+                      <th scope="col">{t("dashboard.change")}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
                     {DIMENSIONS.map((key) => {
                       const value =
                         data.self_assessment.by_dimension.find((dimension) => dimension.dimension === key)
                           ?.average_change ?? null;
                       return (
-                        <TableRow key={key}>
-                          <th
-                            scope="row"
-                            className="w-2/3 bg-muted px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
-                          >
+                        <tr key={key}>
+                          <th scope="row" className="py-3 pr-4 text-left font-medium">
                             {t(`labels.dimension.${key}`)}
                           </th>
-                          <TableCell className="px-4 py-3 text-right">
-                            {value === null ? hidden : formatChange(value)}
-                          </TableCell>
-                        </TableRow>
+                          <td className="hidden w-2/5 py-3 pr-6 sm:table-cell">
+                            {value !== null && <ChangeBar value={value} />}
+                          </td>
+                          <td className="w-28 py-3 text-right">
+                            {value === null ? <Suppressed minGroup={minGroup} compact /> : formatChange(value)}
+                          </td>
+                        </tr>
                       );
                     })}
-                  </TableBody>
-                </Table>
-              </div>
-            </section>
-          </div>
-        )}
+                  </tbody>
+                </table>
+              </Panel>
+            </div>
+          );
+        }}
       </QueryState>
-    </>
+    </div>
   );
 }

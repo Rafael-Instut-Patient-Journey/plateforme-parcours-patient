@@ -92,4 +92,17 @@ describe("WeekPlanning", () => {
       expect(last.url).toContain(`monday=${addDays(MONDAY, 7)}`);
     });
   });
+
+  it("shows a whole discipline in one tap from the empty state", async () => {
+    const fetch = mockApi();
+    renderPlanning();
+
+    await userEvent.click(await screen.findByRole("button", { name: /^APA/ }));
+
+    expect(await screen.findByRole("row", { name: /Jordan Coach/ })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Jordan Coach/)).toBeChecked();
+    expect(screen.getByLabelText(/Sam Sophro/)).not.toBeChecked();
+    const request = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.url.includes("/planning"));
+    expect(request?.url).toContain("professional_ids=u1");
+  });
 });

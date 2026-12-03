@@ -189,7 +189,8 @@
   "faq": {
     "title": "Frequently asked questions",
     "intro": "Find answers to the most common questions here. Click a question to show its answer.",
-    "empty": "No questions published yet."
+    "empty": "No questions published yet.",
+    "emptyHint": "The Institute gathers here the answers to the questions it’s asked most often. They’ll appear on this page as soon as they’re published."
   },
   "login": {
     "identityTitle": "Your journey, together.",
@@ -266,10 +267,26 @@
   },
   "notFound": {
     "title": "Page not found",
-    "text": "This address doesn’t match any page."
+    "text": "This address doesn’t match any page. The link may be incomplete, or the page may have moved.",
+    "eyebrow": "Error 404"
+  },
+  "patientEncounter": {
+    "individual": "Individual appointment",
+    "group": "Group session",
+    "leads": "Leads the session",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "view": "See the appointment",
+    "time": "{{start}} – {{end}}",
+    "until": "until {{time}}"
   },
   "patientHome": {
-    "laterTitle": "Further appointments",
+    "teamWithYou": "Your team is with you.",
+    "journeyTitle": "Your care journey",
+    "stepLater": "Coming later",
+    "laterTitle": "After that",
     "laterEmpty": "No further appointments planned for now.",
     "title": "My space",
     "greeting": "Hello, {{name}}.",
@@ -326,7 +343,8 @@
     "title": "My appointments",
     "empty": "No appointments scheduled.",
     "emptyHint": "Your care coordinator sets your first appointments; after that, you arrange the next ones with your practitioners or with reception.",
-    "intro": "Here are your appointments for the next three months:",
+    "intro": "Your appointments and group sessions for the next three months.",
+    "agenda": "Your upcoming appointments, day by day",
     "with": "With"
   },
   "patientPathway": {
@@ -361,11 +379,22 @@
     "answered_one": "{{count}} answer out of {{total}}",
     "answered_other": "{{count}} answers out of {{total}}",
     "failed": "Sending failed. Your answers are kept: try again.",
-    "submit": "Send my answers"
+    "submit": "Send my answers",
+    "questionOf": "Question {{index}} of {{total}}",
+    "done": "answered",
+    "remaining_one": "{{count}} question left, take your time.",
+    "remaining_other": "{{count}} questions left, take your time.",
+    "ready": "Everything is filled in. You can send your answers."
   },
   "schedule": {
     "title": "My schedule",
-    "empty": "No appointments in the next seven days."
+    "empty": "No appointments in the next seven days.",
+    "weekEmpty": "No appointments this week.",
+    "consultations_one": "{{count}} consultation",
+    "consultations_other": "{{count}} consultations",
+    "groupSessions_one": "{{count}} group session",
+    "groupSessions_other": "{{count}} group sessions",
+    "gridLabel": "Week of {{range}}"
   },
   "proPatients": {
     "titleMine": "My patients",
@@ -387,7 +416,11 @@
     "phone": "Phone",
     "medicalSummary": "Medical summary",
     "noCoordinator": "This patient doesn’t have a care coordinator yet.",
-    "takeOn": "Take on this patient"
+    "takeOn": "Take on this patient",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "born": "born {{date}}",
+    "jumpTo": "In this file"
   },
   "scores": {
     "title": "Quality of life",
@@ -443,13 +476,19 @@
     "nextMilestone": "Next assessment",
     "dueAround": "Due around",
     "allDone": "All assessments done",
-    "late": "Overdue"
+    "late": "Overdue",
+    "count_one": "{{count}} open pathway, next review first",
+    "count_other": "{{count}} open pathways, next review first",
+    "openedOnDate": "Opened on {{date}}"
   },
   "needs": {
     "title": "Reported needs",
     "empty": "No needs waiting.",
     "emptyHint": "Needs reported by practitioners on your pathways will appear here.",
-    "raisedBy": "· {{name}}, on {{date}}",
+    "raisedBy": "Flagged by {{name}} on {{date}}",
+    "count_one": "{{count}} need waiting",
+    "count_other": "{{count}} needs waiting",
+    "resolveFor": "for {{name}}",
     "resolve": "Mark as handled"
   },
   "dashboard": {
@@ -460,7 +499,6 @@
     "noShowRate": "No-show rate",
     "recentNoShows_one": "{{count}} recent no-show",
     "recentNoShows_other": "{{count}} recent no-shows",
-    "recentNoShowsFew": "Data hidden",
     "satisfaction": "Satisfaction",
     "outOf100": "/ 100",
     "atPathwayEnd": "At the end of the pathway",
@@ -479,10 +517,14 @@
     "sessionSatisfaction": "Satisfaction after sessions",
     "sessionRatings_one": "{{count}} rating",
     "sessionRatings_other": "{{count}} ratings",
-    "sessionRatingsFew": "Too few patients to show",
     "respondents": "End-of-pathway respondents",
     "notAvailable": "No displayable data",
-    "assessmentScale": "Average change on a scale from 0 to 4"
+    "assessmentScale": "Average change on a scale from 0 to 4",
+    "suppressedReason": "Fewer than {{count}} patients",
+    "generatedAt": "Calculated on {{date}} at {{time}}",
+    "keyFigures": "Key figures",
+    "dimension": "Dimension",
+    "change": "Average change"
   },
   "board": {
     "titleToday": "Today at reception",
@@ -498,7 +540,10 @@
       "unresolved": "left open",
       "done": "done",
       "noShow": "no-shows",
-      "cancelled": "cancelled"
+      "cancelled": "cancelled",
+      "late": "late",
+      "total_one": "appointment",
+      "total_other": "appointments"
     },
     "lane": {
       "waiting": "In the waiting room",
@@ -544,7 +589,18 @@
     "searchDay": "Search appointments for this day",
     "bookAppointment": "Book an appointment",
     "noMatch": "No matching appointments.",
-    "arrivedAt": "Arrived at {{time}}"
+    "arrivedAt": "Arrived at {{time}}",
+    "newAppointment": "New appointment",
+    "searchPlaceholder": "Patient or practitioner name",
+    "searchAll": "Search all patients for “{{term}}”",
+    "tools": "Pick a date or export",
+    "live": {
+      "title": "Right now",
+      "badge": "Live",
+      "offline": "Offline",
+      "updatedAt": "Updated at {{time}}",
+      "stale": "Connection lost · last updated at {{time}}"
+    }
   },
   "patientForm": {
     "firstName": "First name",
@@ -605,9 +661,32 @@
     "created": "Account created for {{name}}.",
     "submit": "Create the account",
     "allRoles": "All roles",
-    "resourcesTitle": "Organisation and resources",
-    "auditHint": "Review access events.",
-    "faqHint": "Manage help articles."
+    "auditHint": "Who viewed or changed what, including refusals.",
+    "faqHint": "Questions and answers published for everyone.",
+    "dashboardHint": "The Institute’s anonymised indicators.",
+    "searchPlaceholder": "Name, email or discipline",
+    "clearSearch": "Clear the search",
+    "closeForm": "Close",
+    "formTitle": "New account",
+    "formIntro": "The role decides what the person will see when they sign in.",
+    "directory": "Account directory",
+    "countOf_one": "{{count}} account of {{total}}",
+    "countOf_other": "{{count}} accounts of {{total}}",
+    "resetFilters": "Clear the search and filter",
+    "colName": "Name",
+    "colRole": "Role",
+    "colDiscipline": "Discipline",
+    "noDiscipline": "No discipline",
+    "settingsTitle": "Settings",
+    "rolesTitle": "What each role sees",
+    "rolesNote": "Set by the role and the patient’s care team; it isn’t configured here.",
+    "access": {
+      "professional": "Clinical data of patients in their own care team only.",
+      "coordinator": "The pathways they coordinate and clinical data of patients in their care team.",
+      "secretary": "Patients’ identity, contact details and appointments. No clinical data.",
+      "patient": "Their own appointments, pathway, questionnaires and messages.",
+      "admin": "Accounts, FAQ, access log and anonymised indicators. No clinical data."
+    }
   },
   "faqAdmin": {
     "title": "Manage the FAQ",
@@ -641,6 +720,9 @@
     "unread": "Unread:",
     "markRead": "Mark as read",
     "markAllRead": "Mark all as read",
+    "unreadCount_one": "{{count}} unread notification",
+    "unreadCount_other": "{{count}} unread notifications",
+    "allRead": "Everything is read.",
     "sentAt": "{{date}} at {{time}}",
     "templates": {
       "appointment_booked": "Appointment on {{date}} at {{time}} with {{name}}.",
@@ -667,7 +749,10 @@
     "writeToPatient": "Your message to the patient",
     "hint": "The patient's whole care team can read this message.",
     "send": "Send",
-    "sendError": "The message couldn't be sent. Try again."
+    "sendError": "The message couldn't be sent. Try again.",
+    "metaShort": "{{name}} · {{time}}",
+    "patientTeam": "Your care team",
+    "hintPatient": "Your whole care team can read this message."
   },
   "sessions": {
     "title": "Sessions and ratings",
@@ -722,21 +807,32 @@
     "emptyHint": "Patients who miss an appointment will appear here.",
     "missed_one": "{{count}} missed",
     "missed_other": "{{count}} missed",
-    "lastMissed": "Last on {{date}}",
+    "lastMissed": "Last missed on {{date}}",
     "next": "Next appointment on {{date}} at {{time}}",
     "nothingBooked": "Nothing booked",
     "noPhone": "No phone on file",
     "call": "Call {{name}}",
-    "open": "{{name}}'s file"
+    "open": "{{name}}'s file",
+    "rebooked": "Already rebooked"
   },
   "audit": {
     "title": "Access log",
     "intro": "Every read or change of a patient's data, denied attempts included. Events are kept for at least a year and can't be changed.",
-    "patientFilter": "Filter by patient id",
-    "patientFilterHint": "Leave empty to see everything.",
-    "filter": "Filter",
-    "clear": "Show everything",
-    "invalidId": "This id isn't valid.",
+    "patientSelect": "Patient",
+    "allPatients": "All patients",
+    "show": "Show",
+    "showAll": "All events",
+    "showDenied": "Denied attempts",
+    "loaded_one": "{{count}} event shown",
+    "loaded_other": "{{count}} events shown",
+    "deniedCount_one": "{{count}} denied attempt",
+    "deniedCount_other": "{{count}} denied attempts",
+    "noDenied": "No denied attempt among these events.",
+    "time": "Time",
+    "code": "Code:",
+    "patientLabel": "Patient:",
+    "noPatient": "No patient involved",
+    "unknownPatient": "Record {{id}}…",
     "empty": "No events.",
     "when": "Date",
     "who": "Who",
@@ -745,7 +841,71 @@
     "denied": "Denied",
     "more": "Older events",
     "newest": "Back to the newest",
-    "unknown": "Unknown account"
+    "unknown": "Unknown account",
+    "actions": {
+      "appointment_arrived": "Arrival checked in at reception",
+      "appointment_availability": "Availability lookup",
+      "appointment_cancel": "Appointment cancellation",
+      "appointment_cancelled": "Appointment cancelled at reception",
+      "appointment_create": "Appointment booking",
+      "appointment_done": "Session completed",
+      "appointment_in_session": "Patient called in",
+      "appointment_list": "Appointments viewed",
+      "appointment_no_show": "No-show recorded",
+      "appointment_note": "Appointment note",
+      "appointment_reschedule": "Appointment moved",
+      "appointment_scheduled": "Appointment set back to “scheduled”",
+      "assessment_read": "Assessments viewed",
+      "assessment_record": "Assessment entry",
+      "audit_read": "Access log viewed",
+      "care_team_assign": "Added to care team",
+      "care_team_read": "Care team viewed",
+      "care_team_remove": "Removed from care team",
+      "group_session_attendance": "Group session attendance",
+      "group_session_cancel": "Group session cancellation",
+      "group_session_create": "Group session created",
+      "group_session_enroll": "Group session enrolment",
+      "group_session_list": "Group sessions viewed",
+      "group_session_read": "Group session viewed",
+      "group_session_unenroll": "Group session unenrolment",
+      "message_read": "Messages read",
+      "message_send": "Message sent",
+      "pathway_close": "Pathway closed",
+      "pathway_final": "Final review recorded",
+      "pathway_intake": "Intake review recorded",
+      "pathway_list": "Pathway list viewed",
+      "pathway_milestone": "Pathway review",
+      "pathway_need": "Need flagged",
+      "pathway_need_list": "Flagged needs viewed",
+      "pathway_need_resolve": "Need marked as handled",
+      "pathway_open": "Pathway opened",
+      "pathway_read": "Pathway viewed",
+      "pathway_review": "Midway review recorded",
+      "patient_clinical_read": "Clinical record viewed",
+      "patient_clinical_update": "Clinical record changed",
+      "patient_create": "Patient record created",
+      "patient_list": "Patient list viewed",
+      "patient_read": "Patient record viewed",
+      "patient_update": "Patient record changed",
+      "planning_read": "Planning viewed",
+      "questionnaire_due_read": "Questionnaires to fill in viewed",
+      "questionnaire_quality_of_life": "Quality-of-life questionnaire filled in",
+      "questionnaire_read": "Questionnaires viewed",
+      "questionnaire_satisfaction": "Satisfaction questionnaire filled in",
+      "reception": "Reception workspace access",
+      "reception_call_backs_read": "Call-back list viewed",
+      "reception_read": "Today’s reception board viewed",
+      "session_evaluation_due_read": "Sessions to rate viewed",
+      "session_evaluation_patient": "Session rated by the patient",
+      "session_evaluation_practitioner": "Session rated by the practitioner",
+      "session_evaluation_rate": "Session rating",
+      "session_evaluation_read": "Session ratings viewed",
+      "task_create": "Task created",
+      "task_delete": "Task deleted",
+      "task_list": "Tasks viewed",
+      "task_update": "Task changed",
+      "user_create": "Account created"
+    }
   },
   "carePlan": {
     "goalsTitle": "Goals",
@@ -880,7 +1040,11 @@
     "clear": "Clear all",
     "limit": "Maximum: {{max}} people.",
     "noMatch": "No practitioner matches this search.",
-    "emptyTitle": "No one chosen yet"
+    "emptyTitle": "No one chosen yet",
+    "searchPlaceholder": "Name or discipline",
+    "quickTitle": "Or show a whole discipline",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people"
   },
   "groups": {
     "title": "Group sessions",
@@ -925,7 +1089,9 @@
     "cancelQuestion_one": "Cancel the session? {{count}} enrolled patient will be told.",
     "cancelQuestion_other": "Cancel the session? All {{count}} enrolled patients will be told.",
     "mineTitle": "My group sessions",
-    "mineWith": "with {{name}}"
+    "mineWith": "with {{name}}",
+    "openShort": "See who is enrolled",
+    "closeShort": "Close"
   },
   "clinical": {
     "title": "Clinical profile",
@@ -1068,6 +1234,10 @@
     "delete": "Delete",
     "deleteQuestion": "Delete this task?",
     "deleteConfirm": "Yes, delete",
+    "deadline": "Deadline",
+    "noDeadline": "No deadline",
+    "priorityLabel": "Priority:",
+    "about": "“{{title}}”",
     "priorities": {
       "high": "High",
       "medium": "Medium",
@@ -1088,6 +1258,66 @@
       "in_progress": "Finish",
       "done": "Reopen"
     }
+  },
+  "thera": {
+    "title": "My day",
+    "weekLabel": "Days of the week",
+    "today": "Today",
+    "sessions_zero": "no sessions",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "next": "Next consultation",
+    "current": "Consultation in progress",
+    "in": "in {{duration}}",
+    "since": "for {{duration}}",
+    "until": "until {{time}}",
+    "individual": "Individual consultation",
+    "group": "Group session",
+    "places": "{{enrolled}} enrolled · {{capacity}} places",
+    "prepare": "Prepare the consultation",
+    "prepareFor": "Prepare {{name}}’s consultation",
+    "toEvaluate_one": "One earlier session still to evaluate",
+    "toEvaluate_other": "{{count}} earlier sessions still to evaluate",
+    "teamNote": "Team note",
+    "upNext": "Up next",
+    "evaluate": "Evaluate",
+    "evaluateFor": "Evaluate {{name}}’s session",
+    "now": "Now",
+    "noUpcoming": "No consultation planned in the next two weeks.",
+    "todayEmpty": "No sessions today.",
+    "dayEmpty": "No sessions that day.",
+    "seeSchedule": "See my schedule",
+    "todo": "To handle",
+    "tasks": "Open tasks",
+    "noTasks": "No open tasks",
+    "allTasks": "All my tasks",
+    "dueOn": "due {{date}}",
+    "groupsTitle": "Upcoming group sessions",
+    "allGroups": "All"
+  },
+  "cordiHome": {
+    "figures": "Overview",
+    "activePathways": "Active pathways",
+    "openTasks": "Tasks to handle",
+    "needs": "Flagged needs",
+    "reviewsSoon": "Reviews within 30 days",
+    "workList": "Work list",
+    "colReason": "Patient and reason",
+    "colDeadline": "Deadline",
+    "colFrom": "Requested by",
+    "pathwaySchedule": "Pathway schedule",
+    "taskReason": "Task",
+    "needReason": "Flagged need",
+    "raisedOn": "Flagged on {{date}}",
+    "dueOn": "Due {{date}}",
+    "dueToday": "Today",
+    "dueTomorrow": "Tomorrow",
+    "reviewAround": "Around {{date}}",
+    "noDeadline": "No deadline",
+    "you": "You",
+    "emptyTitle": "Nothing to handle right now.",
+    "emptyHint": "Tasks, flagged needs and reviews due in the next 30 days will appear here.",
+    "seeAll": "See everything"
   },
   "staffHome": {
     "sessionsLabel": "Sessions today",

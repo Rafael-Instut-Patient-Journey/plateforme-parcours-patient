@@ -62,7 +62,7 @@ export function PatientReportPage() {
   return (
     <QueryState query={patient}>
       {(record) => (
-        <article className="mx-auto grid max-w-4xl gap-5 print:max-w-none">
+        <article className="mx-auto flex max-w-4xl flex-col gap-5 print:max-w-none">
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
             <Link
               href={paths.pro.patient(patientId)}
@@ -70,7 +70,9 @@ export function PatientReportPage() {
             >
               {t("report.back")}
             </Link>
-            <Button onClick={() => window.print()}>{t("report.print")}</Button>
+            <Button className="h-auto min-h-11 py-2 whitespace-normal" onClick={() => window.print()}>
+              {t("report.print")}
+            </Button>
           </div>
           <header className="flex flex-col gap-3 border-b-4 border-primary pb-4">
             <p className="font-bold tracking-wider text-muted-foreground uppercase">{t("report.brand")}</p>

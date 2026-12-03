@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -44,6 +44,12 @@ describe("CallBacksPage", () => {
     expect(screen.getByText(/Aucun rendez-vous prévu/)).toBeInTheDocument();
     expect(screen.getByText("Pas de téléphone enregistré")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Fiche de Sam Exemple" })).toHaveAttribute("href", "/accueil/patients/p2");
+    // Nobody booked comes first, apart from those already rebooked.
+    const [unbooked, rebooked] = screen.getAllByRole("region");
+    expect(unbooked).toHaveAccessibleName("Aucun rendez-vous prévu");
+    expect(within(unbooked).getByText("Alex Synthetic")).toBeInTheDocument();
+    expect(rebooked).toHaveAccessibleName("Rendez-vous déjà repris");
+    expect(within(rebooked).getByText("Sam Exemple")).toBeInTheDocument();
   });
 
   it("says so when nobody needs a call", async () => {

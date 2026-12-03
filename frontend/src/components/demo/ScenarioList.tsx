@@ -70,6 +70,8 @@ export function ScenarioList({ scenarios, compact = false }: { scenarios: Scenar
                 stepList
               )}
               <Button
+                // On the login page the sign-in button stays the one solid action.
+                variant={compact ? "secondary" : "primary"}
                 className={compact ? "mt-auto h-auto min-h-11 w-full py-2 whitespace-normal" : "mt-auto"}
                 pending={start.isPending && start.variables === key}
                 disabled={start.isPending}

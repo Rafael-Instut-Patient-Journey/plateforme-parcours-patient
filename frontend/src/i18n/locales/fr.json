@@ -189,7 +189,8 @@
   "faq": {
     "title": "Questions fréquentes",
     "intro": "Retrouvez ici les réponses aux questions les plus courantes. Cliquez sur une question pour afficher la réponse.",
-    "empty": "Aucune question publiée pour le moment."
+    "empty": "Aucune question publiée pour le moment.",
+    "emptyHint": "L’Institut rassemble ici les réponses aux questions qu’on lui pose le plus souvent. Elles apparaîtront sur cette page dès leur publication."
   },
   "login": {
     "identityTitle": "Votre parcours, ensemble.",
@@ -266,10 +267,26 @@
   },
   "notFound": {
     "title": "Page introuvable",
-    "text": "Cette adresse ne correspond à aucune page."
+    "text": "Cette adresse ne correspond à aucune page. Le lien est peut-être incomplet, ou la page a changé de place.",
+    "eyebrow": "Erreur 404"
+  },
+  "patientEncounter": {
+    "individual": "Rendez-vous individuel",
+    "group": "Séance collective",
+    "leads": "Anime la séance",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "inDays_one": "Dans {{count}} jour",
+    "inDays_other": "Dans {{count}} jours",
+    "view": "Voir le rendez-vous",
+    "time": "{{start}} – {{end}}",
+    "until": "jusqu’à {{time}}"
   },
   "patientHome": {
-    "laterTitle": "Autres rendez-vous",
+    "teamWithYou": "Votre équipe vous accompagne.",
+    "journeyTitle": "Votre parcours",
+    "stepLater": "À venir",
+    "laterTitle": "Ensuite",
     "laterEmpty": "Aucun autre rendez-vous prévu pour l’instant.",
     "title": "Mon espace",
     "greeting": "Bonjour, {{name}}.",
@@ -326,7 +343,8 @@
     "title": "Mes rendez-vous",
     "empty": "Aucun rendez-vous prévu.",
     "emptyHint": "Votre coordinatrice ou coordinateur fixe vos premiers rendez-vous ; ensuite, vous convenez des suivants avec vos praticiens ou avec l’accueil.",
-    "intro": "Voici vos rendez-vous pour les trois prochains mois :",
+    "intro": "Vos rendez-vous et vos séances collectives des trois prochains mois.",
+    "agenda": "Vos rendez-vous à venir, jour par jour",
     "with": "Avec"
   },
   "patientPathway": {
@@ -361,11 +379,22 @@
     "answered_one": "{{count}} réponse sur {{total}}",
     "answered_other": "{{count}} réponses sur {{total}}",
     "failed": "L’envoi n’a pas abouti. Vos réponses sont conservées : réessayez.",
-    "submit": "Envoyer mes réponses"
+    "submit": "Envoyer mes réponses",
+    "questionOf": "Question {{index}} sur {{total}}",
+    "done": "répondu",
+    "remaining_one": "Encore {{count}} question, à votre rythme.",
+    "remaining_other": "Encore {{count}} questions, à votre rythme.",
+    "ready": "Tout est rempli. Vous pouvez envoyer vos réponses."
   },
   "schedule": {
     "title": "Mon planning",
-    "empty": "Aucun rendez-vous dans les sept prochains jours."
+    "empty": "Aucun rendez-vous dans les sept prochains jours.",
+    "weekEmpty": "Aucun rendez-vous cette semaine.",
+    "consultations_one": "{{count}} consultation",
+    "consultations_other": "{{count}} consultations",
+    "groupSessions_one": "{{count}} séance collective",
+    "groupSessions_other": "{{count}} séances collectives",
+    "gridLabel": "Semaine du {{range}}"
   },
   "proPatients": {
     "titleMine": "Mes patients",
@@ -387,7 +416,11 @@
     "phone": "Téléphone",
     "medicalSummary": "Résumé médical",
     "noCoordinator": "Ce patient n’a pas encore de coordinatrice ou de coordinateur.",
-    "takeOn": "Prendre en charge"
+    "takeOn": "Prendre en charge",
+    "age_one": "{{count}} an",
+    "age_other": "{{count}} ans",
+    "born": "né·e le {{date}}",
+    "jumpTo": "Dans ce dossier"
   },
   "scores": {
     "title": "Qualité de vie",
@@ -443,13 +476,19 @@
     "nextMilestone": "Prochain bilan",
     "dueAround": "Prévu vers le",
     "allDone": "Tous les bilans sont faits",
-    "late": "En retard"
+    "late": "En retard",
+    "count_one": "{{count}} parcours en cours, le prochain bilan en premier",
+    "count_other": "{{count}} parcours en cours, le prochain bilan en premier",
+    "openedOnDate": "Ouvert le {{date}}"
   },
   "needs": {
     "title": "Besoins signalés",
     "empty": "Aucun besoin en attente.",
     "emptyHint": "Les besoins signalés par les praticiens sur vos parcours apparaîtront ici.",
-    "raisedBy": "· {{name}}, le {{date}}",
+    "raisedBy": "Signalé par {{name}}, le {{date}}",
+    "count_one": "{{count}} besoin en attente",
+    "count_other": "{{count}} besoins en attente",
+    "resolveFor": "pour {{name}}",
     "resolve": "Marquer comme traité"
   },
   "dashboard": {
@@ -460,7 +499,6 @@
     "noShowRate": "Taux d’absence",
     "recentNoShows_one": "{{count}} absence récente",
     "recentNoShows_other": "{{count}} absences récentes",
-    "recentNoShowsFew": "Données masquées",
     "satisfaction": "Satisfaction",
     "outOf100": "/ 100",
     "atPathwayEnd": "En fin de parcours",
@@ -479,10 +517,14 @@
     "sessionSatisfaction": "Satisfaction après les séances",
     "sessionRatings_one": "{{count}} évaluation",
     "sessionRatings_other": "{{count}} évaluations",
-    "sessionRatingsFew": "Trop peu de patients pour l’afficher",
     "respondents": "Répondants en fin de parcours",
     "notAvailable": "Aucune donnée affichable",
-    "assessmentScale": "Variation moyenne sur une échelle de 0 à 4"
+    "assessmentScale": "Variation moyenne sur une échelle de 0 à 4",
+    "suppressedReason": "Moins de {{count}} patients",
+    "generatedAt": "Calculé le {{date}} à {{time}}",
+    "keyFigures": "Chiffres clés",
+    "dimension": "Dimension",
+    "change": "Variation moyenne"
   },
   "board": {
     "titleToday": "Accueil du jour",
@@ -498,7 +540,10 @@
       "unresolved": "sans suite",
       "done": "terminés",
       "noShow": "absents",
-      "cancelled": "annulés"
+      "cancelled": "annulés",
+      "late": "en retard",
+      "total_one": "rendez-vous",
+      "total_other": "rendez-vous"
     },
     "lane": {
       "waiting": "En salle d’attente",
@@ -544,7 +589,18 @@
     "searchDay": "Rechercher dans les rendez-vous du jour",
     "bookAppointment": "Réserver un rendez-vous",
     "noMatch": "Aucun rendez-vous correspondant.",
-    "arrivedAt": "Arrivé·e à {{time}}"
+    "arrivedAt": "Arrivé·e à {{time}}",
+    "newAppointment": "Nouveau rendez-vous",
+    "searchPlaceholder": "Nom du patient ou du praticien",
+    "searchAll": "Chercher « {{term}} » parmi tous les patients",
+    "tools": "Choisir une date ou exporter",
+    "live": {
+      "title": "Situation actuelle",
+      "badge": "En direct",
+      "offline": "Hors ligne",
+      "updatedAt": "Mis à jour à {{time}}",
+      "stale": "Connexion interrompue · dernière mise à jour à {{time}}"
+    }
   },
   "patientForm": {
     "firstName": "Prénom",
@@ -605,9 +661,32 @@
     "created": "Compte créé pour {{name}}.",
     "submit": "Créer le compte",
     "allRoles": "Tous les rôles",
-    "resourcesTitle": "Organisation et ressources",
-    "auditHint": "Consulter les événements d’accès.",
-    "faqHint": "Gérer les articles d’aide."
+    "auditHint": "Qui a consulté ou modifié quoi, y compris les refus.",
+    "faqHint": "Questions et réponses publiées pour tous.",
+    "dashboardHint": "Indicateurs anonymisés de l’Institut.",
+    "searchPlaceholder": "Nom, adresse e-mail ou discipline",
+    "clearSearch": "Effacer la recherche",
+    "closeForm": "Fermer",
+    "formTitle": "Nouveau compte",
+    "formIntro": "Le rôle décide de ce que la personne verra en se connectant.",
+    "directory": "Annuaire des comptes",
+    "countOf_one": "{{count}} compte sur {{total}}",
+    "countOf_other": "{{count}} comptes sur {{total}}",
+    "resetFilters": "Effacer la recherche et le filtre",
+    "colName": "Nom",
+    "colRole": "Rôle",
+    "colDiscipline": "Discipline",
+    "noDiscipline": "Aucune discipline",
+    "settingsTitle": "Paramètres",
+    "rolesTitle": "Ce que chaque rôle voit",
+    "rolesNote": "Fixé par le rôle et l’équipe de soins du patient ; cela ne se règle pas ici.",
+    "access": {
+      "professional": "Les données cliniques des seuls patients de son équipe de soins.",
+      "coordinator": "Les parcours qu’il ou elle coordonne et les données cliniques des patients de son équipe de soins.",
+      "secretary": "Identité, coordonnées et rendez-vous des patients. Aucune donnée clinique.",
+      "patient": "Ses propres rendez-vous, parcours, questionnaires et messages.",
+      "admin": "Comptes, FAQ, journal d’accès et indicateurs anonymisés. Aucune donnée clinique."
+    }
   },
   "faqAdmin": {
     "title": "Gérer la FAQ",
@@ -641,6 +720,9 @@
     "unread": "Non lue :",
     "markRead": "Marquer comme lue",
     "markAllRead": "Tout marquer comme lu",
+    "unreadCount_one": "{{count}} notification non lue",
+    "unreadCount_other": "{{count}} notifications non lues",
+    "allRead": "Tout est lu.",
     "sentAt": "Le {{date}} à {{time}}",
     "templates": {
       "appointment_booked": "Rendez-vous prévu le {{date}} à {{time}} avec {{name}}.",
@@ -667,7 +749,10 @@
     "writeToPatient": "Votre message au patient",
     "hint": "Toute l’équipe de soins du patient peut lire ce message.",
     "send": "Envoyer",
-    "sendError": "Le message n’a pas pu être envoyé. Réessayez."
+    "sendError": "Le message n’a pas pu être envoyé. Réessayez.",
+    "metaShort": "{{name}} · {{time}}",
+    "patientTeam": "Votre équipe de soins",
+    "hintPatient": "Toute votre équipe de soins peut lire ce message."
   },
   "sessions": {
     "title": "Séances et évaluations",
@@ -722,21 +807,32 @@
     "emptyHint": "Les patients absents à un rendez-vous apparaîtront ici.",
     "missed_one": "{{count}} absence",
     "missed_other": "{{count}} absences",
-    "lastMissed": "Dernière le {{date}}",
+    "lastMissed": "Dernière absence le {{date}}",
     "next": "Prochain rendez-vous le {{date}} à {{time}}",
     "nothingBooked": "Aucun rendez-vous prévu",
     "noPhone": "Pas de téléphone enregistré",
     "call": "Appeler {{name}}",
-    "open": "Fiche de {{name}}"
+    "open": "Fiche de {{name}}",
+    "rebooked": "Rendez-vous déjà repris"
   },
   "audit": {
     "title": "Journal d’accès",
     "intro": "Chaque lecture ou modification des données d’un patient, y compris les tentatives refusées. Les événements sont conservés au moins un an et ne peuvent pas être modifiés.",
-    "patientFilter": "Filtrer par identifiant de patient",
-    "patientFilterHint": "Laissez vide pour tout voir.",
-    "filter": "Filtrer",
-    "clear": "Tout afficher",
-    "invalidId": "Cet identifiant n’est pas valide.",
+    "patientSelect": "Patient",
+    "allPatients": "Tous les patients",
+    "show": "Afficher",
+    "showAll": "Tous les événements",
+    "showDenied": "Tentatives refusées",
+    "loaded_one": "{{count}} événement affiché",
+    "loaded_other": "{{count}} événements affichés",
+    "deniedCount_one": "{{count}} tentative refusée",
+    "deniedCount_other": "{{count}} tentatives refusées",
+    "noDenied": "Aucune tentative refusée parmi ces événements.",
+    "time": "Heure",
+    "code": "Code :",
+    "patientLabel": "Patient :",
+    "noPatient": "Aucun patient concerné",
+    "unknownPatient": "Dossier {{id}}…",
     "empty": "Aucun événement.",
     "when": "Date",
     "who": "Qui",
@@ -745,7 +841,71 @@
     "denied": "Refusé",
     "more": "Événements plus anciens",
     "newest": "Revenir aux plus récents",
-    "unknown": "Compte inconnu"
+    "unknown": "Compte inconnu",
+    "actions": {
+      "appointment_arrived": "Arrivée enregistrée à l’accueil",
+      "appointment_availability": "Consultation des disponibilités",
+      "appointment_cancel": "Annulation d’un rendez-vous",
+      "appointment_cancelled": "Rendez-vous annulé à l’accueil",
+      "appointment_create": "Prise de rendez-vous",
+      "appointment_done": "Séance terminée",
+      "appointment_in_session": "Patient appelé en séance",
+      "appointment_list": "Consultation des rendez-vous",
+      "appointment_no_show": "Absence enregistrée",
+      "appointment_note": "Note de rendez-vous",
+      "appointment_reschedule": "Déplacement d’un rendez-vous",
+      "appointment_scheduled": "Rendez-vous remis à « prévu »",
+      "assessment_read": "Consultation des bilans",
+      "assessment_record": "Saisie d’un bilan",
+      "audit_read": "Consultation du journal d’accès",
+      "care_team_assign": "Ajout à l’équipe de soins",
+      "care_team_read": "Consultation de l’équipe de soins",
+      "care_team_remove": "Retrait de l’équipe de soins",
+      "group_session_attendance": "Présence à une séance collective",
+      "group_session_cancel": "Annulation d’une séance collective",
+      "group_session_create": "Création d’une séance collective",
+      "group_session_enroll": "Inscription à une séance collective",
+      "group_session_list": "Consultation des séances collectives",
+      "group_session_read": "Consultation d’une séance collective",
+      "group_session_unenroll": "Désinscription d’une séance collective",
+      "message_read": "Lecture des messages",
+      "message_send": "Envoi d’un message",
+      "pathway_close": "Clôture d’un parcours",
+      "pathway_final": "Bilan final enregistré",
+      "pathway_intake": "Bilan d’entrée enregistré",
+      "pathway_list": "Consultation de la liste des parcours",
+      "pathway_milestone": "Bilan d’étape",
+      "pathway_need": "Signalement d’un besoin",
+      "pathway_need_list": "Consultation des besoins signalés",
+      "pathway_need_resolve": "Besoin marqué comme traité",
+      "pathway_open": "Ouverture d’un parcours",
+      "pathway_read": "Consultation d’un parcours",
+      "pathway_review": "Bilan à mi-parcours enregistré",
+      "patient_clinical_read": "Consultation du dossier clinique",
+      "patient_clinical_update": "Modification du dossier clinique",
+      "patient_create": "Création d’un dossier patient",
+      "patient_list": "Consultation de la liste des patients",
+      "patient_read": "Consultation du dossier patient",
+      "patient_update": "Modification du dossier patient",
+      "planning_read": "Consultation du planning",
+      "questionnaire_due_read": "Consultation des questionnaires à remplir",
+      "questionnaire_quality_of_life": "Questionnaire de qualité de vie rempli",
+      "questionnaire_read": "Consultation des questionnaires",
+      "questionnaire_satisfaction": "Questionnaire de satisfaction rempli",
+      "reception": "Accès à l’espace d’accueil",
+      "reception_call_backs_read": "Consultation des patients à rappeler",
+      "reception_read": "Consultation de l’accueil du jour",
+      "session_evaluation_due_read": "Consultation des séances à évaluer",
+      "session_evaluation_patient": "Évaluation d’une séance par le patient",
+      "session_evaluation_practitioner": "Évaluation d’une séance par le praticien",
+      "session_evaluation_rate": "Évaluation d’une séance",
+      "session_evaluation_read": "Consultation des évaluations de séance",
+      "task_create": "Création d’une tâche",
+      "task_delete": "Suppression d’une tâche",
+      "task_list": "Consultation des tâches",
+      "task_update": "Modification d’une tâche",
+      "user_create": "Création d’un compte"
+    }
   },
   "carePlan": {
     "goalsTitle": "Objectifs",
@@ -880,7 +1040,11 @@
     "clear": "Tout effacer",
     "limit": "Maximum : {{max}} personnes.",
     "noMatch": "Aucun praticien ne correspond à cette recherche.",
-    "emptyTitle": "Aucun praticien choisi"
+    "emptyTitle": "Aucun praticien choisi",
+    "searchPlaceholder": "Nom ou discipline",
+    "quickTitle": "Ou affichez toute une discipline",
+    "people_one": "{{count}} personne",
+    "people_other": "{{count}} personnes"
   },
   "groups": {
     "title": "Séances collectives",
@@ -925,7 +1089,9 @@
     "cancelQuestion_one": "Annuler la séance ? {{count}} inscrit sera prévenu.",
     "cancelQuestion_other": "Annuler la séance ? Les {{count}} inscrits seront prévenus.",
     "mineTitle": "Mes séances collectives",
-    "mineWith": "avec {{name}}"
+    "mineWith": "avec {{name}}",
+    "openShort": "Voir les inscrits",
+    "closeShort": "Fermer"
   },
   "clinical": {
     "title": "Profil clinique",
@@ -1068,6 +1234,10 @@
     "delete": "Supprimer",
     "deleteQuestion": "Supprimer cette tâche ?",
     "deleteConfirm": "Oui, supprimer",
+    "deadline": "Échéance",
+    "noDeadline": "Sans échéance",
+    "priorityLabel": "Priorité :",
+    "about": "« {{title}} »",
     "priorities": {
       "high": "Haute",
       "medium": "Moyenne",
@@ -1088,6 +1258,66 @@
       "in_progress": "Terminer",
       "done": "Rouvrir"
     }
+  },
+  "thera": {
+    "title": "Ma journée",
+    "weekLabel": "Jours de la semaine",
+    "today": "Aujourd’hui",
+    "sessions_zero": "aucune séance",
+    "sessions_one": "{{count}} séance",
+    "sessions_other": "{{count}} séances",
+    "next": "Prochaine consultation",
+    "current": "Consultation en cours",
+    "in": "dans {{duration}}",
+    "since": "depuis {{duration}}",
+    "until": "jusqu’à {{time}}",
+    "individual": "Consultation individuelle",
+    "group": "Séance de groupe",
+    "places": "{{enrolled}} inscrits · {{capacity}} places",
+    "prepare": "Préparer la consultation",
+    "prepareFor": "Préparer la consultation de {{name}}",
+    "toEvaluate_one": "Une séance précédente reste à évaluer",
+    "toEvaluate_other": "{{count}} séances précédentes restent à évaluer",
+    "teamNote": "Note de l’équipe",
+    "upNext": "À suivre",
+    "evaluate": "Évaluer",
+    "evaluateFor": "Évaluer la séance de {{name}}",
+    "now": "Maintenant",
+    "noUpcoming": "Aucune consultation prévue dans les deux prochaines semaines.",
+    "todayEmpty": "Aucune séance aujourd’hui.",
+    "dayEmpty": "Aucune séance ce jour-là.",
+    "seeSchedule": "Voir mon planning",
+    "todo": "À traiter",
+    "tasks": "Tâches ouvertes",
+    "noTasks": "Aucune tâche ouverte",
+    "allTasks": "Toutes mes tâches",
+    "dueOn": "pour le {{date}}",
+    "groupsTitle": "Séances collectives à venir",
+    "allGroups": "Toutes"
+  },
+  "cordiHome": {
+    "figures": "Vue d’ensemble",
+    "activePathways": "Parcours actifs",
+    "openTasks": "Tâches à traiter",
+    "needs": "Besoins signalés",
+    "reviewsSoon": "Bilans dans les 30 jours",
+    "workList": "Liste de travail",
+    "colReason": "Patient et motif",
+    "colDeadline": "Échéance",
+    "colFrom": "Demandé par",
+    "pathwaySchedule": "Calendrier du parcours",
+    "taskReason": "Tâche",
+    "needReason": "Besoin signalé",
+    "raisedOn": "Signalé le {{date}}",
+    "dueOn": "Pour le {{date}}",
+    "dueToday": "Aujourd’hui",
+    "dueTomorrow": "Demain",
+    "reviewAround": "Vers le {{date}}",
+    "noDeadline": "Sans échéance",
+    "you": "Vous",
+    "emptyTitle": "Rien à traiter pour l’instant.",
+    "emptyHint": "Les tâches, les besoins signalés et les bilans des 30 prochains jours apparaîtront ici.",
+    "seeAll": "Tout voir"
   },
   "staffHome": {
     "sessionsLabel": "Séances aujourd’hui",

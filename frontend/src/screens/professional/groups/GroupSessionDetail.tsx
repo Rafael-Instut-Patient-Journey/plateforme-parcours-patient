@@ -70,13 +70,11 @@ export function GroupSessionDetail({ sessionId }: { sessionId: string }) {
         const open = session.status === "scheduled" && !over;
         return (
           <div className="flex flex-col gap-5">
-            <p className="text-sm text-muted-foreground">
-              {t("groups.places", { enrolled: session.enrolled, capacity: session.capacity })}
-            </p>
+            <h3 className="text-sm font-semibold">{t("groups.participants")}</h3>
             {session.participants.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("groups.nobody")}</p>
             ) : (
-              <ul className="divide-y divide-border" aria-label={t("groups.participants")}>
+              <ul className="-mt-3 divide-y divide-border" aria-label={t("groups.participants")}>
                 {session.participants.map((p) => (
                   <li key={p.patient_id} className={ROW}>
                     <span>

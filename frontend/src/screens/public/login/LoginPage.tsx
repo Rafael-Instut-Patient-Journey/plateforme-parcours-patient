@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,12 +10,13 @@ import { ApiError } from "../../../api/core/client";
 import { useScenarios } from "../../../api/scenarios";
 import { session } from "../../../api/core/session";
 import { Button } from "../../../components/forms/Button";
-import { CordiMark } from "../../../components/layout/CordiMark";
 import { QuickLoginAccounts } from "../../../components/demo/QuickLoginAccounts";
 import { ScenarioList } from "../../../components/demo/ScenarioList";
 import { TextField } from "../../../components/forms/TextField";
 import { paths } from "@/lib/paths";
 import { Redirect } from "../../../components/layout/Redirect";
+import { usePageTitle } from "../../../lib/hooks/usePageTitle";
+import { ConvergingPaths } from "./ConvergingPaths";
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -30,6 +32,7 @@ export function LoginPage() {
   const quickAccounts = useQuickLoginAccounts().data ?? [];
   const scenarios = useScenarios().data ?? [];
   const hasDemo = quickAccounts.length > 0 || scenarios.length > 0;
+  usePageTitle(t("login.heading"));
 
   if (session.getToken()) return <Redirect to={paths.home} />;
 
@@ -49,32 +52,16 @@ export function LoginPage() {
           : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
-      <div className="mx-auto grid w-full max-w-5xl items-stretch gap-4 md:grid-cols-2 md:gap-8 lg:gap-12">
-        <div className="relative flex min-h-48 flex-col justify-between gap-6 overflow-hidden rounded-card bg-primary-soft p-5 md:min-h-144 md:p-8">
-          <CordiMark size={48} className="relative z-10 size-9 md:size-12" />
-          <div className="relative z-10 flex max-w-sm flex-col gap-3">
-            <p className="text-sm font-semibold text-primary">Institut Rafaël</p>
-            <h2 className="text-3xl leading-tight font-semibold tracking-tighter lg:text-5xl">
-              {t("login.identityTitle")}
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{t("login.identityText")}</p>
-          </div>
-          <div
-            className="pointer-events-none absolute -top-28 -right-30 grid size-95 place-items-center"
-            aria-hidden="true"
-          >
-            <i className="absolute size-86 rounded-full border border-primary/25" />
-            <i className="absolute size-66 rounded-full border border-primary/25" />
-            <i className="absolute size-48 rounded-full border border-primary/25" />
-          </div>
-        </div>
-        <div className="flex w-full flex-col gap-2 self-center p-4 md:p-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 md:gap-16">
+      <div className="grid w-full items-stretch gap-8 md:grid-cols-12 md:gap-10 lg:gap-16">
+        {/* Phone: the form comes first and the picture follows, compact. */}
+        <div className="flex w-full max-w-md flex-col gap-2 self-center max-md:mx-auto md:order-2 md:col-span-6 lg:col-span-5">
           <h1 className="text-3xl leading-tight font-medium tracking-tight md:text-4xl">{t("login.title")}</h1>
-          <p className="mb-5 text-muted-foreground">{t("login.intro")}</p>
+          <p className="mb-6 text-muted-foreground">{t("login.intro")}</p>
 
           {params.get("session") === "expiree" && (
-            <p className="mb-5 rounded-lg bg-primary-soft px-4 py-3" role="status">
+            <p className="mb-6 flex items-start gap-3 rounded-lg bg-primary-soft px-4 py-3" role="status">
+              <Clock className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />
               {t("login.expired")}
             </p>
           )}
@@ -99,11 +86,28 @@ export function LoginPage() {
               error={error}
             />
 
-            <Button type="submit" size="lg" className="w-full" pending={login.isPending}>
+            <Button type="submit" size="lg" className="mt-1 w-full" pending={login.isPending}>
               {t("login.submit")}
             </Button>
           </form>
         </div>
+
+        <section
+          aria-labelledby="identity-title"
+          className="relative isolate flex flex-col overflow-hidden rounded-card bg-primary-soft pb-36 text-primary md:order-1 md:pb-0 md:col-span-6 md:min-h-136 lg:col-span-7"
+        >
+          <div className="relative z-10 flex max-w-md flex-col gap-2 p-5 md:gap-3 md:p-10">
+            <p className="text-sm font-semibold">Institut Rafaël</p>
+            <h2
+              id="identity-title"
+              className="text-2xl leading-tight font-semibold tracking-tighter text-foreground md:text-4xl lg:text-5xl"
+            >
+              {t("login.identityTitle")}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{t("login.identityText")}</p>
+          </div>
+          <ConvergingPaths className="absolute inset-0 size-full" />
+        </section>
       </div>
 
       {hasDemo && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarDays, ClipboardList, MessageCircle } from "lucide-react";
+import { ArrowRight, ClipboardList, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,158 +14,114 @@ import type { Schemas } from "../../../api/core/client";
 import { useMe } from "../../../api/identity_access";
 import { useMyPathways } from "../../../api/pathways";
 import { useDueQuestionnaires } from "../../../api/questionnaires";
-import { useMyAppointments, type Appointment } from "../../../api/scheduling";
+import { useMyAppointments, useMyGroupSessions } from "../../../api/scheduling";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { StatusBadge } from "../../../components/feedback/StatusBadge";
-import { formatDate, formatDayShort, formatTime, formatWeekday } from "../../../lib/format";
+import { formatDayShort, formatTime, formatWeekday } from "../../../lib/format";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
 import { initials } from "../../../lib/initials";
 import { addDays, instituteDate, instituteToday, mondayOf } from "../../../lib/time";
+import { DateLeaf, EncounterPerson, GroupTag, useEncounterTitle, useRelativeDay } from "../encounters/EncounterParts";
+import { Journey } from "../journey/Journey";
+import { encounterAnchor, groupByDay, isCancelled, toEncounters, type Encounter } from "../encounters/encounters";
 
 type Pathway = Schemas["PatientPathway"];
-const MILESTONES = ["intake", "review", "final"] as const;
-type StepState = "complete" | "next" | "pending";
 
-function milestoneStates(
-  pathway: Pathway | undefined,
-): { kind: (typeof MILESTONES)[number]; state: StepState; date?: string }[] {
-  const next = MILESTONES.find((kind) => !pathway?.milestones.some((m) => m.kind === kind));
-  return MILESTONES.map((kind) => {
-    const recorded = pathway?.milestones.find((m) => m.kind === kind);
-    if (recorded) return { kind, state: "complete", date: recorded.recorded_at };
-    return { kind, state: pathway?.status === "open" && next === kind ? "next" : "pending" };
-  });
-}
-
-/**
- * The care path drawn as a winding trail with its three assessments as stops: filled when
- * recorded, ringed when next. Decorative; the same facts are listed in text beside it.
- */
-function JourneyPicture({ steps }: { steps: StepState[] }) {
-  const stops = [
-    [62, 150],
-    [182, 92],
-    [300, 46],
-  ];
-  return (
-    <svg viewBox="0 0 360 200" className="h-auto w-full" aria-hidden="true" focusable="false">
-      <g fill="currentColor" opacity="0.12">
-        <circle cx="292" cy="74" r="62" />
-        <circle cx="78" cy="148" r="46" />
-      </g>
-      <path
-        d="M10 186 C 60 186, 40 150, 62 150 S 130 120, 182 92 S 250 40, 300 46 S 350 30, 356 18"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.35"
-        strokeWidth="10"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10 186 C 60 186, 40 150, 62 150 S 130 120, 182 92 S 250 40, 300 46 S 350 30, 356 18"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.8"
-        strokeWidth="2"
-        strokeDasharray="2 9"
-        strokeLinecap="round"
-      />
-      {/* Sprigs along the trail. */}
-      {[
-        [110, 150, -20],
-        [236, 92, 15],
-        [330, 90, -10],
-      ].map(([x, y, r]) => (
-        <g key={`${x}`} transform={`translate(${x} ${y}) rotate(${r})`} fill="currentColor" fillOpacity="0.45">
-          <path d="M0 0 C -8 -10, -6 -22, 0 -28 C 6 -22, 8 -10, 0 0 Z" />
-          <path d="M0 -6 C 10 -10, 16 -18, 18 -26 C 8 -24, 2 -16, 0 -6 Z" fillOpacity="0.7" />
-        </g>
-      ))}
-      {stops.map(([x, y], index) => {
-        const state = steps[index];
-        return (
-          <g key={index} transform={`translate(${x} ${y})`}>
-            {state === "next" && <circle r="22" fill="currentColor" fillOpacity="0.18" />}
-            <circle
-              r="14"
-              fill={state === "complete" ? "currentColor" : "var(--primary)"}
-              stroke="currentColor"
-              strokeOpacity={state === "pending" ? 0.45 : 1}
-              strokeWidth="3"
-            />
-            {state === "complete" && (
-              <path d="M-6 0 l4 4 l8 -8" fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" />
-            )}
-            {state === "next" && <circle r="5" fill="currentColor" />}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-function Hero({ pathway, hasDue }: { pathway: Pathway | undefined; hasDue: boolean }) {
+function Greeting() {
   const { t } = useTranslation();
   const me = useMe();
   const firstName = me.data?.full_name.split(" ")[0];
-  const steps = milestoneStates(pathway);
-  const greeting = firstName ? t("patientHome.greeting", { name: firstName }) : t("patientHome.title");
   usePageTitle(t("patientHome.title"));
 
   return (
-    <section
-      className="relative mb-6 grid overflow-hidden rounded-card bg-primary text-primary-foreground lg:grid-cols-12"
-      aria-labelledby="home-greeting"
+    <header className="mb-6 flex flex-col gap-2 md:mb-8">
+      <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">
+        {formatWeekday(new Date().toISOString())}
+      </p>
+      <h1 className="text-4xl leading-tight font-semibold tracking-tight md:text-5xl">
+        {firstName ? t("patientHome.greeting", { name: firstName }) : t("patientHome.title")}
+      </h1>
+      <p className="text-lg text-muted-foreground">{t("patientHome.teamWithYou")}</p>
+    </header>
+  );
+}
+
+const CARD = "flex min-w-0 flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card md:p-6";
+const CARD_TITLE = "text-lg font-semibold tracking-tight";
+
+/** The next appointment or class, as a meeting with someone: what, with whom, when. */
+function NextEncounter({ encounter }: { encounter: Encounter | undefined }) {
+  const { t } = useTranslation();
+  const titleOf = useEncounterTitle();
+  const relativeDay = useRelativeDay();
+  const writeLink = (solid: boolean) => (
+    <Link
+      href={paths.patient.messages}
+      className={cn(buttonVariants({ variant: solid ? "default" : "outline", size: "lg" }), "max-sm:w-full")}
     >
-      <div className="flex flex-col gap-4 p-6 md:p-8 lg:col-span-6 lg:p-10">
-        <p className="text-sm font-medium opacity-85 first-letter:uppercase">
-          {formatWeekday(new Date().toISOString())}
-        </p>
-        <h1 id="home-greeting" className="text-4xl leading-tight font-semibold tracking-tighter md:text-5xl">
-          {greeting}
-        </h1>
-        <p className="max-w-md text-lg leading-relaxed opacity-90">
-          {hasDue ? t("patientHome.summaryDue") : t("patientHome.connectedSummary")}
-        </p>
-        <div className="mt-2 flex flex-wrap gap-3">
-          <Link
-            href={hasDue ? paths.patient.questionnaires : paths.patient.appointments}
-            className="inline-flex min-h-12 items-center justify-between gap-2 rounded-lg bg-card px-5 py-3 font-semibold max-sm:w-full text-primary shadow-raised transition-colors hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none"
-          >
-            {hasDue ? t("patientHome.ctaQuestionnaire") : t("patientHome.allAppointments")}
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <Link
-            href={paths.patient.messages}
-            className="inline-flex h-12 items-center gap-2 rounded-lg px-4 font-semibold underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:outline-none"
-          >
-            <MessageCircle size={18} aria-hidden="true" />
-            {t("patientHome.askTeam")}
-          </Link>
+      <MessageCircle aria-hidden="true" />
+      {t("patientHome.askTeam")}
+    </Link>
+  );
+
+  if (!encounter) {
+    return (
+      <section className={cn(CARD, "md:p-8")} aria-labelledby="next-title">
+        <h2 id="next-title" className="text-sm font-semibold text-muted-foreground">
+          {t("patientHome.nextTitle")}
+        </h2>
+        <p className="text-2xl font-semibold tracking-tight">{t("patientHome.noAppointments")}</p>
+        <p className="max-w-prose leading-relaxed text-muted-foreground">{t("patientAppointments.emptyHint")}</p>
+        <div>{writeLink(true)}</div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      className="flex min-w-0 flex-col gap-6 rounded-card border border-border bg-card p-6 shadow-card md:p-8"
+      aria-labelledby="next-title"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="next-title" className="text-sm font-semibold text-muted-foreground">
+          {t("patientHome.nextTitle")}
+        </h2>
+        <span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary">
+          {relativeDay(encounter.startsAt)}
+        </span>
+      </div>
+      <div className="flex items-start gap-4 md:gap-6">
+        <DateLeaf startsAt={encounter.startsAt} />
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+          {encounter.kind === "group" && <GroupTag />}
+          <p className="text-2xl leading-tight font-semibold tracking-tight break-words md:text-3xl">
+            {titleOf(encounter)}
+          </p>
+          <p className="flex flex-col text-lg text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-2">
+            <span className="first-letter:uppercase">{formatWeekday(encounter.startsAt)}</span>
+            <span className="max-sm:hidden" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-medium whitespace-nowrap text-foreground tabular-nums">
+              {t("patientEncounter.time", {
+                start: formatTime(encounter.startsAt),
+                end: formatTime(encounter.endsAt),
+              })}
+            </span>
+          </p>
+          {encounter.status !== "scheduled" && <StatusBadge status={encounter.status} />}
         </div>
       </div>
-      <div className="flex flex-col justify-end gap-4 px-6 pb-6 md:px-8 lg:col-span-6 lg:p-10 lg:pl-0">
-        <div className="max-w-md self-center lg:max-w-none lg:self-stretch">
-          <JourneyPicture steps={steps.map((step) => step.state)} />
-        </div>
-        <ol className="grid grid-cols-3 gap-3" aria-label={t("patientHome.pathwayTitle")}>
-          {steps.map(({ kind, state, date }) => (
-            <li key={kind} data-state={state} className="min-w-0">
-              <span className="block text-sm font-semibold">{t(`labels.milestone.${kind}`)}</span>
-              <span className="block text-sm opacity-85">
-                {date
-                  ? formatDate(date)
-                  : t(state === "next" ? "patientHome.nextMilestone" : "patientHome.notRecorded")}
-              </span>
-            </li>
-          ))}
-        </ol>
+      <EncounterPerson encounter={encounter} className="border-t border-border pt-5" />
+      <div className="flex flex-wrap gap-3">
         <Link
-          href={paths.patient.pathway}
-          className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold underline underline-offset-4"
+          href={`${paths.patient.appointments}#${encounterAnchor(encounter.id)}`}
+          className={cn(buttonVariants({ size: "lg" }), "max-sm:w-full")}
         >
-          {t("patientHome.viewPathway")} <ArrowRight size={16} aria-hidden="true" />
+          {t("patientEncounter.view")}
+          <ArrowRight aria-hidden="true" />
         </Link>
+        {writeLink(false)}
       </div>
     </section>
   );
@@ -190,9 +146,6 @@ function Face({ mood }: { mood: number }) {
   );
 }
 
-const CARD = "flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6";
-const CARD_TITLE = "text-lg font-semibold tracking-tight";
-
 function CheckIn({ hasDue }: { hasDue: boolean }) {
   const { t } = useTranslation();
   return (
@@ -205,50 +158,41 @@ function CheckIn({ hasDue }: { hasDue: boolean }) {
       </div>
       <div className="flex justify-between gap-2" aria-hidden="true">
         {(hasDue ? [-2, -1, 0, 1, 2] : [2]).map((mood) => (
-          <span key={mood} className={cn("block", hasDue ? "size-12 md:size-14" : "size-16")}>
+          <span key={mood} className={cn("block", hasDue ? "size-11 md:size-12" : "size-14")}>
             <Face mood={mood} />
           </span>
         ))}
       </div>
-      <p className="text-muted-foreground">{hasDue ? t("patientHome.dueText") : t("patientHome.checkinDoneText")}</p>
-      {hasDue ? (
-        <Link href={paths.patient.questionnaires} className={cn(buttonVariants(), "self-start")}>
-          {t("patientHome.answerNow")}
-          <ArrowRight aria-hidden="true" />
-        </Link>
-      ) : (
-        <Link href={paths.patient.questionnaires} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
-          {t("patientHome.seeResults")}
-        </Link>
-      )}
+      <p className="leading-relaxed text-muted-foreground">
+        {hasDue ? t("patientHome.dueText") : t("patientHome.checkinDoneText")}
+      </p>
+      <Link
+        href={paths.patient.questionnaires}
+        className={cn(buttonVariants({ variant: "outline", size: "lg" }), "self-start max-sm:w-full")}
+      >
+        {hasDue ? t("patientHome.answerNow") : t("patientHome.seeResults")}
+        {hasDue && <ArrowRight aria-hidden="true" />}
+      </Link>
     </section>
   );
 }
 
-/** Two weeks from this Monday, with a dot under each day that has appointments, then the next ones in a list. */
-function Fortnight({ appointments }: { appointments: Appointment[] }) {
+/** Two weeks from this Monday, a dot under each day with something planned, then what follows the next one. */
+function Fortnight({ encounters, featuredId }: { encounters: Encounter[]; featuredId: string | undefined }) {
   const { t } = useTranslation();
+  const titleOf = useEncounterTitle();
   const today = instituteToday();
   const monday = mondayOf(today);
   const days = Array.from({ length: 14 }, (_, i) => addDays(monday, i));
-  const byDay = new Map<string, Appointment[]>();
-  for (const appointment of appointments) {
-    const day = instituteDate(appointment.starts_at);
-    byDay.set(day, [...(byDay.get(day) ?? []), appointment]);
-  }
-  const upcoming = appointments.filter((a) => a.status !== "cancelled").slice(0, 3);
+  const byDay = new Map(groupByDay(encounters));
+  const later = encounters.filter((e) => !isCancelled(e) && e.id !== featuredId).slice(0, 2);
+  const hasGroup = encounters.some((e) => e.kind === "group");
 
   return (
-    <section
-      className={cn(CARD, "lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1")}
-      aria-labelledby="fortnight-title"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <h2 id="fortnight-title" className={CARD_TITLE}>
-          {t("patientHome.weekTitle")}
-        </h2>
-        <CalendarDays className="shrink-0 text-primary" size={21} strokeWidth={1.65} aria-hidden="true" />
-      </div>
+    <section className={CARD} aria-labelledby="fortnight-title">
+      <h2 id="fortnight-title" className={CARD_TITLE}>
+        {t("patientHome.weekTitle")}
+      </h2>
       <ol className="grid grid-cols-7 gap-y-2 text-center">
         {days.map((day) => {
           const [weekday, date] = formatDayShort(day).split(" ");
@@ -272,12 +216,12 @@ function Fortnight({ appointments }: { appointments: Appointment[] }) {
                 {date}
               </span>
               <span className="flex h-1.5 gap-0.5" aria-hidden="true">
-                {items.slice(0, 3).map((a) => (
+                {items.slice(0, 3).map((e) => (
                   <i
-                    key={a.id}
+                    key={e.id}
                     className={cn(
                       "size-1.5 rounded-full",
-                      a.status === "cancelled" ? "bg-border-strong" : "bg-primary",
+                      isCancelled(e) ? "bg-border-strong" : e.kind === "group" ? "border border-primary" : "bg-primary",
                     )}
                   />
                 ))}
@@ -286,64 +230,78 @@ function Fortnight({ appointments }: { appointments: Appointment[] }) {
           );
         })}
       </ol>
-      <div className="border-t border-border pt-4" role="region" aria-labelledby="upcoming-title">
-        <h3 id="upcoming-title" className="mb-1 text-sm font-semibold">
-          {t("patientHome.nextTitle")}
-        </h3>
-        {upcoming.length === 0 ? (
-          <p className="py-2 text-muted-foreground">{t("patientHome.noAppointments")}</p>
-        ) : (
+      {hasGroup && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <i className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            {t("patientEncounter.individual")}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <i className="size-1.5 rounded-full border border-primary" aria-hidden="true" />
+            {t("patientEncounter.group")}
+          </span>
+        </p>
+      )}
+      {later.length > 0 && (
+        <div className="border-t border-border pt-4">
+          <h3 className="mb-1 text-sm font-semibold text-muted-foreground">{t("patientHome.laterTitle")}</h3>
           <ul className="divide-y divide-border">
-            {upcoming.map((appointment) => (
-              <li key={appointment.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                <span className="size-2.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                <div className="min-w-0 flex-1 basis-48">
-                  <p className="font-semibold tabular-nums">
-                    {formatTime(appointment.starts_at)} – {formatTime(appointment.ends_at)}
-                  </p>
-                  <p className="text-sm text-muted-foreground first-letter:uppercase">
-                    {formatWeekday(appointment.starts_at)} ·{" "}
-                    {t("patientHome.with", { name: appointment.professional_name })}
-                  </p>
-                </div>
-                <StatusBadge status={appointment.status} />
+            {later.map((e) => (
+              <li key={e.id} className="flex items-start gap-4 py-3">
+                <span className="flex w-20 shrink-0 flex-col text-sm text-muted-foreground">
+                  <span className="capitalize">{formatDayShort(instituteDate(e.startsAt))}</span>
+                  <span className="whitespace-nowrap tabular-nums">{formatTime(e.startsAt)}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-medium break-words">{titleOf(e)}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {t("patientHome.with", { name: e.professionalName })}
+                  </span>
+                </span>
               </li>
             ))}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
       <CardLink href={paths.patient.appointments}>{t("patientHome.allAppointments")}</CardLink>
     </section>
   );
 }
 
-function CareTeam({ pathway, appointments }: { pathway: Pathway | undefined; appointments: Appointment[] }) {
+/**
+ * The people the patient has dealt with: the pathway's coordinator and the practitioners of
+ * upcoming appointments (patients can't read their care team itself). One line per name.
+ */
+function Contacts({ pathway, encounters }: { pathway: Pathway | undefined; encounters: Encounter[] }) {
   const { t } = useTranslation();
-  const practitioners = new Map<string, string>();
-  for (const appointment of appointments) practitioners.set(appointment.professional_id, appointment.professional_name);
-  const people = [
-    ...(pathway
-      ? [{ id: "coordinator", name: pathway.coordinator_name, detail: t("patientPathway.coordinator") }]
-      : []),
-    ...[...practitioners].slice(0, 3).map(([id, name]) => ({ id, name, detail: t("patientHome.practitioner") })),
-  ];
+  const people = new Map<string, string[]>();
+  const add = (name: string, role: string) => {
+    const roles = people.get(name) ?? [];
+    if (!roles.includes(role)) people.set(name, [...roles, role]);
+  };
+  if (pathway) add(pathway.coordinator_name, t("patientPathway.coordinator"));
+  for (const e of encounters.filter((item) => item.kind === "individual" && !isCancelled(item)).slice(0, 6)) {
+    add(e.professionalName, t("patientHome.practitioner"));
+  }
+  const list = [...people].slice(0, 4);
+
   return (
     <section className={CARD} aria-labelledby="contacts-title">
       <h2 id="contacts-title" className={CARD_TITLE}>
         {t("patientHome.contactsTitle")}
       </h2>
-      {people.length === 0 ? (
+      {list.length === 0 ? (
         <p className="text-muted-foreground">{t("patientHome.contactsEmpty")}</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {people.map(({ id, name, detail }) => (
-            <li key={id} className="flex min-w-0 items-center gap-3">
+        <ul className="flex flex-col gap-4">
+          {list.map(([name, roles]) => (
+            <li key={name} className="flex min-w-0 items-center gap-3">
               <Avatar className="size-11" aria-hidden="true">
                 <AvatarFallback className="bg-primary-soft font-semibold text-primary">{initials(name)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <p className="truncate font-semibold">{name}</p>
-                <p className="text-sm text-muted-foreground">{detail}</p>
+                <p className="font-semibold break-words">{name}</p>
+                <p className="text-sm text-muted-foreground">{roles.join(" · ")}</p>
               </div>
             </li>
           ))}
@@ -369,23 +327,36 @@ function CardLink({ href, children }: { href: string; children: ReactNode }) {
 export function PatientHomePage() {
   const due = useDueQuestionnaires();
   const appointments = useMyAppointments();
+  const groups = useMyGroupSessions();
   const pathways = useMyPathways();
   const hasDue = (due.data?.length ?? 0) > 0;
+  // A class list that fails to load shouldn't hide the appointments; they show on their own.
+  const withGroups = (list: Schemas["AppointmentOut"][]) => toEncounters(list, groups.data ?? []);
 
   return (
     <>
-      <QueryState query={pathways}>{(list) => <Hero pathway={list[0]} hasDue={hasDue} />}</QueryState>
-      {/* Phone order: check-in, calendar, care team. Desktop: calendar on the left, the others beside it. */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
-          <CheckIn hasDue={hasDue} />
+      <Greeting />
+      {/* Phone: one column in reading order. Desktop: the appointment and the path on the left,
+          the calendar, check-in and contacts beside them; the two columns keep their own heights. */}
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        <div className="contents lg:col-span-7 lg:flex lg:flex-col lg:gap-6">
+          <QueryState query={appointments}>
+            {(list) => <NextEncounter encounter={withGroups(list).find((e) => !isCancelled(e))} />}
+          </QueryState>
+          <QueryState query={pathways}>{(list) => <Journey pathway={list[0]} />}</QueryState>
         </div>
-        <QueryState query={appointments}>{(list) => <Fortnight appointments={list} />}</QueryState>
-        <div className="lg:col-span-5 lg:col-start-8 lg:row-start-2">
+        <div className="contents lg:col-span-5 lg:flex lg:flex-col lg:gap-6">
+          <QueryState query={appointments}>
+            {(list) => {
+              const encounters = withGroups(list);
+              return <Fortnight encounters={encounters} featuredId={encounters.find((e) => !isCancelled(e))?.id} />;
+            }}
+          </QueryState>
+          <CheckIn hasDue={hasDue} />
           <QueryState query={pathways}>
             {(list) => (
               <QueryState query={appointments}>
-                {(items) => <CareTeam pathway={list[0]} appointments={items} />}
+                {(items) => <Contacts pathway={list[0]} encounters={withGroups(items)} />}
               </QueryState>
             )}
           </QueryState>

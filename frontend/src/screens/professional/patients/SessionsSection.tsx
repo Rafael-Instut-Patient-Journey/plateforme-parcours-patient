@@ -77,10 +77,7 @@ export function SessionsSection({ patientId }: { patientId: string }) {
   }, [hash, sessions.data]);
 
   return (
-    <section
-      className="mb-8 flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
-      aria-labelledby="sessions-title"
-    >
+    <section className="mb-8 flex min-w-0 flex-col gap-4" aria-labelledby="sessions-title">
       <h2 id="sessions-title" tabIndex={-1} className="text-lg font-semibold tracking-tight">
         {t("sessions.title")}
       </h2>

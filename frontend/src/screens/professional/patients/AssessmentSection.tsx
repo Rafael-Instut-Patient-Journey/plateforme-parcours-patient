@@ -136,10 +136,7 @@ export function AssessmentSection({ patientId }: { patientId: string }) {
   const open = pathways.data?.find((p) => p.status === "open");
 
   return (
-    <section
-      className="mb-8 flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-6"
-      aria-labelledby="assessment-title"
-    >
+    <section className="mb-8 flex min-w-0 flex-col gap-4" aria-labelledby="assessment-title">
       <h2 id="assessment-title" className="text-lg font-semibold tracking-tight">
         {t("assessments.title")}
       </h2>

@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { session } from "../../../api/core/session";
 import { LoginPage } from "./LoginPage";
 
-function renderLogin() {
-  setTestUrl("/connexion");
+function renderLogin(url = "/connexion") {
+  setTestUrl(url);
   render(
     <QueryClientProvider client={new QueryClient()}>
       <TestRoutes routes={{ "/connexion": <LoginPage />, "/": <p>Accueil</p> }} />
@@ -64,6 +64,26 @@ describe("LoginPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Essayer Cordi" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Démarrer : Une journée à l’accueil" })).toBeInTheDocument();
+  });
+
+  it("tells a returning user their session expired", async () => {
+    apiReplies({});
+    renderLogin("/connexion?session=expiree");
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Votre session a expiré. Reconnectez-vous.");
+  });
+
+  it("keeps the illustration out of the accessibility tree and still under reduced motion", async () => {
+    apiReplies({});
+    renderLogin();
+
+    const heading = await screen.findByRole("heading", { name: "Votre parcours, ensemble." });
+    const picture = heading.closest("section")?.querySelector("svg");
+
+    expect(picture).toHaveAttribute("aria-hidden", "true");
+    expect(picture?.querySelector("style")?.textContent).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{ \.cj-draw, \.cj-pop \{ animation: none; \} \}/,
+    );
   });
 
   it("offers no quick login when the API lists no accounts", async () => {

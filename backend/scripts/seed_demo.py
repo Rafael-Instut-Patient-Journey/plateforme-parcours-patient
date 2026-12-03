@@ -22,6 +22,8 @@ What it creates, around today in the Institute's time zone:
 - a clinical profile per patient (cancer site, treatments with dates, social life and
   habits);
 - a few tasks per care-team member (book a review, call back, send a document);
+- a few needs flagged by practitioners to the coordinators, and two missed appointments
+  yesterday, so the coordinators' needs and reception's call-backs have something to show;
 - a short conversation with the care team for some patients, and patient and practitioner
   ratings for most finished sessions.
 
@@ -58,6 +60,7 @@ from app.modules.pathways.models import (
     Message,
     MilestoneKind,
     PathwayMilestone,
+    PathwayNeed,
     Task,
     TaskPriority,
     TaskStatus,
@@ -249,6 +252,7 @@ def seed(db: Session, attach: list[str], rng: random.Random) -> dict[str, int]:
     groups = _add_group_sessions(db, practitioners, patients, rng)
     profiles = _add_clinical_profiles(db, teams, rng)
     tasks = _add_tasks(db, teams, rng)
+    needs = _add_needs(db, teams, rng)
     return {
         "staff": len(STAFF),
         "patients": len(patients),
@@ -260,6 +264,7 @@ def seed(db: Session, attach: list[str], rng: random.Random) -> dict[str, int]:
         "group sessions": groups,
         "clinical profiles": profiles,
         "tasks": tasks,
+        "needs": needs,
     }
 
 
@@ -384,6 +389,20 @@ def _add_appointments(
     # Today: every patient once, so the board shows each stage of the waiting room.
     for patient_id, starts in zip(patient_ids, today_starts, strict=False):
         book_at(patient_id, rng.choice(teams[patient_id]), starts)
+    # Every practitioner has a day to show: sessions at fixed times for whoever got none above.
+    members = {m.id: m for team in teams.values() for m in team if m.role == Role.PROFESSIONAL}
+    booked_today = {
+        person_id
+        for person_id, slots in taken.items()
+        for starts, _ in slots
+        if starts.astimezone(time_zone).date() == today
+    }
+    for member in members.values():
+        if member.id in booked_today or member in attached:
+            continue
+        own = [p for p in patient_ids if member in teams[p]]
+        for patient_id, (hour, minute) in zip(own, ((9, 30), (11, 0), (15, 30)), strict=False):
+            book(patient_id, member, today, hour, minute)
     for member in attached:  # an attached login gets a full morning
         own = [p for p in patient_ids if member in teams[p]]
         for patient_id, hour in zip(own, (9, 10, 11, 14, 15), strict=False):
@@ -392,6 +411,20 @@ def _add_appointments(
     for day in (_working_day(today, -1), *(_working_day(today, n) for n in range(1, 6))):
         for patient_id in rng.sample(patient_ids, k=8):
             book(patient_id, rng.choice(teams[patient_id]), day, rng.randint(9, 17), 0)
+
+    # Two of yesterday's patients didn't come: reception has people to call back.
+    yesterday = _working_day(today, -1)
+    missed = [
+        a
+        for a in db.new
+        if isinstance(a, Appointment)
+        and a.status == AppointmentStatus.DONE
+        and a.starts_at.astimezone(time_zone).date() == yesterday
+    ][:2]
+    for appointment in missed:
+        appointment.status = AppointmentStatus.NO_SHOW
+        appointment.arrived_at = None
+        appointment.called_in_at = None
     db.flush()
     return count
 
@@ -626,6 +659,37 @@ def _add_tasks(db: Session, teams: dict[uuid.UUID, list[User]], rng: random.Rand
                 due_on=_working_day(now.date(), rng.randint(1, 8)),
                 created_at=now - timedelta(days=rng.randint(1, 6)),
                 done_at=now if status == TaskStatus.DONE else None,
+            )
+        )
+        count += 1
+    db.flush()
+    return count
+
+
+NEEDS = [
+    "Souhaite ajouter des séances d’activité physique adaptée.",
+    "Propose d’ajouter la psychologie au parcours.",
+    "Demande un point avec la coordination sur l’organisation des séances.",
+]
+
+
+def _add_needs(db: Session, teams: dict[uuid.UUID, list[User]], rng: random.Random) -> int:
+    """A few open needs, each flagged by a practitioner of the patient's team."""
+    now = datetime.now(UTC)
+    pathways = db.scalars(select(CarePathway).where(CarePathway.patient_id.in_(list(teams)))).all()
+    count = 0
+    for pathway, note in zip(
+        rng.sample(list(pathways), k=min(3, len(pathways))), NEEDS, strict=False
+    ):
+        raiser = next((m for m in teams[pathway.patient_id] if m.role == Role.PROFESSIONAL), None)
+        if raiser is None:
+            continue
+        db.add(
+            PathwayNeed(
+                pathway_id=pathway.id,
+                raised_by=raiser.id,
+                raised_at=now - timedelta(hours=rng.randint(2, 48)),
+                note=note,
             )
         )
         count += 1

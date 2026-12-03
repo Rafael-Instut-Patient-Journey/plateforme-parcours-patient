@@ -11,7 +11,7 @@ export function PlanningPage() {
   return (
     <div data-layout="full">
       <PageHeader title={t("planning.title")} />
-      <p className="mb-8 text-sm text-muted-foreground">{t("planning.intro")}</p>
+      <p className="mb-6 max-w-3xl text-sm text-muted-foreground">{t("planning.intro")}</p>
       <WeekPlanning />
     </div>
   );

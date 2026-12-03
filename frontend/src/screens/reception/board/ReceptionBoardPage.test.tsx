@@ -83,4 +83,34 @@ describe("ReceptionBoardPage", () => {
     const sent = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.method !== "GET");
     expect(await sent?.json()).toEqual({ status: "in_session" });
   });
+
+  it("counts who is late from the clock and tells a long wait apart from an ordinary one", async () => {
+    const board = [
+      { ...BOARD[0], id: "w1", patient_name: "Lou Synthetic", arrived_at: minutesAgo(5) },
+      { ...BOARD[0], id: "w2", patient_name: "Noa Synthetic", arrived_at: minutesAgo(30) },
+      { ...BOARD[1], id: "l1", patient_name: "Kim Synthetic", starts_at: minutesAgo(12), ends_at: minutesAgo(-30) },
+    ];
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(board));
+    renderBoard();
+
+    await screen.findByText("Lou Synthetic");
+
+    expect(screen.getByRole("list", { name: /résumé/i })).toHaveTextContent(/1\s*en retard/);
+    expect(screen.getByText("Attend depuis 5 min")).toHaveAttribute("data-variant", "info");
+    expect(screen.getByText("Attend depuis 30 min")).toHaveAttribute("data-variant", "warning");
+    expect(screen.getByText("En retard · 12 min")).toHaveAttribute("data-variant", "warning");
+  });
+
+  it("hands the search over to the patient directory", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(BOARD));
+    renderBoard();
+    await screen.findByText("Alex Synthetic");
+
+    await userEvent.type(screen.getByRole("searchbox"), "Martin");
+
+    expect(screen.getByRole("link", { name: /Chercher « Martin » parmi tous les patients/ })).toHaveAttribute(
+      "href",
+      "/accueil/patients?q=Martin",
+    );
+  });
 });

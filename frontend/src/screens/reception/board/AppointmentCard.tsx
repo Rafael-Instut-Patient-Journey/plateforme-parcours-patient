@@ -51,6 +51,7 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
         key={action.status}
         variant={action.primary ? "primary" : "secondary"}
         size="sm"
+        className="max-lg:h-11 max-lg:px-4"
         pending={change.isPending && change.variables.status === action.status}
         disabled={change.isPending}
         onClick={() => change.mutate({ appointmentId: a.id, status: action.status })}
@@ -60,7 +61,7 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
       </Button>
     ));
 
-  // Rows span the lane: time, person and next step on one line; notes and menus below, full width.
+  // Rows span the lane: time, person, what the clock says and the next step on one line; notes and menus below.
   const full = row ? "lg:col-span-12" : undefined;
 
   return (
@@ -70,32 +71,44 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
       className={cn(
         "grid min-w-0 gap-2",
         row
-          ? "py-4 lg:grid-cols-12 lg:items-center lg:gap-x-5 lg:gap-y-3"
+          ? "py-3.5 lg:grid-cols-12 lg:items-center lg:gap-x-5 lg:gap-y-2"
           : "rounded-card border border-border bg-card p-4 shadow-card transition-colors hover:border-border-strong",
         !row && signal?.attention && "border-warning",
       )}
     >
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-x-3 gap-y-1",
-          row && "lg:col-span-3 lg:flex-col lg:items-start lg:justify-center lg:gap-2",
-        )}
-      >
+      {/* Wide rows: this wrapper dissolves (contents) so time and clock badge each take their own column. */}
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1", row && "lg:contents")}>
         <span
           className={cn(
-            "font-heading text-sm font-semibold tabular-nums",
-            row ? "text-muted-foreground" : "text-foreground",
+            "font-heading text-sm font-semibold text-foreground tabular-nums",
+            row && "lg:col-span-2 lg:row-start-1 lg:text-base",
           )}
         >
-          {formatTime(a.starts_at)} – {formatTime(a.ends_at)}
+          {formatTime(a.starts_at)}
+          <span className={cn("font-normal text-muted-foreground", row && "lg:block lg:text-sm")}>
+            <span className={cn(row && "lg:hidden")}> – </span>
+            {formatTime(a.ends_at)}
+          </span>
         </span>
         {signal && (
-          <Badge variant={signal.tone} className={cn("whitespace-normal", signal.attention && "font-semibold")}>
+          <Badge
+            variant={signal.tone}
+            className={cn(
+              "whitespace-normal",
+              signal.attention && "font-semibold",
+              row && "lg:col-span-3 lg:col-start-7 lg:row-start-1 lg:justify-self-start",
+            )}
+          >
             {signal.text}
           </Badge>
         )}
       </div>
-      <div className={cn("flex min-w-0 flex-col gap-1 break-words", row && "lg:col-span-5")}>
+      <div
+        className={cn(
+          "flex min-w-0 flex-col gap-0.5 break-words",
+          row && "lg:col-span-4 lg:col-start-3 lg:row-start-1",
+        )}
+      >
         <span className="text-base leading-snug font-semibold">
           <Link
             className="rounded-sm text-foreground decoration-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -125,9 +138,9 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
         <div
           className={cn(
             "flex flex-wrap items-center gap-2 pt-2",
-            row && "lg:col-span-4 lg:justify-end lg:pt-0",
+            row && "lg:col-span-3 lg:justify-end lg:pt-0",
             // Notes and errors sit between the person and the buttons on small screens only.
-            row && "lg:row-start-1 lg:col-start-9",
+            row && "lg:row-start-1 lg:col-start-10",
           )}
         >
           {buttons(visible)}
@@ -161,7 +174,7 @@ function statusErrorMessage(error: Error, t: TFunction): string {
 }
 
 /** What the clock says about this appointment, if anything worth reading at a glance. */
-type Signal = { text: string; attention: boolean; tone: "warning" | "neutral" };
+type Signal = { text: string; attention: boolean; tone: "info" | "warning" | "neutral" };
 
 function timeSignal(a: Appointment, now: Date, t: TFunction): Signal | null {
   if (a.status === "arrived" && a.arrived_at) {
@@ -169,7 +182,8 @@ function timeSignal(a: Appointment, now: Date, t: TFunction): Signal | null {
     return {
       text: t("board.waitingFor", { duration: formatMinutes(waited) }),
       attention: waited >= LONG_WAIT_MINUTES,
-      tone: "warning",
+      // An ordinary wait is information; only a long one asks for attention.
+      tone: waited >= LONG_WAIT_MINUTES ? "warning" : "info",
     };
   }
   if (a.status === "in_session" && a.called_in_at) {

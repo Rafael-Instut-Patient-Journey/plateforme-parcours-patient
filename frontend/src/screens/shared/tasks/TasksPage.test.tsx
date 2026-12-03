@@ -35,7 +35,7 @@ const ASSIGNEES = [
 ];
 const PATIENTS = [{ id: "p1", first_name: "Alex", last_name: "Exemple", birth_date: "1970-01-01" }];
 
-function mockApi() {
+function mockApi(task = TASK) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const request = input as Request;
     const url = request.url;
@@ -43,7 +43,7 @@ function mockApi() {
     if (request.method === "POST" && url.endsWith("/tasks")) return Response.json(TASK, { status: 201 });
     if (request.method === "POST") return Response.json({ ...TASK, status: "in_progress" });
     if (url.includes("/tasks/assignees")) return Response.json(ASSIGNEES);
-    if (url.includes("/tasks")) return Response.json(url.includes("given=true") ? [] : [TASK]);
+    if (url.includes("/tasks")) return Response.json(url.includes("given=true") ? [] : [task]);
     return Response.json(PATIENTS);
   });
 }
@@ -83,7 +83,7 @@ describe("TasksPage", () => {
     const fetch = mockApi();
     renderPage();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Commencer" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Commencer/ }));
 
     const [post] = requests(fetch, "POST");
     expect(post.url).toMatch(/\/tasks\/t1\/status$/);
@@ -119,6 +119,23 @@ describe("TasksPage", () => {
     renderPage();
 
     await screen.findByText("Convocation bilan 3 mois");
-    expect(screen.queryByRole("button", { name: "Supprimer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Supprimer/ })).not.toBeInTheDocument();
+  });
+
+  it("names the task in each action, and lets its author delete it", async () => {
+    mockApi({ ...TASK, created_by: "u1" });
+    renderPage();
+
+    expect(await screen.findByRole("button", { name: "Commencer « Convocation bilan 3 mois »" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Supprimer « Convocation bilan 3 mois »" })).toBeInTheDocument();
+  });
+
+  it("keeps the new task as the only solid action on the page", async () => {
+    mockApi();
+    renderPage();
+
+    const start = await screen.findByRole("button", { name: /^Commencer/ });
+    expect(start).toHaveAttribute("data-variant", "outline");
+    expect(screen.getByRole("button", { name: "Nouvelle tâche" })).toHaveAttribute("data-variant", "default");
   });
 });

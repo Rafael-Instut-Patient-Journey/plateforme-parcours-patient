@@ -6,29 +6,101 @@ import { session } from "../../../api/core/session";
 import { StaffHomePage } from "./StaffHomePage";
 
 const COORDINATOR = { id: "u1", email: "c@example.com", full_name: "Claire Coordination", role: "coordinator" };
-const APPOINTMENT = {
-  id: "a1",
-  patient_id: "p1",
-  patient_name: "Alex Exemple",
+const PRACTITIONER = {
+  id: "u1",
+  email: "p@example.com",
+  full_name: "Sacha Praticien",
+  role: "professional",
+  discipline: "Sophrologie",
+};
+// 10 January 2030 is a Thursday; the clock is set to 08:00 UTC (09:00 in Paris) that day.
+const NOW = new Date("2030-01-10T08:00:00Z");
+const appointment = (id: string, name: string, start: string, end: string, status: string) => ({
+  id,
+  patient_id: `p-${id}`,
+  patient_name: name,
   professional_id: "u1",
-  professional_name: "Claire Coordination",
-  starts_at: "2030-01-10T09:30:00Z",
-  ends_at: "2030-01-10T10:00:00Z",
+  professional_name: "Sacha Praticien",
+  starts_at: start,
+  ends_at: end,
+  status,
+});
+const APPOINTMENTS = [
+  appointment("a0", "Lou Synthétique", "2030-01-10T07:00:00Z", "2030-01-10T07:45:00Z", "done"),
+  appointment("a1", "Alex Exemple", "2030-01-10T09:30:00Z", "2030-01-10T10:15:00Z", "scheduled"),
+  appointment("a2", "Charlie Fictif", "2030-01-10T10:30:00Z", "2030-01-10T11:15:00Z", "scheduled"),
+];
+const GROUP = {
+  id: "g1",
+  professional_id: "u1",
+  professional_name: "Sacha Praticien",
+  title: "Atelier collectif",
+  starts_at: "2030-01-10T13:00:00Z",
+  ends_at: "2030-01-10T14:00:00Z",
+  capacity: 10,
+  enrolled: 6,
   status: "scheduled",
 };
 const TASKS = [
-  { id: "t1", title: "Convocation bilan", patient_name: "Alex Exemple", status: "todo", due_on: null },
-  { id: "t2", title: "Déjà fait", patient_name: null, status: "done", due_on: null },
+  {
+    id: "t1",
+    title: "Convocation bilan",
+    note: null,
+    patient_id: "p1",
+    patient_name: "Alex Exemple",
+    assigned_to: "u1",
+    assigned_to_name: "Claire Coordination",
+    created_by: "u2",
+    created_by_name: "Nadia Synthétique",
+    priority: "high",
+    status: "todo",
+    due_on: "2030-01-12",
+  },
+  { id: "t2", title: "Déjà fait", patient_name: null, status: "done", priority: "low", due_on: null },
 ];
+const NEEDS = [
+  {
+    id: "n1",
+    pathway_id: "pw1",
+    patient_id: "p3",
+    patient_name: "Sam Synthétique",
+    raised_by_name: "Julie Fictive",
+    raised_at: "2030-01-09T08:00:00Z",
+    note: "Souhaite une séance de plus.",
+    resolved_at: null,
+  },
+];
+const LED = [
+  {
+    id: "pw1",
+    patient_id: "p3",
+    patient_name: "Sam Synthétique",
+    opened_at: "2029-10-01T08:00:00Z",
+    next_milestone: "review",
+    next_due_on: "2030-01-20",
+  },
+  {
+    id: "pw2",
+    patient_id: "p4",
+    patient_name: "Robin Exemple",
+    opened_at: "2029-12-01T08:00:00Z",
+    next_milestone: "final",
+    next_due_on: "2030-06-01",
+  },
+];
+const UNRATED = [{ appointment_id: "old", starts_at: "2030-01-03T09:00:00Z", professional_id: "u1", coping: null }];
 
-function mockApi(me: object) {
+function mockApi(me: object, tasks: object[] = TASKS) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = (input as Request).url;
     if (url.endsWith("/auth/me")) return Response.json(me);
-    if (url.includes("/appointments/mine")) return Response.json([APPOINTMENT]);
-    if (url.includes("/tasks")) return Response.json(TASKS);
+    if (url.includes("/appointments/mine")) return Response.json(APPOINTMENTS);
+    if (url.includes("/group-sessions")) return Response.json([GROUP]);
+    if (url.includes("/sessions")) return Response.json(UNRATED);
+    if (url.includes("/tasks")) return Response.json(tasks);
     if (url.includes("/notifications")) return Response.json({ unread: 3, items: [] });
-    if (url.includes("/needs")) return Response.json([{ id: "n1" }, { id: "n2" }]);
+    if (url.includes("/needs")) return Response.json(NEEDS);
+    if (url.includes("/pathways/led")) return Response.json(LED);
     return Response.json([]);
   });
 }
@@ -42,41 +114,127 @@ function renderPage() {
 }
 
 describe("StaffHomePage", () => {
-  beforeEach(() => session.start("test-token"));
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    session.start("test-token");
+  });
   afterEach(() => {
     session.end();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it("shows the day’s sessions and outstanding work", async () => {
-    mockApi(COORDINATOR);
-    renderPage();
+  describe("for a practitioner", () => {
+    it("puts the next consultation first, with what to prepare", async () => {
+      mockApi(PRACTITIONER);
+      renderPage();
 
-    expect(await screen.findByRole("heading", { name: "Bonjour, Claire." })).toBeInTheDocument();
-    const today = screen.getByRole("region", { name: "Aujourd’hui" });
-    expect(await within(today).findByRole("link", { name: "Alex Exemple" })).toHaveAttribute(
-      "href",
-      "/pro/patients/p1",
-    );
-    expect(within(today).getByText("À suivre")).toBeInTheDocument();
-    const inbox = screen.getByRole("region", { name: "À regarder" });
-    expect(await within(inbox).findByRole("link", { name: /1 tâche à faire ou en cours/ })).toHaveAttribute(
-      "href",
-      "/taches",
-    );
-    expect(within(inbox).queryByText("Déjà fait")).not.toBeInTheDocument();
-    expect(await within(inbox).findByRole("link", { name: /3 notifications non lues/ })).toBeInTheDocument();
-    expect(await within(inbox).findByRole("link", { name: /2 besoins signalés en attente/ })).toBeInTheDocument();
-    expect(await screen.findByText("1 séance aujourd’hui · 1 tâche ouverte · 2 besoins signalés")).toBeInTheDocument();
+      const next = await screen.findByRole("region", { name: /^Prochaine consultation/ });
+      expect(within(next).getByText("Alex Exemple")).toBeInTheDocument();
+      expect(within(next).getByText("Sophrologie · Consultation individuelle")).toBeInTheDocument();
+      expect(within(next).getByRole("link", { name: "Préparer la consultation de Alex Exemple" })).toHaveAttribute(
+        "href",
+        "/pro/patients/p-a1",
+      );
+      expect(await within(next).findByRole("link", { name: "Une séance précédente reste à évaluer" })).toHaveAttribute(
+        "href",
+        "/pro/patients/p-a1#session-old",
+      );
+    });
+
+    it("draws the day as a timeline with clear states, group sessions included", async () => {
+      mockApi(PRACTITIONER);
+      renderPage();
+
+      const day = await screen.findByRole("region", { name: "Aujourd’hui" });
+      const rows = await within(day).findAllByRole("listitem");
+      const sessions = rows.filter((row) => row.dataset.state);
+      expect(sessions.map((row) => row.dataset.state)).toEqual(["past", "next", "later", "later"]);
+      expect(within(sessions[0]).getByText("Terminé")).toBeInTheDocument();
+      expect(within(sessions[0]).getByRole("link", { name: "Évaluer la séance de Lou Synthétique" })).toHaveAttribute(
+        "href",
+        "/pro/patients/p-a0#session-a0",
+      );
+      expect(within(sessions[1]).getByText("À suivre")).toBeInTheDocument();
+      expect(within(sessions[2]).getByText("Prévu")).toBeInTheDocument();
+      expect(within(sessions[3]).getByText("Atelier collectif")).toBeInTheDocument();
+      expect(within(sessions[3]).getByText("Séance de groupe")).toBeInTheDocument();
+    });
+
+    it("marks today in the week strip and lists what is waiting once", async () => {
+      mockApi(PRACTITIONER);
+      renderPage();
+
+      const week = await screen.findByRole("group", { name: "Jours de la semaine" });
+      const today = await within(week).findByRole("button", {
+        pressed: true,
+        name: /jeudi 10 janvier · Aujourd’hui · 4 séances/,
+      });
+      expect(today).toHaveAttribute("aria-current", "date");
+      const todo = screen.getByRole("region", { name: "À traiter" });
+      expect(await within(todo).findByText("Convocation bilan")).toBeInTheDocument();
+      expect(within(todo).queryByText("Déjà fait")).not.toBeInTheDocument();
+      expect(within(todo).getByRole("link", { name: /3 notifications non lues/ })).toHaveAttribute(
+        "href",
+        "/notifications",
+      );
+    });
+
+    it("does not ask for flagged needs or pathways", async () => {
+      const fetch = mockApi(PRACTITIONER);
+      renderPage();
+
+      await screen.findByRole("link", { name: /3 notifications non lues/ });
+      const urls = fetch.mock.calls.map(([input]) => (input as Request).url);
+      expect(urls.some((u) => u.includes("/needs"))).toBe(false);
+      expect(urls.some((u) => u.includes("/pathways/led"))).toBe(false);
+    });
   });
 
-  it("does not ask for flagged needs for a practitioner", async () => {
-    const fetch = mockApi({ ...COORDINATOR, role: "professional" });
-    renderPage();
+  describe("for a coordinator", () => {
+    it("shows real figures, unknown ones as a dash rather than zero", async () => {
+      mockApi(COORDINATOR);
+      renderPage();
 
-    await screen.findByRole("link", { name: /3 notifications non lues/ });
-    const urls = fetch.mock.calls.map(([input]) => (input as Request).url);
-    expect(urls.some((u) => u.includes("/needs"))).toBe(false);
-    expect(urls.some((u) => u.includes("/pathways/led"))).toBe(false);
+      const figures = await screen.findByRole("region", { name: "Vue d’ensemble" });
+      expect(await within(figures).findByRole("link", { name: "2 Parcours actifs" })).toHaveAttribute(
+        "href",
+        "/pro/parcours",
+      );
+      expect(within(figures).getByRole("link", { name: "1 Tâches à traiter" })).toBeInTheDocument();
+      expect(within(figures).getByRole("link", { name: "1 Besoins signalés" })).toBeInTheDocument();
+      expect(within(figures).getByRole("link", { name: "1 Bilans dans les 30 jours" })).toBeInTheDocument();
+    });
+
+    it("merges tasks, needs and upcoming reviews into one work list", async () => {
+      mockApi(COORDINATOR);
+      renderPage();
+
+      const work = await screen.findByRole("region", { name: "Liste de travail" });
+      const rows = await within(work).findAllByRole("link", { name: /Synthétique|Exemple/ });
+      expect(rows.map((row) => row.getAttribute("href"))).toEqual([
+        "/pro/patients/p1",
+        "/pro/besoins",
+        "/pro/patients/p3",
+      ]);
+      expect(within(rows[0]).getByText("Haute")).toBeInTheDocument();
+      expect(within(rows[0]).getByText("Nadia Synthétique")).toBeInTheDocument();
+      expect(within(rows[1]).getByText("Julie Fictive")).toBeInTheDocument();
+      expect(within(rows[2]).getByText("Bilan à mi-parcours")).toBeInTheDocument();
+      expect(within(work).queryByText("Déjà fait")).not.toBeInTheDocument();
+    });
+
+    it("says so when there is nothing to handle", async () => {
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+        const url = (input as Request).url;
+        if (url.endsWith("/auth/me")) return Response.json(COORDINATOR);
+        if (url.includes("/pathways/led")) return Response.json([]);
+        return Response.json([]);
+      });
+      renderPage();
+
+      expect(await screen.findByText("Rien à traiter pour l’instant.")).toBeInTheDocument();
+    });
   });
 });

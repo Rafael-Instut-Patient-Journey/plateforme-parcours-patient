@@ -36,35 +36,63 @@ function renderPage() {
   );
 }
 
+const PATIENTS = [{ id: PATIENT, first_name: "Alex", last_name: "Synthetic", birth_date: "1970-01-01" }];
+
+function mockApi() {
+  return vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (input) =>
+      Response.json((input as Request).url.includes("/patients") ? PATIENTS : EVENTS),
+    );
+}
+
 describe("AuditPage", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("lists who did what and flags denied attempts", async () => {
-    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(EVENTS));
+  it("names each action in plain words, keeps its code, and flags denied attempts", async () => {
+    mockApi();
     renderPage();
 
     expect(await screen.findByText("Jordan Praticien")).toBeInTheDocument();
-    expect(screen.getAllByText("Refusé")).toHaveLength(1);
+    expect(screen.getByText("Consultation du dossier patient")).toBeInTheDocument();
     expect(screen.getByText("patient.read")).toBeInTheDocument();
+    expect(screen.getAllByText("Refusé")).toHaveLength(1);
+    expect(screen.getByText("Lecture des messages").closest("tr")).toHaveAttribute("data-denied", "true");
   });
 
-  it("filters by patient and refuses an id that isn't one", async () => {
-    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(EVENTS));
+  it("shows the patient's name instead of their id", async () => {
+    mockApi();
+    renderPage();
+
+    expect((await screen.findAllByText("Alex Synthetic")).length).toBeGreaterThan(0);
+    expect(screen.queryByText(PATIENT)).not.toBeInTheDocument();
+  });
+
+  it("shows only denied attempts when asked", async () => {
+    mockApi();
     renderPage();
     await screen.findByText("Jordan Praticien");
-    const field = screen.getByLabelText("Filtrer par identifiant de patient");
 
-    await userEvent.type(field, "pas-un-id");
-    expect(screen.getByText("Cet identifiant n’est pas valide.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Filtrer" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("radio", { name: "Tentatives refusées" }));
 
-    await userEvent.clear(field);
-    await userEvent.type(field, PATIENT);
-    await userEvent.click(screen.getByRole("button", { name: "Filtrer" }));
+    expect(screen.getByText("Jordan Praticien")).toBeInTheDocument();
+    expect(screen.queryByText("Sam Accueil")).not.toBeInTheDocument();
+  });
+
+  it("asks the API for one patient's events", async () => {
+    const fetch = mockApi();
+    renderPage();
+    await screen.findByText("Jordan Praticien");
+    await screen.findByRole("option", { name: "SYNTHETIC Alex" });
+
+    await userEvent.selectOptions(screen.getByLabelText("Patient"), PATIENT);
 
     await vi.waitFor(() => {
-      const last = fetch.mock.calls.at(-1)?.[0] as Request;
-      expect(last.url).toContain(`patient_id=${PATIENT}`);
+      const last = fetch.mock.calls
+        .map(([input]) => input as Request)
+        .filter((r) => r.url.includes("audit-events"))
+        .at(-1);
+      expect(last?.url).toContain(`patient_id=${PATIENT}`);
     });
   });
 });

@@ -21,10 +21,10 @@ const APPOINTMENT = {
   note: null,
 } as Appointment;
 
-function renderManage(appointment: Appointment = APPOINTMENT) {
+function renderManage(appointment: Appointment = APPOINTMENT, size?: "default" | "sm") {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ManageAppointment appointment={appointment} />
+      <ManageAppointment appointment={appointment} size={size} />
     </QueryClientProvider>,
   );
 }
@@ -50,5 +50,25 @@ describe("ManageAppointment", () => {
     expect(screen.queryByRole("button", { name: /^Déplacer/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Annuler/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Ajouter une note/ })).toBeInTheDocument();
+  });
+
+  it("uses full-size buttons unless a dense row asks for small ones", () => {
+    renderManage();
+
+    expect(screen.getByRole("button", { name: /^Déplacer/ })).toHaveAttribute("data-size", "default");
+  });
+
+  it("keeps small buttons for dense rows", () => {
+    renderManage(APPOINTMENT, "sm");
+
+    expect(screen.getByRole("button", { name: /^Déplacer/ })).toHaveAttribute("data-size", "sm");
+  });
+
+  it("marks the open panel's button as expanded", async () => {
+    renderManage();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Ajouter une note/ }));
+
+    expect(screen.getByRole("button", { name: /^Ajouter une note/ })).toHaveAttribute("aria-expanded", "true");
   });
 });

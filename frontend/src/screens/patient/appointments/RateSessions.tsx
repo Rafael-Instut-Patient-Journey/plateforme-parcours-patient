@@ -17,7 +17,7 @@ function RateOne({ session }: { session: Session }) {
 
   return (
     <form
-      className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 md:p-6"
+      className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
       aria-label={t("sessions.rateFormLabel", { name: session.professional_name, date: formatDate(session.starts_at) })}
       onSubmit={(event) => {
         event.preventDefault();
@@ -57,14 +57,18 @@ export function RateSessions() {
   if (!sessions.data || sessions.data.length === 0) return null;
 
   return (
-    <section className="mb-8 flex flex-col gap-4" aria-labelledby="rate-title">
-      <h2 id="rate-title" className="text-lg font-semibold tracking-tight">
-        {t("sessions.toRateTitle")}
-      </h2>
-      <p className="text-sm text-muted-foreground">{t("sessions.toRateIntro")}</p>
-      {sessions.data.map((session) => (
-        <RateOne key={session.appointment_id} session={session} />
-      ))}
+    <section className="mb-8 grid gap-4 md:grid-cols-12 md:gap-6" aria-labelledby="rate-title">
+      <div className="flex flex-col gap-2 md:col-span-3">
+        <h2 id="rate-title" className="text-lg font-semibold tracking-tight">
+          {t("sessions.toRateTitle")}
+        </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t("sessions.toRateIntro")}</p>
+      </div>
+      <div className="flex flex-col gap-4 md:col-span-9">
+        {sessions.data.map((session) => (
+          <RateOne key={session.appointment_id} session={session} />
+        ))}
+      </div>
     </section>
   );
 }

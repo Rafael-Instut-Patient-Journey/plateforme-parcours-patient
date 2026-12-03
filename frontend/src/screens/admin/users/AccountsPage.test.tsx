@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AccountsPage } from "./AccountsPage";
@@ -35,7 +35,7 @@ describe("AccountsPage", () => {
 
     expect(reception).toHaveAttribute("data-space", "desk");
     expect(practitioner).toHaveAttribute("data-space", "thera");
-    expect(screen.getByText("Yoga")).toBeInTheDocument();
+    expect(within(practitioner as HTMLElement).getAllByText("Yoga").length).toBeGreaterThan(0);
   });
 
   it("filters accounts by name without changing the directory data", async () => {

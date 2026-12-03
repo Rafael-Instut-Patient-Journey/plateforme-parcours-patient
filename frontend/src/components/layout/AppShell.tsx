@@ -299,24 +299,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </nav>
           ) : (
-            <nav
-              className="hidden border-r border-border bg-card px-3 py-6 lg:sticky lg:top-17.25 lg:flex lg:h-[calc(100dvh-(--spacing(17.25)))] lg:w-54 lg:shrink-0 lg:flex-col lg:gap-1 lg:overflow-auto print:hidden"
-              aria-label={t("shell.mainNav")}
-            >
-              <span className="px-4 pb-3 text-xs font-medium text-muted-foreground">{t("shell.workspace")}</span>
-              {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
-                <NavLink
-                  key={to}
-                  href={to}
-                  className={cn(NAV_LINK, currentLinkClass(me.role), "min-h-12 w-full")}
-                  // A section's first item must not also light up on a sibling item's deeper page.
-                  end={items.some((other) => other.to.startsWith(`${to}/`))}
-                >
-                  <Icon className="shrink-0" size={17} strokeWidth={1.75} aria-hidden="true" />
-                  {t(label)}
-                </NavLink>
-              ))}
-            </nav>
+            // The column paints the sidebar's background down the whole page; the menu inside stays in view.
+            <div className="hidden shrink-0 border-r border-border bg-card lg:block print:hidden">
+              <nav
+                className="flex flex-col gap-1 px-3 py-6 lg:sticky lg:top-17.25 lg:h-[calc(100dvh-(--spacing(17.25)))] lg:w-54 lg:overflow-auto"
+                aria-label={t("shell.mainNav")}
+              >
+                <span className="px-4 pb-3 text-xs font-medium text-muted-foreground">{t("shell.workspace")}</span>
+                {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
+                  <NavLink
+                    key={to}
+                    href={to}
+                    className={cn(NAV_LINK, currentLinkClass(me.role), "min-h-12 w-full")}
+                    // A section's first item must not also light up on a sibling item's deeper page.
+                    end={items.some((other) => other.to.startsWith(`${to}/`))}
+                  >
+                    <Icon className="shrink-0" size={17} strokeWidth={1.75} aria-hidden="true" />
+                    {t(label)}
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
           ))}
         <main
           id="contenu"

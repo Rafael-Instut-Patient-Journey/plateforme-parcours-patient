@@ -55,8 +55,14 @@ export function CreateAccountForm() {
         : undefined;
 
   return (
-    <form className="flex max-w-2xl flex-col items-start gap-5" onSubmit={submit}>
-      <SelectField label={t("accounts.role")} value={role} onChange={(e) => setRole(e.target.value as Role)}>
+    <form className="grid max-w-3xl gap-5 sm:grid-cols-2" onSubmit={submit}>
+      <SelectField
+        className="sm:col-span-2"
+        label={t("accounts.role")}
+        value={role}
+        onChange={(e) => setRole(e.target.value as Role)}
+        hint={t(`accounts.access.${role}`)}
+      >
         {ROLES.map((r) => (
           <option key={r} value={r}>
             {t(`labels.role.${r}`)}
@@ -65,6 +71,7 @@ export function CreateAccountForm() {
       </SelectField>
       {role === "patient" && (
         <SelectField
+          className="sm:col-span-2"
           label={t("accounts.patientRecord")}
           required
           value={patientId}
@@ -96,6 +103,7 @@ export function CreateAccountForm() {
       />
       {practises && (
         <TextField
+          className="sm:col-span-2"
           label={t("accounts.discipline")}
           hint={t("accounts.disciplineHint")}
           value={discipline}
@@ -104,6 +112,7 @@ export function CreateAccountForm() {
         />
       )}
       <TextField
+        className="sm:col-span-2"
         label={t("accounts.password")}
         type="password"
         required
@@ -113,15 +122,17 @@ export function CreateAccountForm() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      {error && <FieldError>{error}</FieldError>}
+      {error && <FieldError className="sm:col-span-2">{error}</FieldError>}
       {created && (
-        <p className="w-full rounded-lg bg-primary-soft px-4 py-3" role="status">
+        <p className="rounded-lg bg-success-soft px-4 py-3 text-success sm:col-span-2" role="status">
           {t("accounts.created", { name: created })}
         </p>
       )}
-      <Button type="submit" pending={create.isPending}>
-        {t("accounts.submit")}
-      </Button>
+      <div className="sm:col-span-2">
+        <Button type="submit" pending={create.isPending}>
+          {t("accounts.submit")}
+        </Button>
+      </div>
     </form>
   );
 }

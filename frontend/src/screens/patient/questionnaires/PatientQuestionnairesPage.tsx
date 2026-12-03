@@ -18,11 +18,11 @@ export function PatientQuestionnairesPage() {
   const [lastScore, setLastScore] = useState<number | null>(null);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-6xl">
       <PageHeader title={t("patientQuestionnaires.title")} />
 
       {lastScore !== null && (
-        <div className="mb-6 rounded-card bg-success-soft p-5 md:p-6">
+        <div className="mb-6 max-w-3xl rounded-card bg-success-soft p-5 md:p-6">
           <p className="font-semibold text-foreground" role="status">
             {t("patientQuestionnaires.thanks", { score: formatNumber(lastScore) })}
           </p>
@@ -39,17 +39,17 @@ export function PatientQuestionnairesPage() {
           }}
         >
           {([next]) => (
-            <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 md:p-8">
-              <h2 id="due-title" className="text-2xl font-semibold tracking-tight">
-                {next.title}
-              </h2>
-              <QuestionnaireForm key={next.instrument} questionnaire={next} onSubmitted={setLastScore} />
-            </div>
+            <QuestionnaireForm
+              key={next.instrument}
+              questionnaire={next}
+              onSubmitted={setLastScore}
+              headingId="due-title"
+            />
           )}
         </QueryState>
       </section>
 
-      <section className="mb-8" aria-labelledby="results-title">
+      <section className="mb-8 lg:mt-12 lg:ml-auto lg:w-2/3 lg:pl-2.5" aria-labelledby="results-title">
         <h2 id="results-title" className="mb-4 text-lg font-semibold tracking-tight">
           {t("patientQuestionnaires.resultsTitle")}
         </h2>
