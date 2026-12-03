@@ -54,6 +54,7 @@ Start with a short bold title, then explain in one to three plain sentences what
 
 ### Changed
 
+- **A warmer home page for patients.** The patient's home now opens on a band in their space's colour with a greeting, one clear next step and a drawing of their care path whose three assessments fill in as they are recorded. Below, a two-week calendar marks the days with appointments, a "Comment allez-vous ?" card leads to the monthly questionnaire, and the care team is shown with their faces.
 - **The app now runs on Next.js, with Tailwind CSS and shadcn/ui, like the other groups.** Addresses and behaviour stay the same for every role, and every screen is now built from the shared Cordi components (buttons, fields, badges, cards, tables, choice chips, segmented controls), so it looks and behaves the same as the other groups' screens. Teammates who run the app locally now set `NEXT_PUBLIC_API_URL` instead of `VITE_API_URL`.
 - **Clearer screens after the move to the shared components.** On reception's board, appointments are rows within each lane, and a note or the options panel sits under its row instead of breaking the buttons. Waiting times and high-priority tasks are warning badges rather than solid fills that looked like buttons. On phones the audit log is a list of events instead of a squeezed table, and the practitioner home shows the day's agenda first. The questionnaire is a single card with a full-width progress bar, and printed reports no longer include the app's header.
 - **The redesigned workspaces are in the app.**

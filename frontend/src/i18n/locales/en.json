@@ -313,7 +313,14 @@
     "activityTitle": "Your updates",
     "contactTeam": "Contact my team",
     "viewActivityAppointments": "View my calendar",
-    "contactAppointment": "Appointment · {{date}}"
+    "contactAppointment": "Appointment · {{date}}",
+    "ctaQuestionnaire": "Answer this month’s questionnaire",
+    "checkinDoneTitle": "This month’s questionnaire is done",
+    "checkinDoneText": "Thank you! Your team has your answers. The next one comes next month.",
+    "seeResults": "See my results",
+    "weekTitle": "My next two weeks",
+    "dayAppointments_one": "{{count}} appointment",
+    "dayAppointments_other": "{{count}} appointments"
   },
   "patientAppointments": {
     "title": "My appointments",

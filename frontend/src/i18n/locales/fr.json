@@ -313,7 +313,14 @@
     "activityTitle": "Votre actualité",
     "contactTeam": "Contacter mon équipe",
     "viewActivityAppointments": "Consulter mon agenda",
-    "contactAppointment": "Rendez-vous · {{date}}"
+    "contactAppointment": "Rendez-vous · {{date}}",
+    "ctaQuestionnaire": "Répondre au questionnaire du mois",
+    "checkinDoneTitle": "Questionnaire du mois rempli",
+    "checkinDoneText": "Merci ! Votre équipe a vos réponses. Le prochain arrivera le mois prochain.",
+    "seeResults": "Voir mes résultats",
+    "weekTitle": "Mes deux semaines",
+    "dayAppointments_one": "{{count}} rendez-vous",
+    "dayAppointments_other": "{{count}} rendez-vous"
   },
   "patientAppointments": {
     "title": "Mes rendez-vous",

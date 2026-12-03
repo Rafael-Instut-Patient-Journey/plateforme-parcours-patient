@@ -50,26 +50,37 @@ describe("PatientHomePage", () => {
 
     expect(await screen.findByRole("heading", { name: "Bonjour, Alex." })).toBeInTheDocument();
     const next = screen.getByRole("region", { name: "Votre prochain rendez-vous" });
-    expect(await within(next).findByText(/avec Sam Exemple/i)).toBeInTheDocument();
-    expect(within(next).getByRole("link", { name: "Voir mes rendez-vous" })).toHaveAttribute(
+    expect(await within(next).findByText(/Avec Sam Exemple/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Voir mes rendez-vous/ })[0]).toHaveAttribute(
       "href",
       "/patient/rendez-vous",
     );
   });
 
-  it("lists later appointments separately from the next appointment", async () => {
-    mockApi({ appointments: [APPOINTMENT, { ...APPOINTMENT, id: "a2", professional_name: "Lou Exemple" }] });
+  it("lists the next appointments and leaves cancelled ones out", async () => {
+    mockApi({
+      appointments: [
+        APPOINTMENT,
+        { ...APPOINTMENT, id: "a2", professional_name: "Lou Exemple" },
+        { ...APPOINTMENT, id: "a3", professional_name: "Kim Exemple", status: "cancelled" },
+      ],
+    });
     renderPage();
-    const later = screen.getByRole("region", { name: "Autres rendez-vous" });
-    expect(await within(later).findByText("Lou Exemple")).toBeInTheDocument();
-    expect(within(later).queryByText(/Sam Exemple/)).not.toBeInTheDocument();
+    const next = await screen.findByRole("region", { name: "Votre prochain rendez-vous" });
+    expect(await within(next).findByText(/Avec Lou Exemple/)).toBeInTheDocument();
+    expect(within(next).queryByText(/Kim Exemple/)).not.toBeInTheDocument();
   });
 
   it("offers the questionnaire gently when one is due", async () => {
     mockApi({ due: [{ instrument: "quality_of_life", title: "Qualité de vie", questions: [], choices: [] }] });
     renderPage();
 
-    expect(await screen.findByRole("link", { name: /Comment allez-vous/ })).toHaveAttribute(
+    const checkIn = await screen.findByRole("region", { name: "Comment allez-vous ?" });
+    expect(within(checkIn).getByRole("link", { name: /Répondre maintenant/ })).toHaveAttribute(
+      "href",
+      "/patient/questionnaires",
+    );
+    expect(screen.getByRole("link", { name: /Répondre au questionnaire du mois/ })).toHaveAttribute(
       "href",
       "/patient/questionnaires",
     );
@@ -91,7 +102,7 @@ describe("PatientHomePage", () => {
       ],
     });
     renderPage();
-    const pathway = await screen.findByRole("region", { name: "Mon parcours" });
+    const pathway = await screen.findByRole("list", { name: "Mon parcours" });
     expect(within(pathway).getByText("Prochain bilan")).toBeInTheDocument();
     const contacts = screen.getByRole("region", { name: "Vos contacts de soins" });
     expect(await within(contacts).findByText("Lou Exemple")).toBeInTheDocument();
