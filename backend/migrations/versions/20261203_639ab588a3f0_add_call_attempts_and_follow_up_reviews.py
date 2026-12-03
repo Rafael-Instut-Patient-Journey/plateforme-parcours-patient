@@ -31,6 +31,7 @@ def upgrade() -> None:
                 "message_left",
                 "no_answer",
                 "wrong_number",
+                "email_sent",
                 "declined",
                 name="calloutcome",
                 native_enum=False,
@@ -40,7 +41,7 @@ def upgrade() -> None:
         ),
         sa.Column("note", sa.String(length=200), nullable=True),
         sa.CheckConstraint(
-            "outcome IN ('rebooked', 'message_left', 'no_answer', 'wrong_number', 'declined')",
+            "outcome IN ('rebooked', 'message_left', 'no_answer', 'wrong_number', 'email_sent', 'declined')",
             name="ck_call_attempts_outcome_valid",
         ),
         sa.PrimaryKeyConstraint("id"),

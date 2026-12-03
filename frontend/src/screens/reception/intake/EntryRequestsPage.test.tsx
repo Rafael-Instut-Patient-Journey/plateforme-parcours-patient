@@ -95,7 +95,7 @@ describe("EntryRequestsPage", () => {
     await userEvent.click(await screen.findByRole("radio", { name: /Clôturées/ }));
 
     const row = screen.getByRole("link", { name: "Noa Fictif" }).closest("li")!;
-    expect(within(row).getAllByText("Refusée").length).toBeGreaterThan(0);
+    expect(within(row).getAllByText("Non retenue (décision de la commission)").length).toBeGreaterThan(0);
     expect(within(row).queryByRole("button")).not.toBeInTheDocument();
   });
 

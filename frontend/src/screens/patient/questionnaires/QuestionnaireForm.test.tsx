@@ -47,7 +47,7 @@ describe("QuestionnaireForm", () => {
   it("names the milestone the questionnaire belongs to", () => {
     renderForm();
 
-    expect(screen.getByText("Bilan à mi-parcours")).toBeInTheDocument();
+    expect(screen.getByText("Bilan de suivi")).toBeInTheDocument();
   });
 
   it("numbers each question and marks the answered ones in the overview", async () => {

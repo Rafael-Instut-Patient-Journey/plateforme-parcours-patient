@@ -75,7 +75,7 @@ def upgrade() -> None:
             name="ck_entry_requests_commission_only_for_website",
         ),
         sa.CheckConstraint(
-            "status NOT IN ('hdj_planned', 'pathway_started') OR hdj_date IS NOT NULL",
+            "status <> 'hdj_planned' OR hdj_date IS NOT NULL",
             name="ck_entry_requests_hdj_has_date",
         ),
         sa.ForeignKeyConstraint(["patient_id"], ["patients.id"]),

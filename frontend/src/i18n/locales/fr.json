@@ -16,8 +16,8 @@
       "phone": "Par téléphone"
     },
     "milestone": {
-      "intake": "Premier bilan",
-      "review": "Bilan à mi-parcours",
+      "intake": "Bilan initial",
+      "review": "Bilan de suivi",
       "final": "Bilan final"
     },
     "dimension": {
@@ -362,7 +362,7 @@
   "patientPathway": {
     "title": "Mon parcours",
     "notStarted": "Votre parcours n’a pas encore commencé.",
-    "notStartedHint": "Il commencera avec votre premier bilan auprès de votre coordinatrice ou coordinateur.",
+    "notStartedHint": "Il commencera avec votre bilan initial auprès de votre coordinatrice ou coordinateur.",
     "coordinator": "Votre coordinateur·rice",
     "start": "Début du parcours",
     "end": "Fin du parcours",
@@ -375,12 +375,12 @@
     "symptom": "{{name}} : "
   },
   "questionnaireMilestones": {
-    "intake": "Premier bilan",
-    "review": "Bilan à mi-parcours",
+    "intake": "Bilan initial",
+    "review": "Bilan de suivi",
     "final": "Bilan final",
     "next": {
-      "intake": "Le prochain arrivera au premier bilan, vers le {{date}}.",
-      "review": "Le prochain arrivera au bilan à mi-parcours, vers le {{date}}.",
+      "intake": "Le prochain arrivera au bilan initial, vers le {{date}}.",
+      "review": "Le prochain arrivera au bilan de suivi, vers le {{date}}.",
       "final": "Le prochain arrivera au bilan final, vers le {{date}}."
     },
     "status": {
@@ -396,7 +396,7 @@
     "empty": "Aucun questionnaire à remplir pour le moment.",
     "emptyHint": "Votre équipe vous en proposera un à chaque bilan de votre parcours.",
     "scheduleTitle": "Vos trois bilans",
-    "scheduleHint": "Un questionnaire au début, au milieu et à la fin de votre parcours.",
+    "scheduleHint": "Un questionnaire au bilan initial, au bilan de suivi et au bilan final.",
     "around": "vers le {{date}}",
     "resultsTitle": "Vos résultats de qualité de vie",
     "noResults": "Pas encore de résultat.",
@@ -481,8 +481,8 @@
     "plan": "Soins convenus",
     "note": "Note de coordination",
     "record": {
-      "intake": "Enregistrer le premier bilan",
-      "review": "Enregistrer le bilan à mi-parcours",
+      "intake": "Enregistrer le bilan initial",
+      "review": "Enregistrer le bilan de suivi",
       "final": "Enregistrer le bilan final"
     },
     "closeWithoutSaving": "Fermer sans enregistrer",
@@ -531,7 +531,7 @@
     "intro": "La réunion de coordination et la RCT discutent chaque semaine des dossiers patients. Leur ordre du jour et leurs décisions sont ici.",
     "kind": {
       "coordination": "Réunion de coordination",
-      "rct": "Concertation transdisciplinaire (RCT)"
+      "rct": "Réunion de concertation transdisciplinaire (RCT)"
     },
     "kindShort": {
       "coordination": "Coordination",
@@ -637,14 +637,14 @@
       "closedOver_other": "Sur {{count}} patients",
       "delaysTitle": "Délais entre bilans",
       "delaysCaption": "Médiane, sur les parcours qui ont enregistré les deux bilans",
-      "intakeToReview": "Délai premier bilan → bilan à mi-parcours (jours)",
-      "reviewToFinal": "Délai bilan à mi-parcours → bilan final (jours)",
+      "intakeToReview": "Délai bilan initial → bilan de suivi (jours)",
+      "reviewToFinal": "Délai bilan de suivi → bilan final (jours)",
       "days": "jours",
       "patients_one": "{{count}} patient",
       "patients_other": "{{count}} patients",
-      "qualityTitle": "Qualité de vie auto-évaluée",
-      "qualityCaption": "Moyenne des cinq dimensions, de 0 à 4, au premier bilan puis au dernier (bilan final, sinon à mi-parcours)",
-      "atIntake": "Premier bilan",
+      "qualityTitle": "Auto-évaluation (cinq dimensions, 0 à 4)",
+      "qualityCaption": "Moyenne des cinq dimensions, de 0 à 4, au bilan initial puis au dernier (bilan final, sinon au bilan de suivi)",
+      "atIntake": "Bilan initial",
       "atLatest": "Dernier bilan",
       "outOf4": "/ 4",
       "improved": "des patients ont progressé",
@@ -944,6 +944,7 @@
       "message_left": "Message laissé",
       "no_answer": "Pas de réponse",
       "wrong_number": "Numéro erroné",
+      "email_sent": "Pas joint · e-mail envoyé",
       "declined": "Ne souhaite pas poursuivre"
     },
     "log": "Noter un appel",
@@ -1075,7 +1076,7 @@
       "pathway_need_resolve": "Besoin marqué comme traité",
       "pathway_open": "Ouverture d’un parcours",
       "pathway_read": "Consultation d’un parcours",
-      "pathway_review": "Bilan à mi-parcours enregistré",
+      "pathway_review": "Bilan de suivi enregistré",
       "patient_clinical_read": "Consultation du dossier clinique",
       "patient_clinical_update": "Modification du dossier clinique",
       "patient_create": "Création d’un dossier patient",
@@ -1613,7 +1614,7 @@
       "next": "Prochaine étape"
     },
     "route": {
-      "institute_oncologist": "Oncologue de l’Institut",
+      "institute_oncologist": "Médecin de l’Institut",
       "partner_physician": "Médecin partenaire",
       "partner_institute": "Institut partenaire",
       "website": "Site internet"
@@ -1623,7 +1624,7 @@
       "awaiting_commission": "En attente de commission",
       "hdj_planned": "HDJ planifiée",
       "pathway_started": "Parcours démarré",
-      "declined": "Refusée",
+      "declined": "Non retenue (décision de la commission)",
       "withdrawn": "Sans suite"
     },
     "groups": {
@@ -1645,7 +1646,7 @@
       "hdj_planned": "Planifier l’HDJ",
       "replan": "Changer la date de l’HDJ",
       "pathway_started": "Démarrer le parcours",
-      "declined": "Refuser",
+      "declined": "Non retenue par la commission",
       "withdrawn": "Classer sans suite"
     },
     "referredBy": "Adressé par {{name}}",

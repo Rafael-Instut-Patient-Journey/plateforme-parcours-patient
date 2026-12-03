@@ -49,13 +49,19 @@ LOST_AFTER_MISSED_IN_A_ROW = 2
 # the patient flag them as possibly lost to follow-up.
 LOST_AFTER_UNANSWERED_CALLS = 3
 # Assumption, to confirm with the Institute (V-34): this long without any appointment, while
-# the patient's pathway is open and nothing is booked, flags them as possibly lost.
+# the patient's pathway is open and nothing is booked, flags them as possibly lost. Patients who
+# haven't had a first session yet are left out: waits of about two months are normal [S11].
 LOST_AFTER_QUIET_PERIOD = timedelta(days=60)
 # How far back appointments are read for the rules above: a pathway lasts about six months.
 FOLLOW_UP_HISTORY = timedelta(days=183)
 
 # Calls that did not reach the patient. A rebooking or a refusal means they were reached.
-UNREACHED_OUTCOMES = {CallOutcome.MESSAGE_LEFT, CallOutcome.NO_ANSWER, CallOutcome.WRONG_NUMBER}
+UNREACHED_OUTCOMES = {
+    CallOutcome.MESSAGE_LEFT,
+    CallOutcome.NO_ANSWER,
+    CallOutcome.WRONG_NUMBER,
+    CallOutcome.EMAIL_SENT,
+}
 # Appointments that tell whether the patient came: one nobody closed yet says nothing.
 CLOSED_STATUSES = {
     AppointmentStatus.DONE,
@@ -303,6 +309,7 @@ def _reasons(
         next_at is None
         and after <= quiet_since
         and not any(a.starts_at >= quiet_since for a in history)
+        and any(a.status == AppointmentStatus.DONE for a in history)
         and pathways.get_open_pathway_id(db, patient_id) is not None
     ):
         reasons.append(FollowUpReason.NO_RECENT_APPOINTMENT)

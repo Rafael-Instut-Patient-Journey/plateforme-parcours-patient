@@ -36,12 +36,12 @@ describe("PatientQuestionnairesPage", () => {
     vi.restoreAllMocks();
   });
 
-  it("says the next questionnaire comes at the mid-pathway review, with its date", async () => {
+  it("says the next questionnaire comes at the follow-up assessment, with its date", async () => {
     mockApi({ milestones: MILESTONES });
     renderPage();
 
     expect(
-      await screen.findByText("Le prochain arrivera au bilan à mi-parcours, vers le 8 avril 2030."),
+      await screen.findByText("Le prochain arrivera au bilan de suivi, vers le 8 avril 2030."),
     ).toBeInTheDocument();
   });
 
@@ -52,8 +52,8 @@ describe("PatientQuestionnairesPage", () => {
     const schedule = await screen.findByRole("region", { name: "Vos trois bilans" });
     const stops = within(schedule).getAllByRole("listitem");
     expect(stops.map((stop) => stop.textContent)).toEqual([
-      "Premier bilanvers le 7 janvier 2030Rempli",
-      "Bilan à mi-parcoursvers le 8 avril 2030À venir",
+      "Bilan initialvers le 7 janvier 2030Rempli",
+      "Bilan de suivivers le 8 avril 2030À venir",
       "Bilan finalvers le 8 juillet 2030À venir",
     ]);
   });
@@ -85,8 +85,8 @@ describe("PatientQuestionnairesPage", () => {
     const table = await screen.findByRole("table");
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows.map((row) => within(row).getAllByRole("cell")[0].textContent)).toEqual([
-      "Bilan à mi-parcours",
-      "Premier bilan",
+      "Bilan de suivi",
+      "Bilan initial",
       "décembre 2029",
     ]);
   });

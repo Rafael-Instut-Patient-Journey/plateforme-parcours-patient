@@ -56,9 +56,10 @@ from app.modules.scheduling.schemas import (
     TimeSlot,
 )
 
-# Who books:
-# - coordinators book the first session with each practitioner, reception books for patients
-#   who phone or ask at the desk: both for anyone in the patient's care team;
+# Who books [S11][S12]:
+# - the coordination secretary (reception) books the first session with each practitioner after
+#   the HDJ, and for patients who phone or ask at the desk; coordinators book their own follow-up
+#   and any new discipline: both for anyone in the patient's care team;
 # - patients book their follow-ups directly with their practitioner, so a practitioner
 #   books, moves, cancels and annotates their **own** sessions with their own patients.
 BOOKING_ROLES = {Role.COORDINATOR, Role.SECRETARY}
@@ -72,7 +73,9 @@ MAX_PLANNING_DAYS = 366
 # Patients are reminded of appointments starting within this window.
 REMINDER_WINDOW = timedelta(hours=24)
 
-# Opening hours: sessions on weekdays, 9:00 to 19:00, the same for every practitioner.
+# Assumption, to confirm with the Institute (V-23): sessions on weekdays, 9:00 to 19:00, the same
+# for every practitioner. The only figure in the evidence is 9:00-18:00, for the chronic-disease
+# pilot [S10].
 # Only free-slot suggestions follow these hours: staff can still book any time by hand.
 OPENING_TIME = time(9, 0)
 CLOSING_TIME = time(19, 0)

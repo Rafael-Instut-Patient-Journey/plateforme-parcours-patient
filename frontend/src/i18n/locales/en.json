@@ -17,7 +17,7 @@
     },
     "milestone": {
       "intake": "Initial assessment",
-      "review": "Mid-pathway review",
+      "review": "Follow-up assessment",
       "final": "Final assessment"
     },
     "dimension": {
@@ -362,7 +362,7 @@
   "patientPathway": {
     "title": "My pathway",
     "notStarted": "Your pathway hasn’t started yet.",
-    "notStartedHint": "It will start with your first assessment with your care coordinator.",
+    "notStartedHint": "It will start with your initial assessment with your care coordinator.",
     "coordinator": "Your care coordinator",
     "start": "Pathway start",
     "end": "Pathway end",
@@ -375,12 +375,12 @@
     "symptom": "{{name}}: "
   },
   "questionnaireMilestones": {
-    "intake": "First assessment",
-    "review": "Mid-pathway review",
+    "intake": "Initial assessment",
+    "review": "Follow-up assessment",
     "final": "Final review",
     "next": {
-      "intake": "The next one comes at your first assessment, around {{date}}.",
-      "review": "The next one comes at your mid-pathway review, around {{date}}.",
+      "intake": "The next one comes at your initial assessment, around {{date}}.",
+      "review": "The next one comes at your follow-up assessment, around {{date}}.",
       "final": "The next one comes at your final review, around {{date}}."
     },
     "status": {
@@ -482,7 +482,7 @@
     "note": "Coordination note",
     "record": {
       "intake": "Record the initial assessment",
-      "review": "Record the mid-pathway review",
+      "review": "Record the follow-up assessment",
       "final": "Record the final assessment"
     },
     "closeWithoutSaving": "Close without saving",
@@ -637,13 +637,13 @@
       "closedOver_other": "Out of {{count}} patients",
       "delaysTitle": "Time between assessments",
       "delaysCaption": "Median, over pathways that recorded both steps",
-      "intakeToReview": "Initial assessment to mid-pathway review (days)",
-      "reviewToFinal": "Mid-pathway review to final assessment (days)",
+      "intakeToReview": "Initial assessment to follow-up assessment (days)",
+      "reviewToFinal": "Follow-up assessment to final assessment (days)",
       "days": "days",
       "patients_one": "{{count}} patient",
       "patients_other": "{{count}} patients",
-      "qualityTitle": "Self-assessed quality of life",
-      "qualityCaption": "Average of the five dimensions, 0 to 4, at the initial assessment then at the latest step (final assessment, otherwise mid-pathway review)",
+      "qualityTitle": "Self-assessment (five dimensions, 0–4)",
+      "qualityCaption": "Average of the five dimensions, 0 to 4, at the initial assessment then at the latest step (final assessment, otherwise follow-up assessment)",
       "atIntake": "Initial assessment",
       "atLatest": "Latest step",
       "outOf4": "/ 4",
@@ -944,6 +944,7 @@
       "message_left": "Message left",
       "no_answer": "No answer",
       "wrong_number": "Wrong number",
+      "email_sent": "Not reached · e-mail sent",
       "declined": "Does not wish to continue"
     },
     "log": "Log a call",
@@ -1613,7 +1614,7 @@
       "next": "Next step"
     },
     "route": {
-      "institute_oncologist": "Institute oncologist",
+      "institute_oncologist": "Institute doctor",
       "partner_physician": "Partner physician",
       "partner_institute": "Partner institute",
       "website": "Website"
@@ -1623,7 +1624,7 @@
       "awaiting_commission": "Awaiting commission",
       "hdj_planned": "HDJ planned",
       "pathway_started": "Pathway started",
-      "declined": "Declined",
+      "declined": "Not accepted (committee decision)",
       "withdrawn": "Not pursued"
     },
     "groups": {
@@ -1645,7 +1646,7 @@
       "hdj_planned": "Plan the HDJ",
       "replan": "Change the HDJ date",
       "pathway_started": "Start the pathway",
-      "declined": "Decline",
+      "declined": "Not accepted by the committee",
       "withdrawn": "Close as not pursued"
     },
     "referredBy": "Referred by {{name}}",

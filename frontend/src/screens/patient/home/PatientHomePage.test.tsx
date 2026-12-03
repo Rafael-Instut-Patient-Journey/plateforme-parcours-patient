@@ -142,7 +142,7 @@ describe("PatientHomePage", () => {
 
     const checkIn = await screen.findByRole("region", { name: "Questionnaire rempli" });
     expect(
-      await within(checkIn).findByText("Le prochain arrivera au bilan à mi-parcours, vers le 8 avril 2030."),
+      await within(checkIn).findByText("Le prochain arrivera au bilan de suivi, vers le 8 avril 2030."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/mois prochain/)).not.toBeInTheDocument();
   });

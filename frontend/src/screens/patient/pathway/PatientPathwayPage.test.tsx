@@ -47,7 +47,7 @@ describe("PatientPathwayPage", () => {
     expect(within(steps).getByText("Prochain bilan")).toBeInTheDocument();
     expect(screen.getByText("Lou Exemple")).toBeInTheDocument();
     const assessment = screen.getByRole("article");
-    expect(within(assessment).getByRole("heading", { name: "Premier bilan" })).toBeInTheDocument();
+    expect(within(assessment).getByRole("heading", { name: "Bilan initial" })).toBeInTheDocument();
     expect(within(assessment).getByText("Marcher chaque jour")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Votre auto-évaluation" })).toBeInTheDocument();
   });

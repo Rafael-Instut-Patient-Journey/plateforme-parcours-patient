@@ -18,12 +18,20 @@ type FollowUpFlag = Schemas["FollowUpFlag"];
 const NOTE_MAX_LENGTH = 200;
 
 /** The fixed outcomes, in the order a caller thinks of them: reached first, then not. */
-export const OUTCOMES: CallOutcome[] = ["rebooked", "message_left", "no_answer", "wrong_number", "declined"];
+export const OUTCOMES: CallOutcome[] = [
+  "rebooked",
+  "message_left",
+  "no_answer",
+  "email_sent",
+  "wrong_number",
+  "declined",
+];
 
 const OUTCOME_BADGE = {
   rebooked: "success",
   message_left: "info",
   no_answer: "neutral",
+  email_sent: "neutral",
   wrong_number: "warning",
   declined: "warning",
 } as const;

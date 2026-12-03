@@ -29,6 +29,7 @@ class CallOutcome(StrEnum):
     MESSAGE_LEFT = "message_left"
     NO_ANSWER = "no_answer"
     WRONG_NUMBER = "wrong_number"
+    EMAIL_SENT = "email_sent"  # no answer by phone, an e-mail sent instead [S11]
     DECLINED = "declined"  # reached, does not wish to continue
 
 
@@ -50,7 +51,8 @@ class CallAttempt(Base):
     __table_args__ = (
         Index("ix_call_attempts_patient_called_at", "patient_id", "called_at"),
         CheckConstraint(
-            "outcome IN ('rebooked', 'message_left', 'no_answer', 'wrong_number', 'declined')",
+            "outcome IN ('rebooked', 'message_left', 'no_answer', 'wrong_number', 'email_sent', "
+            "'declined')",
             name="ck_call_attempts_outcome_valid",
         ),
     )

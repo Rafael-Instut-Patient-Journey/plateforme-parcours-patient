@@ -83,7 +83,7 @@ describe("ConcertationPage", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(BOARD));
     renderPage();
 
-    const meeting = await screen.findByRole("article", { name: "Concertation transdisciplinaire (RCT)" });
+    const meeting = await screen.findByRole("article", { name: "Réunion de concertation transdisciplinaire (RCT)" });
     expect(within(meeting).getByRole("link", { name: "Alex Synthetic" })).toHaveAttribute("href", "/pro/patients/p1");
     expect(within(meeting).getByText("Fatigue persistante, revoir le plan.")).toBeInTheDocument();
     expect(within(meeting).getByText("3 dossiers")).toBeInTheDocument();
@@ -160,7 +160,7 @@ describe("ConcertationPage", () => {
     );
     renderPage();
 
-    await screen.findByRole("article", { name: "Concertation transdisciplinaire (RCT)" });
+    await screen.findByRole("article", { name: "Réunion de concertation transdisciplinaire (RCT)" });
     expect(screen.queryByRole("button", { name: "Planifier une réunion" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Noter la décision/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Marquer comme tenue" })).not.toBeInTheDocument();

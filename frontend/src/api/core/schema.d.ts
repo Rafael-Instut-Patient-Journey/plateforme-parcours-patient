@@ -1849,7 +1849,7 @@ export interface components {
          * @description How a call went, from a fixed list so the follow-up rules can count them.
          * @enum {string}
          */
-        CallOutcome: "rebooked" | "message_left" | "no_answer" | "wrong_number" | "declined";
+        CallOutcome: "rebooked" | "message_left" | "no_answer" | "wrong_number" | "email_sent" | "declined";
         /**
          * CancelReason
          * @description Why an appointment was cancelled: tells patient no-notice absences from schedule changes.

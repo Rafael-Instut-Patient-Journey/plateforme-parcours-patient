@@ -79,7 +79,7 @@ def test_secretary_records_a_request_and_it_is_audited(db, client_as):
     body = response.json()
     assert body["status"] == "received"
     assert body["patient_name"] == "Alex Synthetic"
-    assert body["next_statuses"] == ["hdj_planned", "declined", "withdrawn"]
+    assert body["next_statuses"] == ["hdj_planned", "pathway_started", "declined", "withdrawn"]
     assert actions(db) == ["entry_request.create"]
 
 
@@ -219,12 +219,14 @@ def test_commission_step_is_refused_for_other_routes(db, client_as):
     assert response.status_code == 409
 
 
-def test_pathway_cannot_start_before_the_hdj_is_planned(db, client_as):
+def test_pathway_can_start_without_an_hdj(db, client_as):
+    # About 5 % of cancer patients have no HDJ, and chronic pathways start otherwise [S10][S11].
     request = create(client_as, add_patient(db))
 
     response = move(client_as, request["id"], "pathway_started")
 
-    assert response.status_code == 409
+    assert response.status_code == 200
+    assert response.json()["hdj_date"] is None
 
 
 def test_planning_the_hdj_needs_its_date(db, client_as):
@@ -321,6 +323,19 @@ def test_a_changed_consent_keeps_the_history(db, client_as):
     assert body["current"]["consents_to_research"] is False
     assert [h["consents_to_research"] for h in body["history"]] == [False, True]
     assert len(list(db.scalars(select(CharterRecord)))) == 2
+
+
+def test_the_patients_coordinator_records_the_charter_when_no_secretary_is_there(db, client_as):
+    # Coordinators stand in for the secretary [S12]; only for patients in their care team.
+    coordinator = add_account(db, Role.COORDINATOR)
+    patient = add_patient(db)
+    db.add(CareAssignment(professional_id=coordinator.id, patient_id=patient.id))
+    db.commit()
+
+    response = client_as(Role.COORDINATOR, coordinator.id).post(charter_url(patient), json=CHARTER)
+
+    assert response.status_code == 201
+    assert "charter.record" in actions(db)
 
 
 @pytest.mark.parametrize("role", [Role.COORDINATOR, Role.PROFESSIONAL, Role.ADMIN, Role.PATIENT])

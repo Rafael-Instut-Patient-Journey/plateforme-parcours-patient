@@ -234,7 +234,7 @@ class EntryRequest(Base):
             name="ck_entry_requests_commission_only_for_website",
         ),
         CheckConstraint(
-            "status NOT IN ('hdj_planned', 'pathway_started') OR hdj_date IS NOT NULL",
+            "status <> 'hdj_planned' OR hdj_date IS NOT NULL",
             name="ck_entry_requests_hdj_has_date",
         ),
         # One request in progress per patient at a time.

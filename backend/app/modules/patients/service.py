@@ -68,15 +68,19 @@ ENTRY_ROLES = {Role.SECRETARY, Role.COORDINATOR}
 # (request, commission for website requests, HDJ booked, pathway starts on the HDJ day) but
 # no formal statuses. Website requests go through the commission before the HDJ; the other
 # routes go straight to booking the HDJ. Re-entering "hdj_planned" changes the HDJ date.
+# A pathway can also start without an HDJ: about 5 % of cancer patients have none and the
+# chronic-disease pilot starts with a coordination consultation [S10][S11] (V-66).
 ENTRY_TRANSITIONS: dict[EntryStatus, set[EntryStatus]] = {
     EntryStatus.RECEIVED: {
         EntryStatus.AWAITING_COMMISSION,
         EntryStatus.HDJ_PLANNED,
+        EntryStatus.PATHWAY_STARTED,
         EntryStatus.DECLINED,
         EntryStatus.WITHDRAWN,
     },
     EntryStatus.AWAITING_COMMISSION: {
         EntryStatus.HDJ_PLANNED,
+        EntryStatus.PATHWAY_STARTED,
         EntryStatus.DECLINED,
         EntryStatus.WITHDRAWN,
     },
@@ -306,13 +310,17 @@ def change_entry_status(
 def record_charter(
     db: Session, user: CurrentUser, patient_id: uuid.UUID, data: CharterRecordCreate
 ) -> CharterOut:
-    """Reception records the charter signed at the HDJ, or a change to a consent. Each
+    """Reception records the charter signed at the HDJ, or a change to a consent; a coordinator
+    of the patient's care team can too, as they stand in when no secretary is there [S12]. Each
     record is kept: nothing is overwritten."""
     patient = _patient_or_404(db, patient_id)
-    if user.role != Role.SECRETARY:
+    allowed = user.role == Role.SECRETARY or (
+        user.role == Role.COORDINATOR and care_team.is_in_care_team(db, user.id, patient.id)
+    )
+    if not allowed:
         audit.record(db, user.id, "charter.record.denied", patient.id)
         db.commit()
-        raise ForbiddenError("Only reception records the patient charter")
+        raise ForbiddenError("Only reception or the patient's coordinator records the charter")
     db.add(
         CharterRecord(
             patient_id=patient.id,
@@ -467,6 +475,7 @@ def _next_statuses(request: EntryRequest) -> list[EntryStatus]:
         allowed.discard(EntryStatus.AWAITING_COMMISSION)
     elif request.status == EntryStatus.RECEIVED:
         allowed.discard(EntryStatus.HDJ_PLANNED)
+        allowed.discard(EntryStatus.PATHWAY_STARTED)
     return [status for status in EntryStatus if status in allowed]
 
 

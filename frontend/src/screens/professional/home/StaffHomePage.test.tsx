@@ -221,7 +221,7 @@ describe("StaffHomePage", () => {
       expect(within(rows[0]).getByText("Haute")).toBeInTheDocument();
       expect(within(rows[0]).getByText("Nadia Synthétique")).toBeInTheDocument();
       expect(within(rows[1]).getByText("Julie Fictive")).toBeInTheDocument();
-      expect(within(rows[2]).getByText("Bilan à mi-parcours")).toBeInTheDocument();
+      expect(within(rows[2]).getByText("Bilan de suivi")).toBeInTheDocument();
       expect(within(work).queryByText("Déjà fait")).not.toBeInTheDocument();
     });
 

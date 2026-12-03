@@ -296,6 +296,15 @@ def test_unanswered_calls_flag_a_patient_at_the_threshold(db, coordinator_view):
     assert len(view()["attempts"]) == LOST_AFTER_UNANSWERED_CALLS
 
 
+def test_an_email_sent_instead_counts_as_not_reached(db, coordinator_view):
+    # The team e-mails patients it can't reach by phone [S11].
+    patient, view, _ = coordinator_view
+    add_appointment(db, patient, NOW + timedelta(days=4), AppointmentStatus.SCHEDULED)
+    add_calls(db, patient, ["email_sent"] * LOST_AFTER_UNANSWERED_CALLS)
+
+    assert view()["follow_up"]["reasons"] == ["unanswered_calls"]
+
+
 def test_reaching_the_patient_resets_the_unanswered_calls(db, coordinator_view):
     patient, view, _ = coordinator_view
     add_calls(db, patient, ["no_answer", "message_left", "rebooked", "no_answer"])

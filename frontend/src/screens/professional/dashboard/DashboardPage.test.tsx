@@ -107,9 +107,11 @@ describe("DashboardPage", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(masked));
     renderPage();
 
-    const panel = (await screen.findByRole("heading", { name: "Qualité de vie auto-évaluée" })).closest("section")!;
+    const panel = (await screen.findByRole("heading", { name: "Auto-évaluation (cinq dimensions, 0 à 4)" })).closest(
+      "section",
+    )!;
     expect(panel).toHaveTextContent("Masqué");
     expect(panel).toHaveTextContent("Moins de 5 patients");
-    expect(panel).not.toHaveTextContent("Premier bilan");
+    expect(panel).not.toHaveTextContent("Bilan initial");
   });
 });
