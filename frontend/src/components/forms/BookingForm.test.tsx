@@ -89,6 +89,34 @@ describe("BookingForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Prendre le rendez-vous" }));
 
     await screen.findByText("Rendez-vous enregistré.");
-    expect(bodies).toMatchObject([{ patient_id: "p1", professional_id: "u1" }]);
+    expect(bodies).toMatchObject([{ patient_id: "p1", professional_id: "u1", kind: "on_site" }]);
+  });
+
+  it("books a session by phone when asked, on site otherwise", async () => {
+    const bodies: unknown[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const request = input as Request;
+      if (request.url.includes("/availability")) return Response.json(AVAILABILITY);
+      if (request.method === "GET") return Response.json(TEAM);
+      bodies.push(await request.json());
+      return Response.json({}, { status: 201 });
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BookingForm patientId="p1" practitioner={{ id: "u1", name: "Jordan Praticien" }} />
+      </QueryClientProvider>,
+    );
+
+    const kind = screen.getByRole("radiogroup", { name: "Type de rendez-vous" });
+    expect(screen.getByRole("radio", { name: "Sur place" })).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(screen.getByRole("radio", { name: "Par téléphone" }));
+    await userEvent.clear(screen.getByLabelText("Date"));
+    await userEvent.type(screen.getByLabelText("Date"), "2030-01-10");
+    await userEvent.type(screen.getByLabelText("Heure"), "10:00");
+    await userEvent.click(screen.getByRole("button", { name: "Prendre le rendez-vous" }));
+
+    await screen.findByText("Rendez-vous enregistré.");
+    expect(kind).toBeInTheDocument();
+    expect(bodies).toMatchObject([{ kind: "phone" }]);
   });
 });

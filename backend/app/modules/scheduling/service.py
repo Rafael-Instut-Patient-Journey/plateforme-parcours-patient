@@ -33,6 +33,7 @@ from app.modules.notifications.models import Template
 from app.modules.patients import service as patients
 from app.modules.scheduling.models import (
     Appointment,
+    AppointmentKind,
     AppointmentStatus,
     GroupEnrollment,
     GroupSession,
@@ -91,6 +92,18 @@ _NEXT_STATUSES = {
         AppointmentStatus.SCHEDULED,
     },
     AppointmentStatus.IN_SESSION: {AppointmentStatus.DONE, AppointmentStatus.ARRIVED},
+    AppointmentStatus.NO_SHOW: {AppointmentStatus.SCHEDULED},
+    AppointmentStatus.DONE: set(),
+    AppointmentStatus.CANCELLED: set(),
+}
+# A phone session has no check-in at the desk: it is started (called) or closed straight away.
+_PHONE_NEXT_STATUSES = {
+    AppointmentStatus.SCHEDULED: {
+        AppointmentStatus.IN_SESSION,
+        AppointmentStatus.DONE,
+        AppointmentStatus.NO_SHOW,
+    },
+    AppointmentStatus.IN_SESSION: {AppointmentStatus.DONE, AppointmentStatus.SCHEDULED},
     AppointmentStatus.NO_SHOW: {AppointmentStatus.SCHEDULED},
     AppointmentStatus.DONE: set(),
     AppointmentStatus.CANCELLED: set(),
@@ -291,6 +304,7 @@ def set_status(db: Session, appointment_id: uuid.UUID, status: AppointmentStatus
 
     Which moves are possible depends on the day:
     - today: the waiting room, step by step, and a no-show once the session should have begun;
+      a phone session skips the waiting room (no arrival);
     - a past day: only closing what was left open (done or no-show, and undoing a no-show),
       with no arrival or call-in times, since nobody knows them;
     - a later day: nothing, an arrival tomorrow is a mis-click.
@@ -397,6 +411,7 @@ def list_week(
             professional_name=a.professional_name,
             starts_at=a.starts_at,
             ends_at=a.ends_at,
+            kind=a.kind,
             status=a.status,
             patient_id=a.patient_id if a.patient_id in visible else None,
             patient_name=a.patient_name if a.patient_id in visible else None,
@@ -665,7 +680,12 @@ def _check_status_change(
     day, today = starts.astimezone(time_zone).date(), now.astimezone(time_zone).date()
     if day > today:
         raise ConflictError("Nothing can be recorded for a day that hasn't come yet")
-    allowed = (_PAST_DAY_STATUSES if day < today else _NEXT_STATUSES)[appointment.status]
+    if day < today:
+        allowed = _PAST_DAY_STATUSES[appointment.status]
+    elif appointment.kind == AppointmentKind.PHONE:
+        allowed = _PHONE_NEXT_STATUSES.get(appointment.status, set())
+    else:
+        allowed = _NEXT_STATUSES[appointment.status]
     if status not in allowed:
         raise ConflictError(f"An appointment can't go from {appointment.status} to {status}")
     if status == AppointmentStatus.NO_SHOW and starts > now:
@@ -877,22 +897,23 @@ def _aware(value: datetime) -> datetime:
 def _to_out(
     db: Session, appointments: Iterable[Appointment], with_notes: bool = True
 ) -> list[AppointmentOut]:
-    """Add names with two queries in total, whatever the number of appointments."""
+    """Add names (and the practitioner's discipline, which says what the session is) with two
+    queries in total, whatever the number of appointments."""
     appointments = list(appointments)
     patient_names = patients.get_names(db, {a.patient_id for a in appointments})
     staff_ids = list({a.professional_id for a in appointments})
-    staff_names = (
-        {u.id: u.full_name for u in identity.get_users(db, staff_ids)} if staff_ids else {}
-    )
+    staff = {u.id: u for u in identity.get_users(db, staff_ids)} if staff_ids else {}
     return [
         AppointmentOut(
             id=a.id,
             patient_id=a.patient_id,
             patient_name=patient_names.get(a.patient_id, ""),
             professional_id=a.professional_id,
-            professional_name=staff_names.get(a.professional_id, ""),
+            professional_name=getattr(staff.get(a.professional_id), "full_name", ""),
+            professional_discipline=getattr(staff.get(a.professional_id), "discipline", None),
             starts_at=_aware(a.starts_at),
             ends_at=_aware(a.ends_at),
+            kind=a.kind or AppointmentKind.ON_SITE,
             status=a.status,
             arrived_at=a.arrived_at and _aware(a.arrived_at),
             called_in_at=a.called_in_at and _aware(a.called_in_at),

@@ -1,10 +1,13 @@
 """Questionnaires: what each patient has to answer, scoring, and results over time.
 
-Nothing is assigned by hand: a quality-of-life questionnaire is due each month while the
-patient's pathway is open, and a satisfaction questionnaire once its pathway is closed.
+Nothing is assigned by hand: a quality-of-life questionnaire is due at each milestone of the
+patient's open pathway (intake, review around 3 months, final review around 6 months), and a
+satisfaction questionnaire once its pathway is closed. Each quality-of-life answer keeps its
+milestone, so the care team can compare the intake with the review and the final review.
 
 Access policy:
 - patient                                → answer their own, see their own quality-of-life scores
+                                           and when their milestone questionnaires come
 - professional or coordinator in the team → the patient's quality-of-life scores
 - satisfaction answers                   → nobody individually; analytics shows averages only
 
@@ -15,7 +18,8 @@ Session evaluations, after each finished session:
 """
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from collections import defaultdict
+from datetime import UTC, date, datetime, timedelta
 from statistics import mean
 from typing import NoReturn
 from zoneinfo import ZoneInfo
@@ -30,9 +34,16 @@ from app.modules.care_team import service as care_team
 from app.modules.identity_access.service import CurrentUser, Role
 from app.modules.pathways import service as pathways
 from app.modules.patients import service as patients
-from app.modules.questionnaires.models import Instrument, QuestionnaireResponse, SessionEvaluation
+from app.modules.questionnaires.models import (
+    Instrument,
+    Milestone,
+    QuestionnaireResponse,
+    SessionEvaluation,
+)
 from app.modules.questionnaires.schemas import (
     Choice,
+    MilestoneQuestionnaire,
+    MilestoneStatus,
     PatientRating,
     PractitionerRating,
     Question,
@@ -49,14 +60,27 @@ CARE_ROLES = {Role.PROFESSIONAL, Role.COORDINATOR}
 # A session can be rated by the patient for two weeks: later, nobody remembers how it felt.
 RATING_WINDOW = timedelta(days=14)
 
+# Assumption, to confirm with the Institute (V-17): quality-of-life questionnaires are filled at
+# the three pathway milestones only (intake at the HDJ, about 3 months, end of pathway at about
+# 6 months) [S10][S11], not monthly as an older page said [S02]. Planned from the day the
+# pathway opens, with the same offsets as the pathways module's review and final review.
+MILESTONE_PLANNED_AFTER_OPENING = {
+    Milestone.INTAKE: timedelta(0),
+    Milestone.REVIEW: timedelta(days=91),
+    Milestone.FINAL: timedelta(days=182),
+}
+# Assumption, to confirm with the Institute (V-17): a milestone's questionnaire can be answered
+# from a week before its planned date until it is answered, or until the next one opens.
+MILESTONE_OPENS_BEFORE = timedelta(days=7)
+
 # Short questionnaires written by the team, not validated instruments. The Institute uses the
 # EORTC QLQ-C30, whose questions can't be copied without EORTC's permission.
 QUESTIONNAIRES = {
     Instrument.QUALITY_OF_LIFE: Questionnaire(
         instrument=Instrument.QUALITY_OF_LIFE,
-        title="Votre qualité de vie ce mois-ci",
+        title="Votre qualité de vie en ce moment",
         introduction=(
-            "Pour chaque point, choisissez la réponse qui décrit le mieux le mois écoulé. "
+            "Pour chaque point, choisissez la réponse qui décrit le mieux les dernières semaines. "
             "Il n’y a pas de bonne ou de mauvaise réponse."
         ),
         questions=[
@@ -107,29 +131,42 @@ QUESTIONNAIRES = {
 def list_due(db: Session, user: CurrentUser) -> list[Questionnaire]:
     """What the patient should answer now, ready to display."""
     patient_id = _own_patient_id(db, user)
-    due = [
-        questionnaire
-        for instrument, questionnaire in QUESTIONNAIRES.items()
-        if _due_period(db, patient_id, instrument) is not None
-    ]
+    due = []
+    for instrument, questionnaire in QUESTIONNAIRES.items():
+        found = _due_period(db, user, patient_id, instrument)
+        if found is not None:
+            due.append(questionnaire.model_copy(update={"milestone": found[1]}))
     audit.record(db, user.id, "questionnaire.due.read", patient_id)
     db.commit()
     return due
+
+
+def list_my_milestones(db: Session, user: CurrentUser) -> list[MilestoneQuestionnaire]:
+    """The open pathway's three quality-of-life questionnaires, so the patient knows when the
+    next one comes. Empty without an open pathway."""
+    patient_id = _own_patient_id(db, user)
+    pathway = _open_pathway(db, user)
+    milestones = [] if pathway is None else _milestones(db, patient_id, *pathway)
+    audit.record(db, user.id, "questionnaire.milestones.read", patient_id)
+    db.commit()
+    return milestones
 
 
 def submit_response(
     db: Session, user: CurrentUser, instrument: Instrument, data: ResponseCreate
 ) -> SubmittedOut:
     patient_id = _own_patient_id(db, user)
-    period = _due_period(db, patient_id, instrument)
-    if period is None:
+    found = _due_period(db, user, patient_id, instrument)
+    if found is None:
         raise ConflictError("This questionnaire isn't due")
     _check_answers(QUESTIONNAIRES[instrument], data.answers)
 
+    period, milestone = found
     response = QuestionnaireResponse(
         patient_id=patient_id,
         instrument=instrument,
         period=period,
+        milestone=milestone,
         answers=data.answers,
         score=round(mean(data.answers.values()) / 4 * 100, 1),
         submitted_at=datetime.now(UTC),
@@ -232,21 +269,24 @@ def session_satisfaction(db: Session) -> tuple[int, list[int]]:
 
 
 def monthly_quality_of_life(db: Session, since: str) -> list[tuple[str, int, float]]:
-    """For analytics: per month from `since` ("2026-01"), respondents and average score."""
-    query = (
-        select(
-            QuestionnaireResponse.period,
-            func.count(func.distinct(QuestionnaireResponse.patient_id)),
-            func.avg(QuestionnaireResponse.score),
-        )
-        .where(
-            QuestionnaireResponse.instrument == Instrument.QUALITY_OF_LIFE,
-            QuestionnaireResponse.period >= since,
-        )
-        .group_by(QuestionnaireResponse.period)
-        .order_by(QuestionnaireResponse.period)
+    """For analytics: per month the answers were given, from `since` ("2026-01"), respondents
+    and average score. Grouped in Python: the month is the Institute's, whatever the database."""
+    start = datetime.fromisoformat(f"{since}-01").replace(tzinfo=_time_zone())
+    query = select(
+        QuestionnaireResponse.patient_id,
+        QuestionnaireResponse.score,
+        QuestionnaireResponse.submitted_at,
+    ).where(
+        QuestionnaireResponse.instrument == Instrument.QUALITY_OF_LIFE,
+        QuestionnaireResponse.submitted_at >= start,
     )
-    return [(period, count, float(average)) for period, count, average in db.execute(query)]
+    by_month: dict[str, list[tuple[uuid.UUID, float]]] = defaultdict(list)
+    for patient_id, score, submitted_at in db.execute(query):
+        by_month[_month_of(submitted_at)].append((patient_id, score))
+    return [
+        (month, len({patient for patient, _ in rows}), mean(score for _, score in rows))
+        for month, rows in sorted(by_month.items())
+    ]
 
 
 def satisfaction_answers(db: Session) -> list[dict[str, int]]:
@@ -257,23 +297,86 @@ def satisfaction_answers(db: Session) -> list[dict[str, int]]:
     return list(db.scalars(query))
 
 
-def _due_period(db: Session, patient_id: uuid.UUID, instrument: Instrument) -> str | None:
-    """The period this questionnaire is due for, or None if nothing is due."""
+def _due_period(
+    db: Session, user: CurrentUser, patient_id: uuid.UUID, instrument: Instrument
+) -> tuple[str, Milestone | None] | None:
+    """The period (and milestone) this questionnaire is due for, or None if nothing is due."""
     if instrument == Instrument.QUALITY_OF_LIFE:
-        if pathways.get_open_pathway_id(db, patient_id) is None:
+        pathway = _open_pathway(db, user)
+        if pathway is None:
             return None
-        period = datetime.now(ZoneInfo(get_settings().institute_time_zone)).strftime("%Y-%m")
-    else:
-        closed = pathways.get_last_closed_pathway_id(db, patient_id)
-        if closed is None:
-            return None
-        period = str(closed)
+        due = [m for m in _milestones(db, patient_id, *pathway) if m.status == MilestoneStatus.DUE]
+        return (_milestone_period(pathway[0], due[0].milestone), due[0].milestone) if due else None
+    closed = pathways.get_last_closed_pathway_id(db, patient_id)
+    if closed is None:
+        return None
     answered = select(QuestionnaireResponse.id).where(
         QuestionnaireResponse.patient_id == patient_id,
         QuestionnaireResponse.instrument == instrument,
-        QuestionnaireResponse.period == period,
+        QuestionnaireResponse.period == str(closed),
     )
-    return None if db.scalar(answered) is not None else period
+    return None if db.scalar(answered) is not None else (str(closed), None)
+
+
+def _open_pathway(db: Session, user: CurrentUser) -> tuple[uuid.UUID, date] | None:
+    """The patient's open pathway and the day it opened, in the Institute's time zone."""
+    for pathway in pathways.list_my_pathways(db, user):
+        if pathway.status == "open":
+            return pathway.id, _local(pathway.opened_at).date()
+    return None
+
+
+def _milestones(
+    db: Session, patient_id: uuid.UUID, pathway_id: uuid.UUID, opened_on: date
+) -> list[MilestoneQuestionnaire]:
+    """Each milestone's dates and status. Only the latest milestone already open can be due:
+    an earlier one left unanswered is missed, not answered late as if it were the intake."""
+    periods = [_milestone_period(pathway_id, m) for m in MILESTONE_PLANNED_AFTER_OPENING]
+    query = select(QuestionnaireResponse.period).where(
+        QuestionnaireResponse.patient_id == patient_id,
+        QuestionnaireResponse.instrument == Instrument.QUALITY_OF_LIFE,
+        QuestionnaireResponse.period.in_(periods),
+    )
+    answered = set(db.scalars(query))
+    today = _local(datetime.now(UTC)).date()
+    planned = {m: opened_on + after for m, after in MILESTONE_PLANNED_AFTER_OPENING.items()}
+    opened = [m for m, day in planned.items() if day - MILESTONE_OPENS_BEFORE <= today]
+    current = opened[-1] if opened else None
+
+    def status_of(milestone: Milestone) -> MilestoneStatus:
+        if _milestone_period(pathway_id, milestone) in answered:
+            return MilestoneStatus.ANSWERED
+        if milestone == current:
+            return MilestoneStatus.DUE
+        return MilestoneStatus.MISSED if milestone in opened else MilestoneStatus.UPCOMING
+
+    return [
+        MilestoneQuestionnaire(
+            milestone=milestone,
+            planned_on=day,
+            opens_on=day - MILESTONE_OPENS_BEFORE,
+            status=status_of(milestone),
+        )
+        for milestone, day in planned.items()
+    ]
+
+
+def _milestone_period(pathway_id: uuid.UUID, milestone: Milestone) -> str:
+    return f"{pathway_id}:{milestone.value}"
+
+
+def _time_zone() -> ZoneInfo:
+    return ZoneInfo(get_settings().institute_time_zone)
+
+
+def _local(moment: datetime) -> datetime:
+    """In the Institute's time zone. SQLite hands back naive datetimes, stored in UTC."""
+    aware = moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
+    return aware.astimezone(_time_zone())
+
+
+def _month_of(moment: datetime) -> str:
+    return _local(moment).strftime("%Y-%m")
 
 
 def _check_answers(questionnaire: Questionnaire, answers: dict[str, int]) -> None:
@@ -290,14 +393,19 @@ def _quality_of_life_scores(db: Session, patient_id: uuid.UUID) -> list[ScoreOut
             QuestionnaireResponse.patient_id == patient_id,
             QuestionnaireResponse.instrument == Instrument.QUALITY_OF_LIFE,
         )
-        .order_by(QuestionnaireResponse.period)
+        .order_by(QuestionnaireResponse.submitted_at)
     )
     scores: list[ScoreOut] = []
     for response in db.scalars(query):
         previous = scores[-1].score if scores else None
         scores.append(
             ScoreOut(
-                period=response.period,
+                id=response.id,
+                # Before milestones the period was already the month; now it is derived.
+                period=response.period
+                if response.milestone is None
+                else _month_of(response.submitted_at),
+                milestone=response.milestone,
                 score=response.score,
                 change=round(response.score - previous, 1) if previous is not None else None,
                 submitted_at=response.submitted_at,

@@ -243,3 +243,70 @@ class Task(Base):
     due_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MeetingKind(StrEnum):
+    """The Institute's two weekly meetings that discuss patient files."""
+
+    COORDINATION = "coordination"  # all the care coordinators
+    RCT = "rct"  # réunion de concertation transdisciplinaire, open to every practitioner
+
+
+class MeetingStatus(StrEnum):
+    PLANNED = "planned"
+    HELD = "held"
+
+
+CONCERTATION_REASON_MAX_LENGTH = 500
+CONCERTATION_OUTCOME_MAX_LENGTH = 2000
+
+
+class ConcertationMeeting(Base):
+    """One coordination meeting or RCT, on the date a coordinator set. Once held, its agenda
+    and outcomes are history and no longer change."""
+
+    __tablename__ = "concertation_meetings"
+    __table_args__ = (
+        UniqueConstraint("kind", "meeting_on", name="uq_concertation_meetings_kind_day"),
+        CheckConstraint("kind IN ('coordination', 'rct')", name="ck_concertation_meetings_kind"),
+        CheckConstraint("status IN ('planned', 'held')", name="ck_concertation_meetings_status"),
+        CheckConstraint(
+            "(status = 'held') = (held_at IS NOT NULL)", name="ck_concertation_meetings_held_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    kind: Mapped[MeetingKind] = mapped_column(_enum(MeetingKind, 16))
+    meeting_on: Mapped[date] = mapped_column(Date)
+    status: Mapped[MeetingStatus] = mapped_column(
+        _enum(MeetingStatus, 8), default=MeetingStatus.PLANNED
+    )
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    held_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    held_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+
+
+class ConcertationItem(Base):
+    """A patient file put on a meeting's agenda by a member of the patient's care team, with
+    why it should be discussed and, once discussed, what was decided."""
+
+    __tablename__ = "concertation_items"
+    __table_args__ = (
+        UniqueConstraint("meeting_id", "patient_id", name="uq_concertation_items_patient"),
+        CheckConstraint(
+            "(outcome IS NULL) = (outcome_at IS NULL)", name="ck_concertation_items_outcome_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    meeting_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("concertation_meetings.id"))
+    patient_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)  # id only: no cross-module FK
+    reason: Mapped[str] = mapped_column(String(CONCERTATION_REASON_MAX_LENGTH))
+    proposed_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    proposed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    outcome: Mapped[str | None] = mapped_column(Text)
+    outcome_by: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    outcome_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The follow-up task created with the outcome, if any (a row of `tasks`).
+    task_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)

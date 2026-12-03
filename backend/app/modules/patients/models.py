@@ -9,10 +9,12 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     SmallInteger,
     String,
     Text,
     Uuid,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -181,3 +183,103 @@ class Treatment(Base):
     ended_on: Mapped[date | None] = mapped_column(Date)
     # Molecule, protocol, number of sessions…
     details: Mapped[str | None] = mapped_column(String(TEXT_MAX_LENGTH))
+
+
+class EntryRoute(StrEnum):
+    """How a request to join the Institute arrives: every route ends with the coordination
+    secretary."""
+
+    INSTITUTE_ONCOLOGIST = "institute_oncologist"
+    PARTNER_PHYSICIAN = "partner_physician"
+    PARTNER_INSTITUTE = "partner_institute"
+    WEBSITE = "website"
+
+
+class EntryStatus(StrEnum):
+    RECEIVED = "received"
+    AWAITING_COMMISSION = "awaiting_commission"
+    HDJ_PLANNED = "hdj_planned"
+    PATHWAY_STARTED = "pathway_started"
+    DECLINED = "declined"
+    WITHDRAWN = "withdrawn"
+
+
+OPEN_ENTRY_STATUSES = (
+    EntryStatus.RECEIVED,
+    EntryStatus.AWAITING_COMMISSION,
+    EntryStatus.HDJ_PLANNED,
+)
+ENTRY_NOTE_MAX_LENGTH = 500
+_OPEN_ENTRY_SQL = "status IN ('received', 'awaiting_commission', 'hdj_planned')"
+
+
+class EntryRequest(Base):
+    """A request for a patient to join the Institute, from its arrival to the day-hospital
+    assessment (HDJ) where the pathway starts. Administrative only: no clinical content."""
+
+    __tablename__ = "entry_requests"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('received', 'awaiting_commission', 'hdj_planned', "
+            "'pathway_started', 'declined', 'withdrawn')",
+            name="ck_entry_requests_status_valid",
+        ),
+        CheckConstraint(
+            "route IN ('institute_oncologist', 'partner_physician', 'partner_institute', "
+            "'website')",
+            name="ck_entry_requests_route_valid",
+        ),
+        CheckConstraint(
+            "status <> 'awaiting_commission' OR route = 'website'",
+            name="ck_entry_requests_commission_only_for_website",
+        ),
+        CheckConstraint(
+            "status NOT IN ('hdj_planned', 'pathway_started') OR hdj_date IS NOT NULL",
+            name="ck_entry_requests_hdj_has_date",
+        ),
+        # One request in progress per patient at a time.
+        Index(
+            "uq_entry_requests_one_open_per_patient",
+            "patient_id",
+            unique=True,
+            postgresql_where=text(_OPEN_ENTRY_SQL),
+            sqlite_where=text(_OPEN_ENTRY_SQL),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id"), index=True)
+    route: Mapped[EntryRoute] = mapped_column(
+        Enum(EntryRoute, native_enum=False, length=32, values_callable=_values)
+    )
+    referring_doctor: Mapped[str | None] = mapped_column(String(200))
+    received_on: Mapped[date] = mapped_column(Date)
+    note: Mapped[str | None] = mapped_column(String(ENTRY_NOTE_MAX_LENGTH))
+    status: Mapped[EntryStatus] = mapped_column(
+        Enum(EntryStatus, native_enum=False, length=32, values_callable=_values)
+    )
+    # Entered by hand once the secretary has booked it with the hospital.
+    hdj_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)  # id only: no cross-module FK
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+
+
+class CharterRecord(Base):
+    """The patient charter signed at the HDJ, with its three consents.
+
+    Rows are only added, never changed: a new signature or a changed consent is a new row,
+    so the history of who recorded what, and when, stays whole. The newest row is current.
+    """
+
+    __tablename__ = "charter_records"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("patients.id"), index=True)
+    signed_on: Mapped[date] = mapped_column(Date)
+    consents_to_research: Mapped[bool] = mapped_column(Boolean)
+    consents_to_report_sharing: Mapped[bool] = mapped_column(Boolean)
+    consents_to_software: Mapped[bool] = mapped_column(Boolean)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recorded_by: Mapped[uuid.UUID] = mapped_column(Uuid)

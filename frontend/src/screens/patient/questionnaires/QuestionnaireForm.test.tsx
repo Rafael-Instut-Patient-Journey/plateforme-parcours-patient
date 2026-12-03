@@ -8,7 +8,8 @@ import { QuestionnaireForm } from "./QuestionnaireForm";
 
 const QUESTIONNAIRE: Questionnaire = {
   instrument: "quality_of_life",
-  title: "Votre qualité de vie ce mois-ci",
+  milestone: "review",
+  title: "Votre qualité de vie en ce moment",
   introduction: "Exemple.",
   questions: [
     { id: "energy", text: "Votre niveau d’énergie" },
@@ -41,6 +42,12 @@ describe("QuestionnaireForm", () => {
     expect(send).toBeDisabled();
     expect(screen.getByText("1 réponse sur 2")).toBeInTheDocument();
     expect(screen.getByText("Encore 1 question, à votre rythme.")).toBeInTheDocument();
+  });
+
+  it("names the milestone the questionnaire belongs to", () => {
+    renderForm();
+
+    expect(screen.getByText("Bilan à mi-parcours")).toBeInTheDocument();
   });
 
   it("numbers each question and marks the answered ones in the overview", async () => {

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ApiError } from "../../../api/core/client";
 import { useChangeStatus } from "../../../api/reception";
 import type { Appointment } from "../../../api/scheduling";
+import { AppointmentKindTag } from "../../../components/appointments/AppointmentKindTag";
 import { ManageAppointment } from "../../../components/appointments/ManageAppointment";
 import { Button } from "../../../components/forms/Button";
 import { Badge } from "@/components/ui/badge";
@@ -35,14 +36,15 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
   const { t } = useTranslation();
   const change = useChangeStatus();
   const signal = live ? timeSignal(a, now, t) : null;
+  const steps = a.kind === "phone" ? phoneSteps(actions) : actions;
   // Move, cancel and note stay one click away so the board reads as names and next steps.
   const [managing, setManaging] = useState(false);
   const manageId = useId();
   // With a "more" menu, only the main next step stays on the card; undos live in the menu.
-  const visible = manageable ? actions.filter((action) => action.primary) : actions;
-  const tucked = manageable ? actions.filter((action) => !action.primary) : [];
+  const visible = manageable ? steps.filter((action) => action.primary) : steps;
+  const tucked = manageable ? steps.filter((action) => !action.primary) : [];
   // No step to record (a day still to come): move, cancel and note go straight on the card.
-  const direct = manageable && actions.length === 0;
+  const direct = manageable && steps.length === 0;
   const hasMenu = manageable && !direct;
 
   const buttons = (list: StatusAction[]) =>
@@ -117,9 +119,12 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
             {a.patient_name}
           </Link>
         </span>
-        <p className="text-sm text-muted-foreground">
-          {t("board.with", { name: a.professional_name })}
-          {a.cancel_reason && ` · ${t(`labels.cancelReason.${a.cancel_reason}`)}`}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span>
+            {t("board.with", { name: a.professional_name })}
+            {a.cancel_reason && ` · ${t(`labels.cancelReason.${a.cancel_reason}`)}`}
+          </span>
+          <AppointmentKindTag kind={a.kind} />
         </p>
       </div>
       {a.note && (
@@ -169,6 +174,24 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
   );
 }
 
+/**
+ * A phone session has no check-in at the desk (the API refuses one): where the board would
+ * offer "Arrivé·e", it offers starting the call or closing it, and the undo of a started call
+ * goes back to scheduled rather than to the waiting room.
+ */
+export function phoneSteps(actions: StatusAction[]): StatusAction[] {
+  return actions.flatMap((action): StatusAction[] => {
+    if (action.status !== "arrived") return [action];
+    if (action.primary) {
+      return [
+        { status: "in_session", label: "board.action.startCall", primary: true },
+        { status: "done", label: "board.action.finished" },
+      ];
+    }
+    return [{ status: "scheduled", label: "board.action.undoCall" }];
+  });
+}
+
 function statusErrorMessage(error: Error, t: TFunction): string {
   return error instanceof ApiError && error.status === 409 ? t("board.statusConflict") : t("board.statusFailed");
 }
@@ -193,7 +216,8 @@ function timeSignal(a: Appointment, now: Date, t: TFunction): Signal | null {
       tone: "neutral",
     };
   }
-  const late = minutesLate(a, now);
+  // Nobody is expected at the desk for a phone session, so it is never "late" here.
+  const late = a.kind === "phone" ? 0 : minutesLate(a, now);
   if (late > 0) return { text: t("board.late", { duration: formatMinutes(late) }), attention: true, tone: "warning" };
   return null;
 }

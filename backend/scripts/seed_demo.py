@@ -22,6 +22,10 @@ What it creates, around today in the Institute's time zone:
 - a clinical profile per patient (cancer site, treatments with dates, social life and
   habits);
 - a few tasks per care-team member (book a review, call back, send a document);
+- next week's coordination meeting and RCT with files on their agendas, and last week's RCT
+  with its decisions;
+- entry requests at each stage (three of them for newcomers not yet in a pathway), the charter
+  signed at each patient's intake, and call attempts to the patients who missed a visit;
 - a few needs flagged by practitioners to the coordinators, and two missed appointments
   yesterday, so the coordinators' needs and reception's call-backs have something to show;
 - a short conversation with the care team for some patients, and patient and practitioner
@@ -56,7 +60,11 @@ from app.modules.pathways.models import (
     AssessmentScore,
     AssessmentTest,
     CarePathway,
+    ConcertationItem,
+    ConcertationMeeting,
     Goal,
+    MeetingKind,
+    MeetingStatus,
     Message,
     MilestoneKind,
     PathwayMilestone,
@@ -67,7 +75,11 @@ from app.modules.pathways.models import (
 )
 from app.modules.patients.models import (
     CancerSite,
+    CharterRecord,
     ClinicalProfile,
+    EntryRequest,
+    EntryRoute,
+    EntryStatus,
     Patient,
     Treatment,
     TreatmentKind,
@@ -75,6 +87,7 @@ from app.modules.patients.models import (
     WorkSituation,
 )
 from app.modules.questionnaires.models import SessionEvaluation
+from app.modules.reception.models import CallAttempt, CallOutcome
 from app.modules.scheduling.models import (
     Appointment,
     AppointmentStatus,
@@ -216,6 +229,12 @@ def remove_demo_data(db: Session) -> int:
             delete(Task).where(Task.created_by.in_(staff_ids) | Task.assigned_to.in_(staff_ids))
         )
         db.execute(delete(Appointment).where(Appointment.professional_id.in_(staff_ids)))
+        # Meetings planned by demo coordinators (their agenda items went with the demo patients).
+        demo_meetings = select(ConcertationMeeting.id).where(
+            ConcertationMeeting.created_by.in_(staff_ids)
+        )
+        db.execute(delete(ConcertationItem).where(ConcertationItem.meeting_id.in_(demo_meetings)))
+        db.execute(delete(ConcertationMeeting).where(ConcertationMeeting.created_by.in_(staff_ids)))
         db.execute(delete(CareAssignment).where(CareAssignment.professional_id.in_(staff_ids)))
         db.execute(delete(User).where(User.id.in_(staff_ids)))
     return len(patient_ids)
@@ -253,6 +272,7 @@ def seed(db: Session, attach: list[str], rng: random.Random) -> dict[str, int]:
     profiles = _add_clinical_profiles(db, teams, rng)
     tasks = _add_tasks(db, teams, rng)
     needs = _add_needs(db, teams, rng)
+    workflows = _add_workflows(db, teams, rng)
     return {
         "staff": len(STAFF),
         "patients": len(patients),
@@ -265,6 +285,7 @@ def seed(db: Session, attach: list[str], rng: random.Random) -> dict[str, int]:
         "clinical profiles": profiles,
         "tasks": tasks,
         "needs": needs,
+        "meetings, requests, charters and calls": workflows,
     }
 
 
@@ -659,6 +680,153 @@ def _add_tasks(db: Session, teams: dict[uuid.UUID, list[User]], rng: random.Rand
                 due_on=_working_day(now.date(), rng.randint(1, 8)),
                 created_at=now - timedelta(days=rng.randint(1, 6)),
                 done_at=now if status == TaskStatus.DONE else None,
+            )
+        )
+        count += 1
+    db.flush()
+    return count
+
+
+MEETING_REASONS = [
+    "Bilan à mi-parcours : faut-il ajuster les objectifs ?",
+    "Propose d’ajouter la sophrologie au parcours.",
+    "Organisation des séances après la reprise du travail à temps partiel.",
+    "Deux absences de suite : comment reprendre contact ?",
+]
+MEETING_OUTCOMES = [
+    "Objectifs maintenus ; point au bilan final.",
+    "Sophrologie ajoutée : premier rendez-vous à proposer.",
+]
+NEWCOMERS = [("Léonie", "Garcia"), ("Bastien", "Lemaire"), ("Yasmine", "Benali")]
+
+
+def _add_workflows(db: Session, teams: dict[uuid.UUID, list[User]], rng: random.Random) -> int:
+    """The coordination meeting and RCT agendas, entry requests, signed charters and calls to the
+    patients who missed a visit, so those screens show a working week. Synthetic only."""
+    now = datetime.now(UTC)
+    today = now.astimezone(institute_time_zone()).date()
+    patient_ids = list(teams)
+    coordinator = teams[patient_ids[0]][0]
+    count = 0
+
+    def meeting(kind: MeetingKind, on: date, held: bool) -> ConcertationMeeting:
+        row = ConcertationMeeting(
+            kind=kind,
+            meeting_on=on,
+            status=MeetingStatus.HELD if held else MeetingStatus.PLANNED,
+            created_by=coordinator.id,
+            created_at=now - timedelta(days=14),
+            held_at=now - timedelta(days=7) if held else None,
+            held_by=coordinator.id if held else None,
+        )
+        db.add(row)
+        db.flush()
+        return row
+
+    past_rct = meeting(MeetingKind.RCT, today - timedelta(days=7), held=True)
+    next_coordination = meeting(MeetingKind.COORDINATION, today + timedelta(days=2), held=False)
+    next_rct = meeting(MeetingKind.RCT, today + timedelta(days=7), held=False)
+    plans = [
+        (past_rct, patient_ids[0], 0, 0),
+        (past_rct, patient_ids[1], 1, 1),
+        (next_coordination, patient_ids[2], 3, None),
+        (next_rct, patient_ids[3], 2, None),
+        (next_rct, patient_ids[4], 0, None),
+    ]
+    for row, patient_id, reason, outcome in plans:
+        team = teams[patient_id]
+        proposer = next((m for m in team if m.role == Role.PROFESSIONAL), team[0])
+        db.add(
+            ConcertationItem(
+                meeting_id=row.id,
+                patient_id=patient_id,
+                reason=MEETING_REASONS[reason],
+                proposed_by=proposer.id,
+                proposed_at=now - timedelta(days=9 if row is past_rct else 1),
+                outcome=MEETING_OUTCOMES[outcome] if outcome is not None else None,
+                outcome_by=team[0].id if outcome is not None else None,
+                outcome_at=now - timedelta(days=7) if outcome is not None else None,
+            )
+        )
+        count += 1
+
+    # Requests: three newcomers on their way in, and the requests that brought some patients in.
+    routes = [
+        (EntryRoute.INSTITUTE_ONCOLOGIST, EntryStatus.RECEIVED, None),
+        (EntryRoute.WEBSITE, EntryStatus.AWAITING_COMMISSION, None),
+        (EntryRoute.PARTNER_PHYSICIAN, EntryStatus.HDJ_PLANNED, today + timedelta(days=5)),
+    ]
+    for index, ((first, last), (route, status, hdj)) in enumerate(
+        zip(NEWCOMERS, routes, strict=True)
+    ):
+        newcomer = Patient(
+            first_name=first,
+            last_name=last,
+            birth_date=date(rng.randint(1955, 1990), rng.randint(1, 12), rng.randint(1, 28)),
+            email=f"{_slug(f'{first} {last}')}@{DEMO_DOMAIN}",
+            phone=f"063998{90 + index:04d}",
+        )
+        db.add(newcomer)
+        db.flush()
+        received = today - timedelta(days=3 + index * 4)
+        db.add(
+            EntryRequest(
+                patient_id=newcomer.id,
+                route=route,
+                referring_doctor="Dr Exemple" if route != EntryRoute.WEBSITE else None,
+                received_on=received,
+                status=status,
+                hdj_date=hdj,
+                created_at=now - timedelta(days=3 + index * 4),
+                created_by=coordinator.id,
+                updated_at=now - timedelta(days=1),
+                updated_by=coordinator.id,
+            )
+        )
+        count += 1
+    for pathway in db.scalars(select(CarePathway).where(CarePathway.patient_id.in_(patient_ids))):
+        opened = pathway.opened_at.date()
+        db.add(
+            EntryRequest(
+                patient_id=pathway.patient_id,
+                route=rng.choice(list(EntryRoute))
+                if rng.random() < 0.7
+                else EntryRoute.INSTITUTE_ONCOLOGIST,
+                received_on=opened - timedelta(days=21),
+                status=EntryStatus.PATHWAY_STARTED,
+                hdj_date=opened,
+                created_at=pathway.opened_at - timedelta(days=21),
+                created_by=coordinator.id,
+                updated_at=pathway.opened_at,
+                updated_by=coordinator.id,
+            )
+        )
+        db.add(
+            CharterRecord(
+                patient_id=pathway.patient_id,
+                signed_on=opened,
+                consents_to_research=rng.random() < 0.85,
+                consents_to_report_sharing=True,
+                consents_to_software=True,
+                recorded_at=pathway.opened_at,
+                recorded_by=coordinator.id,
+            )
+        )
+        count += 2
+
+    # A first call to each patient who didn't come yesterday.
+    missed = db.scalars(
+        select(Appointment).where(
+            Appointment.patient_id.in_(patient_ids), Appointment.status == AppointmentStatus.NO_SHOW
+        )
+    ).all()
+    for appointment in missed[:3]:
+        db.add(
+            CallAttempt(
+                patient_id=appointment.patient_id,
+                called_by=coordinator.id,
+                called_at=now - timedelta(hours=3),
+                outcome=rng.choice([CallOutcome.MESSAGE_LEFT, CallOutcome.NO_ANSWER]),
             )
         )
         count += 1

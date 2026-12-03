@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { api, unwrap } from "./core/client";
+import { api, unwrap, type Schemas } from "./core/client";
+
+export type PathwayIndicators = Schemas["PathwayIndicators"];
 
 export function useDashboard() {
   return useQuery({

@@ -8,9 +8,12 @@ import { QueryState } from "../../../components/feedback/QueryState";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { AppointmentsSection } from "../../../components/patient/AppointmentsSection";
 import { CareTeamSection } from "../../../components/patient/CareTeamSection";
+import { CallsSection } from "./CallsSection";
+import { CharterSection } from "./CharterSection";
 import { PatientDetailsSection } from "./PatientDetailsSection";
 
-/** What reception needs about a patient: contact details, who follows them, and appointments. */
+/** What reception needs about a patient: contact details, who follows them, appointments and
+ * the calls made to them. */
 export function ReceptionPatientPage() {
   const { t } = useTranslation();
   const { patientId = "" } = useParams<{ patientId: string }>();
@@ -28,7 +31,11 @@ export function ReceptionPatientPage() {
             <PatientDetailsSection patient={record} />
             <CareTeamSection patientId={record.id} />
           </div>
+          <CharterSection patientId={record.id} />
           <AppointmentsSection patientId={record.id} />
+          <div className="mt-8">
+            <CallsSection patientId={record.id} patientName={`${record.first_name} ${record.last_name}`} />
+          </div>
         </>
       )}
     </QueryState>

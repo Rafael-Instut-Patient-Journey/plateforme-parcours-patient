@@ -10,6 +10,12 @@ from app.modules.pathways.schemas import (
     AssessmentOut,
     AssessmentRecord,
     Assignee,
+    ConcertationBoard,
+    ConcertationItemOut,
+    ConcertationOutcome,
+    ConcertationProposal,
+    MeetingCreate,
+    MeetingOut,
     MessageCreate,
     MessageOut,
     MilestoneCreate,
@@ -18,6 +24,7 @@ from app.modules.pathways.schemas import (
     PathwayOpen,
     PathwayOut,
     PathwaySummary,
+    PatientConcertations,
     PatientPathway,
     TaskCreate,
     TaskOut,
@@ -203,3 +210,67 @@ def delete_task(
     db: Session = Depends(get_db),
 ) -> None:
     service.delete_task(db, user, task_id)
+
+
+@router.get("/concertations")
+def list_concertations(
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
+) -> ConcertationBoard:
+    """Upcoming coordination meetings and RCTs with their agendas, and the latest held ones."""
+    return service.list_concertations(db, user)
+
+
+@router.post("/concertations", status_code=status.HTTP_201_CREATED)
+def plan_meeting(
+    body: MeetingCreate,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MeetingOut:
+    return service.plan_meeting(db, user, body)
+
+
+@router.post("/concertations/{meeting_id}/items", status_code=status.HTTP_201_CREATED)
+def propose_patient(
+    meeting_id: uuid.UUID,
+    body: ConcertationProposal,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ConcertationItemOut:
+    return service.propose_patient(db, user, meeting_id, body)
+
+
+@router.delete("/concertations/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def withdraw_item(
+    item_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    service.withdraw_item(db, user, item_id)
+
+
+@router.post("/concertations/items/{item_id}/outcome")
+def record_outcome(
+    item_id: uuid.UUID,
+    body: ConcertationOutcome,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ConcertationItemOut:
+    return service.record_outcome(db, user, item_id, body)
+
+
+@router.post("/concertations/{meeting_id}/hold")
+def hold_meeting(
+    meeting_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MeetingOut:
+    return service.hold_meeting(db, user, meeting_id)
+
+
+@router.get("/patients/{patient_id}/concertations")
+def list_patient_concertations(
+    patient_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> PatientConcertations:
+    return service.list_patient_concertations(db, user, patient_id)

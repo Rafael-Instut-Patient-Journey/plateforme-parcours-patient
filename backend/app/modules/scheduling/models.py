@@ -37,6 +37,16 @@ class CancelReason(StrEnum):
     OTHER = "other"
 
 
+# Assumption, to confirm with the Institute (V-33): only these two kinds exist (no video
+# consultation, no home visit) until the Institute says otherwise.
+class AppointmentKind(StrEnum):
+    """Where the session happens: some follow-ups are done by phone, others on site. Reception
+    only checks in patients who come to the Institute."""
+
+    ON_SITE = "on_site"
+    PHONE = "phone"
+
+
 def _values(enum: type[StrEnum]) -> list[str]:
     return [member.value for member in enum]
 
@@ -65,7 +75,11 @@ class Appointment(Base):
             name="ck_appointments_cancel_reason_only_if_cancelled",
         ),
         CheckConstraint(
-            "called_in_at IS NULL OR arrived_at IS NOT NULL",
+            f"kind IN {tuple(_values(AppointmentKind))}", name="ck_appointments_kind_valid"
+        ),
+        # A phone session is started without a check-in at the desk.
+        CheckConstraint(
+            "called_in_at IS NULL OR arrived_at IS NOT NULL OR kind = 'phone'",
             name="ck_appointments_called_in_after_arrival",
         ),
         # On Postgres, exclusion constraints also refuse overlapping appointments for the same
@@ -80,6 +94,11 @@ class Appointment(Base):
     status: Mapped[AppointmentStatus] = mapped_column(
         Enum(AppointmentStatus, native_enum=False, length=16, values_callable=_values),
         default=AppointmentStatus.SCHEDULED,
+    )
+    kind: Mapped[AppointmentKind] = mapped_column(
+        Enum(AppointmentKind, native_enum=False, length=16, values_callable=_values),
+        default=AppointmentKind.ON_SITE,
+        server_default=AppointmentKind.ON_SITE.value,
     )
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
 

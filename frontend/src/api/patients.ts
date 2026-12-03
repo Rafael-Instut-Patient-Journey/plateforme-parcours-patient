@@ -76,3 +76,70 @@ export function useSaveClinicalProfile(patientId: string) {
     onSuccess: (saved) => queryClient.setQueryData([...PATIENTS, patientId, "clinical"], saved),
   });
 }
+
+export type EntryRequest = Schemas["EntryRequestOut"];
+export type EntryStatus = Schemas["EntryStatus"];
+export type EntryRoute = Schemas["EntryRoute"];
+export type Charter = Schemas["CharterOut"];
+export type CharterInput = Schemas["CharterRecordCreate"];
+
+const ENTRY_REQUESTS = [...PATIENTS, "entry-requests"] as const;
+
+/** Requests to join the Institute: in progress, and those closed lately. Reception and coordinators. */
+export function useEntryRequests() {
+  return useQuery({
+    queryKey: ENTRY_REQUESTS,
+    queryFn: () => unwrap(api.GET("/api/v1/patients/entry-requests")),
+  });
+}
+
+/** Reception records a request that has just arrived, for an already registered patient. */
+export function useCreateEntryRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["EntryRequestCreate"]) => unwrap(api.POST("/api/v1/patients/entry-requests", { body })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ENTRY_REQUESTS }),
+  });
+}
+
+/** Move a request one step on; the API refuses any step not in its allowed flow. */
+export function useChangeEntryStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ requestId, ...body }: Schemas["EntryStatusChange"] & { requestId: string }) =>
+      unwrap(
+        api.POST("/api/v1/patients/entry-requests/{request_id}/status", {
+          params: { path: { request_id: requestId } },
+          body,
+        }),
+      ),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ENTRY_REQUESTS }),
+  });
+}
+
+/** The patient charter and its consents, with every earlier record. Reception, the patient and their care team. */
+export function useCharter(patientId: string) {
+  return useQuery({
+    queryKey: [...PATIENTS, patientId, "charter"],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/patients/{patient_id}/charter", { params: { path: { patient_id: patientId } } })),
+  });
+}
+
+/** Reception records the signed charter, or a changed consent: a new record, the old ones stay. */
+export function useRecordCharter(patientId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CharterInput) =>
+      unwrap(api.POST("/api/v1/patients/{patient_id}/charter", { params: { path: { patient_id: patientId } }, body })),
+    onSuccess: (saved) => queryClient.setQueryData([...PATIENTS, patientId, "charter"], saved),
+  });
+}
+
+/** The signed-in patient's own consents, read-only. */
+export function useMyCharter() {
+  return useQuery({
+    queryKey: [...PATIENTS, "me", "charter"],
+    queryFn: () => unwrap(api.GET("/api/v1/patients/me/charter")),
+  });
+}

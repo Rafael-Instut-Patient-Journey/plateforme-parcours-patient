@@ -659,6 +659,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pathways/concertations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Concertations
+         * @description Upcoming coordination meetings and RCTs with their agendas, and the latest held ones.
+         */
+        get: operations["list_concertations_api_v1_pathways_concertations_get"];
+        put?: never;
+        /** Plan Meeting */
+        post: operations["plan_meeting_api_v1_pathways_concertations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/concertations/{meeting_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Patient */
+        post: operations["propose_patient_api_v1_pathways_concertations__meeting_id__items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/concertations/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw Item */
+        delete: operations["withdraw_item_api_v1_pathways_concertations_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/concertations/items/{item_id}/outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Outcome */
+        post: operations["record_outcome_api_v1_pathways_concertations_items__item_id__outcome_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/concertations/{meeting_id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold Meeting */
+        post: operations["hold_meeting_api_v1_pathways_concertations__meeting_id__hold_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pathways/patients/{patient_id}/concertations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Patient Concertations */
+        get: operations["list_patient_concertations_api_v1_pathways_patients__patient_id__concertations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patients": {
         parameters: {
             query?: never;
@@ -671,6 +777,58 @@ export interface paths {
         put?: never;
         /** Create Patient */
         post: operations["create_patient_api_v1_patients_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/entry-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Entry Requests */
+        get: operations["list_entry_requests_api_v1_patients_entry_requests_get"];
+        put?: never;
+        /** Create Entry Request */
+        post: operations["create_entry_request_api_v1_patients_entry_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/entry-requests/{request_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Entry Status */
+        post: operations["change_entry_status_api_v1_patients_entry_requests__request_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/me/charter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Charter */
+        get: operations["get_my_charter_api_v1_patients_me_charter_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -713,6 +871,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/patients/{patient_id}/charter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Charter */
+        get: operations["get_charter_api_v1_patients__patient_id__charter_get"];
+        put?: never;
+        /** Record Charter */
+        post: operations["record_charter_api_v1_patients__patient_id__charter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/questionnaires/due": {
         parameters: {
             query?: never;
@@ -725,6 +901,26 @@ export interface paths {
          * @description The patient's questionnaires to answer now, with their questions and choices.
          */
         get: operations["list_due_api_v1_questionnaires_due_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/questionnaires/milestones/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Milestones
+         * @description The open pathway's quality-of-life questionnaires: intake, review and final review.
+         */
+        get: operations["list_my_milestones_api_v1_questionnaires_milestones_mine_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -923,6 +1119,83 @@ export interface paths {
         get: operations["list_call_backs_api_v1_reception_call_backs_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reception/call-attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Call Attempt
+         * @description Log a call just made to a patient and how it went.
+         */
+        post: operations["create_call_attempt_api_v1_reception_call_attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reception/patients/{patient_id}/call-attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Call Attempts */
+        get: operations["list_call_attempts_api_v1_reception_patients__patient_id__call_attempts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reception/lost-to-follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Lost Patients
+         * @description The coordinator's patients who may be lost to follow-up.
+         */
+        get: operations["list_lost_patients_api_v1_reception_lost_to_follow_up_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reception/follow-up-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Follow Up
+         * @description A coordinator confirms a patient is lost to follow-up, or that they are back.
+         */
+        post: operations["review_follow_up_api_v1_reception_follow_up_reviews_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1260,12 +1533,21 @@ export interface components {
              * Format: uuid
              */
             professional_id: string;
+            /** @default on_site */
+            kind: components["schemas"]["AppointmentKind"];
             /**
              * Note
              * @default
              */
             note: string;
         };
+        /**
+         * AppointmentKind
+         * @description Where the session happens: some follow-ups are done by phone, others on site. Reception
+         *     only checks in patients who come to the Institute.
+         * @enum {string}
+         */
+        AppointmentKind: "on_site" | "phone";
         /**
          * AppointmentOut
          * @description Administrative view: who, with whom, when, and where it stands. Nothing clinical.
@@ -1290,6 +1572,8 @@ export interface components {
             professional_id: string;
             /** Professional Name */
             professional_name: string;
+            /** Professional Discipline */
+            professional_discipline?: string | null;
             /**
              * Starts At
              * Format: date-time
@@ -1300,6 +1584,8 @@ export interface components {
              * Format: date-time
              */
             ends_at: string;
+            /** @default on_site */
+            kind: components["schemas"]["AppointmentKind"];
             status: components["schemas"]["AppointmentStatus"];
             /** Arrived At */
             arrived_at?: string | null;
@@ -1492,6 +1778,43 @@ export interface components {
             free: components["schemas"]["TimeSlot"][];
         };
         /**
+         * CallAttemptCreate
+         * @description A call just made: when is now, so it is not asked.
+         */
+        CallAttemptCreate: {
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            outcome: components["schemas"]["CallOutcome"];
+            /** Note */
+            note?: string | null;
+        };
+        /** CallAttemptOut */
+        CallAttemptOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /**
+             * Called At
+             * Format: date-time
+             */
+            called_at: string;
+            /** Called By Name */
+            called_by_name: string;
+            outcome: components["schemas"]["CallOutcome"];
+            /** Note */
+            note: string | null;
+        };
+        /**
          * CallBack
          * @description A patient to phone: they missed appointments lately.
          */
@@ -1514,7 +1837,19 @@ export interface components {
             last_missed_at: string;
             /** Next Appointment At */
             next_appointment_at: string | null;
+            /**
+             * Attempts
+             * @default []
+             */
+            attempts: components["schemas"]["CallAttemptOut"][];
+            follow_up?: components["schemas"]["FollowUpFlag"] | null;
         };
+        /**
+         * CallOutcome
+         * @description How a call went, from a fixed list so the follow-up rules can count them.
+         * @enum {string}
+         */
+        CallOutcome: "rebooked" | "message_left" | "no_answer" | "wrong_number" | "declined";
         /**
          * CancelReason
          * @description Why an appointment was cancelled: tells patient no-notice absences from schedule changes.
@@ -1580,6 +1915,60 @@ export interface components {
             name?: string | null;
             /** Position */
             position?: number | null;
+        };
+        /**
+         * CharterOut
+         * @description The current charter (the newest record) and every record before it, newest first.
+         */
+        CharterOut: {
+            current: components["schemas"]["CharterRecordOut"] | null;
+            /** History */
+            history: components["schemas"]["CharterRecordOut"][];
+        };
+        /** CharterRecordCreate */
+        CharterRecordCreate: {
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
+            /** Consents To Research */
+            consents_to_research: boolean;
+            /** Consents To Report Sharing */
+            consents_to_report_sharing: boolean;
+            /** Consents To Software */
+            consents_to_software: boolean;
+        };
+        /** CharterRecordOut */
+        CharterRecordOut: {
+            /**
+             * Signed On
+             * Format: date
+             */
+            signed_on: string;
+            /** Consents To Research */
+            consents_to_research: boolean;
+            /** Consents To Report Sharing */
+            consents_to_report_sharing: boolean;
+            /** Consents To Software */
+            consents_to_software: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /** Recorded By Name */
+            recorded_by_name: string | null;
         };
         /** Choice */
         Choice: {
@@ -1673,6 +2062,85 @@ export interface components {
             /** Updated By */
             updated_by?: string | null;
         };
+        /** ConcertationBoard */
+        ConcertationBoard: {
+            /** Upcoming */
+            upcoming: components["schemas"]["MeetingOut"][];
+            /** Past */
+            past: components["schemas"]["MeetingOut"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["MeetingSuggestion"][];
+            /** Can Plan */
+            can_plan: boolean;
+        };
+        /**
+         * ConcertationItemOut
+         * @description One patient file on an agenda. `can_withdraw` and `can_record_outcome` say what the
+         *     reader may do with it, so the interface carries no permission rules.
+         */
+        ConcertationItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Meeting Id
+             * Format: uuid
+             */
+            meeting_id: string;
+            meeting_kind: components["schemas"]["MeetingKind"];
+            /**
+             * Meeting On
+             * Format: date
+             */
+            meeting_on: string;
+            meeting_status: components["schemas"]["MeetingStatus"];
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Reason */
+            reason: string;
+            /** Proposed By Name */
+            proposed_by_name: string;
+            /**
+             * Proposed At
+             * Format: date-time
+             */
+            proposed_at: string;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome By Name */
+            outcome_by_name: string | null;
+            /** Outcome At */
+            outcome_at: string | null;
+            /** Task Id */
+            task_id: string | null;
+            /** Can Withdraw */
+            can_withdraw: boolean;
+            /** Can Record Outcome */
+            can_record_outcome: boolean;
+        };
+        /** ConcertationOutcome */
+        ConcertationOutcome: {
+            /** Decision */
+            decision: string;
+            task?: components["schemas"]["FollowUpTask"] | null;
+        };
+        /** ConcertationProposal */
+        ConcertationProposal: {
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Reason */
+            reason: string;
+        };
         /** Dashboard */
         Dashboard: {
             /**
@@ -1690,6 +2158,7 @@ export interface components {
             satisfaction: components["schemas"]["Satisfaction"];
             self_assessment: components["schemas"]["SelfAssessment"];
             session_satisfaction: components["schemas"]["SessionSatisfaction"];
+            pathway_indicators: components["schemas"]["PathwayIndicators"];
         };
         /** DimensionChange */
         DimensionChange: {
@@ -1697,6 +2166,20 @@ export interface components {
             dimension: string;
             /** Average Change */
             average_change: number | null;
+        };
+        /**
+         * DisciplineAttendance
+         * @description Only disciplines whose appointments involve enough patients are listed.
+         */
+        DisciplineAttendance: {
+            /** Discipline */
+            discipline: string | null;
+            /** Patients */
+            patients: number;
+            /** Appointments */
+            appointments: number;
+            /** No Show Rate */
+            no_show_rate: number;
         };
         /** EnrollmentCreate */
         EnrollmentCreate: {
@@ -1757,6 +2240,85 @@ export interface components {
             /** Position */
             position: number;
         };
+        /**
+         * EntryRequestCreate
+         * @description Reception records a request for an already registered patient (registering a new
+         *     one goes through `POST /patients` first, with its duplicate check). The note is
+         *     administrative: no clinical content.
+         */
+        EntryRequestCreate: {
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            route: components["schemas"]["EntryRoute"];
+            /** Referring Doctor */
+            referring_doctor?: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** EntryRequestOut */
+        EntryRequestOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            route: components["schemas"]["EntryRoute"];
+            /** Referring Doctor */
+            referring_doctor: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Note */
+            note: string | null;
+            status: components["schemas"]["EntryStatus"];
+            /** Hdj Date */
+            hdj_date: string | null;
+            /** Next Statuses */
+            next_statuses: components["schemas"]["EntryStatus"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * EntryRoute
+         * @description How a request to join the Institute arrives: every route ends with the coordination
+         *     secretary.
+         * @enum {string}
+         */
+        EntryRoute: "institute_oncologist" | "partner_physician" | "partner_institute" | "website";
+        /**
+         * EntryStatus
+         * @enum {string}
+         */
+        EntryStatus: "received" | "awaiting_commission" | "hdj_planned" | "pathway_started" | "declined" | "withdrawn";
+        /**
+         * EntryStatusChange
+         * @description Move a request on. `hdj_date` is required when the HDJ is planned.
+         */
+        EntryStatusChange: {
+            status: components["schemas"]["EntryStatus"];
+            /** Hdj Date */
+            hdj_date?: string | null;
+        };
         /** EntryUpdate */
         EntryUpdate: {
             /** Category Id */
@@ -1769,6 +2331,79 @@ export interface components {
             published?: boolean | null;
             /** Position */
             position?: number | null;
+        };
+        /**
+         * FollowUpDecision
+         * @description A coordinator's call on a patient flagged as possibly lost. Never set automatically.
+         * @enum {string}
+         */
+        FollowUpDecision: "confirmed_lost" | "resumed";
+        /**
+         * FollowUpFlag
+         * @description Administrative: which rules matched and what a coordinator decided. Nothing clinical.
+         */
+        FollowUpFlag: {
+            status: components["schemas"]["FollowUpStatus"];
+            /** Reasons */
+            reasons: components["schemas"]["FollowUpReason"][];
+            /** Decided At */
+            decided_at?: string | null;
+            /** Decided By Name */
+            decided_by_name?: string | null;
+        };
+        /**
+         * FollowUpReason
+         * @description Why a patient looks lost to follow-up. Each is a rule in service.py.
+         * @enum {string}
+         */
+        FollowUpReason: "missed_in_a_row" | "unanswered_calls" | "no_recent_appointment" | "declined";
+        /** FollowUpReviewCreate */
+        FollowUpReviewCreate: {
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            decision: components["schemas"]["FollowUpDecision"];
+        };
+        /** FollowUpReviewOut */
+        FollowUpReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            decision: components["schemas"]["FollowUpDecision"];
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+        };
+        /**
+         * FollowUpStatus
+         * @enum {string}
+         */
+        FollowUpStatus: "possibly_lost" | "confirmed_lost";
+        /**
+         * FollowUpTask
+         * @description A task to create with the outcome, about the item's patient.
+         */
+        FollowUpTask: {
+            /** Title */
+            title: string;
+            /**
+             * Assigned To
+             * Format: uuid
+             */
+            assigned_to: string;
+            /** Due On */
+            due_on?: string | null;
         };
         /**
          * Goal
@@ -1902,6 +2537,101 @@ export interface components {
              */
             token_type: string;
         };
+        /**
+         * LostPatient
+         * @description A patient in the coordinator's care teams who may be lost to follow-up.
+         */
+        LostPatient: {
+            /**
+             * Patient Id
+             * Format: uuid
+             */
+            patient_id: string;
+            /** Patient Name */
+            patient_name: string;
+            /** Phone */
+            phone: string | null;
+            follow_up: components["schemas"]["FollowUpFlag"];
+            /** Last Appointment At */
+            last_appointment_at: string | null;
+            /** Next Appointment At */
+            next_appointment_at: string | null;
+            /** Attempts */
+            attempts: components["schemas"]["CallAttemptOut"][];
+        };
+        /** MeetingCreate */
+        MeetingCreate: {
+            kind: components["schemas"]["MeetingKind"];
+            /**
+             * Meeting On
+             * Format: date
+             */
+            meeting_on: string;
+        };
+        /**
+         * MeetingKind
+         * @description The Institute's two weekly meetings that discuss patient files.
+         * @enum {string}
+         */
+        MeetingKind: "coordination" | "rct";
+        /**
+         * MeetingOut
+         * @description A meeting and the part of its agenda the reader may see. `other_items` counts the files
+         *     about patients outside the reader's care teams: shown as a number only.
+         */
+        MeetingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["MeetingKind"];
+            /**
+             * Meeting On
+             * Format: date
+             */
+            meeting_on: string;
+            status: components["schemas"]["MeetingStatus"];
+            /** Held At */
+            held_at: string | null;
+            /** Items */
+            items: components["schemas"]["ConcertationItemOut"][];
+            /** Other Items */
+            other_items: number;
+            /** Can Hold */
+            can_hold: boolean;
+        };
+        /**
+         * MeetingRef
+         * @description An upcoming meeting a patient can be proposed for.
+         */
+        MeetingRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["MeetingKind"];
+            /**
+             * Meeting On
+             * Format: date
+             */
+            meeting_on: string;
+        };
+        /**
+         * MeetingStatus
+         * @enum {string}
+         */
+        MeetingStatus: "planned" | "held";
+        /** MeetingSuggestion */
+        MeetingSuggestion: {
+            kind: components["schemas"]["MeetingKind"];
+            /**
+             * Meeting On
+             * Format: date
+             */
+            meeting_on: string;
+        };
         /** MessageCreate */
         MessageCreate: {
             /** Body */
@@ -1935,40 +2665,6 @@ export interface components {
              * Format: date-time
              */
             sent_at: string;
-        };
-        /**
-         * Milestone
-         * @description A milestone as the care team sees it.
-         */
-        Milestone: {
-            kind: components["schemas"]["MilestoneKind"];
-            /**
-             * Recorded At
-             * Format: date-time
-             */
-            recorded_at: string;
-            /** Physical */
-            physical: number;
-            /** Psychological */
-            psychological: number;
-            /** Emotional */
-            emotional: number;
-            /** Sexual */
-            sexual: number;
-            /** Socio Professional */
-            socio_professional: number;
-            /** Symptoms */
-            symptoms: components["schemas"]["Symptom"][];
-            /** Goals */
-            goals: string;
-            /** Plan */
-            plan: string;
-            /** Goal Codes */
-            goal_codes: components["schemas"]["Goal"][];
-            /** Discipline Codes */
-            discipline_codes: string[];
-            /** Note */
-            note: string;
         };
         /** MilestoneCreate */
         MilestoneCreate: {
@@ -2015,10 +2711,55 @@ export interface components {
             discipline_codes: string[];
         };
         /**
+         * MilestoneDelay
+         * @description Median days between two milestones, over pathways that recorded both.
+         */
+        MilestoneDelay: {
+            /** Patients */
+            patients: number | null;
+            /** Median Days */
+            median_days: number | null;
+        };
+        /**
          * MilestoneKind
          * @enum {string}
          */
         MilestoneKind: "intake" | "review" | "final";
+        /**
+         * MilestoneQuestionnaire
+         * @description One of the open pathway's quality-of-life questionnaires: when it is planned, from when
+         *     it can be answered, and where it stands.
+         */
+        MilestoneQuestionnaire: {
+            milestone: components["schemas"]["app__modules__questionnaires__models__Milestone"];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /**
+             * Opens On
+             * Format: date
+             */
+            opens_on: string;
+            status: components["schemas"]["MilestoneStatus"];
+        };
+        /**
+         * MilestoneStatus
+         * @enum {string}
+         */
+        MilestoneStatus: "answered" | "due" | "upcoming" | "missed";
+        /** MonthlyAttendance */
+        MonthlyAttendance: {
+            /** Period */
+            period: string;
+            /** Patients */
+            patients: number | null;
+            /** Appointments */
+            appointments: number | null;
+            /** No Show Rate */
+            no_show_rate: number | null;
+        };
         /** MonthlyScore */
         MonthlyScore: {
             /** Period */
@@ -2108,6 +2849,40 @@ export interface components {
             patient_name: string;
             status: components["schemas"]["EnrollmentStatus"];
         };
+        /**
+         * PathwayCounts
+         * @description Every pathway recorded since `since` (the first one opened).
+         */
+        PathwayCounts: {
+            /** Open */
+            open: number;
+            /** Closed */
+            closed: number;
+            /** Closed Patients */
+            closed_patients: number | null;
+            /** Closed With Final Rate */
+            closed_with_final_rate: number | null;
+        };
+        /** PathwayIndicators */
+        PathwayIndicators: {
+            /** Since */
+            since: string | null;
+            pathways: components["schemas"]["PathwayCounts"];
+            intake_to_review: components["schemas"]["MilestoneDelay"];
+            review_to_final: components["schemas"]["MilestoneDelay"];
+            quality_of_life: components["schemas"]["PathwayQualityOfLife"];
+            /**
+             * Attendance Since
+             * Format: date
+             */
+            attendance_since: string;
+            /** Attendance By Month */
+            attendance_by_month: components["schemas"]["MonthlyAttendance"][];
+            /** Attendance By Discipline */
+            attendance_by_discipline: components["schemas"]["DisciplineAttendance"][];
+            /** Hidden Disciplines */
+            hidden_disciplines: number;
+        };
         /** PathwayOpen */
         PathwayOpen: {
             /**
@@ -2144,7 +2919,22 @@ export interface components {
             /** Closed At */
             closed_at: string | null;
             /** Milestones */
-            milestones: components["schemas"]["Milestone"][];
+            milestones: components["schemas"]["app__modules__pathways__schemas__Milestone"][];
+        };
+        /**
+         * PathwayQualityOfLife
+         * @description The self-assessment averaged over its five dimensions (0–4), at intake and at the latest
+         *     milestone after it (final review, else review), over pathways that have both.
+         */
+        PathwayQualityOfLife: {
+            /** Patients */
+            patients: number | null;
+            /** Intake Average */
+            intake_average: number | null;
+            /** Latest Average */
+            latest_average: number | null;
+            /** Improved Rate */
+            improved_rate: number | null;
         };
         /**
          * PathwayStatus
@@ -2207,6 +2997,13 @@ export interface components {
              * @description Whether the patient can log in to the patient portal.
              */
             readonly has_account: boolean;
+        };
+        /** PatientConcertations */
+        PatientConcertations: {
+            /** Items */
+            items: components["schemas"]["ConcertationItemOut"][];
+            /** Upcoming */
+            upcoming: components["schemas"]["MeetingRef"][];
         };
         /** PatientCreate */
         PatientCreate: {
@@ -2376,6 +3173,8 @@ export interface components {
              * Format: date-time
              */
             ends_at: string;
+            /** @default on_site */
+            kind: components["schemas"]["AppointmentKind"];
             status: components["schemas"]["AppointmentStatus"];
             /** Patient Id */
             patient_id: string | null;
@@ -2439,6 +3238,7 @@ export interface components {
          */
         Questionnaire: {
             instrument: components["schemas"]["Instrument"];
+            milestone?: components["schemas"]["app__modules__questionnaires__models__Milestone"] | null;
             /** Title */
             title: string;
             /** Introduction */
@@ -2525,10 +3325,19 @@ export interface components {
         /**
          * ScoreOut
          * @description One quality-of-life result: 0 to 100, higher is better, with the change since the last.
+         *
+         *     `milestone` says which assessment it belongs to; answers from before milestones have none
+         *     and are known by `period`, the month they were given ("2026-10").
          */
         ScoreOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /** Period */
             period: string;
+            milestone: components["schemas"]["app__modules__questionnaires__models__Milestone"] | null;
             /** Score */
             score: number;
             /** Change */
@@ -2813,6 +3622,46 @@ export interface components {
          * @enum {string}
          */
         WorkSituation: "active" | "retired" | "sick_leave" | "therapeutic_part_time" | "other";
+        /**
+         * Milestone
+         * @description A milestone as the care team sees it.
+         */
+        app__modules__pathways__schemas__Milestone: {
+            kind: components["schemas"]["MilestoneKind"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Physical */
+            physical: number;
+            /** Psychological */
+            psychological: number;
+            /** Emotional */
+            emotional: number;
+            /** Sexual */
+            sexual: number;
+            /** Socio Professional */
+            socio_professional: number;
+            /** Symptoms */
+            symptoms: components["schemas"]["Symptom"][];
+            /** Goals */
+            goals: string;
+            /** Plan */
+            plan: string;
+            /** Goal Codes */
+            goal_codes: components["schemas"]["Goal"][];
+            /** Discipline Codes */
+            discipline_codes: string[];
+            /** Note */
+            note: string;
+        };
+        /**
+         * Milestone
+         * @description The pathway milestones a quality-of-life questionnaire belongs to.
+         * @enum {string}
+         */
+        app__modules__questionnaires__models__Milestone: "intake" | "review" | "final";
     };
     responses: never;
     parameters: never;
@@ -4087,6 +4936,220 @@ export interface operations {
             };
         };
     };
+    list_concertations_api_v1_pathways_concertations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcertationBoard"];
+                };
+            };
+        };
+    };
+    plan_meeting_api_v1_pathways_concertations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_patient_api_v1_pathways_concertations__meeting_id__items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcertationProposal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcertationItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_item_api_v1_pathways_concertations_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_outcome_api_v1_pathways_concertations_items__item_id__outcome_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcertationOutcome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConcertationItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hold_meeting_api_v1_pathways_concertations__meeting_id__hold_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_patient_concertations_api_v1_pathways_patients__patient_id__concertations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientConcertations"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_patients_api_v1_patients_get: {
         parameters: {
             query?: {
@@ -4148,6 +5211,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_entry_requests_api_v1_patients_entry_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryRequestOut"][];
+                };
+            };
+        };
+    };
+    create_entry_request_api_v1_patients_entry_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_entry_status_api_v1_patients_entry_requests__request_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryStatusChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_charter_api_v1_patients_me_charter_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharterOut"];
                 };
             };
         };
@@ -4284,6 +5455,72 @@ export interface operations {
             };
         };
     };
+    get_charter_api_v1_patients__patient_id__charter_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_charter_api_v1_patients__patient_id__charter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharterRecordCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_due_api_v1_questionnaires_due_get: {
         parameters: {
             query?: never;
@@ -4300,6 +5537,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Questionnaire"][];
+                };
+            };
+        };
+    };
+    list_my_milestones_api_v1_questionnaires_milestones_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestoneQuestionnaire"][];
                 };
             };
         };
@@ -4613,6 +5870,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CallBack"][];
+                };
+            };
+        };
+    };
+    create_call_attempt_api_v1_reception_call_attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallAttemptCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_call_attempts_api_v1_reception_patients__patient_id__call_attempts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallAttemptOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_lost_patients_api_v1_reception_lost_to_follow_up_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostPatient"][];
+                };
+            };
+        };
+    };
+    review_follow_up_api_v1_reception_follow_up_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpReviewCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUpReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

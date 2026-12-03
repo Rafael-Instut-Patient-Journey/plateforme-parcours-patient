@@ -52,6 +52,62 @@ class SessionSatisfaction(BaseModel):
     average: float | None
 
 
+class PathwayCounts(BaseModel):
+    """Every pathway recorded since `since` (the first one opened)."""
+
+    open: int
+    closed: int
+    # Patients behind the closed pathways, and the share of those closed with a final review.
+    closed_patients: int | None
+    closed_with_final_rate: float | None
+
+
+class MilestoneDelay(BaseModel):
+    """Median days between two milestones, over pathways that recorded both."""
+
+    patients: int | None
+    median_days: float | None
+
+
+class PathwayQualityOfLife(BaseModel):
+    """The self-assessment averaged over its five dimensions (0–4), at intake and at the latest
+    milestone after it (final review, else review), over pathways that have both."""
+
+    patients: int | None
+    intake_average: float | None
+    latest_average: float | None
+    improved_rate: float | None
+
+
+class MonthlyAttendance(BaseModel):
+    period: str
+    patients: int | None
+    appointments: int | None
+    no_show_rate: float | None
+
+
+class DisciplineAttendance(BaseModel):
+    """Only disciplines whose appointments involve enough patients are listed."""
+
+    discipline: str | None
+    patients: int
+    appointments: int
+    no_show_rate: float
+
+
+class PathwayIndicators(BaseModel):
+    since: date | None
+    pathways: PathwayCounts
+    intake_to_review: MilestoneDelay
+    review_to_final: MilestoneDelay
+    quality_of_life: PathwayQualityOfLife
+    # Done and missed appointments from the first day of the oldest month shown.
+    attendance_since: date
+    attendance_by_month: list[MonthlyAttendance]
+    attendance_by_discipline: list[DisciplineAttendance]
+    hidden_disciplines: int
+
+
 class Dashboard(BaseModel):
     generated_at: datetime
     min_group_size: int
@@ -61,3 +117,4 @@ class Dashboard(BaseModel):
     satisfaction: Satisfaction
     self_assessment: SelfAssessment
     session_satisfaction: SessionSatisfaction
+    pathway_indicators: PathwayIndicators

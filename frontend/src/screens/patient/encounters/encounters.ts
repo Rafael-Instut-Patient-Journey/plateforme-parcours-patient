@@ -1,5 +1,5 @@
 import type { Schemas } from "../../../api/core/client";
-import type { Appointment } from "../../../api/scheduling";
+import type { Appointment, AppointmentKind } from "../../../api/scheduling";
 import { instituteDate, instituteToday } from "../../../lib/time";
 
 type GroupSession = Schemas["GroupSessionOut"];
@@ -11,8 +11,11 @@ type GroupSession = Schemas["GroupSessionOut"];
 export type Encounter = {
   id: string;
   kind: "individual" | "group";
-  /** The class's name for a group session; individual appointments carry no discipline. */
+  /** The class's name for a group session, the practitioner's discipline ("Sophrologie") for an
+   * appointment; null when the practitioner has no discipline on file. */
   title: string | null;
+  /** On site or by phone. Group classes happen at the Institute. */
+  mode: AppointmentKind;
   professionalId: string;
   professionalName: string;
   startsAt: string;
@@ -27,7 +30,8 @@ export function toEncounters(appointments: Appointment[], sessions: GroupSession
     ...appointments.map((a): Encounter => ({
       id: a.id,
       kind: "individual",
-      title: null,
+      title: a.professional_discipline ?? null,
+      mode: a.kind,
       professionalId: a.professional_id,
       professionalName: a.professional_name,
       startsAt: a.starts_at,
@@ -38,6 +42,7 @@ export function toEncounters(appointments: Appointment[], sessions: GroupSession
       id: s.id,
       kind: "group",
       title: s.title,
+      mode: "on_site",
       professionalId: s.professional_id,
       professionalName: s.professional_name,
       startsAt: s.starts_at,

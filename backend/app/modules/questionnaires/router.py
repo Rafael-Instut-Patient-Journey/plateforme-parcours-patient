@@ -8,6 +8,7 @@ from app.modules.identity_access.service import CurrentUser, get_current_user
 from app.modules.questionnaires import service
 from app.modules.questionnaires.models import Instrument
 from app.modules.questionnaires.schemas import (
+    MilestoneQuestionnaire,
     PatientRating,
     PractitionerRating,
     Questionnaire,
@@ -26,6 +27,14 @@ def list_due(
 ) -> list[Questionnaire]:
     """The patient's questionnaires to answer now, with their questions and choices."""
     return service.list_due(db, user)
+
+
+@router.get("/milestones/mine")
+def list_my_milestones(
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[MilestoneQuestionnaire]:
+    """The open pathway's quality-of-life questionnaires: intake, review and final review."""
+    return service.list_my_milestones(db, user)
 
 
 @router.post("/{instrument}/responses", status_code=status.HTTP_201_CREATED)

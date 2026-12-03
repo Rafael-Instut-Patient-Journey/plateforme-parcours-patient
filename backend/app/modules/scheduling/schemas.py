@@ -10,6 +10,7 @@ from app.modules.scheduling.models import (
     GROUP_TITLE_MAX_LENGTH,
     MAX_GROUP_CAPACITY,
     NOTE_MAX_LENGTH,
+    AppointmentKind,
     AppointmentStatus,
     CancelReason,
     EnrollmentStatus,
@@ -32,6 +33,7 @@ class AppointmentCreate(_TimeRange):
     patient_id: uuid.UUID
     # A practitioner or coordinator in the patient's care team.
     professional_id: uuid.UUID
+    kind: AppointmentKind = AppointmentKind.ON_SITE
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=NOTE_MAX_LENGTH)] = ""
 
 
@@ -57,8 +59,11 @@ class AppointmentOut(BaseModel):
     patient_name: str
     professional_id: uuid.UUID
     professional_name: str
+    # The practitioner's discipline ("Sophrologie"): what the patient calls the session.
+    professional_discipline: str | None = None
     starts_at: datetime
     ends_at: datetime
+    kind: AppointmentKind = AppointmentKind.ON_SITE
     status: AppointmentStatus
     arrived_at: datetime | None = None
     called_in_at: datetime | None = None
@@ -93,6 +98,7 @@ class PlanningSlot(BaseModel):
     professional_name: str
     starts_at: datetime
     ends_at: datetime
+    kind: AppointmentKind = AppointmentKind.ON_SITE
     status: AppointmentStatus
     patient_id: uuid.UUID | None
     patient_name: str | None

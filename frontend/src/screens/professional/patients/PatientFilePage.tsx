@@ -23,6 +23,7 @@ import { AppointmentsSection } from "../../../components/patient/AppointmentsSec
 import { CareTeamSection } from "../../../components/patient/CareTeamSection";
 import { AssessmentSection } from "./AssessmentSection";
 import { ClinicalProfileSection } from "./ClinicalProfileSection";
+import { ConcertationSection } from "./ConcertationSection";
 import { MessagesSection } from "./MessagesSection";
 import { PathwaySection } from "./PathwaySection";
 import { ScoresSection } from "./ScoresSection";
@@ -36,6 +37,7 @@ const DD = "mb-3 font-semibold break-words last:mb-0";
 const SECTIONS = [
   { id: "clinical-title", label: "clinical.title" },
   { id: "pathway-title", label: "pathway.title" },
+  { id: "concertation-title", label: "concertation.section.title" },
   { id: "assessment-title", label: "assessments.title" },
   { id: "appointments-title", label: "appointments.title" },
   { id: "sessions-title", label: "sessions.title" },
@@ -117,6 +119,7 @@ export function PatientFilePage() {
                   [
                     <ClinicalProfileSection key="clinical" patientId={record.id} />,
                     <PathwaySection key="pathway" patientId={record.id} />,
+                    <ConcertationSection key="concertation" patientId={record.id} />,
                     <AssessmentSection key="assessment" patientId={record.id} />,
                     <AppointmentsSection key="appointments" patientId={record.id} />,
                     <SessionsSection key="sessions" patientId={record.id} />,

@@ -7,6 +7,8 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.modules.pathways.models import (
+    CONCERTATION_OUTCOME_MAX_LENGTH,
+    CONCERTATION_REASON_MAX_LENGTH,
     DISCIPLINES,
     MAX_DISCIPLINES,
     MAX_GOALS,
@@ -15,6 +17,8 @@ from app.modules.pathways.models import (
     TASK_TITLE_MAX_LENGTH,
     AssessmentTest,
     Goal,
+    MeetingKind,
+    MeetingStatus,
     MilestoneKind,
     PathwayStatus,
     TaskPriority,
@@ -128,6 +132,19 @@ class PathwaySummary(BaseModel):
     next_due_on: date | None
 
 
+class PathwayOutline(BaseModel):
+    """For analytics: a pathway's dates and the self-assessment at each milestone. No notes,
+    symptoms, goals or plan; the analytics module only ever shows totals of these."""
+
+    patient_id: uuid.UUID
+    status: PathwayStatus
+    opened_at: datetime
+    closed_at: datetime | None
+    milestone_dates: dict[MilestoneKind, datetime]
+    # The five 0–4 dimensions, in DIMENSIONS order.
+    self_assessments: dict[MilestoneKind, list[int]]
+
+
 class NeedCreate(BaseModel):
     note: str = Field(min_length=1, max_length=2000)
 
@@ -226,3 +243,101 @@ class Assignee(BaseModel):
     full_name: str
     role: str
     discipline: str | None
+
+
+class MeetingCreate(BaseModel):
+    kind: MeetingKind
+    meeting_on: date
+
+
+class ConcertationProposal(BaseModel):
+    patient_id: uuid.UUID
+    reason: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=CONCERTATION_REASON_MAX_LENGTH
+        ),
+    ]
+
+
+class FollowUpTask(BaseModel):
+    """A task to create with the outcome, about the item's patient."""
+
+    title: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=TASK_TITLE_MAX_LENGTH),
+    ]
+    assigned_to: uuid.UUID
+    due_on: date | None = None
+
+
+class ConcertationOutcome(BaseModel):
+    decision: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=CONCERTATION_OUTCOME_MAX_LENGTH
+        ),
+    ]
+    task: FollowUpTask | None = None
+
+
+class ConcertationItemOut(BaseModel):
+    """One patient file on an agenda. `can_withdraw` and `can_record_outcome` say what the
+    reader may do with it, so the interface carries no permission rules."""
+
+    id: uuid.UUID
+    meeting_id: uuid.UUID
+    meeting_kind: MeetingKind
+    meeting_on: date
+    meeting_status: MeetingStatus
+    patient_id: uuid.UUID
+    patient_name: str
+    reason: str
+    proposed_by_name: str
+    proposed_at: datetime
+    outcome: str | None
+    outcome_by_name: str | None
+    outcome_at: datetime | None
+    task_id: uuid.UUID | None
+    can_withdraw: bool
+    can_record_outcome: bool
+
+
+class MeetingOut(BaseModel):
+    """A meeting and the part of its agenda the reader may see. `other_items` counts the files
+    about patients outside the reader's care teams: shown as a number only."""
+
+    id: uuid.UUID
+    kind: MeetingKind
+    meeting_on: date
+    status: MeetingStatus
+    held_at: datetime | None
+    items: list[ConcertationItemOut]
+    other_items: int
+    can_hold: bool
+
+
+class MeetingSuggestion(BaseModel):
+    kind: MeetingKind
+    meeting_on: date
+
+
+class ConcertationBoard(BaseModel):
+    upcoming: list[MeetingOut]
+    past: list[MeetingOut]
+    # A pre-filled date for the next meeting of each kind already held at least once.
+    suggestions: list[MeetingSuggestion]
+    can_plan: bool
+
+
+class MeetingRef(BaseModel):
+    """An upcoming meeting a patient can be proposed for."""
+
+    id: uuid.UUID
+    kind: MeetingKind
+    meeting_on: date
+
+
+class PatientConcertations(BaseModel):
+    items: list[ConcertationItemOut]
+    upcoming: list[MeetingRef]

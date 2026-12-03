@@ -11,6 +11,10 @@
     "hoursMinutes": "{{hours}} h {{minutes}}"
   },
   "labels": {
+    "appointmentKind": {
+      "on_site": "On site",
+      "phone": "By phone"
+    },
     "milestone": {
       "intake": "Initial assessment",
       "review": "Mid-pathway review",
@@ -67,6 +71,7 @@
     "resizePanel": "Resize the panel"
   },
   "nav": {
+    "entryRequests": "Entry requests",
     "faq": "FAQ",
     "patientHome": "My space",
     "patientAppointments": "My appointments",
@@ -78,6 +83,7 @@
     "proPatients": "My patients",
     "proPathways": "My pathways",
     "proNeeds": "Reported needs",
+    "proLost": "Lost to follow-up",
     "dashboard": "Dashboard",
     "adminAccounts": "Accounts",
     "adminFaq": "Manage the FAQ",
@@ -87,7 +93,8 @@
     "planning": "Shared planning",
     "groups": "Group sessions",
     "tasks": "Tasks",
-    "staffHome": "Home"
+    "staffHome": "Home",
+    "concertation": "Case meetings"
   },
   "feedback": {
     "loading": "Loading",
@@ -101,6 +108,7 @@
     "backHome": "Back to my start page"
   },
   "booking": {
+    "kind": "Appointment type",
     "errorTaken": "This slot isn’t free for the patient or for the person chosen.",
     "errorPast": "This day has already passed: choose today or a later date.",
     "errorGeneric": "The appointment couldn’t be booked. Try again.",
@@ -292,7 +300,7 @@
     "title": "My space",
     "greeting": "Hello, {{name}}.",
     "summary": "Here is what’s coming up.",
-    "summaryDue": "Your monthly questionnaire is ready whenever you are.",
+    "summaryDue": "Your review questionnaire is ready whenever you are.",
     "nextTitle": "Your next appointment",
     "appointmentLabel": "Individual appointment",
     "nextMeta": "{{start}} – {{end}} · with {{name}}",
@@ -333,8 +341,11 @@
     "viewActivityAppointments": "View my calendar",
     "contactAppointment": "Appointment · {{date}}",
     "ctaQuestionnaire": "Answer this month’s questionnaire",
-    "checkinDoneTitle": "This month’s questionnaire is done",
-    "checkinDoneText": "Thank you! Your team has your answers. The next one comes next month.",
+    "checkinDoneTitle": "Questionnaire done",
+    "checkinDoneText": "Thank you! That was the last questionnaire of your pathway.",
+    "checkinNextTitle": "Next questionnaire",
+    "checkinNoneTitle": "No questionnaire right now",
+    "checkinNoneText": "Your team will offer you one at each review of your pathway.",
     "seeResults": "See my results",
     "weekTitle": "My next two weeks",
     "dayAppointments_one": "{{count}} appointment",
@@ -363,15 +374,34 @@
     "symptoms": "Symptoms (intensity out of 10)",
     "symptom": "{{name}}: "
   },
+  "questionnaireMilestones": {
+    "intake": "First assessment",
+    "review": "Mid-pathway review",
+    "final": "Final review",
+    "next": {
+      "intake": "The next one comes at your first assessment, around {{date}}.",
+      "review": "The next one comes at your mid-pathway review, around {{date}}.",
+      "final": "The next one comes at your final review, around {{date}}."
+    },
+    "status": {
+      "answered": "Done",
+      "due": "To fill in",
+      "upcoming": "Coming",
+      "missed": "Not filled in"
+    }
+  },
   "patientQuestionnaires": {
     "title": "Questionnaires",
     "thanks": "Thank you, your answers are saved. Result: {{score}} / 100.",
     "empty": "No questionnaire to fill in right now.",
-    "emptyHint": "The next one will be waiting for you here at the start of the month.",
+    "emptyHint": "Your team will offer you one at each review of your pathway.",
+    "scheduleTitle": "Your three assessments",
+    "scheduleHint": "One questionnaire at the start, middle and end of your pathway.",
+    "around": "around {{date}}",
     "resultsTitle": "Your quality-of-life results",
     "noResults": "No results yet.",
     "caption": "Out of 100: the higher the result, the better.",
-    "month": "Month",
+    "milestone": "Assessment",
     "score": "Result",
     "change": "Change"
   },
@@ -395,7 +425,10 @@
     "consultations_other": "{{count}} consultations",
     "groupSessions_one": "{{count}} group session",
     "groupSessions_other": "{{count}} group sessions",
-    "gridLabel": "Week of {{range}}"
+    "gridLabel": "Week of {{range}}",
+    "periodNote": "In the period shown.",
+    "legendConsultations": "Consultations",
+    "legendGroups": "Group sessions"
   },
   "proPatients": {
     "titleMine": "My patients",
@@ -426,7 +459,8 @@
   "scores": {
     "title": "Quality of life",
     "empty": "No questionnaire yet.",
-    "caption": "Out of 100, recent months"
+    "caption": "Out of 100, recent months",
+    "captionMilestones": "Out of 100, at each assessment"
   },
   "need": {
     "label": "Report a need to {{name}}",
@@ -492,6 +526,73 @@
     "resolveFor": "for {{name}}",
     "resolve": "Mark as handled"
   },
+  "concertation": {
+    "title": "Case meetings",
+    "intro": "The coordination meeting and the RCT discuss patient files every week. Their agendas and decisions are here.",
+    "kind": {
+      "coordination": "Coordination meeting",
+      "rct": "Transdisciplinary meeting (RCT)"
+    },
+    "kindShort": {
+      "coordination": "Coordination",
+      "rct": "RCT"
+    },
+    "upcoming": "Upcoming",
+    "past": "Held meetings",
+    "pastEmpty": "No meeting held yet.",
+    "noUpcoming": "No meeting planned.",
+    "noUpcomingPlanner": "Plan the next coordination meeting or RCT to open its agenda.",
+    "noUpcomingMember": "Coordinators plan the meetings. You can then propose your patients from their file.",
+    "plan": "Plan a meeting",
+    "planKind": "Meeting",
+    "planDate": "Date",
+    "planDateHint": "Suggested a week after the last meeting of this kind. Change it if needed.",
+    "planSubmit": "Plan",
+    "planFailed": "The meeting could not be planned. Check there isn't one on that day already.",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "emptyAgenda": "No file on the agenda yet. A care-team member can propose a patient from their file.",
+    "otherItems_one": "And {{count}} file about a patient outside your care teams.",
+    "otherItems_other": "And {{count}} files about patients outside your care teams.",
+    "proposedBy": "Proposed by {{name}} on {{date}}",
+    "decision": "Decision",
+    "decisionBy": "Recorded by {{name}}",
+    "noDecision": "No decision recorded.",
+    "followUpTask": "Follow-up task created",
+    "recordOutcome": "Record the decision",
+    "editOutcome": "Edit the decision",
+    "forPatient": "for {{name}}",
+    "outcomeLabel": "Decision for {{name}}",
+    "addTask": "Create a follow-up task",
+    "taskTitle": "Task",
+    "taskAssignee": "Assigned to",
+    "taskDue": "Due by (optional)",
+    "saveOutcome": "Save the decision",
+    "outcomeFailed": "The decision could not be saved. Check the task, then try again.",
+    "withdraw": "Withdraw",
+    "withdrawQuestion": "Take this file off the agenda?",
+    "hold": "Mark as held",
+    "holdQuestion": "Decisions can no longer be changed.",
+    "holdConfirm": "Confirm",
+    "heldOn": "Held on {{date}}",
+    "statusPlanned": "Upcoming",
+    "statusHeld": "Held",
+    "section": {
+      "title": "Case meetings",
+      "empty": "This file hasn't been proposed for a meeting yet.",
+      "propose": "Propose for the next meeting",
+      "meeting": "Meeting",
+      "meetingOption": "{{kind}} · {{date}}",
+      "reasonLabel": "Why discuss it?",
+      "reasonHint": "A few words to prepare the discussion.",
+      "submit": "Propose",
+      "proposed": "File added to the agenda of {{date}}.",
+      "failed": "The file could not be proposed.",
+      "noMeeting": "No upcoming meeting is planned yet.",
+      "allProposed": "This file is already on the agenda of every planned meeting.",
+      "seeAll": "See case meetings"
+    }
+  },
   "dashboard": {
     "title": "Dashboard",
     "hidden": "Hidden",
@@ -525,7 +626,40 @@
     "generatedAt": "Calculated on {{date}} at {{time}}",
     "keyFigures": "Key figures",
     "dimension": "Dimension",
-    "change": "Average change"
+    "change": "Average change",
+    "pathways": {
+      "title": "Pathways",
+      "since": "Every pathway recorded since {{date}}.",
+      "sinceNone": "No pathway recorded yet.",
+      "closed": "Closed pathways",
+      "closedWithFinal": "Closed with a final assessment",
+      "closedOver_one": "Out of {{count}} patient",
+      "closedOver_other": "Out of {{count}} patients",
+      "delaysTitle": "Time between assessments",
+      "delaysCaption": "Median, over pathways that recorded both steps",
+      "intakeToReview": "Initial assessment to mid-pathway review (days)",
+      "reviewToFinal": "Mid-pathway review to final assessment (days)",
+      "days": "days",
+      "patients_one": "{{count}} patient",
+      "patients_other": "{{count}} patients",
+      "qualityTitle": "Self-assessed quality of life",
+      "qualityCaption": "Average of the five dimensions, 0 to 4, at the initial assessment then at the latest step (final assessment, otherwise mid-pathway review)",
+      "atIntake": "Initial assessment",
+      "atLatest": "Latest step",
+      "outOf4": "/ 4",
+      "improved": "of patients improved",
+      "monthlyTitle": "No-shows by month",
+      "monthlyCaption": "Missed appointments among attended or missed ones, since {{date}}, current month included",
+      "disciplineTitle": "No-shows by discipline",
+      "disciplineCaption": "Since {{date}}, disciplines seeing at least {{count}} patients",
+      "discipline": "Discipline",
+      "noDiscipline": "Discipline not given",
+      "volume": "{{appointments}}, {{patients}}",
+      "appointments_one": "{{count}} appointment",
+      "appointments_other": "{{count}} appointments",
+      "hiddenDisciplines_one": "{{count}} discipline hidden: fewer than {{min}} patients.",
+      "hiddenDisciplines_other": "{{count}} disciplines hidden: fewer than {{min}} patients each."
+    }
   },
   "board": {
     "titleToday": "Today at reception",
@@ -571,7 +705,9 @@
       "callIn": "Call in",
       "undoArrival": "Undo arrival",
       "finish": "Finish",
-      "backToWaiting": "Back to waiting"
+      "backToWaiting": "Back to waiting",
+      "startCall": "Start call",
+      "undoCall": "Undo call"
     },
     "with": "with {{name}}",
     "notePrefix": "Note: ",
@@ -800,6 +936,64 @@
         "4": "Very much at ease"
       }
     }
+  },
+  "calls": {
+    "title": "Calls",
+    "outcome": {
+      "rebooked": "Reached · rebooked",
+      "message_left": "Message left",
+      "no_answer": "No answer",
+      "wrong_number": "Wrong number",
+      "declined": "Does not wish to continue"
+    },
+    "log": "Log a call",
+    "hide": "Close",
+    "forName": "for {{name}}",
+    "outcomeLabel": "How did the call go?",
+    "pickOutcome": "Choose how the call went.",
+    "note": "Note (optional)",
+    "noteHint": "Administrative only, for example “call back after 5 pm”. No medical information.",
+    "save": "Save the call",
+    "saved": "Call saved.",
+    "failed": "The call was not saved. Try again.",
+    "notAllowed": "You can’t log calls for this patient.",
+    "history": "Calls made",
+    "none": "No calls logged.",
+    "by": "by {{name}}",
+    "at": "{{date}} at {{time}}",
+    "count_one": "{{count}} call",
+    "count_other": "{{count}} calls",
+    "last": "last on {{date}}: {{outcome}}"
+  },
+  "followUp": {
+    "possibly_lost": "Lost to follow-up?",
+    "confirmed_lost": "Confirmed lost to follow-up",
+    "reason": {
+      "missed_in_a_row": "Missed appointments in a row, nothing booked",
+      "unanswered_calls": "Calls left unanswered",
+      "no_recent_appointment": "No appointment for 60 days, pathway open",
+      "declined": "Said they do not wish to continue"
+    },
+    "decidedBy": "Confirmed on {{date}} by {{name}}",
+    "decided": "Confirmed on {{date}}"
+  },
+  "lost": {
+    "title": "Lost to follow-up",
+    "intro": "Patients in your care teams who may have dropped out: missed appointments in a row, unanswered calls or no appointment for 60 days. Nothing is decided automatically: it is up to you to confirm, or to note that the patient is back.",
+    "toReview": "To review",
+    "confirmed": "Confirmed lost to follow-up",
+    "empty": "No patients to review.",
+    "emptyHint": "Patients in your care teams who drop out will appear here.",
+    "lastAppointment": "Last appointment on {{date}}",
+    "noAppointment": "No recent appointment",
+    "next": "Next appointment on {{date}}",
+    "nothingBooked": "Nothing booked",
+    "resumed": "Is back",
+    "confirm": "Confirm lost to follow-up",
+    "confirmQuestion": "Confirm that {{name}} is lost to follow-up?",
+    "forName": "for {{name}}",
+    "calls": "Calls",
+    "failed": "The decision was not saved. Try again."
   },
   "callBacks": {
     "title": "Patients to call back",
@@ -1393,6 +1587,142 @@
     "taskDetails": "Task details",
     "assignedTo": "Assigned to",
     "openPatient": "Open patient file"
+  },
+  "intake": {
+    "title": "Entry requests",
+    "intro": "Every request lands here, whatever its route, until the day-hospital assessment (HDJ) where the pathway starts.",
+    "coordinatorIntro": "Requests received by the coordination secretary, until the pathway starts. Administrative information only.",
+    "coordinatorEmpty": "No request in progress.",
+    "new": "New request",
+    "closeForm": "Close",
+    "figures": {
+      "received": "To handle",
+      "commission": "With the commission",
+      "hdj": "HDJ planned"
+    },
+    "view": {
+      "label": "Requests shown",
+      "open": "In progress",
+      "closed": "Closed"
+    },
+    "columns": {
+      "patient": "Patient",
+      "route": "Entry route",
+      "received": "Received",
+      "status": "Status",
+      "next": "Next step"
+    },
+    "route": {
+      "institute_oncologist": "Institute oncologist",
+      "partner_physician": "Partner physician",
+      "partner_institute": "Partner institute",
+      "website": "Website"
+    },
+    "status": {
+      "received": "Received",
+      "awaiting_commission": "Awaiting commission",
+      "hdj_planned": "HDJ planned",
+      "pathway_started": "Pathway started",
+      "declined": "Declined",
+      "withdrawn": "Not pursued"
+    },
+    "groups": {
+      "received": "Received",
+      "awaiting_commission": "With the commission",
+      "hdj_planned": "HDJ planned",
+      "closed": "Closed in the last 30 days"
+    },
+    "next": {
+      "planHdj": "Plan the HDJ",
+      "toCommission": "Send to the commission",
+      "commission": "Commission decision",
+      "hdjOn": "HDJ on {{date}}",
+      "started": "Pathway under way",
+      "closed": "None"
+    },
+    "action": {
+      "awaiting_commission": "Send to the commission",
+      "hdj_planned": "Plan the HDJ",
+      "replan": "Change the HDJ date",
+      "pathway_started": "Start the pathway",
+      "declined": "Decline",
+      "withdrawn": "Close as not pursued"
+    },
+    "referredBy": "Referred by {{name}}",
+    "receivedOn": "received {{date}}",
+    "empty": "No request in progress.",
+    "emptyHint": "Record a request as soon as it arrives: Institute oncologist, partner physician or institute, website.",
+    "emptyClosed": "No request closed in the last 30 days.",
+    "advance": "Move on",
+    "for": "the request for {{name}}",
+    "advanceFor": "Move on the request for {{name}}",
+    "chooseStep": "Next step",
+    "hdjDate": "HDJ date",
+    "hdjHint": "The date agreed with the day hospital.",
+    "startedHint": "The status is recorded here; the pathway itself is opened from the patient's file.",
+    "startedHintReception": "The status is recorded here; the coordination team opens the pathway itself from the patient's file.",
+    "openFile": "Open {{name}}'s file",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "moveFailed": "This change wasn't accepted: the request may already have moved on. Reload the page to see where it stands.",
+    "hdjInvalid": "The HDJ date can't be before the request was received.",
+    "failed": "The change didn't go through. Try again.",
+    "form": {
+      "title": "New entry request",
+      "who": "Patient",
+      "existing": "Already registered",
+      "newPatient": "New patient",
+      "search": "Find a patient",
+      "searchHint": "First name, last name or phone number.",
+      "noMatch": "No patient found. Choose “New patient” to register them.",
+      "pick": "Choose the patient",
+      "pickRequired": "Choose the patient from the results.",
+      "request": "The request",
+      "route": "Entry route",
+      "routePlaceholder": "Choose…",
+      "doctor": "Referring doctor (optional)",
+      "receivedOn": "Received on",
+      "note": "Administrative note (optional)",
+      "noteHint": "Administrative only: availability, best time to call… No medical information.",
+      "submit": "Record the request",
+      "duplicate": "Someone with this name and birth date is already registered. Find them under “Already registered”, or register anyway if this is a different person.",
+      "registerAnyway": "Register anyway",
+      "alreadyOpen": "This patient already has a request in progress.",
+      "failed": "The request wasn't recorded. Check the fields, then try again.",
+      "saved": "Request recorded for {{name}}."
+    }
+  },
+  "charter": {
+    "title": "Patient charter",
+    "intro": "Signed at the HDJ, with three consents.",
+    "none": "Not recorded yet.",
+    "noneHint": "Record it once the patient has signed it.",
+    "record": "Record the signed charter",
+    "change": "Change the consents",
+    "signedOn": "Signed on {{date}}",
+    "signedOnLabel": "Date signed",
+    "recordedBy": "Recorded by {{name}} on {{date}}",
+    "someone": "a team member",
+    "consent": {
+      "research": "Anonymous evaluation of care for research",
+      "sharing": "Sharing of reports between practitioners",
+      "software": "Use of the Institute's software"
+    },
+    "consentShort": {
+      "research": "Research",
+      "sharing": "Reports",
+      "software": "Software"
+    },
+    "short": "{{consent}}: {{answer}}",
+    "yes": "Yes",
+    "no": "No",
+    "accepted": "Accepted",
+    "refused": "Refused",
+    "answerAll": "Answer all three consents.",
+    "save": "Save",
+    "failed": "Saving didn't go through. Try again.",
+    "history_one": "Earlier record ({{count}})",
+    "history_other": "Earlier records ({{count}})"
   },
   "export": {
     "csv": "Export (Excel)",

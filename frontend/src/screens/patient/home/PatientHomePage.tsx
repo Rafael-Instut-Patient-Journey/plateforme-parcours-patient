@@ -13,7 +13,7 @@ import { cn } from "cn";
 import type { Schemas } from "../../../api/core/client";
 import { useMe } from "../../../api/identity_access";
 import { useMyPathways } from "../../../api/pathways";
-import { useDueQuestionnaires } from "../../../api/questionnaires";
+import { useDueQuestionnaires, useMyMilestones, type MilestoneQuestionnaire } from "../../../api/questionnaires";
 import { useMyAppointments, useMyGroupSessions } from "../../../api/scheduling";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { StatusBadge } from "../../../components/feedback/StatusBadge";
@@ -23,6 +23,7 @@ import { initials } from "../../../lib/initials";
 import { addDays, instituteDate, instituteToday, mondayOf } from "../../../lib/time";
 import { DateLeaf, EncounterPerson, GroupTag, useEncounterTitle, useRelativeDay } from "../encounters/EncounterParts";
 import { Journey } from "../journey/Journey";
+import { formatMilestoneDay, nextMilestone } from "../questionnaires/milestones";
 import { encounterAnchor, groupByDay, isCancelled, toEncounters, type Encounter } from "../encounters/encounters";
 
 type Pathway = Schemas["PatientPathway"];
@@ -146,13 +147,33 @@ function Face({ mood }: { mood: number }) {
   );
 }
 
-function CheckIn({ hasDue }: { hasDue: boolean }) {
+/** Title and text of the check-in card: due now, when the next milestone questionnaire comes,
+ * the last one done, or nothing planned. */
+function useCheckInCopy(hasDue: boolean, milestones: MilestoneQuestionnaire[] | undefined) {
   const { t } = useTranslation();
+  if (hasDue) return { title: t("patientHome.dueTitle"), text: t("patientHome.dueText") };
+  const next = nextMilestone(milestones);
+  const answered = milestones?.some((m) => m.status === "answered") ?? false;
+  if (next) {
+    return {
+      title: answered ? t("patientHome.checkinDoneTitle") : t("patientHome.checkinNextTitle"),
+      text: t(`questionnaireMilestones.next.${next.milestone}`, { date: formatMilestoneDay(next.planned_on) }),
+    };
+  }
+  if (milestones?.some((m) => m.milestone === "final" && m.status === "answered")) {
+    return { title: t("patientHome.checkinDoneTitle"), text: t("patientHome.checkinDoneText") };
+  }
+  return { title: t("patientHome.checkinNoneTitle"), text: t("patientHome.checkinNoneText") };
+}
+
+function CheckIn({ hasDue, milestones }: { hasDue: boolean; milestones: MilestoneQuestionnaire[] | undefined }) {
+  const { t } = useTranslation();
+  const copy = useCheckInCopy(hasDue, milestones);
   return (
     <section className={CARD} aria-labelledby="checkin-title">
       <div className="flex items-start justify-between gap-3">
         <h2 id="checkin-title" className={CARD_TITLE}>
-          {hasDue ? t("patientHome.dueTitle") : t("patientHome.checkinDoneTitle")}
+          {copy.title}
         </h2>
         <ClipboardList className="shrink-0 text-primary" size={21} strokeWidth={1.65} aria-hidden="true" />
       </div>
@@ -163,9 +184,7 @@ function CheckIn({ hasDue }: { hasDue: boolean }) {
           </span>
         ))}
       </div>
-      <p className="leading-relaxed text-muted-foreground">
-        {hasDue ? t("patientHome.dueText") : t("patientHome.checkinDoneText")}
-      </p>
+      <p className="leading-relaxed text-muted-foreground">{copy.text}</p>
       <Link
         href={paths.patient.questionnaires}
         className={cn(buttonVariants({ variant: "outline", size: "lg" }), "self-start max-sm:w-full")}
@@ -326,6 +345,7 @@ function CardLink({ href, children }: { href: string; children: ReactNode }) {
 
 export function PatientHomePage() {
   const due = useDueQuestionnaires();
+  const milestones = useMyMilestones();
   const appointments = useMyAppointments();
   const groups = useMyGroupSessions();
   const pathways = useMyPathways();
@@ -352,7 +372,7 @@ export function PatientHomePage() {
               return <Fortnight encounters={encounters} featuredId={encounters.find((e) => !isCancelled(e))?.id} />;
             }}
           </QueryState>
-          <CheckIn hasDue={hasDue} />
+          <CheckIn hasDue={hasDue} milestones={milestones.data} />
           <QueryState query={pathways}>
             {(list) => (
               <QueryState query={appointments}>

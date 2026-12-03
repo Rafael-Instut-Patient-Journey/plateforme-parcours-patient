@@ -15,10 +15,13 @@ from pydantic import (
 )
 
 from app.modules.patients.models import (
+    ENTRY_NOTE_MAX_LENGTH,
     MAX_TREATMENTS,
     NOTE_MAX_LENGTH,
     TEXT_MAX_LENGTH,
     CancerSite,
+    EntryRoute,
+    EntryStatus,
     TreatmentKind,
     TreatmentStatus,
     WorkSituation,
@@ -179,3 +182,87 @@ class ClinicalProfileOut(ClinicalProfileIn):
     treatments: list[TreatmentOut] = Field(default_factory=list)  # type: ignore[assignment]
     updated_at: datetime | None = None
     updated_by: uuid.UUID | None = None
+
+
+def check_not_in_future(value: date) -> date:
+    if value > date.today():
+        raise ValueError("This date can't be in the future")
+    return value
+
+
+PastDate = Annotated[date, AfterValidator(check_not_in_future)]
+DoctorName = Annotated[
+    str | None,
+    StringConstraints(strip_whitespace=True, max_length=200),
+    AfterValidator(_blank_to_none),
+]
+EntryNote = Annotated[
+    str | None,
+    StringConstraints(strip_whitespace=True, max_length=ENTRY_NOTE_MAX_LENGTH),
+    AfterValidator(_blank_to_none),
+]
+
+
+class EntryRequestCreate(BaseModel):
+    """Reception records a request for an already registered patient (registering a new
+    one goes through `POST /patients` first, with its duplicate check). The note is
+    administrative: no clinical content."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    patient_id: uuid.UUID
+    route: EntryRoute
+    referring_doctor: DoctorName = None
+    received_on: PastDate
+    note: EntryNote = None
+
+
+class EntryStatusChange(BaseModel):
+    """Move a request on. `hdj_date` is required when the HDJ is planned."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: EntryStatus
+    hdj_date: date | None = None
+
+
+class EntryRequestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    patient_id: uuid.UUID
+    patient_name: str
+    route: EntryRoute
+    referring_doctor: str | None
+    received_on: date
+    note: str | None
+    status: EntryStatus
+    hdj_date: date | None
+    # The statuses this request may move to next, so the screen offers only those.
+    next_statuses: list[EntryStatus]
+    updated_at: datetime
+
+
+class CharterRecordCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    signed_on: PastDate
+    consents_to_research: bool
+    consents_to_report_sharing: bool
+    consents_to_software: bool
+
+
+class CharterRecordOut(CharterRecordCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    recorded_at: datetime
+    recorded_by: uuid.UUID
+    recorded_by_name: str | None
+
+
+class CharterOut(BaseModel):
+    """The current charter (the newest record) and every record before it, newest first."""
+
+    current: CharterRecordOut | None
+    history: list[CharterRecordOut]

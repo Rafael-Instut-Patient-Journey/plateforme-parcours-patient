@@ -210,3 +210,95 @@ export function useDeleteTask() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: TASKS }),
   });
 }
+
+// --- concertation: the weekly coordination meeting and RCT ---
+
+const CONCERTATIONS = [...PATHWAYS, "concertations"] as const;
+
+export type ConcertationBoard = Schemas["ConcertationBoard"];
+export type ConcertationMeeting = Schemas["MeetingOut"];
+export type ConcertationItem = Schemas["ConcertationItemOut"];
+export type MeetingKind = Schemas["MeetingKind"];
+
+/** Upcoming meetings with the agenda items the reader may see, and the latest held ones. */
+export function useConcertations() {
+  return useQuery({
+    queryKey: [...CONCERTATIONS, "board"],
+    queryFn: () => unwrap(api.GET("/api/v1/pathways/concertations")),
+  });
+}
+
+/** Every time a patient's file was put on an agenda, and the meetings it can be proposed for. */
+export function usePatientConcertations(patientId: string) {
+  return useQuery({
+    queryKey: [...CONCERTATIONS, "patient", patientId],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/pathways/patients/{patient_id}/concertations", {
+          params: { path: { patient_id: patientId } },
+        }),
+      ),
+  });
+}
+
+function useRefreshConcertations() {
+  const queryClient = useQueryClient();
+  return () => void queryClient.invalidateQueries({ queryKey: CONCERTATIONS });
+}
+
+export function usePlanMeeting() {
+  const onSuccess = useRefreshConcertations();
+  return useMutation({
+    mutationFn: (body: Schemas["MeetingCreate"]) => unwrap(api.POST("/api/v1/pathways/concertations", { body })),
+    onSuccess,
+  });
+}
+
+export function useProposePatient() {
+  const onSuccess = useRefreshConcertations();
+  return useMutation({
+    mutationFn: ({ meetingId, ...body }: { meetingId: string } & Schemas["ConcertationProposal"]) =>
+      unwrap(
+        api.POST("/api/v1/pathways/concertations/{meeting_id}/items", {
+          params: { path: { meeting_id: meetingId } },
+          body,
+        }),
+      ),
+    onSuccess,
+  });
+}
+
+export function useWithdrawItem() {
+  const onSuccess = useRefreshConcertations();
+  return useMutation({
+    mutationFn: (itemId: string) =>
+      unwrap(api.DELETE("/api/v1/pathways/concertations/items/{item_id}", { params: { path: { item_id: itemId } } })),
+    onSuccess,
+  });
+}
+
+export function useRecordOutcome() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, body }: { itemId: string; body: Schemas["ConcertationOutcome"] }) =>
+      unwrap(
+        api.POST("/api/v1/pathways/concertations/items/{item_id}/outcome", {
+          params: { path: { item_id: itemId } },
+          body,
+        }),
+      ),
+    // A follow-up task may have been created too.
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: PATHWAYS }),
+  });
+}
+
+export function useHoldMeeting() {
+  const onSuccess = useRefreshConcertations();
+  return useMutation({
+    mutationFn: (meetingId: string) =>
+      unwrap(
+        api.POST("/api/v1/pathways/concertations/{meeting_id}/hold", { params: { path: { meeting_id: meetingId } } }),
+      ),
+    onSuccess,
+  });
+}

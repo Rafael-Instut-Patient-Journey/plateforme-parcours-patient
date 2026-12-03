@@ -1,0 +1,61 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import type { Appointment } from "../../../api/scheduling";
+import { AppointmentCard, phoneSteps } from "./AppointmentCard";
+import { actionsFor } from "./board";
+
+const NOW = new Date("2030-01-10T12:00:00Z");
+
+function appointment(overrides: Partial<Appointment>): Appointment {
+  return {
+    id: "a1",
+    patient_id: "p1",
+    patient_name: "Alex Synthetic",
+    professional_id: "u1",
+    professional_name: "Jordan Praticien",
+    starts_at: "2030-01-10T11:00:00Z",
+    ends_at: "2030-01-10T11:45:00Z",
+    kind: "on_site",
+    status: "scheduled",
+    ...overrides,
+  };
+}
+
+function renderCard(a: Appointment) {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ul>
+        <AppointmentCard appointment={a} now={NOW} live actions={actionsFor(a, "today", NOW)} />
+      </ul>
+    </QueryClientProvider>,
+  );
+}
+
+describe("AppointmentCard", () => {
+  it("never checks in a phone session: it is called or closed instead", () => {
+    renderCard(appointment({ kind: "phone" }));
+
+    expect(screen.getByText("Par téléphone")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Arrivé·e/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Appeler/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Terminé/ })).toBeInTheDocument();
+    // Nobody is expected at the desk, so a phone session is never shown as late.
+    expect(screen.queryByText(/En retard/)).not.toBeInTheDocument();
+  });
+
+  it("checks in an on-site patient as before, with no phone mark", () => {
+    renderCard(appointment({}));
+
+    expect(screen.queryByText("Par téléphone")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Arrivé·e/ })).toBeInTheDocument();
+    expect(screen.getByText(/En retard/)).toBeInTheDocument();
+  });
+
+  it("undoes a started call back to scheduled, not to the waiting room", () => {
+    const steps = phoneSteps(actionsFor(appointment({ status: "in_session" }), "today", NOW));
+
+    expect(steps.map((s) => s.status)).toEqual(["done", "scheduled"]);
+  });
+});

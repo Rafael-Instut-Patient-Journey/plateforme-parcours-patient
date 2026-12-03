@@ -10,17 +10,27 @@ Access policy:
 
 Messages: one conversation per patient with their care team. The patient and every member
 of the team read and write it; nobody else does. Reading and writing are audited.
+
+Concertation (the weekly coordination meeting and RCT, which discuss patient files):
+- coordinator                             → plan meetings, mark them held
+- coordinator in the patient's care team  → record the outcome of the patient's item
+- professional or coordinator in the team → see the patient's items, propose the patient
+                                            with a reason, withdraw their own proposal
+- everyone else                           → no access; items about patients outside the
+                                            reader's care teams are only counted
 """
 
 import uuid
 from collections import defaultdict
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import NoReturn
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session, aliased
 
 from app import audit
+from app.config import get_settings
 from app.errors import AppError, ConflictError, ForbiddenError, NotFoundError
 from app.modules.care_team import service as care_team
 from app.modules.identity_access import service as identity
@@ -31,6 +41,9 @@ from app.modules.pathways.models import (
     AssessmentScore,
     AssessmentTest,
     CarePathway,
+    ConcertationItem,
+    ConcertationMeeting,
+    MeetingStatus,
     Message,
     MilestoneKind,
     PathwayMilestone,
@@ -43,6 +56,14 @@ from app.modules.pathways.schemas import (
     AssessmentOut,
     AssessmentRecord,
     Assignee,
+    ConcertationBoard,
+    ConcertationItemOut,
+    ConcertationOutcome,
+    ConcertationProposal,
+    MeetingCreate,
+    MeetingOut,
+    MeetingRef,
+    MeetingSuggestion,
     MessageCreate,
     MessageOut,
     Milestone,
@@ -51,7 +72,9 @@ from app.modules.pathways.schemas import (
     NeedOut,
     PathwayOpen,
     PathwayOut,
+    PathwayOutline,
     PathwaySummary,
+    PatientConcertations,
     PatientMilestone,
     PatientPathway,
     TaskCreate,
@@ -424,6 +447,26 @@ def average_self_assessment_change(db: Session) -> tuple[int, dict[str, float | 
     }
 
 
+def list_pathway_outlines(db: Session) -> list[PathwayOutline]:
+    """For analytics: every pathway's dates and milestone self-assessments, in two queries.
+    No access check and no audit: the caller only shows de-identified totals."""
+    pathways = list(db.scalars(select(CarePathway)))
+    milestones = _milestones_by_pathway(db, [p.id for p in pathways])
+    return [
+        PathwayOutline(
+            patient_id=p.patient_id,
+            status=p.status,
+            opened_at=p.opened_at,
+            closed_at=p.closed_at,
+            milestone_dates={m.kind: m.recorded_at for m in milestones.get(p.id, [])},
+            self_assessments={
+                m.kind: [getattr(m, d) for d in DIMENSIONS] for m in milestones.get(p.id, [])
+            },
+        )
+        for p in pathways
+    ]
+
+
 def _summary(
     pathway: CarePathway, milestones: list[PathwayMilestone], patient_name: str
 ) -> PathwaySummary:
@@ -565,6 +608,13 @@ def list_assignees(db: Session, user: CurrentUser) -> list[Assignee]:
 def create_task(db: Session, user: CurrentUser, data: TaskCreate) -> TaskOut:
     """Both the creator and the assignee must be allowed to handle the patient, if any."""
     _check_task_role(user)
+    task = _add_task(db, user, data)
+    db.commit()
+    return _tasks_out(db, [task])[0]
+
+
+def _add_task(db: Session, user: CurrentUser, data: TaskCreate) -> Task:
+    """Add a task to the caller's transaction; also used for a concertation's follow-up."""
     assignee_role = identity.get_role(db, data.assigned_to)
     if assignee_role not in TASK_ROLES:
         raise NotFoundError("No staff member with this id")
@@ -583,8 +633,7 @@ def create_task(db: Session, user: CurrentUser, data: TaskCreate) -> TaskOut:
         audit.record(db, user.id, "task.create", data.patient_id)
     if data.assigned_to != user.id:
         notifications.notify(db, [data.assigned_to], Template.TASK_ASSIGNED, subject_id=task.id)
-    db.commit()
-    return _tasks_out(db, [task])[0]
+    return task
 
 
 def list_tasks(db: Session, user: CurrentUser, given: bool = False) -> list[TaskOut]:
@@ -684,3 +733,327 @@ def _deny(db: Session, user: CurrentUser, action: str, patient_id: uuid.UUID) ->
     audit.record(db, user.id, action, patient_id)
     db.commit()
     raise ForbiddenError("You are not allowed to do this for this patient")
+
+
+# --- concertation: the weekly coordination meeting and RCT --------------------
+
+# Held meetings shown on the concertation board, newest first.
+PAST_MEETINGS_SHOWN = 12
+# Both meetings are weekly [S22]. Assumption, to confirm with the Institute (V-53, V-59): the
+# next one falls on the same weekday as the last one. Used only to pre-fill the date a
+# coordinator then confirms or changes; nothing is planned automatically.
+MEETING_INTERVAL = timedelta(days=7)
+
+
+def list_concertations(db: Session, user: CurrentUser) -> ConcertationBoard:
+    """Upcoming meetings with their agendas and the latest held ones. Each reader sees the
+    items about patients in their care teams; the others are only counted."""
+    _check_concertation_role(db, user, "concertation.read.denied")
+
+    upcoming = list(
+        db.scalars(
+            select(ConcertationMeeting)
+            .where(ConcertationMeeting.status == MeetingStatus.PLANNED)
+            .order_by(ConcertationMeeting.meeting_on, ConcertationMeeting.kind)
+        )
+    )
+    past = list(
+        db.scalars(
+            select(ConcertationMeeting)
+            .where(ConcertationMeeting.status == MeetingStatus.HELD)
+            .order_by(ConcertationMeeting.meeting_on.desc())
+            .limit(PAST_MEETINGS_SHOWN)
+        )
+    )
+    visible = set(care_team.patient_ids_for(db, user.id))
+    upcoming_out, past_out = _meetings_out(db, user, [upcoming, past], visible)
+    shown = {i.patient_id for m in upcoming_out + past_out for i in m.items}
+    audit.record_many(db, user.id, "concertation.read", shown)
+    db.commit()
+    is_coordinator = user.role == Role.COORDINATOR
+    return ConcertationBoard(
+        upcoming=upcoming_out,
+        past=past_out,
+        suggestions=_suggest_meeting_days(db) if is_coordinator else [],
+        can_plan=is_coordinator,
+    )
+
+
+def plan_meeting(db: Session, user: CurrentUser, data: MeetingCreate) -> MeetingOut:
+    """A coordinator sets the kind and the date of an upcoming meeting."""
+    if user.role != Role.COORDINATOR:
+        _deny_concertation(db, user, "concertation.plan.denied", None)
+    if data.meeting_on < _institute_today():
+        raise AppError("A meeting is planned for today or later")
+    taken = select(ConcertationMeeting.id).where(
+        ConcertationMeeting.kind == data.kind, ConcertationMeeting.meeting_on == data.meeting_on
+    )
+    if db.scalar(taken) is not None:
+        raise ConflictError("This meeting is already planned on that day")
+
+    meeting = ConcertationMeeting(
+        kind=data.kind, meeting_on=data.meeting_on, created_by=user.id, created_at=datetime.now(UTC)
+    )
+    db.add(meeting)
+    audit.record(db, user.id, "concertation.plan", None)
+    db.commit()
+    return _meetings_out(db, user, [[meeting]], set())[0][0]
+
+
+def propose_patient(
+    db: Session, user: CurrentUser, meeting_id: uuid.UUID, data: ConcertationProposal
+) -> ConcertationItemOut:
+    """A member of the patient's care team puts their file on an upcoming meeting's agenda."""
+    if user.role not in CARE_ROLES or not care_team.is_in_care_team(db, user.id, data.patient_id):
+        _deny_concertation(db, user, "concertation.propose.denied", data.patient_id)
+    meeting = _get_planned_meeting(db, meeting_id)
+    if not patients.patient_exists(db, data.patient_id):
+        raise NotFoundError("Patient not found")
+    already = select(ConcertationItem.id).where(
+        ConcertationItem.meeting_id == meeting.id, ConcertationItem.patient_id == data.patient_id
+    )
+    if db.scalar(already) is not None:
+        raise ConflictError("This patient is already on this meeting's agenda")
+
+    item = ConcertationItem(
+        meeting_id=meeting.id,
+        patient_id=data.patient_id,
+        reason=data.reason,
+        proposed_by=user.id,
+        proposed_at=datetime.now(UTC),
+    )
+    db.add(item)
+    audit.record(db, user.id, "concertation.propose", data.patient_id)
+    db.commit()
+    return _items_out(db, user, [(item, meeting)])[0]
+
+
+def withdraw_item(db: Session, user: CurrentUser, item_id: uuid.UUID) -> None:
+    """The person who proposed a file takes it off the agenda, until the meeting is held."""
+    item = _get_item(db, item_id)
+    if user.role not in CARE_ROLES or item.proposed_by != user.id:
+        _deny_concertation(db, user, "concertation.withdraw.denied", item.patient_id)
+    _get_planned_meeting(db, item.meeting_id)
+
+    audit.record(db, user.id, "concertation.withdraw", item.patient_id)
+    db.delete(item)
+    db.commit()
+
+
+def record_outcome(
+    db: Session, user: CurrentUser, item_id: uuid.UUID, data: ConcertationOutcome
+) -> ConcertationItemOut:
+    """A coordinator in the patient's care team writes down what was decided, and may give a
+    follow-up task to a colleague of the team. Correctable until the meeting is held."""
+    item = _get_item(db, item_id)
+    if not _is_team_coordinator(db, user, item.patient_id):
+        _deny_concertation(db, user, "concertation.outcome.denied", item.patient_id)
+    meeting = _get_planned_meeting(db, item.meeting_id)
+    if data.task is not None and item.task_id is not None:
+        raise ConflictError("A follow-up task was already created for this file")
+
+    if data.task is not None:
+        task = _add_task(db, user, TaskCreate(patient_id=item.patient_id, **data.task.model_dump()))
+        item.task_id = task.id
+    item.outcome = data.decision
+    item.outcome_by = user.id
+    item.outcome_at = datetime.now(UTC)
+    audit.record(db, user.id, "concertation.outcome", item.patient_id)
+    db.commit()
+    return _items_out(db, user, [(item, meeting)])[0]
+
+
+def hold_meeting(db: Session, user: CurrentUser, meeting_id: uuid.UUID) -> MeetingOut:
+    """Mark the meeting held: its agenda and outcomes become read-only history."""
+    if user.role != Role.COORDINATOR:
+        _deny_concertation(db, user, "concertation.hold.denied", None)
+    meeting = _get_planned_meeting(db, meeting_id)
+
+    meeting.status = MeetingStatus.HELD
+    meeting.held_at = datetime.now(UTC)
+    meeting.held_by = user.id
+    patient_ids = set(
+        db.scalars(
+            select(ConcertationItem.patient_id).where(ConcertationItem.meeting_id == meeting.id)
+        )
+    )
+    if patient_ids:
+        audit.record_many(db, user.id, "concertation.hold", patient_ids)
+    else:
+        audit.record(db, user.id, "concertation.hold", None)
+    db.commit()
+    visible = set(care_team.patient_ids_for(db, user.id))
+    return _meetings_out(db, user, [[meeting]], visible)[0][0]
+
+
+def list_patient_concertations(
+    db: Session, user: CurrentUser, patient_id: uuid.UUID
+) -> PatientConcertations:
+    """For the patient file: every time the file was put on an agenda, newest first, and the
+    upcoming meetings it can be proposed for."""
+    if user.role not in CARE_ROLES or not care_team.is_in_care_team(db, user.id, patient_id):
+        _deny_concertation(db, user, "concertation.read.denied", patient_id)
+
+    query = (
+        select(ConcertationItem, ConcertationMeeting)
+        .join(ConcertationMeeting, ConcertationItem.meeting_id == ConcertationMeeting.id)
+        .where(ConcertationItem.patient_id == patient_id)
+        .order_by(ConcertationMeeting.meeting_on.desc())
+    )
+    rows = [(item, meeting) for item, meeting in db.execute(query)]
+    upcoming = db.scalars(
+        select(ConcertationMeeting)
+        .where(ConcertationMeeting.status == MeetingStatus.PLANNED)
+        .order_by(ConcertationMeeting.meeting_on, ConcertationMeeting.kind)
+    )
+    audit.record(db, user.id, "concertation.read", patient_id)
+    db.commit()
+    return PatientConcertations(
+        items=_items_out(db, user, rows),
+        upcoming=[MeetingRef(id=m.id, kind=m.kind, meeting_on=m.meeting_on) for m in upcoming],
+    )
+
+
+def _check_concertation_role(db: Session, user: CurrentUser, action: str) -> None:
+    """Concertation is care work: reception, admins and patients have no access."""
+    if user.role not in CARE_ROLES:
+        _deny_concertation(db, user, action, None)
+
+
+def _deny_concertation(
+    db: Session, user: CurrentUser, action: str, patient_id: uuid.UUID | None
+) -> NoReturn:
+    audit.record(db, user.id, action, patient_id)
+    db.commit()
+    raise ForbiddenError("You are not allowed to do this in concertation meetings")
+
+
+def _institute_today() -> date:
+    return datetime.now(ZoneInfo(get_settings().institute_time_zone)).date()
+
+
+def _suggest_meeting_days(db: Session) -> list[MeetingSuggestion]:
+    """For each kind already met, the first date on or after today that is a whole number of
+    MEETING_INTERVAL after the latest meeting of that kind."""
+    today = _institute_today()
+    query = select(ConcertationMeeting.kind, func.max(ConcertationMeeting.meeting_on)).group_by(
+        ConcertationMeeting.kind
+    )
+    suggestions = []
+    for kind, last in db.execute(query):
+        day = last + MEETING_INTERVAL
+        while day < today:
+            day += MEETING_INTERVAL
+        suggestions.append(MeetingSuggestion(kind=kind, meeting_on=day))
+    return sorted(suggestions, key=lambda s: s.kind.value)
+
+
+def _get_item(db: Session, item_id: uuid.UUID) -> ConcertationItem:
+    item = db.get(ConcertationItem, item_id)
+    if item is None:
+        raise NotFoundError("Agenda item not found")
+    return item
+
+
+def _get_planned_meeting(db: Session, meeting_id: uuid.UUID) -> ConcertationMeeting:
+    """Locked, so an agenda change and marking the meeting held can't cross."""
+    meeting = db.scalar(
+        select(ConcertationMeeting).where(ConcertationMeeting.id == meeting_id).with_for_update()
+    )
+    if meeting is None:
+        raise NotFoundError("Meeting not found")
+    if meeting.status == MeetingStatus.HELD:
+        raise ConflictError("This meeting was held: its agenda is read-only")
+    return meeting
+
+
+def _meetings_out(
+    db: Session,
+    user: CurrentUser,
+    groups: list[list[ConcertationMeeting]],
+    visible: set[uuid.UUID],
+) -> list[list[MeetingOut]]:
+    """All the groups' items in one query; items outside `visible` are only counted."""
+    meetings = {m.id: m for group in groups for m in group}
+    rows: dict[uuid.UUID, list[ConcertationItem]] = defaultdict(list)
+    if meetings:
+        query = (
+            select(ConcertationItem)
+            .where(ConcertationItem.meeting_id.in_(list(meetings)))
+            .order_by(ConcertationItem.proposed_at)
+        )
+        for item in db.scalars(query):
+            rows[item.meeting_id].append(item)
+    shown = _items_out(
+        db,
+        user,
+        [
+            (i, meetings[mid])
+            for mid, items in rows.items()
+            for i in items
+            if i.patient_id in visible
+        ],
+    )
+    by_meeting: dict[uuid.UUID, list[ConcertationItemOut]] = defaultdict(list)
+    for item_out in shown:
+        by_meeting[item_out.meeting_id].append(item_out)
+    can_plan = user.role == Role.COORDINATOR
+    return [
+        [
+            MeetingOut(
+                id=m.id,
+                kind=m.kind,
+                meeting_on=m.meeting_on,
+                status=m.status,
+                held_at=_aware(m.held_at),
+                items=by_meeting[m.id],
+                other_items=len(rows[m.id]) - len(by_meeting[m.id]),
+                can_hold=can_plan and m.status == MeetingStatus.PLANNED,
+            )
+            for m in group
+        ]
+        for group in groups
+    ]
+
+
+def _items_out(
+    db: Session, user: CurrentUser, rows: list[tuple[ConcertationItem, ConcertationMeeting]]
+) -> list[ConcertationItemOut]:
+    """Add patient and staff names with two queries in total."""
+    if not rows:
+        return []
+    patient_names = patients.get_names(db, {i.patient_id for i, _ in rows})
+    staff_ids = list(
+        {i.proposed_by for i, _ in rows} | {i.outcome_by for i, _ in rows if i.outcome_by}
+    )
+    staff_names = {u.id: u.full_name for u in identity.get_users(db, staff_ids)}
+    is_coordinator = user.role == Role.COORDINATOR
+    return [
+        ConcertationItemOut(
+            id=item.id,
+            meeting_id=meeting.id,
+            meeting_kind=meeting.kind,
+            meeting_on=meeting.meeting_on,
+            meeting_status=meeting.status,
+            patient_id=item.patient_id,
+            patient_name=patient_names.get(item.patient_id, ""),
+            reason=item.reason,
+            proposed_by_name=staff_names.get(item.proposed_by, ""),
+            proposed_at=_aware(item.proposed_at),
+            outcome=item.outcome,
+            outcome_by_name=staff_names.get(item.outcome_by) if item.outcome_by else None,
+            outcome_at=_aware(item.outcome_at),
+            task_id=item.task_id,
+            can_withdraw=meeting.status == MeetingStatus.PLANNED and item.proposed_by == user.id,
+            # Items reach here only for patients in the reader's care team.
+            can_record_outcome=is_coordinator and meeting.status == MeetingStatus.PLANNED,
+        )
+        for item, meeting in rows
+    ]
+
+
+def _aware(moment: datetime | None) -> datetime | None:
+    """SQLite drops the time zone; every moment here is stored in UTC."""
+    if moment is None or moment.tzinfo:
+        return moment
+    return moment.replace(tzinfo=UTC)

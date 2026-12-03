@@ -11,6 +11,10 @@
     "hoursMinutes": "{{hours}} h {{minutes}}"
   },
   "labels": {
+    "appointmentKind": {
+      "on_site": "Sur place",
+      "phone": "Par téléphone"
+    },
     "milestone": {
       "intake": "Premier bilan",
       "review": "Bilan à mi-parcours",
@@ -67,6 +71,7 @@
     "resizePanel": "Redimensionner le panneau"
   },
   "nav": {
+    "entryRequests": "Demandes d’entrée",
     "faq": "Questions fréquentes",
     "patientHome": "Mon espace",
     "patientAppointments": "Mes rendez-vous",
@@ -78,6 +83,7 @@
     "proPatients": "Mes patients",
     "proPathways": "Mes parcours",
     "proNeeds": "Besoins signalés",
+    "proLost": "Perdus de vue",
     "dashboard": "Tableau de bord",
     "adminAccounts": "Comptes",
     "adminFaq": "Gérer la FAQ",
@@ -87,7 +93,8 @@
     "planning": "Planning partagé",
     "groups": "Séances collectives",
     "tasks": "Tâches",
-    "staffHome": "Accueil"
+    "staffHome": "Accueil",
+    "concertation": "Concertations"
   },
   "feedback": {
     "loading": "Chargement en cours",
@@ -101,6 +108,7 @@
     "backHome": "Retour à ma page de départ"
   },
   "booking": {
+    "kind": "Type de rendez-vous",
     "errorTaken": "Ce créneau n’est pas libre pour le patient ou pour la personne choisie.",
     "errorPast": "Ce jour est déjà passé : choisissez aujourd’hui ou une date à venir.",
     "errorGeneric": "La prise de rendez-vous n’a pas abouti. Réessayez.",
@@ -292,7 +300,7 @@
     "title": "Mon espace",
     "greeting": "Bonjour, {{name}}.",
     "summary": "Voici ce qui vous attend.",
-    "summaryDue": "Votre questionnaire du mois est disponible, quand vous êtes prêt·e.",
+    "summaryDue": "Votre questionnaire de bilan est disponible, quand vous êtes prêt·e.",
     "nextTitle": "Votre prochain rendez-vous",
     "appointmentLabel": "Rendez-vous individuel",
     "nextMeta": "{{start}} – {{end}} · avec {{name}}",
@@ -333,8 +341,11 @@
     "viewActivityAppointments": "Consulter mon agenda",
     "contactAppointment": "Rendez-vous · {{date}}",
     "ctaQuestionnaire": "Répondre au questionnaire du mois",
-    "checkinDoneTitle": "Questionnaire du mois rempli",
-    "checkinDoneText": "Merci ! Votre équipe a vos réponses. Le prochain arrivera le mois prochain.",
+    "checkinDoneTitle": "Questionnaire rempli",
+    "checkinDoneText": "Merci ! C’était le dernier questionnaire de votre parcours.",
+    "checkinNextTitle": "Prochain questionnaire",
+    "checkinNoneTitle": "Pas de questionnaire en ce moment",
+    "checkinNoneText": "Votre équipe vous en proposera un à chaque bilan de votre parcours.",
     "seeResults": "Voir mes résultats",
     "weekTitle": "Mes deux semaines",
     "dayAppointments_one": "{{count}} rendez-vous",
@@ -363,15 +374,34 @@
     "symptoms": "Symptômes (intensité sur 10)",
     "symptom": "{{name}} : "
   },
+  "questionnaireMilestones": {
+    "intake": "Premier bilan",
+    "review": "Bilan à mi-parcours",
+    "final": "Bilan final",
+    "next": {
+      "intake": "Le prochain arrivera au premier bilan, vers le {{date}}.",
+      "review": "Le prochain arrivera au bilan à mi-parcours, vers le {{date}}.",
+      "final": "Le prochain arrivera au bilan final, vers le {{date}}."
+    },
+    "status": {
+      "answered": "Rempli",
+      "due": "À remplir",
+      "upcoming": "À venir",
+      "missed": "Non rempli"
+    }
+  },
   "patientQuestionnaires": {
     "title": "Questionnaires",
     "thanks": "Merci, vos réponses sont enregistrées. Résultat : {{score}} / 100.",
     "empty": "Aucun questionnaire à remplir pour le moment.",
-    "emptyHint": "Le prochain vous attendra ici au début du mois.",
+    "emptyHint": "Votre équipe vous en proposera un à chaque bilan de votre parcours.",
+    "scheduleTitle": "Vos trois bilans",
+    "scheduleHint": "Un questionnaire au début, au milieu et à la fin de votre parcours.",
+    "around": "vers le {{date}}",
     "resultsTitle": "Vos résultats de qualité de vie",
     "noResults": "Pas encore de résultat.",
     "caption": "Sur 100 : plus le résultat est élevé, mieux c’est.",
-    "month": "Mois",
+    "milestone": "Bilan",
     "score": "Résultat",
     "change": "Évolution"
   },
@@ -395,7 +425,10 @@
     "consultations_other": "{{count}} consultations",
     "groupSessions_one": "{{count}} séance collective",
     "groupSessions_other": "{{count}} séances collectives",
-    "gridLabel": "Semaine du {{range}}"
+    "gridLabel": "Semaine du {{range}}",
+    "periodNote": "Sur la période affichée.",
+    "legendConsultations": "Consultations",
+    "legendGroups": "Séances collectives"
   },
   "proPatients": {
     "titleMine": "Mes patients",
@@ -426,7 +459,8 @@
   "scores": {
     "title": "Qualité de vie",
     "empty": "Pas encore de questionnaire.",
-    "caption": "Sur 100, derniers mois"
+    "caption": "Sur 100, derniers mois",
+    "captionMilestones": "Sur 100, à chaque bilan"
   },
   "need": {
     "label": "Signaler un besoin à {{name}}",
@@ -492,6 +526,73 @@
     "resolveFor": "pour {{name}}",
     "resolve": "Marquer comme traité"
   },
+  "concertation": {
+    "title": "Concertations",
+    "intro": "La réunion de coordination et la RCT discutent chaque semaine des dossiers patients. Leur ordre du jour et leurs décisions sont ici.",
+    "kind": {
+      "coordination": "Réunion de coordination",
+      "rct": "Concertation transdisciplinaire (RCT)"
+    },
+    "kindShort": {
+      "coordination": "Coordination",
+      "rct": "RCT"
+    },
+    "upcoming": "À venir",
+    "past": "Réunions tenues",
+    "pastEmpty": "Aucune réunion tenue pour l’instant.",
+    "noUpcoming": "Aucune réunion planifiée.",
+    "noUpcomingPlanner": "Planifiez la prochaine réunion de coordination ou RCT pour ouvrir son ordre du jour.",
+    "noUpcomingMember": "Les coordinateurs planifient les réunions. Vous pourrez ensuite y proposer vos patients depuis leur dossier.",
+    "plan": "Planifier une réunion",
+    "planKind": "Réunion",
+    "planDate": "Date",
+    "planDateHint": "Proposée une semaine après la dernière réunion de ce type. Modifiez-la si besoin.",
+    "planSubmit": "Planifier",
+    "planFailed": "La réunion n’a pas pu être planifiée. Vérifiez qu’il n’en existe pas déjà une ce jour-là.",
+    "files_one": "{{count}} dossier",
+    "files_other": "{{count}} dossiers",
+    "emptyAgenda": "Aucun dossier à l’ordre du jour. Un membre de l’équipe de soins peut proposer un patient depuis son dossier.",
+    "otherItems_one": "Et {{count}} dossier d’un patient hors de vos équipes de soins.",
+    "otherItems_other": "Et {{count}} dossiers de patients hors de vos équipes de soins.",
+    "proposedBy": "Proposé par {{name}}, le {{date}}",
+    "decision": "Décision",
+    "decisionBy": "Notée par {{name}}",
+    "noDecision": "Pas de décision notée.",
+    "followUpTask": "Tâche de suivi créée",
+    "recordOutcome": "Noter la décision",
+    "editOutcome": "Modifier la décision",
+    "forPatient": "pour {{name}}",
+    "outcomeLabel": "Décision pour {{name}}",
+    "addTask": "Créer une tâche de suivi",
+    "taskTitle": "Tâche",
+    "taskAssignee": "Confiée à",
+    "taskDue": "À faire avant le (facultatif)",
+    "saveOutcome": "Enregistrer la décision",
+    "outcomeFailed": "La décision n’a pas pu être enregistrée. Vérifiez la tâche, puis réessayez.",
+    "withdraw": "Retirer",
+    "withdrawQuestion": "Retirer ce dossier de l’ordre du jour ?",
+    "hold": "Marquer comme tenue",
+    "holdQuestion": "Les décisions ne pourront plus être modifiées.",
+    "holdConfirm": "Confirmer",
+    "heldOn": "Tenue le {{date}}",
+    "statusPlanned": "À venir",
+    "statusHeld": "Tenue",
+    "section": {
+      "title": "Concertations",
+      "empty": "Ce dossier n’a pas encore été proposé en réunion.",
+      "propose": "Proposer pour la prochaine réunion",
+      "meeting": "Réunion",
+      "meetingOption": "{{kind}} · {{date}}",
+      "reasonLabel": "Pourquoi en discuter ?",
+      "reasonHint": "Quelques mots pour préparer la discussion.",
+      "submit": "Proposer",
+      "proposed": "Dossier ajouté à l’ordre du jour du {{date}}.",
+      "failed": "Le dossier n’a pas pu être proposé.",
+      "noMeeting": "Aucune réunion à venir n’est planifiée pour l’instant.",
+      "allProposed": "Ce dossier est déjà à l’ordre du jour de toutes les réunions planifiées.",
+      "seeAll": "Voir les concertations"
+    }
+  },
   "dashboard": {
     "title": "Tableau de bord",
     "hidden": "Masqué",
@@ -525,7 +626,40 @@
     "generatedAt": "Calculé le {{date}} à {{time}}",
     "keyFigures": "Chiffres clés",
     "dimension": "Dimension",
-    "change": "Variation moyenne"
+    "change": "Variation moyenne",
+    "pathways": {
+      "title": "Parcours",
+      "since": "Tous les parcours enregistrés depuis le {{date}}.",
+      "sinceNone": "Aucun parcours enregistré pour l’instant.",
+      "closed": "Parcours clôturés",
+      "closedWithFinal": "Clôturés avec bilan final",
+      "closedOver_one": "Sur {{count}} patient",
+      "closedOver_other": "Sur {{count}} patients",
+      "delaysTitle": "Délais entre bilans",
+      "delaysCaption": "Médiane, sur les parcours qui ont enregistré les deux bilans",
+      "intakeToReview": "Délai premier bilan → bilan à mi-parcours (jours)",
+      "reviewToFinal": "Délai bilan à mi-parcours → bilan final (jours)",
+      "days": "jours",
+      "patients_one": "{{count}} patient",
+      "patients_other": "{{count}} patients",
+      "qualityTitle": "Qualité de vie auto-évaluée",
+      "qualityCaption": "Moyenne des cinq dimensions, de 0 à 4, au premier bilan puis au dernier (bilan final, sinon à mi-parcours)",
+      "atIntake": "Premier bilan",
+      "atLatest": "Dernier bilan",
+      "outOf4": "/ 4",
+      "improved": "des patients ont progressé",
+      "monthlyTitle": "Absences par mois",
+      "monthlyCaption": "Rendez-vous manqués parmi les rendez-vous honorés ou manqués, depuis le {{date}}, mois en cours inclus",
+      "disciplineTitle": "Absences par discipline",
+      "disciplineCaption": "Depuis le {{date}}, disciplines suivies par au moins {{count}} patients",
+      "discipline": "Discipline",
+      "noDiscipline": "Discipline non renseignée",
+      "volume": "{{appointments}}, {{patients}}",
+      "appointments_one": "{{count}} rendez-vous",
+      "appointments_other": "{{count}} rendez-vous",
+      "hiddenDisciplines_one": "{{count}} discipline masquée : moins de {{min}} patients.",
+      "hiddenDisciplines_other": "{{count}} disciplines masquées : moins de {{min}} patients chacune."
+    }
   },
   "board": {
     "titleToday": "Accueil du jour",
@@ -571,7 +705,9 @@
       "callIn": "Appeler",
       "undoArrival": "Annuler l’arrivée",
       "finish": "Terminer",
-      "backToWaiting": "Remettre en attente"
+      "backToWaiting": "Remettre en attente",
+      "startCall": "Appeler",
+      "undoCall": "Annuler l’appel"
     },
     "with": "avec {{name}}",
     "notePrefix": "Note : ",
@@ -800,6 +936,64 @@
         "4": "Très à l’aise"
       }
     }
+  },
+  "calls": {
+    "title": "Appels",
+    "outcome": {
+      "rebooked": "Joint · rendez-vous repris",
+      "message_left": "Message laissé",
+      "no_answer": "Pas de réponse",
+      "wrong_number": "Numéro erroné",
+      "declined": "Ne souhaite pas poursuivre"
+    },
+    "log": "Noter un appel",
+    "hide": "Fermer",
+    "forName": "pour {{name}}",
+    "outcomeLabel": "Comment s’est passé l’appel ?",
+    "pickOutcome": "Choisissez comment s’est passé l’appel.",
+    "note": "Note (facultatif)",
+    "noteHint": "Administratif uniquement, par exemple « rappeler après 17 h ». Aucune information médicale.",
+    "save": "Enregistrer l’appel",
+    "saved": "Appel enregistré.",
+    "failed": "L’appel n’a pas été enregistré. Réessayez.",
+    "notAllowed": "Vous ne pouvez pas noter d’appel pour ce patient.",
+    "history": "Appels déjà passés",
+    "none": "Aucun appel noté.",
+    "by": "par {{name}}",
+    "at": "{{date}} à {{time}}",
+    "count_one": "{{count}} appel",
+    "count_other": "{{count}} appels",
+    "last": "dernier le {{date}} : {{outcome}}"
+  },
+  "followUp": {
+    "possibly_lost": "Perdu de vue ?",
+    "confirmed_lost": "Confirmé perdu de vue",
+    "reason": {
+      "missed_in_a_row": "Absences consécutives, rien de prévu",
+      "unanswered_calls": "Appels restés sans réponse",
+      "no_recent_appointment": "Aucun rendez-vous depuis 60 jours, parcours ouvert",
+      "declined": "A dit ne pas souhaiter poursuivre"
+    },
+    "decidedBy": "Confirmé le {{date}} par {{name}}",
+    "decided": "Confirmé le {{date}}"
+  },
+  "lost": {
+    "title": "Perdus de vue",
+    "intro": "Patients de vos équipes de soins qui ont peut-être décroché : absences consécutives, appels sans réponse ou aucun rendez-vous depuis 60 jours. Rien n’est décidé automatiquement : c’est à vous de confirmer ou de noter que le patient a repris.",
+    "toReview": "À examiner",
+    "confirmed": "Confirmés perdus de vue",
+    "empty": "Aucun patient à examiner.",
+    "emptyHint": "Les patients de vos équipes de soins qui décrochent apparaîtront ici.",
+    "lastAppointment": "Dernier rendez-vous le {{date}}",
+    "noAppointment": "Aucun rendez-vous récent",
+    "next": "Prochain rendez-vous le {{date}}",
+    "nothingBooked": "Rien de prévu",
+    "resumed": "A repris",
+    "confirm": "Confirmer perdu de vue",
+    "confirmQuestion": "Confirmer que {{name}} est perdu de vue ?",
+    "forName": "pour {{name}}",
+    "calls": "Appels",
+    "failed": "La décision n’a pas été enregistrée. Réessayez."
   },
   "callBacks": {
     "title": "Patients à rappeler",
@@ -1393,6 +1587,142 @@
     "taskDetails": "Détail de la tâche",
     "assignedTo": "Responsable",
     "openPatient": "Ouvrir le dossier"
+  },
+  "intake": {
+    "title": "Demandes d’entrée",
+    "intro": "Chaque demande arrive ici, quelle que soit sa voie, jusqu’à l’HDJ où le parcours démarre.",
+    "coordinatorIntro": "Les demandes reçues par le secrétariat de coordination, jusqu’au démarrage du parcours. Informations administratives uniquement.",
+    "coordinatorEmpty": "Aucune demande en cours.",
+    "new": "Nouvelle demande",
+    "closeForm": "Fermer",
+    "figures": {
+      "received": "À traiter",
+      "commission": "En commission",
+      "hdj": "HDJ planifiées"
+    },
+    "view": {
+      "label": "Demandes affichées",
+      "open": "En cours",
+      "closed": "Clôturées"
+    },
+    "columns": {
+      "patient": "Patient",
+      "route": "Voie d’entrée",
+      "received": "Reçue le",
+      "status": "Statut",
+      "next": "Prochaine étape"
+    },
+    "route": {
+      "institute_oncologist": "Oncologue de l’Institut",
+      "partner_physician": "Médecin partenaire",
+      "partner_institute": "Institut partenaire",
+      "website": "Site internet"
+    },
+    "status": {
+      "received": "Reçue",
+      "awaiting_commission": "En attente de commission",
+      "hdj_planned": "HDJ planifiée",
+      "pathway_started": "Parcours démarré",
+      "declined": "Refusée",
+      "withdrawn": "Sans suite"
+    },
+    "groups": {
+      "received": "Reçues",
+      "awaiting_commission": "En commission",
+      "hdj_planned": "HDJ planifiées",
+      "closed": "Clôturées ces 30 derniers jours"
+    },
+    "next": {
+      "planHdj": "Planifier l’HDJ",
+      "toCommission": "Transmettre à la commission",
+      "commission": "Décision de la commission",
+      "hdjOn": "HDJ le {{date}}",
+      "started": "Parcours en cours",
+      "closed": "Aucune"
+    },
+    "action": {
+      "awaiting_commission": "Transmettre à la commission",
+      "hdj_planned": "Planifier l’HDJ",
+      "replan": "Changer la date de l’HDJ",
+      "pathway_started": "Démarrer le parcours",
+      "declined": "Refuser",
+      "withdrawn": "Classer sans suite"
+    },
+    "referredBy": "Adressé par {{name}}",
+    "receivedOn": "reçue le {{date}}",
+    "empty": "Aucune demande en cours.",
+    "emptyHint": "Enregistrez une demande dès qu’elle arrive : oncologue de l’Institut, médecin ou institut partenaire, site internet.",
+    "emptyClosed": "Aucune demande clôturée ces 30 derniers jours.",
+    "advance": "Faire avancer",
+    "for": "la demande de {{name}}",
+    "advanceFor": "Faire avancer la demande de {{name}}",
+    "chooseStep": "Prochaine étape",
+    "hdjDate": "Date de l’HDJ",
+    "hdjHint": "La date convenue avec l’hôpital de jour.",
+    "startedHint": "Le statut est enregistré ici ; le parcours lui-même s’ouvre depuis la fiche du patient.",
+    "startedHintReception": "Le statut est enregistré ici ; le parcours lui-même est ouvert par la coordination depuis la fiche du patient.",
+    "openFile": "Ouvrir la fiche de {{name}}",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "moveFailed": "Ce changement n’a pas été accepté : la demande a peut-être déjà avancé. Rechargez la page pour voir où elle en est.",
+    "hdjInvalid": "La date de l’HDJ ne peut pas précéder la réception de la demande.",
+    "failed": "Le changement n’a pas abouti. Réessayez.",
+    "form": {
+      "title": "Nouvelle demande d’entrée",
+      "who": "Patient concerné",
+      "existing": "Déjà inscrit",
+      "newPatient": "Nouveau patient",
+      "search": "Rechercher un patient",
+      "searchHint": "Nom, prénom ou numéro de téléphone.",
+      "noMatch": "Aucun patient trouvé. Choisissez « Nouveau patient » pour l’inscrire.",
+      "pick": "Choisir le patient",
+      "pickRequired": "Choisissez le patient concerné dans les résultats.",
+      "request": "La demande",
+      "route": "Voie d’entrée",
+      "routePlaceholder": "Choisir…",
+      "doctor": "Médecin adresseur (facultatif)",
+      "receivedOn": "Reçue le",
+      "note": "Note administrative (facultatif)",
+      "noteHint": "Uniquement administratif : disponibilités, meilleur moment pour appeler… Aucune information médicale.",
+      "submit": "Enregistrer la demande",
+      "duplicate": "Une personne avec ce nom et cette date de naissance est déjà inscrite. Retrouvez-la dans « Déjà inscrit », ou inscrivez-la quand même s’il s’agit d’une autre personne.",
+      "registerAnyway": "Inscrire quand même",
+      "alreadyOpen": "Ce patient a déjà une demande en cours.",
+      "failed": "La demande n’a pas été enregistrée. Vérifiez les champs, puis réessayez.",
+      "saved": "Demande enregistrée pour {{name}}."
+    }
+  },
+  "charter": {
+    "title": "Charte du patient",
+    "intro": "Signée lors de l’HDJ, avec trois consentements.",
+    "none": "Pas encore enregistrée.",
+    "noneHint": "Enregistrez-la une fois signée par le patient.",
+    "record": "Enregistrer la charte signée",
+    "change": "Modifier les consentements",
+    "signedOn": "Signée le {{date}}",
+    "signedOnLabel": "Date de signature",
+    "recordedBy": "Enregistrée par {{name}} le {{date}}",
+    "someone": "un membre de l’équipe",
+    "consent": {
+      "research": "Évaluation des soins pour la recherche, de façon anonyme",
+      "sharing": "Partage des comptes rendus entre praticiens",
+      "software": "Utilisation du logiciel de l’Institut"
+    },
+    "consentShort": {
+      "research": "Recherche",
+      "sharing": "Comptes rendus",
+      "software": "Logiciel"
+    },
+    "short": "{{consent}} : {{answer}}",
+    "yes": "Oui",
+    "no": "Non",
+    "accepted": "Accepté",
+    "refused": "Refusé",
+    "answerAll": "Répondez aux trois consentements.",
+    "save": "Enregistrer",
+    "failed": "L’enregistrement n’a pas abouti. Réessayez.",
+    "history_one": "Enregistrement précédent ({{count}})",
+    "history_other": "Enregistrements précédents ({{count}})"
   },
   "export": {
     "csv": "Exporter (Excel)",

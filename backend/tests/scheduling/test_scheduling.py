@@ -15,7 +15,7 @@ from app.modules.identity_access.models import User
 from app.modules.identity_access.service import Role
 from app.modules.patients.models import Patient
 from app.modules.scheduling import service
-from app.modules.scheduling.models import Appointment, AppointmentStatus
+from app.modules.scheduling.models import Appointment, AppointmentKind, AppointmentStatus
 
 NINE = datetime(2030, 1, 10, 9, tzinfo=UTC)
 HOUR = timedelta(hours=1)
@@ -843,3 +843,190 @@ def test_the_planning_shows_twelve_people_at_most(db, client_as):
     )
 
     assert response.status_code == 400
+
+
+# --- appointment kind -----------------------------------------------------
+
+
+def test_an_appointment_is_on_site_unless_booked_by_phone(db, client_as, team):
+    patient, professional = team
+
+    response = client_as(Role.SECRETARY).post(
+        "/api/v1/scheduling/appointments", json=booking(*team)
+    )
+
+    assert response.status_code == 201
+    assert response.json()["kind"] == "on_site"
+    assert db.scalar(select(Appointment.kind)) == AppointmentKind.ON_SITE
+
+
+@pytest.mark.parametrize("role", [Role.COORDINATOR, Role.SECRETARY])
+def test_booking_roles_book_a_phone_session_and_it_is_audited(db, client_as, team, role):
+    body = {**booking(*team), "kind": "phone"}
+
+    response = client_as(role).post("/api/v1/scheduling/appointments", json=body)
+
+    assert response.status_code == 201
+    assert response.json()["kind"] == "phone"
+    assert db.scalar(select(Appointment.kind)) == AppointmentKind.PHONE
+    assert audit_actions(db) == ["appointment.create"]
+
+
+def test_a_practitioner_books_a_phone_follow_up_with_their_own_patient(db, client_as, team):
+    patient, professional = team
+    body = {**booking(*team), "kind": "phone"}
+
+    response = client_as(Role.PROFESSIONAL, professional.id).post(
+        "/api/v1/scheduling/appointments", json=body
+    )
+
+    assert response.status_code == 201
+    assert response.json()["kind"] == "phone"
+
+
+@pytest.mark.parametrize("role", [Role.PATIENT, Role.ADMIN, Role.PROFESSIONAL])
+def test_other_roles_still_cannot_book_a_phone_session(db, client_as, team, role):
+    body = {**booking(*team), "kind": "phone"}
+
+    response = client_as(role).post("/api/v1/scheduling/appointments", json=body)
+
+    assert response.status_code == 403
+    assert audit_actions(db) == ["appointment.create.denied"]
+
+
+def test_an_unknown_kind_is_refused(db, client_as, team):
+    body = {**booking(*team), "kind": "video"}
+
+    response = client_as(Role.SECRETARY).post("/api/v1/scheduling/appointments", json=body)
+
+    assert response.status_code == 422
+    assert db.scalar(select(Appointment.id)) is None
+
+
+def test_database_refuses_an_unknown_kind(db, team):
+    patient, professional = team
+    appointment = add_appointment(db, patient.id, professional.id)
+
+    with pytest.raises(IntegrityError):
+        db.execute(
+            Appointment.__table__.update()
+            .where(Appointment.id == appointment.id)
+            .values(kind="video")
+        )
+
+
+def test_a_phone_session_skips_the_waiting_room(db, team):
+    patient, professional = team
+    appointment = add_appointment(db, patient.id, professional.id, datetime.now(UTC))
+    appointment.kind = AppointmentKind.PHONE
+    db.commit()
+
+    with pytest.raises(ConflictError):
+        service.set_status(db, appointment.id, AppointmentStatus.ARRIVED)
+    service.set_status(db, appointment.id, AppointmentStatus.IN_SESSION)
+    db.commit()
+    service.set_status(db, appointment.id, AppointmentStatus.DONE)
+    db.commit()
+
+    assert appointment.status == AppointmentStatus.DONE
+    assert appointment.arrived_at is None
+    assert appointment.called_in_at is not None
+
+
+def test_a_phone_session_can_be_closed_without_calling_in(db, team):
+    patient, professional = team
+    appointment = add_appointment(db, patient.id, professional.id, datetime.now(UTC))
+    appointment.kind = AppointmentKind.PHONE
+    db.commit()
+
+    service.set_status(db, appointment.id, AppointmentStatus.DONE)
+    db.commit()
+
+    assert appointment.status == AppointmentStatus.DONE
+
+
+def test_an_on_site_session_still_needs_an_arrival_before_its_call_in(db, team):
+    patient, professional = team
+    appointment = add_appointment(db, patient.id, professional.id, datetime.now(UTC))
+
+    with pytest.raises(ConflictError):
+        service.set_status(db, appointment.id, AppointmentStatus.IN_SESSION)
+
+
+def test_database_refuses_an_on_site_call_in_without_arrival(db, team):
+    patient, professional = team
+    appointment = add_appointment(db, patient.id, professional.id)
+
+    appointment.called_in_at = NINE
+
+    with pytest.raises(IntegrityError):
+        db.commit()
+
+
+def test_the_shared_planning_shows_each_appointments_kind(db, client_as, team):
+    patient, professional = team
+    appointment = add_appointment(db, patient.id, professional.id)
+    appointment.kind = AppointmentKind.PHONE
+    db.commit()
+
+    body = (
+        client_as(Role.SECRETARY)
+        .get(
+            "/api/v1/scheduling/planning",
+            params={"monday": "2030-01-07", "professional_ids": [str(professional.id)]},
+        )
+        .json()
+    )
+
+    assert [slot["kind"] for slot in body] == ["phone"]
+
+
+# --- the practitioner's discipline ----------------------------------------
+
+
+def test_a_patient_sees_the_discipline_of_each_session(db, client_as, team):
+    patient, professional = team
+    professional.discipline = "Sophrologie"
+    patient_account = add_account(db, Role.PATIENT, "Alex Synthetic")
+    patient.user_id = patient_account.id
+    db.commit()
+    add_appointment(db, patient.id, professional.id)
+
+    body = (
+        client_as(Role.PATIENT, patient_account.id)
+        .get("/api/v1/scheduling/appointments/mine", params=window())
+        .json()
+    )
+
+    assert [a["professional_discipline"] for a in body] == ["Sophrologie"]
+    assert [a["note"] for a in body] == [None]
+    assert audit_actions(db) == ["appointment.list"]
+
+
+def test_a_session_without_a_discipline_has_none(db, client_as, team):
+    patient, professional = team
+    patient_account = add_account(db, Role.PATIENT, "Alex Synthetic")
+    patient.user_id = patient_account.id
+    db.commit()
+    add_appointment(db, patient.id, professional.id)
+
+    body = (
+        client_as(Role.PATIENT, patient_account.id)
+        .get(f"/api/v1/scheduling/patients/{patient.id}/appointments")
+        .json()
+    )
+
+    assert [a["professional_discipline"] for a in body] == [None]
+
+
+def test_a_patient_still_cannot_see_another_patients_appointments(db, client_as, team):
+    patient, _ = team
+    patient_account = add_account(db, Role.PATIENT, "Sam Synthetic")
+    add_patient(db, patient_account.id)
+
+    response = client_as(Role.PATIENT, patient_account.id).get(
+        f"/api/v1/scheduling/patients/{patient.id}/appointments"
+    )
+
+    assert response.status_code == 403
+    assert audit_actions(db) == ["appointment.list.denied"]

@@ -13,6 +13,7 @@ const APPOINTMENT = {
   professional_name: "Sam Exemple",
   starts_at: "2030-01-10T09:30:00Z",
   ends_at: "2030-01-10T10:15:00Z",
+  kind: "on_site",
   status: "scheduled",
 };
 const SESSION = {
@@ -74,6 +75,23 @@ describe("PatientAppointmentsPage", () => {
     expect(within(yoga).getByText("Anime la séance")).toBeInTheDocument();
     const individual = screen.getByText("Sam Exemple").closest("li[data-kind]") as HTMLElement;
     expect(within(individual).getByText("Rendez-vous individuel")).toBeInTheDocument();
+  });
+
+  it("names an appointment after the practitioner's discipline and marks a phone session", async () => {
+    mockApi({ appointments: [{ ...APPOINTMENT, professional_discipline: "Sophrologie", kind: "phone" }] });
+    renderPage();
+
+    const item = (await screen.findByText("Sophrologie")).closest("li[data-kind]") as HTMLElement;
+    expect(within(item).queryByText("Rendez-vous individuel")).not.toBeInTheDocument();
+    expect(within(item).getByText("Par téléphone")).toBeInTheDocument();
+  });
+
+  it("says nothing extra for an ordinary visit on site", async () => {
+    mockApi({ appointments: [APPOINTMENT] });
+    renderPage();
+
+    await screen.findByText("Sam Exemple");
+    expect(screen.queryByText("Par téléphone")).not.toBeInTheDocument();
   });
 
   it("keeps cancelled appointments and classes, quietly marked as cancelled", async () => {

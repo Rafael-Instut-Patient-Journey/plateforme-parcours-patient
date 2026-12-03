@@ -1,5 +1,6 @@
 // The shared planning's ways of looking at the same appointments: a time grid (day, week), a month
 // grid, a year of small months, and a plain list. Every view reads the same slots and people.
+import { Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
@@ -9,6 +10,7 @@ import { formatDayShort, formatMonth, formatTime, formatWeekday } from "../../..
 import { initials } from "../../../lib/initials";
 import { instituteClock, instituteDate, mondayOf } from "../../../lib/time";
 import { StatusBadge } from "../../feedback/StatusBadge";
+import { AppointmentKindTag } from "../AppointmentKindTag";
 import { addMonths, daysOf, firstOfMonth } from "./range";
 
 export type Person = Schemas["UserOut"] & { tone: number };
@@ -31,12 +33,13 @@ function minutesOfDay(iso: string): number {
   return h * 60 + m;
 }
 
-function slotLabel(slot: PlanningSlot, taken: string, status: string): string {
+function slotLabel(slot: PlanningSlot, taken: string, status: string, phone?: string): string {
   return [
     `${formatTime(slot.starts_at)}–${formatTime(slot.ends_at)}`,
     slot.professional_name,
     slot.patient_name ?? taken,
     status,
+    ...(slot.kind === "phone" && phone ? [phone] : []),
   ].join(" · ");
 }
 
@@ -158,6 +161,12 @@ export function TimeGrid({
                 const start = minutesOfDay(slot.starts_at) - first * 60;
                 const length = Math.max(20, minutesOfDay(slot.ends_at) - minutesOfDay(slot.starts_at));
                 const { lane, of } = placement.get(slot.id) ?? { lane: 0, of: 1 };
+                const label = slotLabel(
+                  slot,
+                  t("planning.taken"),
+                  t(`labels.status.${slot.status}`),
+                  t("labels.appointmentKind.phone"),
+                );
                 return (
                   <li
                     key={slot.id}
@@ -166,6 +175,8 @@ export function TimeGrid({
                       TONE[(person?.tone ?? 0) % TONE.length],
                       slot.status === "done" && "opacity-70",
                       slot.status === "no_show" && "border-destructive bg-destructive-soft",
+                      // A phone session: a dashed edge and a small handset, quieter than a status.
+                      slot.kind === "phone" && "border-dashed",
                     )}
                     style={{
                       top: (start / 60) * HOUR_PX + 1,
@@ -173,12 +184,16 @@ export function TimeGrid({
                       left: `calc(${(lane / of) * 100}% + 2px)`,
                       width: `calc(${100 / of}% - 4px)`,
                     }}
-                    aria-label={slotLabel(slot, t("planning.taken"), t(`labels.status.${slot.status}`))}
-                    title={slotLabel(slot, t("planning.taken"), t(`labels.status.${slot.status}`))}
+                    data-kind={slot.kind}
+                    aria-label={label}
+                    title={label}
                   >
-                    <span className="block font-semibold tabular-nums">{formatTime(slot.starts_at)}</span>
+                    <span className="flex items-center gap-1 font-semibold tabular-nums">
+                      {formatTime(slot.starts_at)}
+                      {slot.kind === "phone" && <Phone className="size-3 shrink-0" aria-hidden="true" />}
+                    </span>
                     <span className="block truncate">{slot.patient_name ?? t("planning.taken")}</span>
-                    {person && (
+                    {person && people.size > 1 && (
                       <span className="block truncate text-muted-foreground">{initials(person.full_name)}</span>
                     )}
                   </li>
@@ -377,6 +392,7 @@ export function AgendaList({
                       <span className="block text-sm text-muted-foreground">{slot.professional_name}</span>
                     </span>
                   </span>
+                  <AppointmentKindTag kind={slot.kind} />
                   <StatusBadge status={slot.status} />
                 </li>
               );

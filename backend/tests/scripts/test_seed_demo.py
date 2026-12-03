@@ -20,7 +20,7 @@ from app.modules.pathways.models import (
 from app.modules.patients.models import ClinicalProfile, Patient, Treatment
 from app.modules.questionnaires.models import SessionEvaluation
 from app.modules.scheduling.models import Appointment, AppointmentStatus
-from scripts.seed_demo import remove_demo_data, seed
+from scripts.seed_demo import NEWCOMERS, remove_demo_data, seed
 
 
 def count(db: Session, model: type) -> int:
@@ -98,7 +98,8 @@ def test_seeding_twice_replaces_rather_than_doubles(db):
         seed(db, attach=[], rng=random.Random(run))
         db.commit()
 
-    assert count(db, Patient) == 16
+    # The 16 patients in a pathway, plus the newcomers whose entry request is under way.
+    assert count(db, Patient) == 16 + len(NEWCOMERS)
     assert all(isinstance(p.id, uuid.UUID) for p in db.scalars(select(Patient)))
 
 

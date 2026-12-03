@@ -10,6 +10,7 @@ const APPOINTMENT = {
   professional_name: "Sam Exemple",
   starts_at: "2030-01-10T09:30:00Z",
   ends_at: "2030-01-10T10:15:00Z",
+  kind: "on_site" as const,
   status: "scheduled" as const,
 };
 const SESSION = {
@@ -25,12 +26,29 @@ const SESSION = {
 };
 
 describe("encounters", () => {
-  it("merges appointments and classes, earliest first, titling only the classes", () => {
-    const list = toEncounters([APPOINTMENT], [SESSION]);
+  it("merges appointments and classes, earliest first, titling an appointment by its discipline", () => {
+    const sophrology = {
+      ...APPOINTMENT,
+      id: "a2",
+      starts_at: "2030-01-11T09:30:00Z",
+      professional_discipline: "Sophrologie",
+    };
+
+    const list = toEncounters([sophrology, APPOINTMENT], [SESSION]);
 
     expect(list.map((e) => [e.id, e.kind, e.title])).toEqual([
       ["g1", "group", "Yoga"],
       ["a1", "individual", null],
+      ["a2", "individual", "Sophrologie"],
+    ]);
+  });
+
+  it("keeps whether an appointment is on site or by phone; classes are on site", () => {
+    const list = toEncounters([{ ...APPOINTMENT, kind: "phone" }], [SESSION]);
+
+    expect(list.map((e) => [e.id, e.mode])).toEqual([
+      ["g1", "on_site"],
+      ["a1", "phone"],
     ]);
   });
 

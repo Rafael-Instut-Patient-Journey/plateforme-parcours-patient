@@ -12,6 +12,7 @@ function appointment(overrides: Partial<Appointment>): Appointment {
     professional_name: "Jordan Praticien",
     starts_at: "2030-01-10T09:00:00Z",
     ends_at: "2030-01-10T09:45:00Z",
+    kind: "on_site",
     status: "scheduled",
     ...overrides,
   };

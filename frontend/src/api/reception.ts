@@ -39,3 +39,53 @@ export function useCallBacks() {
     queryFn: () => unwrap(api.GET("/api/v1/reception/call-backs")),
   });
 }
+
+export type CallOutcome = Schemas["CallOutcome"];
+export type FollowUpDecision = Schemas["FollowUpDecision"];
+
+// Calls, flags and decisions: one prefix, so logging a call refreshes every view of it.
+const FOLLOW_UP = ["follow-up"] as const;
+
+/** A patient's calls, newest first. */
+export function useCallAttempts(patientId: string) {
+  return useQuery({
+    queryKey: [...FOLLOW_UP, "calls", patientId],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/reception/patients/{patient_id}/call-attempts", {
+          params: { path: { patient_id: patientId } },
+        }),
+      ),
+  });
+}
+
+/** Log a call just made. The server stamps the time. */
+export function useLogCall() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["CallAttemptCreate"]) => unwrap(api.POST("/api/v1/reception/call-attempts", { body })),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: FOLLOW_UP }),
+        queryClient.invalidateQueries({ queryKey: [...APPOINTMENTS, "call-backs"] }),
+      ]),
+  });
+}
+
+/** The coordinator's patients who may be lost to follow-up. */
+export function useLostPatients() {
+  return useQuery({
+    queryKey: [...FOLLOW_UP, "lost"],
+    queryFn: () => unwrap(api.GET("/api/v1/reception/lost-to-follow-up")),
+  });
+}
+
+/** A coordinator confirms a patient is lost to follow-up, or that they are back. */
+export function useReviewFollowUp() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["FollowUpReviewCreate"]) =>
+      unwrap(api.POST("/api/v1/reception/follow-up-reviews", { body })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: FOLLOW_UP }),
+  });
+}

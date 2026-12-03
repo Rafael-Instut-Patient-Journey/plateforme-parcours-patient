@@ -4,6 +4,8 @@ import { api, unwrap, type Schemas } from "./core/client";
 
 export type Questionnaire = Schemas["Questionnaire"];
 export type Session = Schemas["SessionOut"];
+export type MilestoneQuestionnaire = Schemas["MilestoneQuestionnaire"];
+export type Milestone = MilestoneQuestionnaire["milestone"];
 
 const QUESTIONNAIRES = ["questionnaires"] as const;
 
@@ -11,6 +13,14 @@ export function useDueQuestionnaires() {
   return useQuery({
     queryKey: [...QUESTIONNAIRES, "due"],
     queryFn: () => unwrap(api.GET("/api/v1/questionnaires/due")),
+  });
+}
+
+/** The open pathway's three quality-of-life questionnaires (intake, review, final) and when they come. */
+export function useMyMilestones() {
+  return useQuery({
+    queryKey: [...QUESTIONNAIRES, "milestones", "mine"],
+    queryFn: () => unwrap(api.GET("/api/v1/questionnaires/milestones/mine")),
   });
 }
 

@@ -23,11 +23,13 @@ function mockApi(replies: {
   groups?: object[];
   scores?: object[];
   pathways?: object[];
+  milestones?: object[];
 }) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = (input as Request).url;
     if (url.endsWith("/auth/me")) return Response.json(ME);
     if (url.includes("/questionnaires/due")) return Response.json(replies.due ?? []);
+    if (url.includes("/questionnaires/milestones/mine")) return Response.json(replies.milestones ?? []);
     if (url.includes("/appointments/mine")) return Response.json(replies.appointments ?? []);
     if (url.includes("/group-sessions/mine")) return Response.json(replies.groups ?? []);
     if (url.includes("/pathways/mine")) return Response.json(replies.pathways ?? []);
@@ -126,6 +128,46 @@ describe("PatientHomePage", () => {
       "href",
       "/patient/questionnaires",
     );
+  });
+
+  it("says when the next questionnaire comes, at which milestone, instead of next month", async () => {
+    mockApi({
+      milestones: [
+        { milestone: "intake", planned_on: "2030-01-07", opens_on: "2029-12-31", status: "answered" },
+        { milestone: "review", planned_on: "2030-04-08", opens_on: "2030-04-01", status: "upcoming" },
+        { milestone: "final", planned_on: "2030-07-08", opens_on: "2030-07-01", status: "upcoming" },
+      ],
+    });
+    renderPage();
+
+    const checkIn = await screen.findByRole("region", { name: "Questionnaire rempli" });
+    expect(
+      await within(checkIn).findByText("Le prochain arrivera au bilan à mi-parcours, vers le 8 avril 2030."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/mois prochain/)).not.toBeInTheDocument();
+  });
+
+  it("says the last questionnaire is done once the final review is answered", async () => {
+    mockApi({
+      milestones: [
+        { milestone: "intake", planned_on: "2030-01-07", opens_on: "2029-12-31", status: "answered" },
+        { milestone: "review", planned_on: "2030-04-08", opens_on: "2030-04-01", status: "answered" },
+        { milestone: "final", planned_on: "2030-07-08", opens_on: "2030-07-01", status: "answered" },
+      ],
+    });
+    renderPage();
+
+    const checkIn = await screen.findByRole("region", { name: "Questionnaire rempli" });
+    expect(
+      within(checkIn).getByText("Merci ! C’était le dernier questionnaire de votre parcours."),
+    ).toBeInTheDocument();
+  });
+
+  it("promises nothing when no pathway plans a questionnaire", async () => {
+    mockApi({});
+    renderPage();
+
+    expect(await screen.findByRole("region", { name: "Pas de questionnaire en ce moment" })).toBeInTheDocument();
   });
 
   it("shows recorded milestones and only the known care contacts", async () => {

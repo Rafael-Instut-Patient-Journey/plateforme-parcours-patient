@@ -19,16 +19,31 @@ from app.db import Base
 
 
 class Instrument(StrEnum):
-    QUALITY_OF_LIFE = "quality_of_life"  # monthly while a pathway is open
+    QUALITY_OF_LIFE = "quality_of_life"  # at each milestone of an open pathway
     SATISFACTION = "satisfaction"  # once, at the end of a pathway
 
 
+class Milestone(StrEnum):
+    """The pathway milestones a quality-of-life questionnaire belongs to."""
+
+    INTAKE = "intake"  # the first assessment, when the pathway opens
+    REVIEW = "review"  # around 3 months
+    FINAL = "final"  # around 6 months, the end of the pathway
+
+
 class QuestionnaireResponse(Base):
-    """One completed questionnaire. `period` makes each one answerable once: the month
-    ("2026-10") for quality of life, the pathway id for satisfaction."""
+    """One completed questionnaire. `period` makes each one answerable once: the pathway id
+    and milestone ("<pathway id>:review") for quality of life, the pathway id for satisfaction.
+    Quality-of-life answers from before milestones have the month ("2026-10") and no milestone."""
 
     __tablename__ = "questionnaire_responses"
-    __table_args__ = (UniqueConstraint("patient_id", "instrument", "period"),)
+    __table_args__ = (
+        UniqueConstraint("patient_id", "instrument", "period"),
+        CheckConstraint(
+            "milestone IS NULL OR milestone IN ('intake', 'review', 'final')",
+            name="ck_questionnaire_responses_milestone",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     # id only: no cross-module FK. Indexed through the unique constraint, which starts with it.
@@ -42,6 +57,14 @@ class QuestionnaireResponse(Base):
         )
     )
     period: Mapped[str] = mapped_column(String(64))
+    milestone: Mapped[Milestone | None] = mapped_column(
+        Enum(
+            Milestone,
+            native_enum=False,
+            length=8,
+            values_callable=lambda e: [m.value for m in e],
+        )
+    )
     answers: Mapped[dict[str, int]] = mapped_column(JSON)
     # 0 to 100, higher is better.
     score: Mapped[float] = mapped_column(Float)

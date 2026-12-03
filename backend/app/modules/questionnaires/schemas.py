@@ -1,12 +1,13 @@
 """Request/response shapes for questionnaires and answers."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-from app.modules.questionnaires.models import Instrument
+from app.modules.questionnaires.models import Instrument, Milestone
 
 
 class Choice(BaseModel):
@@ -23,6 +24,8 @@ class Questionnaire(BaseModel):
     """What the patient portal needs to show a questionnaire."""
 
     instrument: Instrument
+    # The pathway milestone a quality-of-life questionnaire is due for; None for satisfaction.
+    milestone: Milestone | None = None
     title: str
     introduction: str
     questions: list[Question]
@@ -35,12 +38,34 @@ class ResponseCreate(BaseModel):
 
 
 class ScoreOut(BaseModel):
-    """One quality-of-life result: 0 to 100, higher is better, with the change since the last."""
+    """One quality-of-life result: 0 to 100, higher is better, with the change since the last.
 
+    `milestone` says which assessment it belongs to; answers from before milestones have none
+    and are known by `period`, the month they were given ("2026-10")."""
+
+    id: uuid.UUID
     period: str
+    milestone: Milestone | None
     score: float
     change: float | None
     submitted_at: datetime
+
+
+class MilestoneStatus(StrEnum):
+    ANSWERED = "answered"
+    DUE = "due"
+    UPCOMING = "upcoming"
+    MISSED = "missed"  # its window passed when the next milestone's opened
+
+
+class MilestoneQuestionnaire(BaseModel):
+    """One of the open pathway's quality-of-life questionnaires: when it is planned, from when
+    it can be answered, and where it stands."""
+
+    milestone: Milestone
+    planned_on: date
+    opens_on: date
+    status: MilestoneStatus
 
 
 class SubmittedOut(BaseModel):

@@ -7,8 +7,13 @@ from app.db import get_db
 from app.modules.identity_access.service import CurrentUser, get_current_user
 from app.modules.patients import service
 from app.modules.patients.schemas import (
+    CharterOut,
+    CharterRecordCreate,
     ClinicalProfileIn,
     ClinicalProfileOut,
+    EntryRequestCreate,
+    EntryRequestOut,
+    EntryStatusChange,
     PatientAdministrative,
     PatientCreate,
     PatientDetail,
@@ -35,6 +40,41 @@ def list_patients(
     db: Session = Depends(get_db),
 ) -> list[PatientAdministrative]:
     return service.list_patients(db, user, search, unassigned)
+
+
+@router.get("/entry-requests")
+def list_entry_requests(
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[EntryRequestOut]:
+    return service.list_entry_requests(db, user)
+
+
+@router.post("/entry-requests", status_code=status.HTTP_201_CREATED)
+def create_entry_request(
+    body: EntryRequestCreate,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> EntryRequestOut:
+    return service.create_entry_request(db, user, body)
+
+
+@router.post("/entry-requests/{request_id}/status")
+def change_entry_status(
+    request_id: uuid.UUID,
+    body: EntryStatusChange,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> EntryRequestOut:
+    return service.change_entry_status(db, user, request_id, body)
+
+
+@router.get("/me/charter")
+def get_my_charter(
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CharterOut:
+    return service.get_my_charter(db, user)
 
 
 @router.get("/{patient_id}")
@@ -73,3 +113,22 @@ def set_clinical_profile(
     db: Session = Depends(get_db),
 ) -> ClinicalProfileOut:
     return service.set_clinical_profile(db, user, patient_id, body)
+
+
+@router.get("/{patient_id}/charter")
+def get_charter(
+    patient_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CharterOut:
+    return service.get_charter(db, user, patient_id)
+
+
+@router.post("/{patient_id}/charter", status_code=status.HTTP_201_CREATED)
+def record_charter(
+    patient_id: uuid.UUID,
+    body: CharterRecordCreate,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> CharterOut:
+    return service.record_charter(db, user, patient_id, body)

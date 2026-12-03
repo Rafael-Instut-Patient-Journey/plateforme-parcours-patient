@@ -37,6 +37,14 @@ function mockApi() {
       return Response.json(start < APPOINTMENT.starts_at && start > "2030-01-06" ? [APPOINTMENT] : []);
     }
     if (url.pathname.endsWith("/group-sessions")) return Response.json([GROUP]);
+    if (url.pathname.endsWith("/auth/me"))
+      return Response.json({
+        id: "u1",
+        email: "s@example.com",
+        full_name: "Sacha Praticien",
+        role: "professional",
+        discipline: "Sophrologie",
+      });
     return Response.json([]);
   });
 }
@@ -56,41 +64,42 @@ describe("SchedulePage", () => {
     session.start("test-token");
   });
   afterEach(() => {
-    session.end();
     vi.useRealTimers();
+    session.end();
     vi.restoreAllMocks();
   });
 
-  it("lays the week out as a calendar with consultations and group sessions", async () => {
+  it("shows the week's consultations and the group sessions one leads in the calendar", async () => {
     mockApi();
     renderPage();
 
-    const calendar = await screen.findByRole("region", { name: /^Semaine du/ });
-    expect(
-      await within(calendar).findByRole("link", { name: "10 h 30 – 11 h 15, Alex Synthetic, Prévu" }),
-    ).toHaveAttribute("href", "/pro/patients/p1");
-    expect(within(calendar).getByRole("link", { name: "14 h 00 – 15 h 00, Atelier collectif, Séance de groupe" }));
-    expect(screen.getByText("1 consultation · 1 séance collective")).toBeInTheDocument();
+    const calendar = await screen.findByRole("region", { name: "Mon planning" });
+    expect(await within(calendar).findByLabelText(/Alex Synthetic/)).toBeInTheDocument();
+    expect(within(calendar).getByLabelText(/Atelier collectif/)).toBeInTheDocument();
   });
 
-  it("shows the chosen day as a list on a phone", async () => {
-    mockApi();
+  it("asks the API for the period shown and moves one period at a time", async () => {
+    const fetch = mockApi();
     renderPage();
+    await screen.findByRole("region", { name: "Mon planning" });
 
-    const week = await screen.findByRole("group", { name: "Jours de la semaine" });
-    await userEvent.click(within(week).getByRole("button", { name: /vendredi 11 janvier/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Période suivante" }));
 
-    expect(within(week).getByRole("button", { name: /vendredi 11 janvier/ })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getAllByRole("link", { name: "Atelier collectif" })).toHaveLength(1);
+    await vi.waitFor(() => {
+      const urls = fetch.mock.calls
+        .map(([input]) => (input as Request).url)
+        .filter((u) => u.includes("/appointments/mine"));
+      expect(urls.some((u) => u.includes("start=2030-01-13"))).toBe(true);
+    });
   });
 
-  it("moves to the next week and says when it is empty", async () => {
+  it("switches to a list of the period", async () => {
     mockApi();
     renderPage();
+    await screen.findByRole("region", { name: "Mon planning" });
 
-    await screen.findByText("1 consultation · 1 séance collective");
-    await userEvent.click(screen.getByRole("button", { name: "Semaine suivante" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Liste" }));
 
-    expect(await screen.findByText("Aucun rendez-vous cette semaine.")).toBeInTheDocument();
+    expect(await screen.findByText("Alex Synthetic")).toBeInTheDocument();
   });
 });

@@ -9,12 +9,15 @@ import {
   ClipboardList,
   Flag,
   House,
+  Inbox,
   ListChecks,
   MessageCircle,
+  MessagesSquare,
   PhoneCall,
   Route,
   ScrollText,
   UserCog,
+  UserRoundSearch,
   Users,
   UsersRound,
   type LucideIcon,
@@ -30,6 +33,7 @@ type NavItem = { to: string; label: ParseKeys; icon: LucideIcon };
 const FAQ: NavItem = { to: paths.faq, label: "nav.faq", icon: CircleHelp };
 const TASKS: NavItem = { to: paths.tasks, label: "nav.tasks", icon: ListChecks };
 const GROUPS = (to: string): NavItem => ({ to, label: "nav.groups", icon: UsersRound });
+const CONCERTATION: NavItem = { to: paths.pro.concertation, label: "nav.concertation", icon: MessagesSquare };
 
 /** Menu per role. */
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
@@ -47,6 +51,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     GROUPS(paths.reception.groups),
     { to: paths.reception.patients, label: "nav.receptionPatients", icon: Users },
     { to: paths.reception.callBacks, label: "nav.receptionCallBacks", icon: PhoneCall },
+    { to: paths.reception.entryRequests, label: "nav.entryRequests", icon: Inbox },
     TASKS,
   ],
   professional: [
@@ -54,6 +59,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: paths.pro.schedule, label: "nav.proSchedule", icon: CalendarClock },
     { to: paths.pro.patients, label: "nav.proPatients", icon: Users },
     TASKS,
+    CONCERTATION,
     GROUPS(paths.pro.groups),
     { to: paths.pro.dashboard, label: "nav.dashboard", icon: ChartColumn },
   ],
@@ -63,7 +69,10 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: paths.pro.patients, label: "nav.proPatients", icon: Users },
     { to: paths.pro.pathways, label: "nav.proPathways", icon: Route },
     { to: paths.pro.needs, label: "nav.proNeeds", icon: Flag },
+    { to: paths.pro.entryRequests, label: "nav.entryRequests", icon: Inbox },
+    { to: paths.pro.lost, label: "nav.proLost", icon: UserRoundSearch },
     TASKS,
+    CONCERTATION,
     { to: paths.pro.planning, label: "nav.planning", icon: CalendarRange },
     GROUPS(paths.pro.groups),
     { to: paths.pro.dashboard, label: "nav.dashboard", icon: ChartColumn },

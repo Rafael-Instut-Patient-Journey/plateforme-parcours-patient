@@ -7,11 +7,15 @@ Access policy (role + care relationship):
                  coordinator yet ("unassigned"), administrative only, so they can take them on
 - secretary,
   admin        → every patient, administrative only
+
+Entry requests (administrative only): reception records them; reception and coordinators
+list them and move them on. Charter: reception records it; the patient and their care team
+read it.
 """
 
 import unicodedata
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import ColumnElement, delete, or_, select
 from sqlalchemy.orm import Session
@@ -21,11 +25,26 @@ from app.errors import ConflictError, ForbiddenError, NotFoundError
 from app.modules.care_team import service as care_team
 from app.modules.identity_access import service as identity
 from app.modules.identity_access.service import CurrentUser, Role
-from app.modules.patients.models import ClinicalProfile, Patient, Treatment
+from app.modules.patients.models import (
+    OPEN_ENTRY_STATUSES,
+    CharterRecord,
+    ClinicalProfile,
+    EntryRequest,
+    EntryRoute,
+    EntryStatus,
+    Patient,
+    Treatment,
+)
 from app.modules.patients.schemas import (
     FRANCE_CODE,
+    CharterOut,
+    CharterRecordCreate,
+    CharterRecordOut,
     ClinicalProfileIn,
     ClinicalProfileOut,
+    EntryRequestCreate,
+    EntryRequestOut,
+    EntryStatusChange,
     PatientAdministrative,
     PatientCreate,
     PatientDetail,
@@ -41,6 +60,38 @@ LIST_LIMIT = 100
 PHONE_SEARCH_DIGITS = 3
 # Sent as null, these are cleared: no email, no phone, or the login unlinked.
 CLEARABLE_FIELDS = {"email", "phone", "user_id"}
+
+# Who works with entry requests: the coordination secretary (reception) records them, and
+# coordinators follow and move them on.
+ENTRY_ROLES = {Role.SECRETARY, Role.COORDINATOR}
+# Assumption, to confirm with the Institute (V-06): the Institute describes the steps
+# (request, commission for website requests, HDJ booked, pathway starts on the HDJ day) but
+# no formal statuses. Website requests go through the commission before the HDJ; the other
+# routes go straight to booking the HDJ. Re-entering "hdj_planned" changes the HDJ date.
+ENTRY_TRANSITIONS: dict[EntryStatus, set[EntryStatus]] = {
+    EntryStatus.RECEIVED: {
+        EntryStatus.AWAITING_COMMISSION,
+        EntryStatus.HDJ_PLANNED,
+        EntryStatus.DECLINED,
+        EntryStatus.WITHDRAWN,
+    },
+    EntryStatus.AWAITING_COMMISSION: {
+        EntryStatus.HDJ_PLANNED,
+        EntryStatus.DECLINED,
+        EntryStatus.WITHDRAWN,
+    },
+    EntryStatus.HDJ_PLANNED: {
+        EntryStatus.HDJ_PLANNED,
+        EntryStatus.PATHWAY_STARTED,
+        EntryStatus.DECLINED,
+        EntryStatus.WITHDRAWN,
+    },
+    EntryStatus.PATHWAY_STARTED: set(),
+    EntryStatus.DECLINED: set(),
+    EntryStatus.WITHDRAWN: set(),
+}
+# Requests that ended stay on the list this long, so a decision just taken stays visible.
+CLOSED_ENTRY_SHOWN = timedelta(days=30)
 
 
 def create_patient(db: Session, user: CurrentUser, data: PatientCreate) -> PatientAdministrative:
@@ -177,6 +228,129 @@ def set_clinical_profile(
     return _profile_out(db, patient.id)
 
 
+def create_entry_request(
+    db: Session, user: CurrentUser, data: EntryRequestCreate
+) -> EntryRequestOut:
+    """Reception records a request that has just arrived, whatever its route."""
+    patient = _patient_or_404(db, data.patient_id)
+    if user.role != Role.SECRETARY:
+        audit.record(db, user.id, "entry_request.create.denied", patient.id)
+        db.commit()
+        raise ForbiddenError("Only reception records entry requests")
+    if _open_request(db, patient.id) is not None:
+        raise ConflictError("This patient already has a request in progress")
+    now = datetime.now(UTC)
+    request = EntryRequest(
+        **data.model_dump(),
+        status=EntryStatus.RECEIVED,
+        created_at=now,
+        created_by=user.id,
+        updated_at=now,
+        updated_by=user.id,
+    )
+    db.add(request)
+    db.flush()
+    audit.record(db, user.id, "entry_request.create", patient.id)
+    db.commit()
+    return _entry_out(request, _name(patient))
+
+
+def list_entry_requests(db: Session, user: CurrentUser) -> list[EntryRequestOut]:
+    """Requests in progress and those closed within CLOSED_ENTRY_SHOWN, oldest received
+    first."""
+    if user.role not in ENTRY_ROLES:
+        audit.record(db, user.id, "entry_request.list.denied", None)
+        db.commit()
+        raise ForbiddenError("Only reception and coordinators see entry requests")
+    since = datetime.now(UTC) - CLOSED_ENTRY_SHOWN
+    query = (
+        select(EntryRequest, Patient)
+        .join(Patient, Patient.id == EntryRequest.patient_id)
+        .where(
+            or_(
+                EntryRequest.status.in_(OPEN_ENTRY_STATUSES),
+                EntryRequest.updated_at >= since,
+            )
+        )
+        .order_by(EntryRequest.received_on, Patient.last_name)
+        .limit(LIST_LIMIT)
+    )
+    rows = db.execute(query).all()
+    audit.record_many(db, user.id, "entry_request.list", {r.patient_id for r, _ in rows})
+    db.commit()
+    return [_entry_out(request, _name(patient)) for request, patient in rows]
+
+
+def change_entry_status(
+    db: Session, user: CurrentUser, request_id: uuid.UUID, data: EntryStatusChange
+) -> EntryRequestOut:
+    """Move a request one step on. Only the steps in ENTRY_TRANSITIONS are allowed."""
+    request = db.scalar(select(EntryRequest).where(EntryRequest.id == request_id).with_for_update())
+    if request is None:
+        raise NotFoundError("Entry request not found")
+    if user.role not in ENTRY_ROLES:
+        audit.record(db, user.id, "entry_request.status.denied", request.patient_id)
+        db.commit()
+        raise ForbiddenError("Only reception and coordinators move entry requests")
+    if data.status not in _next_statuses(request):
+        raise ConflictError("This request can't move to that status")
+    request.hdj_date = _hdj_date_for(request, data)
+    request.status = data.status
+    request.updated_at = datetime.now(UTC)
+    request.updated_by = user.id
+    audit.record(db, user.id, "entry_request.status", request.patient_id)
+    db.commit()
+    return _entry_out(request, get_names(db, {request.patient_id}).get(request.patient_id, ""))
+
+
+def record_charter(
+    db: Session, user: CurrentUser, patient_id: uuid.UUID, data: CharterRecordCreate
+) -> CharterOut:
+    """Reception records the charter signed at the HDJ, or a change to a consent. Each
+    record is kept: nothing is overwritten."""
+    patient = _patient_or_404(db, patient_id)
+    if user.role != Role.SECRETARY:
+        audit.record(db, user.id, "charter.record.denied", patient.id)
+        db.commit()
+        raise ForbiddenError("Only reception records the patient charter")
+    db.add(
+        CharterRecord(
+            patient_id=patient.id,
+            **data.model_dump(),
+            recorded_at=datetime.now(UTC),
+            recorded_by=user.id,
+        )
+    )
+    db.flush()
+    audit.record(db, user.id, "charter.record", patient.id)
+    db.commit()
+    return _charter_out(db, patient.id)
+
+
+def get_charter(db: Session, user: CurrentUser, patient_id: uuid.UUID) -> CharterOut:
+    """Reception, the patient themself and their care team see the consents."""
+    patient = _patient_or_404(db, patient_id)
+    allowed = user.role == Role.SECRETARY or _can_see_clinical(db, user, patient)
+    if not allowed:
+        audit.record(db, user.id, "charter.read.denied", patient.id)
+        db.commit()
+        raise ForbiddenError("You are not allowed to see this patient's charter")
+    view = _charter_out(db, patient.id)
+    audit.record(db, user.id, "charter.read", patient.id)
+    db.commit()
+    return view
+
+
+def get_my_charter(db: Session, user: CurrentUser) -> CharterOut:
+    """The patient's own consents, read-only."""
+    if user.role != Role.PATIENT:
+        raise ForbiddenError("Only patients have their own charter")
+    patient_id = get_patient_id_for_user(db, user.id)
+    if patient_id is None:
+        raise NotFoundError("No patient record is linked to this account")
+    return get_charter(db, user, patient_id)
+
+
 def get_names(db: Session, patient_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     """Display names for other modules' lists. The calling module checks access and audits."""
     if not patient_ids:
@@ -270,6 +444,82 @@ def _can_see_clinical(db: Session, user: CurrentUser, patient: Patient) -> bool:
     if user.role in CARE_ROLES:
         return care_team.is_in_care_team(db, user.id, patient.id)
     return False
+
+
+def _name(patient: Patient) -> str:
+    return f"{patient.first_name} {patient.last_name}"
+
+
+def _open_request(db: Session, patient_id: uuid.UUID) -> EntryRequest | None:
+    return db.scalar(
+        select(EntryRequest).where(
+            EntryRequest.patient_id == patient_id,
+            EntryRequest.status.in_(OPEN_ENTRY_STATUSES),
+        )
+    )
+
+
+def _next_statuses(request: EntryRequest) -> list[EntryStatus]:
+    """The allowed next steps; the commission step exists only for website requests, which
+    must pass it before an HDJ is planned."""
+    allowed = set(ENTRY_TRANSITIONS[request.status])
+    if request.route != EntryRoute.WEBSITE:
+        allowed.discard(EntryStatus.AWAITING_COMMISSION)
+    elif request.status == EntryStatus.RECEIVED:
+        allowed.discard(EntryStatus.HDJ_PLANNED)
+    return [status for status in EntryStatus if status in allowed]
+
+
+def _hdj_date_for(request: EntryRequest, data: EntryStatusChange) -> date | None:
+    """Planning the HDJ needs its date, entered by hand, not before the request arrived."""
+    if data.status != EntryStatus.HDJ_PLANNED:
+        return request.hdj_date
+    if data.hdj_date is None:
+        raise ConflictError("Give the HDJ date to plan it")
+    if data.hdj_date < request.received_on:
+        raise ConflictError("The HDJ can't be before the request was received")
+    return data.hdj_date
+
+
+def _entry_out(request: EntryRequest, patient_name: str) -> EntryRequestOut:
+    return EntryRequestOut(
+        id=request.id,
+        patient_id=request.patient_id,
+        patient_name=patient_name,
+        route=request.route,
+        referring_doctor=request.referring_doctor,
+        received_on=request.received_on,
+        note=request.note,
+        status=request.status,
+        hdj_date=request.hdj_date,
+        next_statuses=_next_statuses(request),
+        updated_at=request.updated_at,
+    )
+
+
+def _charter_out(db: Session, patient_id: uuid.UUID) -> CharterOut:
+    records = list(
+        db.scalars(
+            select(CharterRecord)
+            .where(CharterRecord.patient_id == patient_id)
+            .order_by(CharterRecord.recorded_at.desc())
+        )
+    )
+    names = {u.id: u.full_name for u in identity.get_users(db, [r.recorded_by for r in records])}
+    history = [
+        CharterRecordOut(
+            id=r.id,
+            signed_on=r.signed_on,
+            consents_to_research=r.consents_to_research,
+            consents_to_report_sharing=r.consents_to_report_sharing,
+            consents_to_software=r.consents_to_software,
+            recorded_at=r.recorded_at,
+            recorded_by=r.recorded_by,
+            recorded_by_name=names.get(r.recorded_by),
+        )
+        for r in records
+    ]
+    return CharterOut(current=history[0] if history else None, history=history)
 
 
 def _patient_or_404(db: Session, patient_id: uuid.UUID) -> Patient:

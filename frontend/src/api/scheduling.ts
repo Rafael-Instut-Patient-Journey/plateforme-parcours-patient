@@ -3,6 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap, type Schemas } from "./core/client";
 
 export type Appointment = Schemas["AppointmentOut"];
+/** On site (the default) or by phone: reception only checks in patients who come in. */
+export type AppointmentKind = Schemas["AppointmentKind"];
+export const APPOINTMENT_KINDS: readonly AppointmentKind[] = ["on_site", "phone"];
 
 /** Same limit as the backend: a short message, not a file. */
 export const NOTE_MAX_LENGTH = 280;
@@ -135,9 +138,15 @@ export type GroupSession = Schemas["GroupSessionOut"];
 export type GroupSessionDetail = Schemas["GroupSessionDetail"];
 const GROUPS = [...APPOINTMENTS, "groups"] as const;
 
-/** Upcoming group sessions with how full they are (all for reception and coordinators). */
-export function useGroupSessions() {
-  return useQuery({ queryKey: GROUPS, queryFn: () => unwrap(api.GET("/api/v1/scheduling/group-sessions")) });
+/**
+ * Group sessions with how full they are (all for reception and coordinators): upcoming ones by
+ * default, or those between `range.start` and `range.end` (a calendar's period).
+ */
+export function useGroupSessions(range?: { start: string; end: string }) {
+  return useQuery({
+    queryKey: [...GROUPS, range],
+    queryFn: () => unwrap(api.GET("/api/v1/scheduling/group-sessions", { params: { query: range } })),
+  });
 }
 
 export function useMyGroupSessions() {

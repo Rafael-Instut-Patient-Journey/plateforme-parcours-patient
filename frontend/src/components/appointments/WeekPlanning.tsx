@@ -1,23 +1,21 @@
-import { CalendarDays, ChevronLeft, ChevronRight, List, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 
 import { useCareStaff } from "../../api/care_team";
 import type { Schemas } from "../../api/core/client";
 import { usePlanning } from "../../api/scheduling";
-import { formatDayRange, formatDayShort, formatMonth, formatWeekday } from "../../lib/format";
-import { useNow } from "../../lib/hooks/useNow";
 import { initials } from "../../lib/initials";
-import { addDays, instituteDate, instituteToday, mondayOf } from "../../lib/time";
+import { instituteDate } from "../../lib/time";
 import { QueryState } from "../feedback/QueryState";
 import { Button } from "../forms/Button";
 import { ResizableSplit } from "../layout/ResizableSplit";
-import { addMonths, daysOf, firstOfMonth, periodOf, step, VIEWS, type PlanningView } from "./planning/range";
-import { AgendaList, MonthGrid, TimeGrid, toneDot, YearGrid, type Person } from "./planning/views";
+import { CalendarBoard, useCalendarPeriod } from "./planning/CalendarBoard";
+import { MiniMonth } from "./planning/MiniMonth";
+import { toneDot, type Person } from "./planning/views";
 
 // Readable on one screen; the API refuses more.
 const MAX_PEOPLE = 12;
@@ -32,73 +30,6 @@ function PersonText({ name, discipline }: { name: string; discipline?: string | 
   );
 }
 
-/** A month to pick a day from, with a dot under days that have appointments. */
-function MiniMonth({ anchor, onPick, busy }: { anchor: string; onPick: (day: string) => void; busy: Set<string> }) {
-  const { t } = useTranslation();
-  const [shown, setShown] = useState(firstOfMonth(anchor));
-  const today = instituteToday();
-  const cells = daysOf(mondayOf(shown), 42);
-  // Follow the main calendar when it moves to another month.
-  if (firstOfMonth(anchor) !== shown && !cells.includes(anchor)) setShown(firstOfMonth(anchor));
-  return (
-    <div className="grid gap-1" aria-label={t("planning.pickDay")} role="group">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold capitalize">{formatMonth(shown.slice(0, 7))}</span>
-        <span className="flex">
-          <Button
-            variant="quiet"
-            size="icon-sm"
-            aria-label={t("planning.previousMonth")}
-            onClick={() => setShown(addMonths(shown, -1))}
-          >
-            <ChevronLeft aria-hidden="true" />
-          </Button>
-          <Button
-            variant="quiet"
-            size="icon-sm"
-            aria-label={t("planning.nextMonth")}
-            onClick={() => setShown(addMonths(shown, 1))}
-          >
-            <ChevronRight aria-hidden="true" />
-          </Button>
-        </span>
-      </div>
-      <div className="grid grid-cols-7 text-center text-xs text-muted-foreground" aria-hidden="true">
-        {cells.slice(0, 7).map((day) => (
-          <span key={day} className="py-1 capitalize">
-            {formatDayShort(day).slice(0, 1)}
-          </span>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 text-center">
-        {cells.map((day) => {
-          const inMonth = day.slice(0, 7) === shown.slice(0, 7);
-          return (
-            <button
-              key={day}
-              type="button"
-              onClick={() => onPick(day)}
-              aria-label={formatWeekday(`${day}T12:00:00Z`)}
-              aria-pressed={day === anchor}
-              className={cn(
-                "relative grid h-9 place-items-center rounded-md text-sm tabular-nums transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
-                !inMonth && "text-muted-foreground/60",
-                day === anchor && "bg-selected font-semibold ring-1 ring-selected-border hover:bg-selected",
-                day === today && "text-primary font-semibold",
-              )}
-            >
-              {Number(day.slice(8))}
-              {busy.has(day) && <i className="absolute bottom-1 size-1 rounded-full bg-primary" aria-hidden="true" />}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-type Display = "calendar" | "list";
-
 /**
  * Several practitioners' appointments in one calendar, like a desktop calendar app: a day (one
  * column per person), a week, a month or a year, as a calendar or as a list. The side panel (a
@@ -107,15 +38,11 @@ type Display = "calendar" | "list";
 export function WeekPlanning() {
   const { t } = useTranslation();
   const staff = useCareStaff();
-  const today = instituteToday();
-  const [anchor, setAnchor] = useState(today);
-  const [view, setView] = useState<PlanningView>("week");
-  const [display, setDisplay] = useState<Display>("calendar");
+  const calendar = useCalendarPeriod();
+  const { anchor, setAnchor, period } = calendar;
   const [chosen, setChosen] = useState<string[]>([]);
   const [search, setSearch] = useState("");
-  const period = periodOf(view, anchor);
   const planning = usePlanning(period.start, period.days, chosen);
-  const now = useNow();
   const people = new Map<string, Person>(
     (staff.data ?? [])
       .filter((person) => chosen.includes(person.id))
@@ -127,21 +54,6 @@ export function WeekPlanning() {
   function toggle(id: string) {
     setChosen(chosen.includes(id) ? chosen.filter((other) => other !== id) : [...chosen, id]);
   }
-
-  function openDay(day: string) {
-    setAnchor(day);
-    setView("day");
-  }
-
-  const title =
-    view === "day"
-      ? formatWeekday(`${anchor}T12:00:00Z`)
-      : view === "week"
-        ? formatDayRange(period.start, addDays(period.start, 6))
-        : view === "month"
-          ? formatMonth(anchor.slice(0, 7))
-          : anchor.slice(0, 4);
-  const inPeriod = periodOf(view, today).start === period.start;
 
   const side = (
     <aside
@@ -231,145 +143,17 @@ export function WeekPlanning() {
   );
 
   const main = (
-    <section
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 rounded-card border border-border bg-card p-4 shadow-card"
-      aria-labelledby="planning-period"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="planning-period" className="mr-2 text-lg font-semibold tabular-nums first-letter:uppercase">
-            {title}
-          </h2>
-          <div className="flex items-center gap-0.5" role="group" aria-label={t("planning.choosePeriod")}>
-            <Button
-              variant="quiet"
-              size="icon"
-              aria-label={t("planning.previous")}
-              onClick={() => setAnchor(step(view, anchor, -1))}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <Button
-              variant="secondary"
-              className={cn(
-                inPeriod &&
-                  anchor === today &&
-                  "bg-selected text-primary ring-1 ring-selected-border hover:bg-selected",
-              )}
-              aria-current={anchor === today ? "date" : undefined}
-              onClick={() => setAnchor(today)}
-            >
-              {t("planning.today")}
-            </Button>
-            <Button
-              variant="quiet"
-              size="icon"
-              aria-label={t("planning.next")}
-              onClick={() => setAnchor(step(view, anchor, 1))}
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Segmented
-            value={view}
-            onValueChange={(next) => setView(next as PlanningView)}
-            aria-label={t("planning.viewLabel")}
-          >
-            {VIEWS.map((v) => (
-              <SegmentedItem key={v} value={v}>
-                {t(`planning.view.${v}`)}
-              </SegmentedItem>
-            ))}
-          </Segmented>
-          <Segmented
-            value={display}
-            onValueChange={(next) => setDisplay(next as Display)}
-            aria-label={t("planning.displayLabel")}
-          >
-            <SegmentedItem value="calendar" aria-label={t("planning.display.calendar")}>
-              <CalendarDays aria-hidden="true" />
-              <span className="max-xl:sr-only">{t("planning.display.calendar")}</span>
-            </SegmentedItem>
-            <SegmentedItem value="list" aria-label={t("planning.display.list")}>
-              <List aria-hidden="true" />
-              <span className="max-xl:sr-only">{t("planning.display.list")}</span>
-            </SegmentedItem>
-          </Segmented>
-        </div>
-      </div>
-
-      {chosen.length === 0 ? (
-        <ZeroState staff={staff.data ?? []} onPick={(ids) => setChosen(ids.slice(0, MAX_PEOPLE))} />
-      ) : (
-        <QueryState query={planning}>
-          {(slots) => (
-            <div
-              className="-mx-4 min-h-0 flex-1 overflow-auto px-4 focus-visible:outline-2 focus-visible:outline-ring"
-              role="region"
-              aria-label={t("planning.caption")}
-              tabIndex={0}
-            >
-              {display === "list" ? (
-                <AgendaList slots={slots} people={people} todayDate={today} />
-              ) : view === "day" ? (
-                <TimeGrid
-                  today={anchor === today}
-                  nowIso={now.toISOString()}
-                  people={people}
-                  columns={[...people.values()].map((person) => ({
-                    key: person.id,
-                    label: person.full_name,
-                    sub: person.discipline ?? undefined,
-                    today: anchor === today,
-                    slots: slots.filter(
-                      (s) => s.professional_id === person.id && instituteDate(s.starts_at) === anchor,
-                    ),
-                  }))}
-                />
-              ) : view === "week" ? (
-                <TimeGrid
-                  today={inPeriod}
-                  nowIso={now.toISOString()}
-                  people={people}
-                  columns={daysOf(period.start, 7)
-                    .filter((day, i) => i < 5 || slots.some((s) => instituteDate(s.starts_at) === day))
-                    .map((day) => ({
-                      key: day,
-                      label: formatDayShort(day),
-                      today: day === today,
-                      slots: slots.filter((s) => instituteDate(s.starts_at) === day),
-                      onOpen: () => openDay(day),
-                    }))}
-                />
-              ) : view === "month" ? (
-                <MonthGrid
-                  anchor={anchor}
-                  start={period.start}
-                  days={period.days}
-                  slots={slots}
-                  people={people}
-                  todayDate={today}
-                  onOpenDay={openDay}
-                />
-              ) : (
-                <YearGrid
-                  anchor={anchor}
-                  slots={slots}
-                  todayDate={today}
-                  onOpenDay={openDay}
-                  onOpenMonth={(day) => {
-                    setAnchor(day);
-                    setView("month");
-                  }}
-                />
-              )}
-            </div>
-          )}
-        </QueryState>
-      )}
-    </section>
+    <CalendarBoard
+      state={calendar}
+      slots={planning}
+      people={people}
+      label={t("planning.caption")}
+      placeholder={
+        chosen.length === 0 ? (
+          <ZeroState staff={staff.data ?? []} onPick={(ids) => setChosen(ids.slice(0, MAX_PEOPLE))} />
+        ) : undefined
+      }
+    />
   );
 
   return (

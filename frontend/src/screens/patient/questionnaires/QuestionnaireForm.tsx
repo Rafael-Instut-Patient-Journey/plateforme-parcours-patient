@@ -14,7 +14,7 @@ import { Button } from "../../../components/forms/Button";
 type Props = { questionnaire: Questionnaire; onSubmitted: (score: number) => void; headingId?: string };
 
 /**
- * The monthly questionnaire. On a wide screen the title, progress and list of questions stay
+ * A questionnaire to answer: quality of life at a pathway milestone, or satisfaction at the end. On a wide screen the title, progress and list of questions stay
  * beside the questions, so the patient always sees how far they are; on a phone it reads as one
  * column with full-width answers.
  */
@@ -39,9 +39,16 @@ export function QuestionnaireForm({ questionnaire, onSubmitted, headingId }: Pro
   return (
     <form className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8" onSubmit={send}>
       <div className="flex flex-col gap-5 rounded-card bg-primary-soft p-6 md:p-8 lg:sticky lg:top-6 lg:col-span-4">
-        <h2 id={headingId} className="text-2xl leading-tight font-semibold tracking-tight">
-          {questionnaire.title}
-        </h2>
+        <div className="flex flex-col gap-1">
+          {questionnaire.milestone && (
+            <p className="text-sm font-semibold text-primary">
+              {t(`questionnaireMilestones.${questionnaire.milestone}`)}
+            </p>
+          )}
+          <h2 id={headingId} className="text-2xl leading-tight font-semibold tracking-tight">
+            {questionnaire.title}
+          </h2>
+        </div>
         <p className="text-lg leading-relaxed">{questionnaire.introduction}</p>
 
         <div className="flex flex-col gap-2">

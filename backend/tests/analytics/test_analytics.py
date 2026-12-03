@@ -2,10 +2,12 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy.orm import Session
 
+from app.modules.identity_access.models import User
 from app.modules.identity_access.service import Role
 from app.modules.pathways.models import CarePathway, MilestoneKind, PathwayMilestone, PathwayStatus
 from app.modules.questionnaires.models import (
@@ -210,3 +212,188 @@ def test_session_satisfaction_is_shown_out_of_100(db, client_as):
     body = client_as(Role.ADMIN).get("/api/v1/analytics/dashboard").json()
 
     assert body["session_satisfaction"] == {"patients": 5, "ratings": 10, "average": 75.0}
+
+
+PARIS = ZoneInfo("Europe/Paris")
+STAMP = datetime(2026, 1, 5, 9, 0, tzinfo=UTC)
+
+
+def add_pathway(
+    db: Session,
+    milestones: dict[MilestoneKind, tuple[int, int]],
+    status: PathwayStatus = PathwayStatus.CLOSED,
+) -> None:
+    """A pathway with milestones recorded `day` days after STAMP, every dimension at `score`."""
+    pathway = CarePathway(
+        patient_id=uuid.uuid4(), coordinator_id=uuid.uuid4(), opened_at=STAMP, status=status
+    )
+    db.add(pathway)
+    db.flush()
+    for kind, (day, score) in milestones.items():
+        db.add(
+            PathwayMilestone(
+                pathway_id=pathway.id,
+                kind=kind,
+                recorded_at=STAMP + timedelta(days=day),
+                recorded_by=pathway.coordinator_id,
+                **dict.fromkeys(LOW, score),
+            )
+        )
+    db.commit()
+
+
+def add_seen(
+    db: Session, professional_id: uuid.UUID, statuses: list[AppointmentStatus], ago: timedelta
+) -> None:
+    """One appointment per status, each with a different patient, `ago` before now."""
+    for i, status in enumerate(statuses):
+        starts_at = datetime.now(UTC) - ago - timedelta(minutes=i)
+        db.add(
+            Appointment(
+                patient_id=uuid.uuid4(),
+                professional_id=professional_id,
+                starts_at=starts_at,
+                ends_at=starts_at + timedelta(minutes=45),
+                status=status,
+                created_by=uuid.uuid4(),
+            )
+        )
+    db.commit()
+
+
+def add_practitioner(db: Session, discipline: str) -> uuid.UUID:
+    account = User(
+        auth_subject=str(uuid.uuid4()),
+        email=f"{uuid.uuid4()}@example.org",
+        full_name="Sam Synthetic",
+        role=Role.PROFESSIONAL,
+        discipline=discipline,
+    )
+    db.add(account)
+    db.commit()
+    return account.id
+
+
+def indicators(client_as) -> dict:
+    return (
+        client_as(Role.COORDINATOR).get("/api/v1/analytics/dashboard").json()["pathway_indicators"]
+    )
+
+
+def test_pathway_indicators_count_pathways_and_time_between_milestones(db, client_as):
+    for review_day in (80, 90, 91, 95, 120):
+        add_pathway(
+            db,
+            {
+                MilestoneKind.INTAKE: (0, 1),
+                MilestoneKind.REVIEW: (review_day, 2),
+                MilestoneKind.FINAL: (review_day + 90, 3),
+            },
+        )
+    add_pathway(db, {MilestoneKind.INTAKE: (0, 1)})
+    add_pathway(db, {MilestoneKind.INTAKE: (0, 1)}, status=PathwayStatus.OPEN)
+
+    body = indicators(client_as)
+
+    assert body["since"] == "2026-01-05"
+    assert body["pathways"] == {
+        "open": 1,
+        "closed": 6,
+        "closed_patients": 6,
+        "closed_with_final_rate": 83.3,
+    }
+    assert body["intake_to_review"] == {"patients": 5, "median_days": 91.0}
+    assert body["review_to_final"] == {"patients": 5, "median_days": 90.0}
+
+
+def test_pathway_quality_of_life_compares_intake_with_the_latest_milestone(db, client_as):
+    for _ in range(3):
+        add_pathway(db, {MilestoneKind.INTAKE: (0, 1), MilestoneKind.FINAL: (180, 3)})
+    add_pathway(db, {MilestoneKind.INTAKE: (0, 2), MilestoneKind.REVIEW: (90, 2)})
+    # The final review counts over the review when both are there.
+    add_pathway(
+        db,
+        {
+            MilestoneKind.INTAKE: (0, 2),
+            MilestoneKind.REVIEW: (90, 4),
+            MilestoneKind.FINAL: (180, 1),
+        },
+    )
+    add_pathway(db, {MilestoneKind.INTAKE: (0, 4)})
+
+    body = indicators(client_as)
+
+    assert body["quality_of_life"] == {
+        "patients": 5,
+        "intake_average": 1.4,
+        "latest_average": 2.4,
+        "improved_rate": 60.0,
+    }
+
+
+def test_pathway_figures_about_fewer_than_five_patients_are_hidden(db, client_as):
+    for _ in range(4):
+        add_pathway(
+            db,
+            {
+                MilestoneKind.INTAKE: (0, 1),
+                MilestoneKind.REVIEW: (90, 2),
+                MilestoneKind.FINAL: (180, 3),
+            },
+        )
+
+    body = indicators(client_as)
+
+    assert body["pathways"] == {
+        "open": 0,
+        "closed": 4,
+        "closed_patients": None,
+        "closed_with_final_rate": None,
+    }
+    assert body["intake_to_review"] == {"patients": None, "median_days": None}
+    assert body["review_to_final"] == {"patients": None, "median_days": None}
+    assert body["quality_of_life"] == {
+        "patients": None,
+        "intake_average": None,
+        "latest_average": None,
+        "improved_rate": None,
+    }
+
+
+def test_no_show_rate_is_given_for_each_of_the_last_six_months(db, client_as):
+    practitioner = add_practitioner(db, "Sophrologie")
+    seen = [AppointmentStatus.DONE] * 4 + [AppointmentStatus.NO_SHOW]
+    add_seen(db, practitioner, seen, timedelta(minutes=5))
+    add_seen(db, practitioner, seen[:4], timedelta(days=400))
+    this_month = (datetime.now(UTC) - timedelta(minutes=5)).astimezone(PARIS).strftime("%Y-%m")
+
+    months = indicators(client_as)["attendance_by_month"]
+
+    assert len(months) == 6
+    assert months[-1] == {
+        "period": this_month,
+        "patients": 5,
+        "appointments": 5,
+        "no_show_rate": 20.0,
+    }
+    assert {m["no_show_rate"] for m in months[:-1]} == {None}
+
+
+def test_no_show_rate_per_discipline_leaves_out_small_disciplines(db, client_as):
+    sophrology = add_practitioner(db, "Sophrologie")
+    yoga = add_practitioner(db, "Yoga")
+    add_seen(
+        db,
+        sophrology,
+        [AppointmentStatus.DONE] * 3 + [AppointmentStatus.NO_SHOW] * 2,
+        timedelta(hours=1),
+    )
+    add_seen(db, yoga, [AppointmentStatus.NO_SHOW] * 4, timedelta(hours=1))
+    add_seen(db, yoga, [AppointmentStatus.CANCELLED] * 3, timedelta(hours=1))
+
+    body = indicators(client_as)
+
+    assert body["attendance_by_discipline"] == [
+        {"discipline": "Sophrologie", "patients": 5, "appointments": 5, "no_show_rate": 40.0}
+    ]
+    assert body["hidden_disciplines"] == 1

@@ -1,19 +1,24 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, List, MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { paths } from "@/lib/paths";
 import { cn } from "cn";
 
-import { useMyAppointments, useMyGroupSessions } from "../../../api/scheduling";
+import { useMyAppointments, useMyGroupSessions, type PlanningSlot } from "../../../api/scheduling";
+import { addMonths, periodOf } from "../../../components/appointments/planning/range";
+import { MonthGrid } from "../../../components/appointments/planning/views";
+import { Button } from "../../../components/forms/Button";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { StatusBadge } from "../../../components/feedback/StatusBadge";
 import { PageHeader } from "../../../components/layout/PageHeader";
-import { formatTime, formatWeekday } from "../../../lib/format";
+import { formatMonth, formatTime, formatWeekday } from "../../../lib/format";
+import { instituteDate, instituteToday } from "../../../lib/time";
 import { DateLeaf, EncounterPerson, GroupTag, useEncounterTitle, useRelativeDay } from "../encounters/EncounterParts";
 import { encounterAnchor, groupByDay, isCancelled, toEncounters, type Encounter } from "../encounters/encounters";
 import { RateSessions } from "./RateSessions";
@@ -61,11 +66,20 @@ function EncounterItem({ encounter }: { encounter: Encounter }) {
 }
 
 /** Upcoming appointments and classes, one block per day. */
-function Agenda({ encounters }: { encounters: Encounter[] }) {
+function Agenda({ encounters, focusDay }: { encounters: Encounter[]; focusDay?: string | null }) {
   const { t } = useTranslation();
   const relativeDay = useRelativeDay();
 
   // Arriving from the home page's "see this appointment": bring that one into view and give it focus.
+  // Coming from the month view: open the list at the day that was chosen.
+  useEffect(() => {
+    if (!focusDay) return;
+    const first = encounters.find((e) => instituteDate(e.startsAt) >= focusDay);
+    const element = first ? document.getElementById(encounterAnchor(first.id)) : null;
+    element?.scrollIntoView({ block: "center" });
+    element?.focus({ preventScroll: true });
+  }, [focusDay, encounters]);
+
   useEffect(() => {
     const target = window.location.hash.slice(1);
     const element = target ? document.getElementById(target) : null;
@@ -98,8 +112,76 @@ function Agenda({ encounters }: { encounters: Encounter[] }) {
   );
 }
 
+/** The patient's month at a glance; a day opens the list at that day. */
+function MonthView({ encounters, onOpenDay }: { encounters: Encounter[]; onOpenDay: (day: string) => void }) {
+  const { t } = useTranslation();
+  const titleOf = useEncounterTitle();
+  const today = instituteToday();
+  const [anchor, setAnchor] = useState(today);
+  const { start, days } = periodOf("month", anchor);
+  const slots: PlanningSlot[] = encounters.map((e) => ({
+    id: e.id,
+    professional_id: e.professionalId,
+    professional_name: e.professionalName,
+    starts_at: e.startsAt,
+    ends_at: e.endsAt,
+    status: e.status,
+    kind: e.mode,
+    patient_id: null,
+    patient_name: titleOf(e),
+  }));
+  return (
+    <section
+      className="rounded-card border border-border bg-card p-4 shadow-card md:p-5"
+      aria-labelledby="patient-month"
+    >
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="patient-month" className="text-lg font-semibold first-letter:uppercase">
+          {formatMonth(anchor.slice(0, 7))}
+        </h2>
+        <div className="flex items-center gap-0.5">
+          <Button
+            variant="quiet"
+            size="icon"
+            aria-label={t("planning.previousMonth")}
+            onClick={() => setAnchor(addMonths(anchor, -1))}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <Button variant="secondary" onClick={() => setAnchor(today)}>
+            {t("planning.today")}
+          </Button>
+          <Button
+            variant="quiet"
+            size="icon"
+            aria-label={t("planning.nextMonth")}
+            onClick={() => setAnchor(addMonths(anchor, 1))}
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+      <div className="-mx-4 overflow-x-auto px-4">
+        <div className="min-w-160">
+          <MonthGrid
+            anchor={anchor}
+            start={start}
+            days={days}
+            slots={slots}
+            people={new Map()}
+            todayDate={today}
+            onOpenDay={onOpenDay}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function PatientAppointmentsPage() {
   const { t } = useTranslation();
+  const [display, setDisplay] = useState<"list" | "month">("list");
+  const [focusDay, setFocusDay] = useState<string | null>(null);
   const appointments = useMyAppointments();
   // Classes load on their own: if they fail, the appointments still show.
   const groups = useMyGroupSessions();
@@ -122,7 +204,39 @@ export function PatientAppointmentsPage() {
           children: <p className="text-lg leading-relaxed">{t("patientAppointments.emptyHint")}</p>,
         }}
       >
-        {(list) => <Agenda encounters={toEncounters(list, sessions)} />}
+        {(list) => {
+          const encounters = toEncounters(list, sessions);
+          return (
+            <div className="flex flex-col gap-6">
+              <Segmented
+                value={display}
+                onValueChange={(next) => setDisplay(next as "list" | "month")}
+                aria-label={t("planning.displayLabel")}
+                className="self-start"
+              >
+                <SegmentedItem value="list">
+                  <List aria-hidden="true" />
+                  {t("planning.display.list")}
+                </SegmentedItem>
+                <SegmentedItem value="month">
+                  <CalendarDays aria-hidden="true" />
+                  {t("planning.view.month")}
+                </SegmentedItem>
+              </Segmented>
+              {display === "month" ? (
+                <MonthView
+                  encounters={encounters}
+                  onOpenDay={(day) => {
+                    setFocusDay(day);
+                    setDisplay("list");
+                  }}
+                />
+              ) : (
+                <Agenda encounters={encounters} focusDay={focusDay} />
+              )}
+            </div>
+          );
+        }}
       </QueryState>
       <div className="mt-12">
         <RateSessions />

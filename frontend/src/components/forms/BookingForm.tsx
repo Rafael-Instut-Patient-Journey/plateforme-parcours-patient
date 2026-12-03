@@ -1,11 +1,12 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import { FieldError } from "@/components/ui/field";
+import { ChoiceChip, ChoiceChips } from "@/components/ui/choice-chips";
+import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 
 import { ApiError } from "../../api/core/client";
 import { useCareTeam } from "../../api/care_team";
-import { NOTE_MAX_LENGTH, useBookAppointment } from "../../api/scheduling";
+import { APPOINTMENT_KINDS, NOTE_MAX_LENGTH, useBookAppointment, type AppointmentKind } from "../../api/scheduling";
 import { SlotPicker } from "../appointments/SlotPicker";
 import { instituteDateTime, instituteToday } from "../../lib/time";
 import { Button } from "./Button";
@@ -33,7 +34,9 @@ export function BookingForm({ patientId, practitioner }: Props) {
   const [date, setDate] = useState(instituteToday);
   const [time, setTime] = useState("");
   const [minutes, setMinutes] = useState(SESSION_MINUTES);
+  const [kind, setKind] = useState<AppointmentKind>("on_site");
   const [note, setNote] = useState("");
+  const kindLegendId = useId();
   const [booked, setBooked] = useState(false);
 
   function chooseMember(id: string) {
@@ -55,6 +58,7 @@ export function BookingForm({ patientId, practitioner }: Props) {
         professional_id: memberId,
         starts_at: start.toISOString(),
         ends_at: end.toISOString(),
+        kind,
         note,
       },
       {
@@ -62,6 +66,7 @@ export function BookingForm({ patientId, practitioner }: Props) {
           setBooked(true);
           setTime("");
           setNote("");
+          setKind("on_site");
         },
       },
     );
@@ -96,6 +101,22 @@ export function BookingForm({ patientId, practitioner }: Props) {
           ))}
         </SelectField>
       )}
+      <FieldSet className="gap-2">
+        <FieldLegend id={kindLegendId} variant="label">
+          {t("booking.kind")}
+        </FieldLegend>
+        <ChoiceChips
+          aria-labelledby={kindLegendId}
+          value={kind}
+          onValueChange={(next) => setKind(next as AppointmentKind)}
+        >
+          {APPOINTMENT_KINDS.map((option) => (
+            <ChoiceChip key={option} value={option}>
+              {t(`labels.appointmentKind.${option}`)}
+            </ChoiceChip>
+          ))}
+        </ChoiceChips>
+      </FieldSet>
       <div className="flex w-full flex-wrap gap-4 *:flex-1 *:basis-36">
         <TextField
           label={t("booking.date")}

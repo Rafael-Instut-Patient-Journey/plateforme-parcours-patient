@@ -13,6 +13,17 @@ const CALL_BACKS = [
     missed: 2,
     last_missed_at: "2030-01-08T09:00:00Z",
     next_appointment_at: null,
+    attempts: [
+      {
+        id: "a1",
+        patient_id: "p1",
+        called_at: "2030-01-09T10:00:00Z",
+        called_by_name: "Marie Accueil",
+        outcome: "no_answer",
+        note: "Rappeler après 17 h",
+      },
+    ],
+    follow_up: { status: "possibly_lost", reasons: ["missed_in_a_row"], decided_at: null, decided_by_name: null },
   },
   {
     patient_id: "p2",
@@ -21,6 +32,8 @@ const CALL_BACKS = [
     missed: 1,
     last_missed_at: "2030-01-05T09:00:00Z",
     next_appointment_at: "2030-01-15T13:00:00Z",
+    attempts: [],
+    follow_up: null,
   },
 ];
 
@@ -50,6 +63,48 @@ describe("CallBacksPage", () => {
     expect(within(unbooked).getByText("Alex Synthetic")).toBeInTheDocument();
     expect(rebooked).toHaveAccessibleName("Rendez-vous déjà repris");
     expect(within(rebooked).getByText("Sam Exemple")).toBeInTheDocument();
+  });
+
+  it("shows the calls made so far and the lost-to-follow-up flag", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(CALL_BACKS));
+    renderPage();
+
+    expect(await screen.findByText(/1 appel · dernier le .* : Pas de réponse/)).toBeInTheDocument();
+    expect(screen.getByText("Perdu de vue ?")).toBeInTheDocument();
+    expect(screen.getByText("Absences consécutives, rien de prévu")).toBeInTheDocument();
+    expect(screen.getByText("Aucun appel noté.")).toBeInTheDocument();
+  });
+
+  it("logs a call with its outcome and an administrative note", async () => {
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input) =>
+        (input as Request).method === "POST" ? Response.json(CALL_BACKS[0].attempts[0]) : Response.json(CALL_BACKS),
+      );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: /Noter un appel pour Alex Synthetic/ }));
+    expect(screen.getByText("Rappeler après 17 h")).toBeInTheDocument();
+    expect(screen.getByText(/Aucune information médicale/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Enregistrer l’appel/ }));
+    expect(screen.getByText("Choisissez comment s’est passé l’appel.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Message laissé" }));
+    await userEvent.type(screen.getByLabelText("Note (facultatif)"), "Rappeler lundi");
+    await userEvent.click(screen.getByRole("button", { name: /Enregistrer l’appel/ }));
+
+    expect(await screen.findByText("Appel enregistré.")).toBeInTheDocument();
+    const post = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.method === "POST");
+    expect(post?.url).toMatch(/\/reception\/call-attempts$/);
+    expect(await post!.json()).toEqual({ patient_id: "p1", outcome: "message_left", note: "Rappeler lundi" });
+  });
+
+  it("limits the note to the length the server accepts", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(CALL_BACKS));
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: /Noter un appel pour Alex Synthetic/ }));
+
+    expect(screen.getByLabelText("Note (facultatif)")).toHaveAttribute("maxLength", "200");
   });
 
   it("says so when nobody needs a call", async () => {

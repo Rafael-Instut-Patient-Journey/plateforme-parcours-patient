@@ -7,12 +7,14 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "cn";
 
+import { AppointmentKindTag } from "../../../components/appointments/AppointmentKindTag";
 import { formatDayShort, formatMonthShort } from "../../../lib/format";
 import { initials } from "../../../lib/initials";
 import { instituteDate } from "../../../lib/time";
 import { daysUntil, type Encounter } from "./encounters";
 
-/** The encounter's name: the class for a group session, otherwise what kind of appointment it is. */
+/** The encounter's name: the class for a group session, the discipline for an appointment
+ * ("Sophrologie"), or "Rendez-vous individuel" when the practitioner has none on file. */
 export function useEncounterTitle() {
   const { t } = useTranslation();
   return (encounter: Encounter) => encounter.title ?? t("patientEncounter.individual");
@@ -48,7 +50,8 @@ export function DateLeaf({ startsAt, quiet = false }: { startsAt: string; quiet?
   );
 }
 
-/** The person the patient will meet, with what they are to the patient. */
+/** The person the patient will meet, with what they are to the patient, and "by phone" when
+ * the session is a call rather than a visit. */
 export function EncounterPerson({
   encounter,
   quiet = false,
@@ -70,8 +73,9 @@ export function EncounterPerson({
       </Avatar>
       <div className="min-w-0">
         <p className="font-semibold break-words">{encounter.professionalName}</p>
-        <p className="text-sm text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {encounter.kind === "group" ? t("patientEncounter.leads") : t("patientHome.practitioner")}
+          <AppointmentKindTag kind={encounter.mode} />
         </p>
       </div>
     </div>
