@@ -819,6 +819,23 @@ def test_other_roles_cannot_read_the_shared_planning(db, client_as, role):
     assert response.status_code == 403
 
 
+def test_the_planning_covers_the_days_asked_for(db, client_as):
+    practitioner = add_account(db, Role.PROFESSIONAL)
+    patient = add_patient(db)
+    add_appointment(db, patient.id, practitioner.id, MONDAY.replace(hour=9))
+    add_appointment(db, patient.id, practitioner.id, MONDAY.replace(hour=9) + timedelta(days=10))
+    client = client_as(Role.SECRETARY)
+    query = {"monday": "2030-01-07", "professional_ids": [str(practitioner.id)]}
+
+    week = client.get("/api/v1/scheduling/planning", params=query)
+    month = client.get("/api/v1/scheduling/planning", params={**query, "days": 31})
+    too_long = client.get("/api/v1/scheduling/planning", params={**query, "days": 400})
+
+    assert len(week.json()) == 1
+    assert len(month.json()) == 2
+    assert too_long.status_code == 422
+
+
 def test_the_planning_shows_twelve_people_at_most(db, client_as):
     response = client_as(Role.SECRETARY).get(
         "/api/v1/scheduling/planning",

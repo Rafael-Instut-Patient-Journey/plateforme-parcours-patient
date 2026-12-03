@@ -19,6 +19,8 @@ Start with a short bold title, then explain in one to three plain sentences what
 
 ### Added
 
+- **The shared planning is a real calendar.** Reception and coordinators can look at the chosen practitioners by day (one column each), week, month or year, as a calendar or as a list, jump to today, step from period to period, and pick any day from a small month in the side panel. A day or a month opens straight from the month and year views.
+- **Side panels you can widen or narrow.** On the shared planning, the patient file, the coordinator's home and the accounts page, drag the handle between the side panel and the main content (or use the arrow keys on it) to give either more room; each page remembers its width in this browser.
 - **Demo accounts and test scenarios right on the login page.** When the demo shortcuts are on, the login page shows each demo account as a button that signs in with one click, and every test scenario as a card with its steps and a start button, so testers no longer go to a separate page; the `/scenarios-de-test` page is gone. The local preview server can now switch both on (`E2E_DEMO=1`) to try them without Supabase.
 - **A design system the whole team works from.**
   - The Cordi design kit is now in the repository:

@@ -63,7 +63,8 @@
     "mobilePatients": "Patients",
     "mobileMore": "More",
     "mobileAudit": "Audit",
-    "mobileDashboard": "Dashboard"
+    "mobileDashboard": "Dashboard",
+    "resizePanel": "Resize the panel"
   },
   "nav": {
     "faq": "FAQ",
@@ -1024,7 +1025,7 @@
   },
   "planning": {
     "title": "Shared planning",
-    "intro": "Choose up to 12 practitioners to see their weeks side by side.",
+    "intro": "Choose up to 12 practitioners to see their schedules side by side: by day, week, month or year, as a calendar or a list.",
     "whoTitle": "Who to show?",
     "chosen": "{{count}} of {{max}}",
     "search": "Search a practitioner or discipline",
@@ -1044,7 +1045,31 @@
     "searchPlaceholder": "Name or discipline",
     "quickTitle": "Or show a whole discipline",
     "people_one": "{{count}} person",
-    "people_other": "{{count}} people"
+    "people_other": "{{count}} people",
+    "pickDay": "Pick a day",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "choosePeriod": "Change period",
+    "previous": "Previous period",
+    "next": "Next period",
+    "today": "Today",
+    "viewLabel": "View",
+    "displayLabel": "Layout",
+    "view": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "display": {
+      "calendar": "Calendar",
+      "list": "List"
+    },
+    "count_one": "{{count}} appointment",
+    "count_other": "{{count}} appointments",
+    "more_one": "+ {{count}} more",
+    "more_other": "+ {{count}} more",
+    "listEmpty": "No appointments in this period."
   },
   "groups": {
     "title": "Group sessions",

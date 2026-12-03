@@ -64,33 +64,50 @@ describe("WeekPlanning", () => {
     expect(fetch.mock.calls.some(([input]) => (input as Request).url.includes("/planning"))).toBe(false);
   });
 
-  it("shows the chosen person's week, one row per person, hiding patients outside one's teams", async () => {
+  it("shows the chosen person's week as a calendar, hiding patients outside one's teams", async () => {
     const fetch = mockApi();
     renderPlanning();
 
     await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
 
-    const row = await screen.findByRole("row", { name: /Jordan Coach/ });
-    expect(within(row).getByText("Alex Synthetic")).toBeInTheDocument();
-    expect(within(row).getByText("Occupé")).toBeInTheDocument();
-    expect(within(row).getAllByText("Libre")).toHaveLength(3);
+    const calendar = await screen.findByRole("region", { name: "Rendez-vous de la semaine, un praticien par ligne" });
+    expect(await within(calendar).findByLabelText(/Alex Synthetic/)).toBeInTheDocument();
+    expect(within(calendar).getByLabelText(/Occupé/)).toBeInTheDocument();
     const request = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.url.includes("/planning"));
     expect(request?.url).toContain(`monday=${MONDAY}`);
+    expect(request?.url).toContain("days=7");
     expect(request?.url).toContain("professional_ids=u1");
   });
 
-  it("moves a week at a time", async () => {
+  it("moves one period at a time", async () => {
     const fetch = mockApi();
     renderPlanning();
     await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
-    await screen.findByRole("row", { name: /Jordan Coach/ });
 
-    await userEvent.click(screen.getByRole("button", { name: /Semaine suivante/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Période suivante" }));
 
     await vi.waitFor(() => {
       const last = fetch.mock.calls.at(-1)?.[0] as Request;
       expect(last.url).toContain(`monday=${addDays(MONDAY, 7)}`);
     });
+  });
+
+  it("switches to the month, the year and a list", async () => {
+    const fetch = mockApi();
+    renderPlanning();
+    await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
+    const lastUrl = () => (fetch.mock.calls.at(-1)?.[0] as Request).url;
+
+    await userEvent.click(screen.getByRole("radio", { name: "Mois" }));
+    await vi.waitFor(() => expect(lastUrl()).toMatch(/days=(35|42)/));
+
+    await userEvent.click(screen.getByRole("radio", { name: "Année" }));
+    await vi.waitFor(() => expect(lastUrl()).toMatch(/days=36[56]/));
+
+    await userEvent.click(screen.getByRole("radio", { name: "Semaine" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Liste" }));
+    expect(await screen.findByText("Alex Synthetic")).toBeInTheDocument();
+    expect(screen.getAllByText("Jordan Coach").length).toBeGreaterThan(0);
   });
 
   it("shows a whole discipline in one tap from the empty state", async () => {
@@ -99,9 +116,8 @@ describe("WeekPlanning", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /^APA/ }));
 
-    expect(await screen.findByRole("row", { name: /Jordan Coach/ })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Jordan Coach/)).toBeChecked();
-    expect(screen.getByLabelText(/Sam Sophro/)).not.toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: /Jordan Coach/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /Sam Sophro/ })).not.toBeChecked();
     const request = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.url.includes("/planning"));
     expect(request?.url).toContain("professional_ids=u1");
   });

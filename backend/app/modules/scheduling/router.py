@@ -103,11 +103,13 @@ def get_availability(
 def list_week(
     monday: date,
     professional_ids: list[uuid.UUID] = Query(),
+    days: int = Query(7, ge=1, le=service.MAX_PLANNING_DAYS),
     user: CurrentUser = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[PlanningSlot]:
-    """Up to 12 practitioners' appointments over the week starting on `monday`."""
-    return service.list_week(db, user, monday, professional_ids)
+    """Up to 12 practitioners' appointments over `days` days from `monday` (a week by default;
+    a day, a month or a year for the calendar's other views)."""
+    return service.list_week(db, user, monday, professional_ids, days)
 
 
 @router.post("/group-sessions", status_code=status.HTTP_201_CREATED)

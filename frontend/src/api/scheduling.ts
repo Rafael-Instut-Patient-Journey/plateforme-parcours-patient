@@ -116,17 +116,18 @@ export function useAvailability(
 
 export type PlanningSlot = Schemas["PlanningSlot"];
 
-/** Several practitioners' appointments over the week starting on `monday`. */
-export function useWeekPlanning(monday: string, professionalIds: string[]) {
+/** Several practitioners' appointments over `days` days from `start` (a day, a week, a month or a year). */
+export function usePlanning(start: string, days: number, professionalIds: string[]) {
   return useQuery({
-    queryKey: [...APPOINTMENTS, "planning", monday, [...professionalIds].sort()],
+    queryKey: [...APPOINTMENTS, "planning", start, days, [...professionalIds].sort()],
     queryFn: () =>
       unwrap(
         api.GET("/api/v1/scheduling/planning", {
-          params: { query: { monday, professional_ids: professionalIds } },
+          params: { query: { monday: start, days, professional_ids: professionalIds } },
         }),
       ),
     enabled: professionalIds.length > 0,
+    placeholderData: (previous) => previous,
   });
 }
 

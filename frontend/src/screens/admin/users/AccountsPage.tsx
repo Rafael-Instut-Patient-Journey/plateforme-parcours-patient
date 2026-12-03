@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAccounts, type Role } from "../../../api/identity_access";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
+import { ResizableSplit } from "../../../components/layout/ResizableSplit";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { spaceFor } from "../../../lib/space";
 import { CreateAccountForm } from "./CreateAccountForm";
@@ -174,8 +175,8 @@ export function AccountsPage() {
           </section>
         )}
       </div>
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-        <section className="flex min-w-0 flex-col gap-4 lg:col-span-8" aria-labelledby="directory-title">
+      <ResizableSplit id="accounts" sidePosition="right" defaultSide={32} gutter="mx-5" className="items-start">
+        <section className="flex min-w-0 flex-col gap-4" aria-labelledby="directory-title">
           <h2 id="directory-title" className="sr-only">
             {t("accounts.directory")}
           </h2>
@@ -270,7 +271,7 @@ export function AccountsPage() {
             }}
           </QueryState>
         </section>
-        <aside className="flex min-w-0 flex-col gap-8 lg:col-span-4" aria-label={t("accounts.settingsTitle")}>
+        <aside className="flex min-w-0 flex-col gap-8" aria-label={t("accounts.settingsTitle")}>
           <section aria-labelledby="settings-title">
             <h2 id="settings-title" className="mb-3 text-sm font-semibold">
               {t("accounts.settingsTitle")}
@@ -318,7 +319,7 @@ export function AccountsPage() {
             </dl>
           </section>
         </aside>
-      </div>
+      </ResizableSplit>
     </div>
   );
 }

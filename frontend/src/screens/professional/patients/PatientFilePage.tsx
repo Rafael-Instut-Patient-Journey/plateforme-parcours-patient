@@ -15,6 +15,7 @@ import { usePermissions } from "../../../api/identity_access";
 import { isDetail, usePatient } from "../../../api/patients";
 import { Button } from "../../../components/forms/Button";
 import { QueryState } from "../../../components/feedback/QueryState";
+import { ResizableSplit } from "../../../components/layout/ResizableSplit";
 import { formatDate } from "../../../lib/format";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
 import { instituteToday } from "../../../lib/time";
@@ -104,8 +105,14 @@ export function PatientFilePage() {
               </nav>
             )}
 
-            <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-12">
-              <div className="flex min-w-0 flex-col lg:col-span-8">
+            <ResizableSplit
+              id="patient-file"
+              sidePosition="right"
+              defaultSide={32}
+              gutter="mx-5"
+              className="items-start"
+            >
+              <div className="flex min-w-0 flex-col">
                 {detail ? (
                   [
                     <ClinicalProfileSection key="clinical" patientId={record.id} />,
@@ -137,7 +144,7 @@ export function PatientFilePage() {
                   </div>
                 )}
               </div>
-              <aside className="flex min-w-0 flex-col gap-5 lg:col-span-4">
+              <aside className="flex min-w-0 flex-col gap-5">
                 <section
                   className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5"
                   aria-labelledby="info-title"
@@ -161,7 +168,7 @@ export function PatientFilePage() {
                 {detail && <CareTeamSection patientId={record.id} />}
                 {detail && <ScoresSection patientId={record.id} />}
               </aside>
-            </div>
+            </ResizableSplit>
           </div>
         );
       }}

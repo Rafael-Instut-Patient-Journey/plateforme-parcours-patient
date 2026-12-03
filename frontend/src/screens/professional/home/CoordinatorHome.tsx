@@ -14,6 +14,7 @@ import { paths } from "@/lib/paths";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "cn";
 import { QueryState } from "../../../components/feedback/QueryState";
+import { ResizableSplit } from "../../../components/layout/ResizableSplit";
 import { StatusBadge } from "../../../components/feedback/StatusBadge";
 import { formatDate, formatTime, formatWeekday } from "../../../lib/format";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
@@ -373,8 +374,8 @@ export function CoordinatorHome() {
         />
       </section>
 
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-12">
-        <section aria-labelledby="work-list-title" className="flex min-w-0 flex-col gap-3 lg:col-span-8">
+      <ResizableSplit id="coordinator-home" sidePosition="right" defaultSide={34} gutter="mx-6" className="items-start">
+        <section aria-labelledby="work-list-title" className="flex min-w-0 flex-col gap-3">
           <h2 id="work-list-title" className="text-lg font-semibold tracking-tight">
             {t("cordiHome.workList")}
           </h2>
@@ -389,11 +390,11 @@ export function CoordinatorHome() {
             )}
           </QueryState>
         </section>
-        <div className="flex min-w-0 flex-col gap-10 lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-10">
           <TodayPane />
           <QueryState query={pathways}>{(list) => <PathwaysPane pathways={list} />}</QueryState>
         </div>
-      </div>
+      </ResizableSplit>
     </div>
   );
 }

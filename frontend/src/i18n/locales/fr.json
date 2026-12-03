@@ -63,7 +63,8 @@
     "mobilePatients": "Patients",
     "mobileMore": "Plus",
     "mobileAudit": "Journal",
-    "mobileDashboard": "Indicateurs"
+    "mobileDashboard": "Indicateurs",
+    "resizePanel": "Redimensionner le panneau"
   },
   "nav": {
     "faq": "Questions fréquentes",
@@ -1024,7 +1025,7 @@
   },
   "planning": {
     "title": "Planning partagé",
-    "intro": "Choisissez jusqu’à 12 praticiens pour voir leur semaine côte à côte.",
+    "intro": "Choisissez jusqu’à 12 praticiens pour voir leurs agendas côte à côte : au jour, à la semaine, au mois ou à l’année, en calendrier ou en liste.",
     "whoTitle": "Qui afficher ?",
     "chosen": "{{count}} sur {{max}}",
     "search": "Chercher un praticien ou une discipline",
@@ -1044,7 +1045,31 @@
     "searchPlaceholder": "Nom ou discipline",
     "quickTitle": "Ou affichez toute une discipline",
     "people_one": "{{count}} personne",
-    "people_other": "{{count}} personnes"
+    "people_other": "{{count}} personnes",
+    "pickDay": "Choisir un jour",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "choosePeriod": "Changer de période",
+    "previous": "Période précédente",
+    "next": "Période suivante",
+    "today": "Aujourd’hui",
+    "viewLabel": "Affichage",
+    "displayLabel": "Présentation",
+    "view": {
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "year": "Année"
+    },
+    "display": {
+      "calendar": "Calendrier",
+      "list": "Liste"
+    },
+    "count_one": "{{count}} rendez-vous",
+    "count_other": "{{count}} rendez-vous",
+    "more_one": "+ {{count}} autre",
+    "more_other": "+ {{count}} autres",
+    "listEmpty": "Aucun rendez-vous sur cette période."
   },
   "groups": {
     "title": "Séances collectives",

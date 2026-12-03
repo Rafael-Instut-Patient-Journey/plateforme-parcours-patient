@@ -66,6 +66,8 @@ CARE_ROLES = {Role.PROFESSIONAL, Role.COORDINATOR}
 UPCOMING_WINDOW = timedelta(days=90)
 # The shared planning shows this many practitioners at once: beyond that nobody can read it.
 MAX_PLANNING_PEOPLE = 12
+# A year: the calendar's longest view.
+MAX_PLANNING_DAYS = 366
 # Patients are reminded of appointments starting within this window.
 REMINDER_WINDOW = timedelta(hours=24)
 
@@ -362,17 +364,22 @@ def send_appointment_reminders(db: Session, now: datetime | None = None) -> int:
 
 
 def list_week(
-    db: Session, user: CurrentUser, monday: date, professional_ids: list[uuid.UUID]
+    db: Session,
+    user: CurrentUser,
+    monday: date,
+    professional_ids: list[uuid.UUID],
+    days: int = 7,
 ) -> list[PlanningSlot]:
-    """Several practitioners' appointments over one week (Monday to Sunday), side by side, so
-    reception and coordinators find a slot and see who works when. Cancelled ones are left out.
+    """Several practitioners' appointments side by side, so reception and coordinators find a
+    slot and see who works when: one week from `monday` by default, or `days` days from it
+    (the calendar's day, month and year views). Cancelled ones are left out.
     """
     if user.role not in BOOKING_ROLES:
         _deny(db, user, "planning.read.denied", None)
     if not professional_ids or len(professional_ids) > MAX_PLANNING_PEOPLE:
         raise AppError(f"Choose between 1 and {MAX_PLANNING_PEOPLE} people")
     start, _ = day_window(monday, institute_time_zone())
-    _, end = day_window(monday + timedelta(days=6), institute_time_zone())
+    _, end = day_window(monday + timedelta(days=days - 1), institute_time_zone())
     query = select(Appointment).where(
         Appointment.professional_id.in_(professional_ids),
         Appointment.starts_at >= start,

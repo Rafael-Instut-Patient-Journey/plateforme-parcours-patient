@@ -1097,7 +1097,8 @@ export interface paths {
         };
         /**
          * List Week
-         * @description Up to 12 practitioners' appointments over the week starting on `monday`.
+         * @description Up to 12 practitioners' appointments over `days` days from `monday` (a week by default;
+         *     a day, a month or a year for the calendar's other views).
          */
         get: operations["list_week_api_v1_scheduling_planning_get"];
         put?: never;
@@ -4909,6 +4910,7 @@ export interface operations {
             query: {
                 monday: string;
                 professional_ids: string[];
+                days?: number;
             };
             header?: never;
             path?: never;
