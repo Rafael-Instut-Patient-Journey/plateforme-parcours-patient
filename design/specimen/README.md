@@ -1,10 +1,8 @@
-# UI specimen
+# Cordi interface case study
 
-`ui-elements.html` shows every visually distinct UI element the app renders today: buttons, chips, cards, panels, inputs, selection controls, navigation, headings, states and more, for every role, on desktop (1440 px) and phone (390 px). Open it in a browser; it is one self-contained file.
+`ui-elements.html` presents the interface the way a studio presents a project on Behance: the context and challenge, the five role spaces, the design principles, the colour system with its contrast checks, typography, the 24 shared components in every space, and real screens of each space on desktop and phone. Open it in a browser; the pictures sit next to it in `shots/`.
 
-The elements are harvested from the running app, not redrawn. It was built from the legacy stylesheets (`frontend/src/theme/`, removed when the app moved to Tailwind and shadcn/ui on 2 December 2026), so it records the look before that move; the shared components are now shown by the design-system app in the shared repository. It used the real markup, so it looks exactly like the product, hover states included. Each variant has a reference (`BTN-4`, `CHIP-12`, `CARD-19`…) to quote in feedback, the space it comes from, its classes and the pages where it appears. The counts in the top bar show how many visual variants each element kind has today; compare them with the targets in `design/components/INVENTORY.md`.
-
-It is a picture of the current state, not an approved reference. Regenerate it after a visual change.
+Nothing is redrawn. Screens are captured from the running app with synthetic data; component plates come from the shared design system's `/design-system` page; colour values are read from the browser (`palette.json`, pasted into the page's `PALETTE` constant). It shows the current state, not an approved reference: the "What's next" section lists proposals that still need approval. Regenerate it after a visual change.
 
 ## Regenerate
 
@@ -27,10 +25,15 @@ You need the backend set up for its tests (`uv sync`) and the frontend installed
    cd frontend
    NEXT_PUBLIC_API_URL=http://127.0.0.1:8110 npx next dev --port 5190
    ```
-4. **Build the page** (terminal 2):
+4. **The shared design system's preview** (terminal 4), from a checkout of the shared repository:
    ```bash
-   node design/specimen/build.mjs     # writes design/specimen/ui-elements.html
+   cd design-system && npm install && npx next dev --port 3100
    ```
+5. **Capture** (terminal 2):
+   ```bash
+   node design/specimen/build.mjs     # writes design/specimen/shots/ and palette.json
+   ```
+   If the colours changed, paste `palette.json` (minified) into the `PALETTE` constant of `ui-elements.html`.
 
 Restarting the API recreates the database, so repeat step 2 after a restart. `npm run e2e` uses the same file: run step 2 again after it. Next.js runs one dev server per folder, so stop the step 3 server before `npm run e2e`.
 
