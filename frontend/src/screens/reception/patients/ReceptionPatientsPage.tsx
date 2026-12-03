@@ -33,7 +33,7 @@ export function ReceptionPatientsPage() {
   usePageTitle(t("receptionPatients.title"));
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5">
+    <div className="flex flex-col gap-5">
       {/* Title and registration share a row; opened, the form takes the full width under the title. */}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4">
         <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">

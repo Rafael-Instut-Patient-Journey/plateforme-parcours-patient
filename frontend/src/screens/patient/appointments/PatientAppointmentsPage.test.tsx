@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../../api/core/client";
@@ -127,5 +128,34 @@ describe("PatientAppointmentsPage", () => {
     renderPage();
 
     expect(await screen.findByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+  });
+
+  it("writes the date of a day once in the list: the full words are there for screen readers", async () => {
+    mockApi({ appointments: [APPOINTMENT] });
+    renderPage();
+
+    const day = (await screen.findAllByRole("heading", { level: 2 }))[0];
+    expect(day.querySelectorAll(".md\\:sr-only")).toHaveLength(1);
+    expect(day).toHaveTextContent(/jeudi 10 janvier/i);
+  });
+
+  it("shows the month with each day's sessions by name, and a chosen day's appointments under it", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2030-01-08T08:00:00Z"));
+    mockApi({ appointments: [{ ...APPOINTMENT, professional_discipline: "Sophrologie" }], groups: [SESSION] });
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("radio", { name: "Mois" }));
+
+    const grid = screen.getByRole("grid", { name: /janvier 2030/ });
+    const tenth = within(grid).getByRole("button", { name: /jeudi 10 janvier · Sophrologie, 10 h 30 · Yoga, 18 h 00/ });
+    expect(tenth).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("heading", { name: /jeudi 10 janvier/ })).toBeInTheDocument();
+    expect(screen.getByText("Sam Exemple")).toBeInTheDocument();
+
+    await userEvent.click(within(grid).getByRole("button", { name: /^vendredi 11 janvier/ }));
+    expect(screen.getByText("Rien de prévu ce jour-là.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aujourd’hui" })).toHaveAttribute("aria-current", "date");
+    vi.useRealTimers();
   });
 });

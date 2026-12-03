@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { session } from "../../../api/core/session";
 import { DashboardPage } from "./DashboardPage";
 
 const MASKED_MONTH = { patients: null, appointments: null, no_show_rate: null };
@@ -53,8 +54,62 @@ describe("DashboardPage", () => {
     renderPage();
 
     expect(await screen.findByText("85,7")).toBeInTheDocument();
-    expect(screen.getAllByText("16").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("4 absences récentes")).toBeInTheDocument();
+    expect(screen.getByText("Parcours actifs (Institut)")).toBeInTheDocument();
+  });
+
+  it("shows each figure once: active pathways and the no-show rate are not repeated", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(DASHBOARD));
+    renderPage();
+    await screen.findByText("85,7");
+
+    expect(screen.getAllByText("16")).toHaveLength(1);
+    expect(screen.getAllByText("Parcours actifs (Institut)")).toHaveLength(1);
+    expect(screen.queryByText("9,1")).not.toBeInTheDocument();
+  });
+
+  describe("for the administration", () => {
+    afterEach(() => session.end());
+
+    function mockAsAdmin(data: object = DASHBOARD) {
+      session.start("test-token");
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (input) =>
+        (input as Request).url.endsWith("/auth/me")
+          ? Response.json({ id: "a1", email: "a@example.com", full_name: "Alex Admin", role: "admin" })
+          : Response.json(data),
+      );
+    }
+
+    it("reads the same figures as a table: indicator, value, period and base", async () => {
+      mockAsAdmin();
+      renderPage();
+
+      const table = await screen.findByRole("table");
+      const head = within(table).getAllByRole("rowgroup")[0];
+      expect(
+        within(head)
+          .getAllByRole("columnheader")
+          .map((h) => h.textContent),
+      ).toEqual(["Indicateur", "Valeur", "Période", "Base"]);
+      const noShow = within(table).getByRole("row", { name: /^Taux d’absence 9,1/ });
+      expect(noShow).toHaveTextContent("Depuis le 10 décembre 2029");
+      expect(noShow).toHaveTextContent("4 absences sur 44 rendez-vous");
+      const session = within(table).getByRole("row", { name: /^Satisfaction après les séances/ });
+      expect(session).toHaveTextContent("85,7 / 100");
+      expect(session).toHaveTextContent("7 évaluations, 6 patients");
+      expect(screen.queryByRole("list", { name: "Absences par mois" })).not.toBeInTheDocument();
+    });
+
+    it("keeps withheld figures hidden, with the reason in the base column", async () => {
+      mockAsAdmin();
+      renderPage();
+
+      const table = await screen.findByRole("table");
+      const satisfaction = within(table).getByRole("row", { name: /^Satisfaction en fin de parcours/ });
+      expect(satisfaction).toHaveTextContent("Masqué");
+      expect(satisfaction).toHaveTextContent("Moins de 5 patients");
+      expect(satisfaction).toHaveAttribute("data-masked", "true");
+      expect(table).toHaveTextContent("2 disciplines masquées : moins de 5 patients chacune.");
+    });
   });
 
   it("presents a withheld figure as hidden with its reason, never as a number", async () => {

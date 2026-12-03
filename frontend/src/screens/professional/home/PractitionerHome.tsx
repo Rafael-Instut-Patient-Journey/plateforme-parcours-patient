@@ -1,7 +1,7 @@
 "use client";
 
 import type { TFunction } from "i18next";
-import { ArrowRight, Bell, ChevronRight, ClipboardCheck, ListChecks } from "lucide-react";
+import { ArrowRight, Bell, CalendarCheck, ChevronRight, ClipboardCheck, ListChecks } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -21,16 +21,9 @@ import { StatusBadge } from "../../../components/feedback/StatusBadge";
 import { formatDate, formatMinutes, formatTime, formatWeekday } from "../../../lib/format";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
 import { addDays, instituteDate, instituteDateTime, instituteToday, minutesBetween, mondayOf } from "../../../lib/time";
-import {
-  FINISHED,
-  countByDay,
-  itemsOn,
-  nextConsultation,
-  toAgenda,
-  weekDays,
-  type AgendaItem,
-} from "../schedule/agenda";
+import { FINISHED, countByDay, itemsOn, toAgenda, weekDays, type AgendaItem } from "../schedule/agenda";
 import { WeekStrip } from "../schedule/WeekStrip";
+import { focusOf, upNextId, type Focus } from "./focus";
 
 const REFRESH_MS = 60_000;
 // Two weeks, so the next consultation can be found even late on a Friday.
@@ -52,7 +45,8 @@ function dayLabel(day: string) {
 /** "dans 25 min" before a consultation, "depuis 10 min" during it, nothing when it's far off. */
 function relativeTime(a: Appointment, now: Date, t: TFunction) {
   if (a.status === "in_session" || (new Date(a.starts_at) <= now && new Date(a.ends_at) > now)) {
-    return t("thera.since", { duration: formatMinutes(minutesBetween(a.starts_at, now)) });
+    // Counted from when the patient was called in, when reception recorded it.
+    return t("thera.since", { duration: formatMinutes(minutesBetween(a.called_in_at ?? a.starts_at, now)) });
   }
   const minutes = minutesBetween(now, a.starts_at);
   return minutes > 0 && minutes < 6 * 60 ? t("thera.in", { duration: formatMinutes(minutes) }) : null;
@@ -66,7 +60,15 @@ function useUnratedSessions(patientId: string, myId: string | undefined) {
     .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
 }
 
-function NextConsultation({ appointment: a, discipline }: { appointment: Appointment; discipline?: string | null }) {
+function NextConsultation({
+  appointment: a,
+  then,
+  discipline,
+}: {
+  appointment: Appointment;
+  then?: Appointment;
+  discipline?: string | null;
+}) {
   const { t } = useTranslation();
   const me = useMe().data;
   const now = new Date();
@@ -126,16 +128,59 @@ function NextConsultation({ appointment: a, discipline }: { appointment: Appoint
             )}
           </ul>
         )}
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Link
             className={cn(buttonVariants(), "max-sm:w-full")}
             href={paths.pro.patient(a.patient_id)}
-            aria-label={t("thera.prepareFor", { name: a.patient_name })}
+            aria-label={t(current ? "thera.openFileFor" : "thera.prepareFor", { name: a.patient_name })}
           >
-            {t("thera.prepare")} <ArrowRight size={16} aria-hidden="true" />
+            {t(current ? "thera.openFile" : "thera.prepare")} <ArrowRight size={16} aria-hidden="true" />
           </Link>
+          {then && (
+            <p className="text-sm text-muted-foreground">
+              {t("thera.then")}{" "}
+              <span className="font-medium text-foreground tabular-nums">
+                {instituteDate(then.starts_at) === instituteToday()
+                  ? formatTime(then.starts_at)
+                  : `${dayLabel(instituteDate(then.starts_at))} · ${formatTime(then.starts_at)}`}
+              </span>{" "}
+              · <span className="wrap-anywhere">{then.patient_name}</span>
+            </p>
+          )}
         </div>
       </div>
+    </section>
+  );
+}
+
+/** When nothing is in session or ahead: the day's last consultation, or an honest empty state. */
+function QuietFocus({ focus, until }: { focus: Exclude<Focus, { kind: "current" | "next" }>; until: string }) {
+  const { t } = useTranslation();
+  const done = focus.kind === "dayDone";
+  return (
+    <section
+      aria-labelledby="focus-title"
+      className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 sm:flex-row sm:items-center sm:gap-5"
+    >
+      <span
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"
+        aria-hidden="true"
+      >
+        <CalendarCheck size={20} strokeWidth={1.75} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h2 id="focus-title" className="font-semibold tracking-tight">
+          {t(done ? "thera.dayDone" : "thera.noUpcoming", { date: dayLabel(until) })}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {done
+            ? `${t("thera.dayDoneLast", { time: formatTime(focus.last.starts_at), name: focus.last.patient_name })} · ${t("thera.nothingAhead", { date: dayLabel(until) })}`
+            : t("thera.noUpcomingHint")}
+        </p>
+      </div>
+      <Link className={cn(buttonVariants({ variant: "outline" }), "max-sm:w-full")} href={paths.pro.schedule}>
+        {t("thera.seeSchedule")}
+      </Link>
     </section>
   );
 }
@@ -447,7 +492,8 @@ export function PractitionerHome() {
   const items = toAgenda(appointments.data ?? [], groupList);
   const days = weekDays(monday, items, today);
   const counts = countByDay(items);
-  const next = appointments.data ? nextConsultation(appointments.data, now) : undefined;
+  const focus = focusOf(appointments.data ?? [], now, today);
+  const until = addDays(monday, DAYS_FETCHED - 1);
   const dayItems = itemsOn(items, selected);
   const isToday = selected === today;
   const upcomingGroups = groupList.filter((s) => s.status !== "cancelled" && instituteDate(s.starts_at) > today);
@@ -462,12 +508,14 @@ export function PractitionerHome() {
       <div className="order-2 lg:order-3 lg:col-span-8">
         <QueryState query={appointments}>
           {() =>
-            next ? (
-              <NextConsultation appointment={next} discipline={me?.discipline} />
+            focus.kind === "current" || focus.kind === "next" ? (
+              <NextConsultation
+                appointment={focus.appointment}
+                then={focus.kind === "current" ? focus.then : undefined}
+                discipline={me?.discipline}
+              />
             ) : (
-              <p className="rounded-card border border-border bg-card px-5 py-4 text-muted-foreground">
-                {t("thera.noUpcoming")}
-              </p>
+              <QuietFocus focus={focus} until={until} />
             )
           }
         </QueryState>
@@ -498,7 +546,7 @@ export function PractitionerHome() {
                 {t(isToday ? "thera.todayEmpty" : "thera.dayEmpty")}
               </p>
             ) : (
-              <Timeline items={dayItems} isToday={isToday} nextId={next?.id} />
+              <Timeline items={dayItems} isToday={isToday} nextId={upNextId(focus)} />
             )
           }
         </QueryState>

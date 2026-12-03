@@ -107,8 +107,9 @@ describe("BookingForm", () => {
       </QueryClientProvider>,
     );
 
-    const kind = screen.getByRole("radiogroup", { name: "Type de rendez-vous" });
-    expect(screen.getByRole("radio", { name: "Sur place" })).toHaveAttribute("aria-checked", "true");
+    const kind = screen.getByRole("radiogroup", { name: "Où se passe la séance ?" });
+    expect(kind).toHaveAccessibleDescription(/le praticien appelle le patient/);
+    expect(screen.getByRole("radio", { name: "À l’Institut" })).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("radio", { name: "Par téléphone" }));
     await userEvent.clear(screen.getByLabelText("Date"));
     await userEvent.type(screen.getByLabelText("Date"), "2030-01-10");
@@ -118,5 +119,24 @@ describe("BookingForm", () => {
     await screen.findByText("Rendez-vous enregistré.");
     expect(kind).toBeInTheDocument();
     expect(bodies).toMatchObject([{ kind: "phone" }]);
+  });
+
+  it("opens on the day given when it is still to come, and never on a past one", () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(TEAM));
+    const { unmount } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BookingForm patientId="p1" initialDate="2099-03-04" />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByLabelText("Date")).toHaveValue("2099-03-04");
+    unmount();
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <BookingForm patientId="p1" initialDate="2000-01-01" />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByLabelText("Date")).not.toHaveValue("2000-01-01");
   });
 });

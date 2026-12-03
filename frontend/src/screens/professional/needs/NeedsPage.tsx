@@ -17,7 +17,7 @@ export function NeedsPage() {
   const resolve = useResolveNeed();
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <PageHeader title={t("needs.title")} />
       <QueryState
         query={needs}

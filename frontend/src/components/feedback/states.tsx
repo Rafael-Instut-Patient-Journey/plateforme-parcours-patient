@@ -41,17 +41,30 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
-/** Says what failed and offers to try again. */
-export function ErrorState({ onRetry }: { onRetry?: () => void }) {
+type ErrorStateProps = {
+  onRetry?: () => void;
+  /** True while the retry is running: the button shows it and can't be pressed twice. */
+  retrying?: boolean;
+  title?: string;
+  hint?: string;
+  /** "neutral" when nothing the person did went wrong and nothing is lost, e.g. the space not opening. */
+  tone?: "destructive" | "neutral";
+};
+
+/**
+ * Says that something failed, without guessing why (the cause is unknown here), and offers to
+ * try again.
+ */
+export function ErrorState({ onRetry, retrying = false, title, hint, tone = "destructive" }: ErrorStateProps) {
   const { t } = useTranslation();
   return (
-    <Alert variant="destructive" role="alert">
+    <Alert variant={tone === "neutral" ? "default" : "destructive"} role="alert">
       <CircleAlert aria-hidden="true" />
-      <AlertTitle>{t("feedback.errorTitle")}</AlertTitle>
+      <AlertTitle>{title ?? t("feedback.errorTitle")}</AlertTitle>
       <AlertDescription>
-        <p>{t("feedback.errorHint")}</p>
+        <p>{hint ?? t("feedback.errorHint")}</p>
         {onRetry && (
-          <Button variant="secondary" className="mt-2" onClick={onRetry}>
+          <Button variant="secondary" className="mt-2" pending={retrying} onClick={onRetry}>
             {t("common.retry")}
           </Button>
         )}

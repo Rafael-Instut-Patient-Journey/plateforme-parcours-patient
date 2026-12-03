@@ -119,7 +119,10 @@ export function ConcertationSection({ patientId }: { patientId: string }) {
                     <li key={item.id} className="flex flex-col gap-2 py-4 first:pt-0">
                       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <strong className="tabular-nums">{day(item.meeting_on)}</strong>
-                        <span>{t(`concertation.kindShort.${item.meeting_kind}`)}</span>
+                        {/* The short label ("RCT") carries its full name as the abbreviation title. */}
+                        <abbr className="no-underline" title={t(`concertation.kind.${item.meeting_kind}`)}>
+                          {t(`concertation.kindShort.${item.meeting_kind}`)}
+                        </abbr>
                         <Badge variant={item.meeting_status === "held" ? "neutral" : "info"}>
                           {item.meeting_status === "held"
                             ? t("concertation.statusHeld")

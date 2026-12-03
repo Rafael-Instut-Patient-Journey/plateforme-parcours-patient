@@ -96,22 +96,20 @@ export function CallHistory({ attempts }: { attempts: CallAttempt[] }) {
   );
 }
 
-/** Log a call just made: how it went, as one quick choice, and an optional short note. */
+/** Log a call just made: how it went, as one quick choice, and an optional short note. Saving
+ * waits for the outcome, and says so, like the other forms. */
 export function CallLogForm({ patientId, patientName }: { patientId: string; patientName: string }) {
   const { t } = useTranslation();
   const logCall = useLogCall();
   const [outcome, setOutcome] = useState<CallOutcome | "">("");
   const [note, setNote] = useState("");
-  const [missingOutcome, setMissingOutcome] = useState(false);
   const [saved, setSaved] = useState(false);
   const legendId = useId();
+  const reasonId = useId();
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!outcome) {
-      setMissingOutcome(true);
-      return;
-    }
+    if (!outcome) return;
     setSaved(false);
     logCall.mutate(
       { patient_id: patientId, outcome, note: note.trim() || null },
@@ -138,11 +136,9 @@ export function CallLogForm({ patientId, patientName }: { patientId: string; pat
           value={outcome}
           onValueChange={(value) => {
             setOutcome(value as CallOutcome);
-            setMissingOutcome(false);
             setSaved(false);
           }}
           aria-labelledby={legendId}
-          aria-describedby={missingOutcome ? `${legendId}-missing` : undefined}
         >
           {OUTCOMES.map((value) => (
             <ChoiceChip key={value} value={value}>
@@ -150,11 +146,6 @@ export function CallLogForm({ patientId, patientName }: { patientId: string; pat
             </ChoiceChip>
           ))}
         </ChoiceChips>
-        {missingOutcome && (
-          <p id={`${legendId}-missing`} className="text-sm font-medium text-destructive">
-            {t("calls.pickOutcome")}
-          </p>
-        )}
       </div>
       <TextField
         label={t("calls.note")}
@@ -164,10 +155,21 @@ export function CallLogForm({ patientId, patientName }: { patientId: string; pat
         onChange={(event) => setNote(event.target.value)}
         autoComplete="off"
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" pending={logCall.isPending} className="max-sm:w-full">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Button
+          type="submit"
+          disabled={!outcome}
+          pending={logCall.isPending}
+          aria-describedby={!outcome && !saved ? reasonId : undefined}
+          className="max-sm:w-full"
+        >
           {t("calls.save")} <span className="sr-only">{t("calls.forName", { name: patientName })}</span>
         </Button>
+        {!outcome && !saved && (
+          <p id={reasonId} className="text-sm text-muted-foreground">
+            {t("calls.pickOutcome")}
+          </p>
+        )}
         <p role="status" className="text-sm">
           {saved && <span className="text-success">{t("calls.saved")}</span>}
           {logCall.isError && <span className="font-medium text-destructive">{failure}</span>}

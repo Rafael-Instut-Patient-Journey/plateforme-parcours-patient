@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CalendarX2, ChevronDown, Download, Phone, PhoneOff } from "lucide-react";
+import { CalendarCheck, CalendarX2, ChevronDown, Download, Ellipsis, Phone, PhoneOff } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -13,11 +13,17 @@ import { Button } from "../../../components/forms/Button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "cn";
-import { PageHeader } from "../../../components/layout/PageHeader";
 import { downloadCsv } from "../../../lib/csv";
 import { formatDate, formatPhone, formatTime } from "../../../lib/format";
 import { initials } from "../../../lib/initials";
+import { usePageTitle } from "../../../lib/hooks/usePageTitle";
 import { CallHistory, CallLogForm, FollowUpSummary, LastCallLine } from "./CallAttempts";
 
 type CallBack = Schemas["CallBack"];
@@ -25,6 +31,7 @@ type CallBack = Schemas["CallBack"];
 export function CallBacksPage() {
   const { t } = useTranslation();
   const callBacks = useCallBacks();
+  usePageTitle(t("callBacks.title"));
 
   function exportList(list: CallBack[]) {
     downloadCsv(
@@ -43,16 +50,27 @@ export function CallBacksPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <PageHeader title={t("callBacks.title")}>
+    <div>
+      {/* The export is occasional office work: it waits in a menu, so calling comes first. */}
+      <div className="mb-3 flex items-start justify-between gap-4">
+        <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{t("callBacks.title")}</h1>
         {callBacks.data && callBacks.data.length > 0 && (
-          <Button variant="secondary" onClick={() => exportList(callBacks.data)}>
-            <Download aria-hidden="true" />
-            {t("export.csv")}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" size="icon" className="shrink-0" aria-label={t("callBacks.more")}>
+                <Ellipsis aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent data-space="desk" align="end" className="w-auto min-w-56">
+              <DropdownMenuItem className="min-h-11 gap-2.5 px-3" onSelect={() => exportList(callBacks.data)}>
+                <Download aria-hidden="true" />
+                {t("export.csv")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
-      </PageHeader>
-      <p className="-mt-2 mb-7 max-w-2xl text-sm text-muted-foreground">{t("callBacks.intro")}</p>
+      </div>
+      <p className="mb-7 max-w-2xl text-sm text-muted-foreground">{t("callBacks.intro")}</p>
       <QueryState
         query={callBacks}
         empty={{

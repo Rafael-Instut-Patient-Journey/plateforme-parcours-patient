@@ -50,12 +50,18 @@ function renderPlanning() {
   );
 }
 
+/** Tests render the tablet and phone layout: the date and the people sit in a folded panel above the agenda. */
+async function openPanel() {
+  await userEvent.click(await screen.findByRole("button", { name: /Date et praticiens/ }));
+}
+
 describe("WeekPlanning", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("asks who to show before loading anything", async () => {
     const fetch = mockApi();
     renderPlanning();
+    await openPanel();
 
     expect(await screen.findByLabelText(/Jordan Coach/)).toBeInTheDocument();
     expect(
@@ -67,6 +73,7 @@ describe("WeekPlanning", () => {
   it("shows the chosen person's week as a calendar, hiding patients outside one's teams", async () => {
     const fetch = mockApi();
     renderPlanning();
+    await openPanel();
 
     await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
 
@@ -82,6 +89,7 @@ describe("WeekPlanning", () => {
   it("moves one period at a time", async () => {
     const fetch = mockApi();
     renderPlanning();
+    await openPanel();
     await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
 
     await userEvent.click(screen.getByRole("button", { name: "Période suivante" }));
@@ -95,6 +103,7 @@ describe("WeekPlanning", () => {
   it("switches to the month, the year and a list", async () => {
     const fetch = mockApi();
     renderPlanning();
+    await openPanel();
     await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
     const lastUrl = () => (fetch.mock.calls.at(-1)?.[0] as Request).url;
 
@@ -115,10 +124,54 @@ describe("WeekPlanning", () => {
     renderPlanning();
 
     await userEvent.click(await screen.findByRole("button", { name: /^APA/ }));
+    await openPanel();
 
     expect(await screen.findByRole("checkbox", { name: /Jordan Coach/ })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /Sam Sophro/ })).not.toBeChecked();
     const request = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.url.includes("/planning"));
     expect(request?.url).toContain("professional_ids=u1");
+  });
+
+  it("folds the date and the people into one line above the agenda, saying what is chosen", async () => {
+    mockApi();
+    renderPlanning();
+
+    const toggle = await screen.findByRole("button", { name: /Date et praticiens/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveTextContent(/Aucun praticien choisi/);
+    await userEvent.click(toggle);
+    await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
+
+    expect(toggle).toHaveTextContent(/1 praticien ·/);
+  });
+
+  it("draws a slot whose patient is hidden as busy time, with no status, in the list too", async () => {
+    mockApi();
+    renderPlanning();
+    await openPanel();
+    await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
+
+    const calendar = await screen.findByRole("region", { name: "Rendez-vous de la semaine, un praticien par ligne" });
+    const busy = await within(calendar).findByLabelText(/Occupé/);
+    expect(busy).toHaveAttribute("data-hidden", "true");
+    expect(busy.getAttribute("aria-label")).not.toMatch(/Prévu/);
+    await userEvent.click(screen.getByRole("radio", { name: "Liste" }));
+    const row = (await screen.findByText("Occupé")).closest("li") as HTMLElement;
+    expect(row).toHaveAttribute("data-hidden", "true");
+    expect(within(row).queryByText("Prévu")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByText("Alex Synthetic").closest("li") as HTMLElement).getByText("Prévu"),
+    ).toBeInTheDocument();
+  });
+
+  it("draws the whole week, Saturday and Sunday included, as its title says", async () => {
+    mockApi();
+    renderPlanning();
+    await openPanel();
+    await userEvent.click(await screen.findByLabelText(/Jordan Coach/));
+
+    const calendar = await screen.findByRole("region", { name: "Rendez-vous de la semaine, un praticien par ligne" });
+    expect(within(calendar).getByRole("button", { name: /^dim/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aujourd’hui" })).not.toHaveClass("bg-selected");
   });
 });

@@ -130,7 +130,8 @@ export function ConcertationPage() {
   const [planning, setPlanning] = useState(false);
 
   return (
-    <div className="mx-auto max-w-4xl">
+    // Left-aligned with the space's other pages; the agenda keeps a reading width.
+    <div className="max-w-4xl">
       <PageHeader title={t("concertation.title")}>
         {board.data?.can_plan && !planning && (
           <Button onClick={() => setPlanning(true)}>

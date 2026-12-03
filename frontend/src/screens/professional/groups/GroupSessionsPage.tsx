@@ -36,7 +36,7 @@ export function GroupSessionsPage() {
   const [open, setOpen] = useState<string | null>(null);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <PageHeader title={t("groups.title")}>
         {!creating && (
           <Button onClick={() => setCreating(true)}>

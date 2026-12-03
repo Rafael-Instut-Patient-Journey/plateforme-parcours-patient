@@ -99,7 +99,9 @@
   "feedback": {
     "loading": "Loading",
     "errorTitle": "This information couldn’t be loaded.",
-    "errorHint": "Check your connection, then try again.",
+    "errorHint": "Try again in a moment.",
+    "spaceErrorTitle": "Your space couldn’t be opened.",
+    "spaceErrorHint": "Your session is still open. Try again in a moment.",
     "notAllowedTitle": "You don’t have access to this page.",
     "notAllowedHint": "If you think this is a mistake, contact the platform administrator.",
     "routeErrorTitle": "Something went wrong",
@@ -108,7 +110,12 @@
     "backHome": "Back to my start page"
   },
   "booking": {
-    "kind": "Appointment type",
+    "kind": "Where does the session take place?",
+    "kindHint": "By phone: the practitioner calls the patient at the appointment time.",
+    "place": {
+      "on_site": "At the Institute",
+      "phone": "By phone"
+    },
     "errorTaken": "This slot isn’t free for the patient or for the person chosen.",
     "errorPast": "This day has already passed: choose today or a later date.",
     "errorGeneric": "The appointment couldn’t be booked. Try again.",
@@ -357,7 +364,9 @@
     "emptyHint": "Your care coordinator sets your first appointments; after that, you arrange the next ones with your practitioners or with reception.",
     "intro": "Your appointments and group sessions for the next three months.",
     "agenda": "Your upcoming appointments, day by day",
-    "with": "With"
+    "with": "With",
+    "dayEmpty": "Nothing planned that day.",
+    "monthHint": "Choose a day to see its appointments."
   },
   "patientPathway": {
     "title": "My pathway",
@@ -528,10 +537,10 @@
   },
   "concertation": {
     "title": "Case meetings",
-    "intro": "The coordination meeting and the RCT discuss patient files every week. Their agendas and decisions are here.",
+    "intro": "The coordination meeting and the transdisciplinary case meeting (RCT) discuss patient files every week. Their agendas and decisions are here.",
     "kind": {
       "coordination": "Coordination meeting",
-      "rct": "Transdisciplinary meeting (RCT)"
+      "rct": "Transdisciplinary case meeting (RCT)"
     },
     "kindShort": {
       "coordination": "Coordination",
@@ -597,7 +606,7 @@
     "title": "Dashboard",
     "hidden": "Hidden",
     "privacy": "De-identified data. Figures about fewer than {{count}} patients are hidden.",
-    "activePathways": "Active pathways",
+    "activePathways": "Active pathways (Institute)",
     "noShowRate": "No-show rate",
     "recentNoShows_one": "{{count}} recent no-show",
     "recentNoShows_other": "{{count}} recent no-shows",
@@ -659,6 +668,39 @@
       "appointments_other": "{{count}} appointments",
       "hiddenDisciplines_one": "{{count}} discipline hidden: fewer than {{min}} patients.",
       "hiddenDisciplines_other": "{{count}} disciplines hidden: fewer than {{min}} patients each."
+    },
+    "admin": {
+      "indicator": "Indicator",
+      "value": "Value",
+      "period": "Period",
+      "base": "Base",
+      "since": "Since {{date}}",
+      "on": "On {{date}}",
+      "noPeriod": "No pathway recorded",
+      "afterSessions": "After each session",
+      "intakeToFinal": "Initial assessment → final assessment",
+      "groups": {
+        "pathways": "Pathways",
+        "attendance": "Missed appointments",
+        "satisfaction": "Satisfaction and quality of life",
+        "assessment": "Self-assessment"
+      },
+      "intakeToReview": "Median time, initial → follow-up assessment",
+      "reviewToFinal": "Median time, follow-up → final assessment",
+      "noShowsOf_one": "{{count}} missed of {{appointments}}",
+      "noShowsOf_other": "{{count}} missed of {{appointments}}",
+      "noShowMonth": "No-show rate for the month",
+      "noShowDiscipline": "No-show rate · {{discipline}}",
+      "satisfactionEnd": "Satisfaction at the end of the pathway",
+      "respondents_one": "{{count}} respondent",
+      "respondents_other": "{{count}} respondents",
+      "qualityOfLife": "Quality of life (out of 100)",
+      "atIntake": "Average self-assessment at the initial assessment",
+      "atLatest": "Average self-assessment at the latest assessment",
+      "improved": "Patients who improved",
+      "dimensionChange": "Average change · {{dimension}}",
+      "pathwaysBase_one": "{{count}} pathway",
+      "pathwaysBase_other": "{{count}} pathways"
     }
   },
   "board": {
@@ -731,6 +773,17 @@
     "searchPlaceholder": "Patient or practitioner name",
     "searchAll": "Search all patients for “{{term}}”",
     "tools": "Pick a date or export",
+    "book": {
+      "title": "New appointment",
+      "findIntro": "Find the patient first, then pick the time.",
+      "searchFirst": "Type the start of the name or at least 3 digits of the number.",
+      "for": "For",
+      "change": "Change patient",
+      "openFile": "Open the file",
+      "notListed": "Patient not registered yet?",
+      "register": "Register them",
+      "close": "Close"
+    },
     "live": {
       "title": "Right now",
       "badge": "Live",
@@ -984,7 +1037,7 @@
     "toReview": "To review",
     "confirmed": "Confirmed lost to follow-up",
     "empty": "No patients to review.",
-    "emptyHint": "Patients in your care teams who drop out will appear here.",
+    "emptyHint": "No patient in your care teams shows these signs for now. If one does, they will appear here, and nothing will be decided without you.",
     "lastAppointment": "Last appointment on {{date}}",
     "noAppointment": "No recent appointment",
     "next": "Next appointment on {{date}}",
@@ -998,6 +1051,7 @@
   },
   "callBacks": {
     "title": "Patients to call back",
+    "more": "More actions",
     "intro": "Patients who missed an appointment in the last 30 days. Those with nothing booked come first.",
     "empty": "Nobody to call back.",
     "emptyHint": "Patients who miss an appointment will appear here.",
@@ -1264,7 +1318,14 @@
     "count_other": "{{count}} appointments",
     "more_one": "+ {{count}} more",
     "more_other": "+ {{count}} more",
-    "listEmpty": "No appointments in this period."
+    "listEmpty": "No appointments in this period.",
+    "hour": "{{hh}}:00",
+    "gridKeys": "Arrow keys move between days, Page Up and Page Down change month, Enter chooses.",
+    "panelLabel": "Date and practitioners",
+    "panelSummary_one": "{{count}} practitioner · {{day}}",
+    "panelSummary_other": "{{count}} practitioners · {{day}}",
+    "panelNobody": "No one chosen · {{day}}",
+    "choosePeople": "Choose practitioners"
   },
   "groups": {
     "title": "Group sessions",
@@ -1503,7 +1564,14 @@
     "evaluate": "Evaluate",
     "evaluateFor": "Evaluate {{name}}’s session",
     "now": "Now",
-    "noUpcoming": "No consultation planned in the next two weeks.",
+    "noUpcoming": "No consultation ahead until {{date}}",
+    "noUpcomingHint": "Consultations booked with you will appear here.",
+    "dayDone": "Last consultation of the day finished",
+    "dayDoneLast": "{{time}} · {{name}}",
+    "nothingAhead": "nothing else planned until {{date}}",
+    "then": "Then",
+    "openFile": "Open the file",
+    "openFileFor": "Open {{name}}’s file",
     "todayEmpty": "No sessions today.",
     "dayEmpty": "No sessions that day.",
     "seeSchedule": "See my schedule",
@@ -1517,7 +1585,7 @@
   },
   "cordiHome": {
     "figures": "Overview",
-    "activePathways": "Active pathways",
+    "activePathways": "My active pathways",
     "openTasks": "Tasks to handle",
     "needs": "Flagged needs",
     "reviewsSoon": "Reviews within 30 days",
@@ -1596,11 +1664,6 @@
     "coordinatorEmpty": "No request in progress.",
     "new": "New request",
     "closeForm": "Close",
-    "figures": {
-      "received": "To handle",
-      "commission": "With the commission",
-      "hdj": "HDJ planned"
-    },
     "view": {
       "label": "Requests shown",
       "open": "In progress",
@@ -1628,9 +1691,6 @@
       "withdrawn": "Not pursued"
     },
     "groups": {
-      "received": "Received",
-      "awaiting_commission": "With the commission",
-      "hdj_planned": "HDJ planned",
       "closed": "Closed in the last 30 days"
     },
     "next": {

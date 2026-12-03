@@ -278,21 +278,11 @@ export function PathwaySection({ indicators, minGroup }: { indicators: PathwayIn
             : t("dashboard.pathways.sinceNone")}
         </p>
       </header>
-      <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-border bg-card lg:grid-cols-3">
+      {/* Open pathways are the dashboard's first figure; they aren't repeated here. */}
+      <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-border bg-card">
+        <Figure className="border-r" label={t("dashboard.pathways.closed")} value={counts.closed} minGroup={minGroup} />
         <Figure
-          className="border-r border-b lg:border-b-0"
-          label={t("dashboard.activePathways")}
-          value={counts.open}
-          minGroup={minGroup}
-        />
-        <Figure
-          className="border-b lg:border-r lg:border-b-0"
-          label={t("dashboard.pathways.closed")}
-          value={counts.closed}
-          minGroup={minGroup}
-        />
-        <Figure
-          className="col-span-2 lg:col-span-1"
+          className=""
           label={t("dashboard.pathways.closedWithFinal")}
           value={counts.closed_with_final_rate}
           unit="%"

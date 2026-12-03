@@ -90,11 +90,11 @@ const LED = [
 ];
 const UNRATED = [{ appointment_id: "old", starts_at: "2030-01-03T09:00:00Z", professional_id: "u1", coping: null }];
 
-function mockApi(me: object, tasks: object[] = TASKS) {
+function mockApi(me: object, tasks: object[] = TASKS, appointments: object[] = APPOINTMENTS) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = (input as Request).url;
     if (url.endsWith("/auth/me")) return Response.json(me);
-    if (url.includes("/appointments/mine")) return Response.json(APPOINTMENTS);
+    if (url.includes("/appointments/mine")) return Response.json(appointments);
     if (url.includes("/group-sessions")) return Response.json([GROUP]);
     if (url.includes("/sessions")) return Response.json(UNRATED);
     if (url.includes("/tasks")) return Response.json(tasks);
@@ -141,6 +141,31 @@ describe("StaffHomePage", () => {
         "href",
         "/pro/patients/p-a1#session-old",
       );
+    });
+
+    it("puts the consultation in session first, even past its planned end", async () => {
+      const inSession = [
+        appointment("a0", "Lou Synthétique", "2030-01-10T06:00:00Z", "2030-01-10T06:45:00Z", "done"),
+        appointment("a1", "Alex Exemple", "2030-01-10T07:00:00Z", "2030-01-10T07:45:00Z", "in_session"),
+        appointment("a2", "Charlie Fictif", "2030-01-10T10:30:00Z", "2030-01-10T11:15:00Z", "scheduled"),
+      ];
+      mockApi(PRACTITIONER, TASKS, inSession);
+      renderPage();
+
+      const current = await screen.findByRole("region", { name: /^Consultation en cours/ });
+      expect(within(current).getByText("Alex Exemple")).toBeInTheDocument();
+      expect(within(current).getByText("Charlie Fictif")).toBeInTheDocument();
+      expect(screen.queryByText(/Aucune consultation à venir/)).not.toBeInTheDocument();
+    });
+
+    it("says the day is over when today's consultations are all closed", async () => {
+      const over = [appointment("a0", "Lou Synthétique", "2030-01-10T06:00:00Z", "2030-01-10T06:45:00Z", "done")];
+      mockApi(PRACTITIONER, TASKS, over);
+      renderPage();
+
+      const focus = await screen.findByRole("region", { name: "Dernière consultation du jour terminée" });
+      expect(focus).toHaveTextContent("Lou Synthétique");
+      expect(within(focus).getByRole("link", { name: "Voir mon planning" })).toHaveAttribute("href", "/pro");
     });
 
     it("draws the day as a timeline with clear states, group sessions included", async () => {
@@ -198,7 +223,7 @@ describe("StaffHomePage", () => {
       renderPage();
 
       const figures = await screen.findByRole("region", { name: "Vue d’ensemble" });
-      expect(await within(figures).findByRole("link", { name: "2 Parcours actifs" })).toHaveAttribute(
+      expect(await within(figures).findByRole("link", { name: "2 Mes parcours actifs" })).toHaveAttribute(
         "href",
         "/pro/parcours",
       );

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
 
-import { useEntryRequests, type EntryRequest, type EntryStatus } from "../../../api/patients";
+import { useEntryRequests, type EntryRequest } from "../../../api/patients";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { EntryStatusBadge } from "../../../components/intake/EntryStatusBadge";
@@ -20,12 +20,6 @@ import { NewEntryRequestForm } from "./NewEntryRequestForm";
 
 type View = "open" | "closed";
 
-const FIGURES: { status: EntryStatus; label: "received" | "commission" | "hdj" }[] = [
-  { status: "received", label: "received" },
-  { status: "awaiting_commission", label: "commission" },
-  { status: "hdj_planned", label: "hdj" },
-];
-
 /**
  * CordiDesk's list of entry requests: every request that reached the coordination secretary,
  * whatever its route, from its arrival to the HDJ where the pathway starts.
@@ -38,7 +32,7 @@ export function EntryRequestsPage() {
   const [view, setView] = useState<View>("open");
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col">
+    <div className="flex flex-col">
       <PageHeader title={t("intake.title")}>
         <Button
           variant={adding ? "secondary" : "primary"}
@@ -84,19 +78,6 @@ export function EntryRequestsPage() {
           const shown = view === "open" ? open : closed;
           return (
             <div className="flex flex-col gap-5">
-              <dl className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-card border border-border bg-card shadow-card">
-                {FIGURES.map((figure) => (
-                  <div key={figure.status} className="flex flex-col-reverse gap-1 px-4 py-3 md:px-5 md:py-4">
-                    <dt className="text-xs font-medium text-muted-foreground md:text-sm">
-                      {t(`intake.figures.${figure.label}`)}
-                    </dt>
-                    <dd className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
-                      {String(open.filter((r) => r.status === figure.status).length).padStart(2, "0")}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
               <Segmented
                 value={view}
                 onValueChange={(value) => setView(value as View)}

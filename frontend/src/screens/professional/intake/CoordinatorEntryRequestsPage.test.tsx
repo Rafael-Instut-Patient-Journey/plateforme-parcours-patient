@@ -58,7 +58,8 @@ describe("CoordinatorEntryRequestsPage", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(REQUESTS));
     renderPage();
 
-    const planned = await screen.findByRole("region", { name: /HDJ planifiées/ });
+    // Each state has one label, the same as its badge, and its count sits only in the heading.
+    const planned = await screen.findByRole("region", { name: /^HDJ planifiée/ });
     const names = within(planned)
       .getAllByRole("listitem")
       .map((li) => li.textContent);
@@ -82,7 +83,8 @@ describe("CoordinatorEntryRequestsPage", () => {
     renderPage();
 
     await userEvent.click(await screen.findByRole("button", { name: "Faire avancer la demande de Alex Synthetic" }));
-    await userEvent.click(screen.getByRole("radio", { name: "Démarrer le parcours" }));
+    // After a planned HDJ, starting the pathway is the step already chosen.
+    expect(screen.getByRole("radio", { name: "Démarrer le parcours" })).toHaveAttribute("aria-checked", "true");
 
     expect(screen.getByRole("link", { name: "Ouvrir la fiche de Alex Synthetic" })).toHaveAttribute(
       "href",

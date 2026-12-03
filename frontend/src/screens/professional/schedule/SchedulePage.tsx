@@ -1,16 +1,18 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
 import { useMe } from "../../../api/identity_access";
 import { useGroupSessions, useMyAppointments, type PlanningSlot } from "../../../api/scheduling";
 import { CalendarBoard, useCalendarPeriod } from "../../../components/appointments/planning/CalendarBoard";
+import { CalendarLayout } from "../../../components/appointments/planning/CalendarLayout";
 import { MiniMonth } from "../../../components/appointments/planning/MiniMonth";
 import { toneDot, type Person } from "../../../components/appointments/planning/views";
 import { PageHeader } from "../../../components/layout/PageHeader";
-import { ResizableSplit } from "../../../components/layout/ResizableSplit";
+import { formatWeekday } from "../../../lib/format";
 import { addDays, instituteDate, instituteDateTime } from "../../../lib/time";
 
 const REFRESH_MS = 60_000;
@@ -22,7 +24,9 @@ const REFRESH_MS = 60_000;
 export function SchedulePage() {
   const { t } = useTranslation();
   const me = useMe().data;
-  const calendar = useCalendarPeriod();
+  // One person: on a phone the day reads best as its timeline.
+  const calendar = useCalendarPeriod("week", "calendar");
+  const [panelOpen, setPanelOpen] = useState(false);
   const { period, anchor, setAnchor } = calendar;
   const range = {
     start: instituteDateTime(period.start).toISOString(),
@@ -73,38 +77,48 @@ export function SchedulePage() {
   const consultations = slots.filter((s) => !s.id.startsWith("group-") && s.status !== "cancelled").length;
   const groupCount = slots.filter((s) => s.id.startsWith("group-") && s.status !== "cancelled").length;
 
-  const side = (
-    <aside
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 rounded-card border border-border bg-card p-4 shadow-card"
-      aria-label={t("planning.pickDay")}
-    >
-      <MiniMonth anchor={anchor} onPick={setAnchor} busy={busy} />
-      <dl className="grid gap-2 border-t border-border pt-3 text-sm">
-        <div className="flex items-center justify-between gap-3">
-          <dt className="flex items-center gap-2 text-muted-foreground">
-            <i className={cn("size-2.5 rounded-full", toneDot(0))} aria-hidden="true" />
-            {t("schedule.legendConsultations")}
-          </dt>
-          <dd className="font-semibold tabular-nums">{consultations}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <dt className="text-muted-foreground">{t("schedule.legendGroups")}</dt>
-          <dd className="font-semibold tabular-nums">{groupCount}</dd>
-        </div>
-      </dl>
-      <p className="text-xs text-muted-foreground">{t("schedule.periodNote")}</p>
-    </aside>
+  const side = (compact: boolean) => (
+    <div className={cn("flex flex-col gap-4", compact && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-6")}>
+      <MiniMonth
+        anchor={anchor}
+        onPick={(day) => {
+          setAnchor(day);
+          if (compact) setPanelOpen(false);
+        }}
+        busy={busy}
+      />
+      <div className={cn("grid gap-3", !compact && "border-t border-border pt-3")}>
+        <dl className="grid gap-2 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="flex items-center gap-2 text-muted-foreground">
+              <i className={cn("size-2.5 rounded-full", toneDot(0))} aria-hidden="true" />
+              {t("schedule.legendConsultations")}
+            </dt>
+            <dd className="font-semibold tabular-nums">{consultations}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted-foreground">{t("schedule.legendGroups")}</dt>
+            <dd className="font-semibold tabular-nums">{groupCount}</dd>
+          </div>
+        </dl>
+        <p className="text-xs text-muted-foreground">{t("schedule.periodNote")}</p>
+      </div>
+    </div>
   );
 
   return (
     <div className="flex flex-col gap-5" data-layout="full">
       <PageHeader title={t("schedule.title")} />
       <div className="lg:h-[max(36rem,calc(100dvh-16rem))]">
-        <ResizableSplit
+        <CalendarLayout
           id="my-planning"
           defaultSide={22}
           side={side}
           main={<CalendarBoard state={calendar} slots={board} people={people} label={t("schedule.title")} />}
+          label={t("planning.pickDay")}
+          summary={`${formatWeekday(`${anchor}T12:00:00Z`)} · ${t("schedule.consultations", { count: consultations })}`}
+          open={panelOpen}
+          onOpenChange={setPanelOpen}
           className="h-full"
         />
       </div>

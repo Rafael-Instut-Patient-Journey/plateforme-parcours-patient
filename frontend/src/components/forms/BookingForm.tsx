@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ChoiceChip, ChoiceChips } from "@/components/ui/choice-chips";
-import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
+import { FieldDescription, FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 
 import { ApiError } from "../../api/core/client";
 import { useCareTeam } from "../../api/care_team";
@@ -23,20 +23,26 @@ type Props = {
   patientId: string;
   /** Book only with this person: a practitioner booking a follow-up with themselves. */
   practitioner?: { id: string; name: string };
+  /** The day the form opens on, e.g. the day reception is looking at; never before today. */
+  initialDate?: string;
 };
 
 /** Book an appointment with a member of the patient's care team, picking from their free times. */
-export function BookingForm({ patientId, practitioner }: Props) {
+export function BookingForm({ patientId, practitioner, initialDate }: Props) {
   const { t } = useTranslation();
   const team = useCareTeam(patientId);
   const book = useBookAppointment();
   const [memberId, setMemberId] = useState(practitioner?.id ?? "");
-  const [date, setDate] = useState(instituteToday);
+  const [date, setDate] = useState(() => {
+    const today = instituteToday();
+    return initialDate && initialDate > today ? initialDate : today;
+  });
   const [time, setTime] = useState("");
   const [minutes, setMinutes] = useState(SESSION_MINUTES);
   const [kind, setKind] = useState<AppointmentKind>("on_site");
   const [note, setNote] = useState("");
   const kindLegendId = useId();
+  const kindHintId = useId();
   const [booked, setBooked] = useState(false);
 
   function chooseMember(id: string) {
@@ -107,15 +113,17 @@ export function BookingForm({ patientId, practitioner }: Props) {
         </FieldLegend>
         <ChoiceChips
           aria-labelledby={kindLegendId}
+          aria-describedby={kindHintId}
           value={kind}
           onValueChange={(next) => setKind(next as AppointmentKind)}
         >
           {APPOINTMENT_KINDS.map((option) => (
             <ChoiceChip key={option} value={option}>
-              {t(`labels.appointmentKind.${option}`)}
+              {t(`booking.place.${option}`)}
             </ChoiceChip>
           ))}
         </ChoiceChips>
+        <FieldDescription id={kindHintId}>{t("booking.kindHint")}</FieldDescription>
       </FieldSet>
       <div className="flex w-full flex-wrap gap-4 *:flex-1 *:basis-36">
         <TextField

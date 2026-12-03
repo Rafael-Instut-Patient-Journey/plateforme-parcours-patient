@@ -98,8 +98,10 @@
   },
   "feedback": {
     "loading": "Chargement en cours",
-    "errorTitle": "Impossible de charger ces informations.",
-    "errorHint": "Vérifiez votre connexion, puis réessayez.",
+    "errorTitle": "Ces informations n’ont pas pu être chargées.",
+    "errorHint": "Réessayez dans un instant.",
+    "spaceErrorTitle": "Votre espace n’a pas pu s’ouvrir.",
+    "spaceErrorHint": "Votre session reste ouverte. Réessayez dans un instant.",
     "notAllowedTitle": "Vous n’avez pas accès à cette page.",
     "notAllowedHint": "Si vous pensez que c’est une erreur, contactez l’administrateur de la plateforme.",
     "routeErrorTitle": "Une erreur est survenue",
@@ -108,7 +110,12 @@
     "backHome": "Retour à ma page de départ"
   },
   "booking": {
-    "kind": "Type de rendez-vous",
+    "kind": "Où se passe la séance ?",
+    "kindHint": "Par téléphone : le praticien appelle le patient à l’heure du rendez-vous.",
+    "place": {
+      "on_site": "À l’Institut",
+      "phone": "Par téléphone"
+    },
     "errorTaken": "Ce créneau n’est pas libre pour le patient ou pour la personne choisie.",
     "errorPast": "Ce jour est déjà passé : choisissez aujourd’hui ou une date à venir.",
     "errorGeneric": "La prise de rendez-vous n’a pas abouti. Réessayez.",
@@ -357,7 +364,9 @@
     "emptyHint": "Votre coordinatrice ou coordinateur fixe vos premiers rendez-vous ; ensuite, vous convenez des suivants avec vos praticiens ou avec l’accueil.",
     "intro": "Vos rendez-vous et vos séances collectives des trois prochains mois.",
     "agenda": "Vos rendez-vous à venir, jour par jour",
-    "with": "Avec"
+    "with": "Avec",
+    "dayEmpty": "Rien de prévu ce jour-là.",
+    "monthHint": "Choisissez un jour pour voir ses rendez-vous."
   },
   "patientPathway": {
     "title": "Mon parcours",
@@ -597,7 +606,7 @@
     "title": "Tableau de bord",
     "hidden": "Masqué",
     "privacy": "Données anonymisées. Les chiffres portant sur moins de {{count}} patients sont masqués.",
-    "activePathways": "Parcours actifs",
+    "activePathways": "Parcours actifs (Institut)",
     "noShowRate": "Taux d’absence",
     "recentNoShows_one": "{{count}} absence récente",
     "recentNoShows_other": "{{count}} absences récentes",
@@ -659,6 +668,39 @@
       "appointments_other": "{{count}} rendez-vous",
       "hiddenDisciplines_one": "{{count}} discipline masquée : moins de {{min}} patients.",
       "hiddenDisciplines_other": "{{count}} disciplines masquées : moins de {{min}} patients chacune."
+    },
+    "admin": {
+      "indicator": "Indicateur",
+      "value": "Valeur",
+      "period": "Période",
+      "base": "Base",
+      "since": "Depuis le {{date}}",
+      "on": "Au {{date}}",
+      "noPeriod": "Aucun parcours enregistré",
+      "afterSessions": "Après chaque séance",
+      "intakeToFinal": "Bilan initial → bilan final",
+      "groups": {
+        "pathways": "Parcours",
+        "attendance": "Absences",
+        "satisfaction": "Satisfaction et qualité de vie",
+        "assessment": "Auto-évaluation"
+      },
+      "intakeToReview": "Délai médian bilan initial → bilan de suivi",
+      "reviewToFinal": "Délai médian bilan de suivi → bilan final",
+      "noShowsOf_one": "{{count}} absence sur {{appointments}}",
+      "noShowsOf_other": "{{count}} absences sur {{appointments}}",
+      "noShowMonth": "Taux d’absence du mois",
+      "noShowDiscipline": "Taux d’absence · {{discipline}}",
+      "satisfactionEnd": "Satisfaction en fin de parcours",
+      "respondents_one": "{{count}} répondant",
+      "respondents_other": "{{count}} répondants",
+      "qualityOfLife": "Qualité de vie (sur 100)",
+      "atIntake": "Auto-évaluation moyenne au bilan initial",
+      "atLatest": "Auto-évaluation moyenne au dernier bilan",
+      "improved": "Patients qui ont progressé",
+      "dimensionChange": "Variation moyenne · {{dimension}}",
+      "pathwaysBase_one": "{{count}} parcours",
+      "pathwaysBase_other": "{{count}} parcours"
     }
   },
   "board": {
@@ -731,6 +773,17 @@
     "searchPlaceholder": "Nom du patient ou du praticien",
     "searchAll": "Chercher « {{term}} » parmi tous les patients",
     "tools": "Choisir une date ou exporter",
+    "book": {
+      "title": "Nouveau rendez-vous",
+      "findIntro": "Retrouvez d’abord le patient, puis choisissez le créneau.",
+      "searchFirst": "Saisissez le début du nom ou au moins 3 chiffres du numéro.",
+      "for": "Pour",
+      "change": "Changer de patient",
+      "openFile": "Ouvrir le dossier",
+      "notListed": "Patient pas encore enregistré ?",
+      "register": "L’enregistrer",
+      "close": "Fermer"
+    },
     "live": {
       "title": "Situation actuelle",
       "badge": "En direct",
@@ -984,7 +1037,7 @@
     "toReview": "À examiner",
     "confirmed": "Confirmés perdus de vue",
     "empty": "Aucun patient à examiner.",
-    "emptyHint": "Les patients de vos équipes de soins qui décrochent apparaîtront ici.",
+    "emptyHint": "Aucun patient de vos équipes de soins ne présente ces signaux pour l’instant. S’il y en a un, il apparaîtra ici, et rien ne sera décidé sans vous.",
     "lastAppointment": "Dernier rendez-vous le {{date}}",
     "noAppointment": "Aucun rendez-vous récent",
     "next": "Prochain rendez-vous le {{date}}",
@@ -998,6 +1051,7 @@
   },
   "callBacks": {
     "title": "Patients à rappeler",
+    "more": "Plus d’actions",
     "intro": "Patients absents à un rendez-vous ces 30 derniers jours. Ceux sans rendez-vous prévu sont en haut.",
     "empty": "Personne à rappeler.",
     "emptyHint": "Les patients absents à un rendez-vous apparaîtront ici.",
@@ -1264,7 +1318,14 @@
     "count_other": "{{count}} rendez-vous",
     "more_one": "+ {{count}} autre",
     "more_other": "+ {{count}} autres",
-    "listEmpty": "Aucun rendez-vous sur cette période."
+    "listEmpty": "Aucun rendez-vous sur cette période.",
+    "hour": "{{hour}} h",
+    "gridKeys": "Flèches pour passer d’un jour à l’autre, Page précédente et Page suivante pour changer de mois, Entrée pour choisir.",
+    "panelLabel": "Date et praticiens",
+    "panelSummary_one": "{{count}} praticien · {{day}}",
+    "panelSummary_other": "{{count}} praticiens · {{day}}",
+    "panelNobody": "Aucun praticien choisi · {{day}}",
+    "choosePeople": "Choisir des praticiens"
   },
   "groups": {
     "title": "Séances collectives",
@@ -1503,7 +1564,14 @@
     "evaluate": "Évaluer",
     "evaluateFor": "Évaluer la séance de {{name}}",
     "now": "Maintenant",
-    "noUpcoming": "Aucune consultation prévue dans les deux prochaines semaines.",
+    "noUpcoming": "Aucune consultation à venir d’ici le {{date}}",
+    "noUpcomingHint": "Les consultations qu’on vous réserve apparaîtront ici.",
+    "dayDone": "Dernière consultation du jour terminée",
+    "dayDoneLast": "{{time}} · {{name}}",
+    "nothingAhead": "rien d’autre de prévu d’ici le {{date}}",
+    "then": "Ensuite",
+    "openFile": "Ouvrir le dossier",
+    "openFileFor": "Ouvrir le dossier de {{name}}",
     "todayEmpty": "Aucune séance aujourd’hui.",
     "dayEmpty": "Aucune séance ce jour-là.",
     "seeSchedule": "Voir mon planning",
@@ -1517,7 +1585,7 @@
   },
   "cordiHome": {
     "figures": "Vue d’ensemble",
-    "activePathways": "Parcours actifs",
+    "activePathways": "Mes parcours actifs",
     "openTasks": "Tâches à traiter",
     "needs": "Besoins signalés",
     "reviewsSoon": "Bilans dans les 30 jours",
@@ -1596,11 +1664,6 @@
     "coordinatorEmpty": "Aucune demande en cours.",
     "new": "Nouvelle demande",
     "closeForm": "Fermer",
-    "figures": {
-      "received": "À traiter",
-      "commission": "En commission",
-      "hdj": "HDJ planifiées"
-    },
     "view": {
       "label": "Demandes affichées",
       "open": "En cours",
@@ -1628,9 +1691,6 @@
       "withdrawn": "Sans suite"
     },
     "groups": {
-      "received": "Reçues",
-      "awaiting_commission": "En commission",
-      "hdj_planned": "HDJ planifiées",
       "closed": "Clôturées ces 30 derniers jours"
     },
     "next": {

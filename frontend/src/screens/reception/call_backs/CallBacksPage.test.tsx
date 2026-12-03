@@ -86,8 +86,11 @@ describe("CallBacksPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Noter un appel pour Alex Synthetic/ }));
     expect(screen.getByText("Rappeler après 17 h")).toBeInTheDocument();
     expect(screen.getByText(/Aucune information médicale/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Enregistrer l’appel/ }));
-    expect(screen.getByText("Choisissez comment s’est passé l’appel.")).toBeInTheDocument();
+    // Saving waits for the outcome, and the reason is given next to the button.
+    expect(screen.getByRole("button", { name: /Enregistrer l’appel/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Enregistrer l’appel/ })).toHaveAccessibleDescription(
+      "Choisissez comment s’est passé l’appel.",
+    );
     await userEvent.click(screen.getByRole("radio", { name: "Message laissé" }));
     await userEvent.type(screen.getByLabelText("Note (facultatif)"), "Rappeler lundi");
     await userEvent.click(screen.getByRole("button", { name: /Enregistrer l’appel/ }));
@@ -125,7 +128,9 @@ describe("CallBacksPage", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     renderPage();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Exporter (Excel)" }));
+    // Occasional office work: behind "Plus d’actions", so calling stays first.
+    await userEvent.click(await screen.findByRole("button", { name: "Plus d’actions" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Exporter (Excel)" }));
 
     expect(click).toHaveBeenCalled();
     const text = await saved!.text();

@@ -27,7 +27,8 @@ WEB_ORIGIN = os.environ.get("E2E_WEB_ORIGIN", "http://localhost:5180")
 
 # Always a fresh local SQLite file, never a real database: this server trusts any token.
 DATABASE_FILE.unlink(missing_ok=True)
-os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE}"
+# Wait for a busy database instead of failing: the browser sends many requests at once.
+os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE}?timeout=30"
 os.environ["APP_ENV"] = "local"
 os.environ["CORS_ORIGINS"] = f'["{WEB_ORIGIN}"]'
 os.environ.pop("VERCEL", None)

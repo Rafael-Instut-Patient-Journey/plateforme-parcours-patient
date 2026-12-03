@@ -5,7 +5,6 @@ import {
   CalendarClock,
   ChevronDown,
   Download,
-  Plus,
   Search,
   SlidersHorizontal,
   Stethoscope,
@@ -28,11 +27,11 @@ import { instituteDateTime, instituteToday } from "../../../lib/time";
 import { useNow } from "../../../lib/hooks/useNow";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
 import { AppointmentCard } from "./AppointmentCard";
+import { BookingDialog } from "./BookingDialog";
 import { ClosedAppointmentCard } from "./ClosedAppointmentCard";
 import { actionsFor, groupBoard, minutesLate, type DayKind } from "./board";
 import { DayField, DayNavigator } from "./DayNavigator";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 
@@ -95,10 +94,7 @@ export function ReceptionBoardPage() {
           <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">{dayLabel}</p>
           <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{title}</h1>
         </div>
-        <Link className={cn(buttonVariants(), "shrink-0 max-sm:w-11 max-sm:px-0")} href={paths.reception.patients}>
-          <Plus aria-hidden="true" />
-          <span className="max-sm:sr-only">{t("board.newAppointment")}</span>
-        </Link>
+        <BookingDialog day={day} />
       </header>
 
       {/* One toolbar: the day's search, then the period control and its secondary tools. */}
@@ -191,8 +187,9 @@ export function ReceptionBoardPage() {
           );
           return (
             <>
+              {/* Two by two on a phone, so a label never breaks inside a word ("rendez-vous"). */}
               <ul
-                className="flex divide-x divide-border overflow-hidden rounded-card border border-border bg-card shadow-card"
+                className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border shadow-card sm:flex"
                 aria-live="polite"
                 aria-label={t("board.summary")}
               >
@@ -322,7 +319,7 @@ function Count({ value, label, tone = "default" }: { value: number; label: strin
   return (
     <li
       data-tone={tone}
-      className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-3 md:flex-row md:items-baseline md:gap-2.5 md:px-5 md:py-4"
+      className="flex min-w-0 flex-1 items-baseline gap-2 bg-card px-4 py-3 last:odd:col-span-2 sm:flex-col sm:gap-1 sm:px-3 md:flex-row md:gap-2.5 md:px-5 md:py-4"
     >
       <strong
         className={cn(

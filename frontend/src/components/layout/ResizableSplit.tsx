@@ -54,7 +54,7 @@ export function ResizableSplit({
   if (!wide) {
     // Stacked in reading order.
     return (
-      <div className={`flex flex-col gap-8 ${className ?? ""}`}>
+      <div className={`flex flex-col gap-8 *:w-full ${className ?? ""}`}>
         {right ? main : side}
         {right ? side : main}
       </div>

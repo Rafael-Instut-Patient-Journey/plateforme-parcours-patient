@@ -21,7 +21,7 @@ export function PatientsPage() {
   const canTakeOn = usePermissions().takeOnPatients;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <PageHeader title={unassigned ? t("proPatients.titleUnassigned") : t("proPatients.titleMine")} />
 
       <div className="mb-5 flex flex-wrap items-end gap-4">

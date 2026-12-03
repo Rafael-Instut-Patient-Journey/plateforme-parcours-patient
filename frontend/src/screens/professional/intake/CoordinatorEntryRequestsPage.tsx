@@ -28,7 +28,7 @@ export function CoordinatorEntryRequestsPage() {
   usePageTitle(t("intake.title"));
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{t("intake.title")}</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">{t("intake.coordinatorIntro")}</p>
@@ -39,19 +39,6 @@ export function CoordinatorEntryRequestsPage() {
           const closed = list.filter((r) => !isOpen(r));
           return (
             <>
-              <dl className="grid grid-cols-3 border-y border-border">
-                {GROUPS.map((status) => (
-                  <div
-                    key={status}
-                    className="flex min-w-0 flex-col-reverse gap-2 py-4 not-first:border-l not-first:border-border not-first:pl-4 md:not-first:pl-6"
-                  >
-                    <dt className="text-sm text-muted-foreground">{t(`intake.groups.${status}`)}</dt>
-                    <dd className="text-4xl leading-none font-normal tracking-tight tabular-nums md:text-5xl">
-                      {open.filter((r) => r.status === status).length}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
               {open.length === 0 && <p className="text-sm text-muted-foreground">{t("intake.coordinatorEmpty")}</p>}
               {GROUPS.map((status) => {
                 const items = open.filter((r) => r.status === status);
@@ -61,7 +48,7 @@ export function CoordinatorEntryRequestsPage() {
                   status === "hdj_planned"
                     ? [...items].sort((a, b) => (a.hdj_date ?? "").localeCompare(b.hdj_date ?? ""))
                     : items;
-                return <Group key={status} title={t(`intake.groups.${status}`)} items={sorted} />;
+                return <Group key={status} title={t(`intake.status.${status}`)} items={sorted} />;
               })}
               {closed.length > 0 && <Group title={t("intake.groups.closed")} items={closed} quiet />}
             </>

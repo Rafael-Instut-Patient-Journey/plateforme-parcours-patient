@@ -45,6 +45,21 @@ export function nextStep(request: EntryRequest): string {
   }
 }
 
+/**
+ * The step the row's "next step" names, when the API allows it, else the first allowed one, so
+ * moving a request on is usually one confirmation. Only ever picks from `next_statuses`.
+ */
+export function suggestedStatus(request: EntryRequest): EntryStatus | "" {
+  const named: Partial<Record<EntryStatus, EntryStatus>> = {
+    received: request.route === "website" ? "awaiting_commission" : "hdj_planned",
+    awaiting_commission: "hdj_planned",
+    hdj_planned: "pathway_started",
+  };
+  const preferred = named[request.status];
+  if (preferred && request.next_statuses.includes(preferred)) return preferred;
+  return request.next_statuses[0] ?? "";
+}
+
 /** The label of a step offered to move a request on, as a verb. */
 export function actionLabel(request: EntryRequest, status: EntryStatus): string {
   if (status === "hdj_planned" && request.status === "hdj_planned") return i18n.t("intake.action.replan");

@@ -7,16 +7,10 @@ import { DIMENSIONS } from "../../lib/labels";
 
 type Milestone = Schemas["PatientMilestone"];
 
-/** Each 0–4 score in its own colour, from the theme's palette, so the same score reads the same everywhere. */
-const SCORE_COLOUR: Record<number, string> = {
-  0: "text-foreground",
-  1: "text-destructive",
-  2: "text-warning",
-  3: "text-success",
-  4: "text-info",
-};
-
-/** The 0–4 self-assessment at each milestone, one column per milestone, so progress reads across. */
+/**
+ * The 0–4 self-assessment at each milestone, one column per milestone, so progress reads across.
+ * Scores stay neutral: colouring them by value would suggest a clinical reading the data doesn't make.
+ */
 export function MilestonesTable({ milestones }: { milestones: Milestone[] }) {
   const { t } = useTranslation();
   return (
@@ -53,7 +47,7 @@ export function MilestonesTable({ milestones }: { milestones: Milestone[] }) {
                 return (
                   <TableCell key={m.kind} className="px-4 py-3 text-right">
                     {score !== undefined && score !== null ? (
-                      <span className={`text-2xl font-extrabold ${SCORE_COLOUR[score] ?? ""}`}>{score}</span>
+                      <span className="text-xl font-semibold text-foreground">{score}</span>
                     ) : (
                       <span className="text-sm text-muted-foreground">—</span>
                     )}

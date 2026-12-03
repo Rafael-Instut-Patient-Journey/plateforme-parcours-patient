@@ -16,7 +16,7 @@ import { isDetail, usePatient } from "../../../api/patients";
 import { Button } from "../../../components/forms/Button";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { ResizableSplit } from "../../../components/layout/ResizableSplit";
-import { formatDate } from "../../../lib/format";
+import { formatDate, formatPhone } from "../../../lib/format";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
 import { instituteToday } from "../../../lib/time";
 import { AppointmentsSection } from "../../../components/patient/AppointmentsSection";
@@ -159,7 +159,7 @@ export function PatientFilePage() {
                     <dt className={DT}>{t("patientFile.email")}</dt>
                     <dd className={DD}>{record.email ?? "—"}</dd>
                     <dt className={DT}>{t("patientFile.phone")}</dt>
-                    <dd className={DD}>{record.phone ?? "—"}</dd>
+                    <dd className={cn(DD, "tabular-nums")}>{record.phone ? formatPhone(record.phone) : "—"}</dd>
                     {detail && record.medical_summary && (
                       <>
                         <dt className={DT}>{t("patientFile.medicalSummary")}</dt>

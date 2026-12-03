@@ -21,7 +21,7 @@ export function LedPathwaysPage() {
   const today = instituteToday();
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <PageHeader title={t("ledPathways.title")} />
       <QueryState
         query={pathways}

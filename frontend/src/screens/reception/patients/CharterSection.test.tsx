@@ -66,9 +66,11 @@ describe("CharterSection", () => {
     const [research, sharing, software] = screen.getAllByRole("radiogroup");
     await userEvent.click(research.querySelector('[value="no"]')!);
     await userEvent.click(sharing.querySelector('[value="yes"]')!);
-    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-
-    expect(screen.getByText("Répondez aux trois consentements.")).toBeInTheDocument();
+    // Saving waits for the third answer, and says so.
+    expect(screen.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enregistrer" })).toHaveAccessibleDescription(
+      "Répondez aux trois consentements.",
+    );
     expect(bodies).toEqual([]);
 
     await userEvent.click(software.querySelector('[value="yes"]')!);

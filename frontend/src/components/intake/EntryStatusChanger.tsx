@@ -6,7 +6,7 @@ import { FieldError } from "@/components/ui/field";
 
 import { ApiError } from "../../api/core/client";
 import { useChangeEntryStatus, type EntryRequest, type EntryStatus } from "../../api/patients";
-import { actionLabel } from "../../lib/entryRequests";
+import { actionLabel, suggestedStatus } from "../../lib/entryRequests";
 import { Button } from "../forms/Button";
 import { TextField } from "../forms/TextField";
 
@@ -19,13 +19,14 @@ type Props = {
 
 /**
  * Moves a request one step on. Only the steps the API allows are offered; planning the HDJ asks
- * for its date, typed by hand from what was agreed with the hospital. Nothing changes on screen
- * until the API confirms it.
+ * for its date, typed by hand from what was agreed with the hospital. The suggested step is
+ * preselected, never applied: nothing changes until the person confirms and the API accepts it.
  */
 export function EntryStatusChanger({ request, onDone, startedHint }: Props) {
   const { t } = useTranslation();
   const change = useChangeEntryStatus();
-  const [status, setStatus] = useState<EntryStatus | "">("");
+  // The step the row already names is chosen in advance: usually one press to confirm.
+  const [status, setStatus] = useState<EntryStatus | "">(() => suggestedStatus(request));
   const [hdjDate, setHdjDate] = useState(request.hdj_date ?? "");
   const legendId = useId();
 

@@ -723,9 +723,9 @@ def _add_workflows(db: Session, teams: dict[uuid.UUID, list[User]], rng: random.
         db.flush()
         return row
 
-    past_rct = meeting(MeetingKind.RCT, today - timedelta(days=7), held=True)
-    next_coordination = meeting(MeetingKind.COORDINATION, today + timedelta(days=2), held=False)
-    next_rct = meeting(MeetingKind.RCT, today + timedelta(days=7), held=False)
+    past_rct = meeting(MeetingKind.RCT, _working_day(today, -5), held=True)
+    next_coordination = meeting(MeetingKind.COORDINATION, _working_day(today, 2), held=False)
+    next_rct = meeting(MeetingKind.RCT, _working_day(today, 5), held=False)
     plans = [
         (past_rct, patient_ids[0], 0, 0),
         (past_rct, patient_ids[1], 1, 1),
@@ -830,6 +830,22 @@ def _add_workflows(db: Session, teams: dict[uuid.UUID, list[User]], rng: random.
             )
         )
         count += 1
+    # One patient nobody has reached for a week: their coordinator sees them as possibly lost.
+    if missed:
+        for days, outcome in (
+            (7, CallOutcome.NO_ANSWER),
+            (4, CallOutcome.MESSAGE_LEFT),
+            (1, CallOutcome.EMAIL_SENT),
+        ):
+            db.add(
+                CallAttempt(
+                    patient_id=missed[0].patient_id,
+                    called_by=coordinator.id,
+                    called_at=now - timedelta(days=days),
+                    outcome=outcome,
+                )
+            )
+            count += 1
     db.flush()
     return count
 

@@ -85,7 +85,9 @@ describe("EntryRequestsPage", () => {
     expect(screen.getByText("Décision de la commission")).toBeInTheDocument();
     // Closed requests wait behind their own tab.
     expect(screen.queryByText("Noa Fictif")).not.toBeInTheDocument();
-    expect(screen.getByText("À traiter").nextSibling).toHaveTextContent("01");
+    // Counted once, on the tab: no second strip repeating the same figures.
+    expect(screen.getByRole("radio", { name: /En cours/ })).toHaveTextContent("En cours 2");
+    expect(screen.queryByText("À traiter")).not.toBeInTheDocument();
   });
 
   it("shows closed requests on demand, without an action", async () => {
@@ -107,7 +109,8 @@ describe("EntryRequestsPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Faire avancer la demande de Alex Synthetic" }));
     const form = screen.getByRole("form", { name: "Faire avancer la demande de Alex Synthetic" });
     expect(within(form).queryByRole("radio", { name: "Transmettre à la commission" })).not.toBeInTheDocument();
-    await userEvent.click(within(form).getByRole("radio", { name: "Planifier l’HDJ" }));
+    // The step the row names is already chosen.
+    expect(within(form).getByRole("radio", { name: "Planifier l’HDJ" })).toHaveAttribute("aria-checked", "true");
     await userEvent.type(within(form).getByLabelText("Date de l’HDJ"), "2030-01-20");
     await userEvent.click(within(form).getByRole("button", { name: "Confirmer" }));
 

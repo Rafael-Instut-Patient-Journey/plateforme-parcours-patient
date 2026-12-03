@@ -27,18 +27,13 @@ export function LostPage() {
   const lost = useLostPatients();
 
   return (
-    <div className="mx-auto max-w-5xl">
+    // Left-aligned with the space's other pages; each row keeps a comfortable width.
+    <div className="max-w-5xl">
       <PageHeader title={t("lost.title")} />
       <p className="-mt-2 mb-8 max-w-2xl text-muted-foreground">{t("lost.intro")}</p>
-      <QueryState
-        query={lost}
-        empty={{
-          isEmpty: (list) => list.length === 0,
-          title: t("lost.empty"),
-          children: <p>{t("lost.emptyHint")}</p>,
-        }}
-      >
+      <QueryState query={lost}>
         {(list) => {
+          if (list.length === 0) return <NobodyLost />;
           const toReview = list.filter((p) => p.follow_up.status === "possibly_lost");
           const confirmed = list.filter((p) => p.follow_up.status === "confirmed_lost");
           return (
@@ -49,6 +44,62 @@ export function LostPage() {
           );
         }}
       </QueryState>
+    </div>
+  );
+}
+
+/** The care-path drawing's family: a trail whose stops are all joined, sprigs along the way. */
+function StillOnThePath() {
+  const trail = "M10 104 C 44 104, 50 78, 80 78 S 124 50, 150 50 S 196 30, 222 28";
+  const stops = [
+    [80, 78],
+    [150, 50],
+    [222, 28],
+  ];
+  return (
+    <svg viewBox="0 0 240 120" className="h-auto w-52 shrink-0 text-primary" aria-hidden="true" focusable="false">
+      <g fill="currentColor" fillOpacity="0.05">
+        <circle cx="176" cy="52" r="44" />
+        <circle cx="62" cy="86" r="32" />
+      </g>
+      <path
+        d={trail}
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.45"
+        strokeWidth="2"
+        strokeDasharray="2 8"
+        strokeLinecap="round"
+      />
+      {/* Sprigs along the trail. */}
+      {[
+        [114, 72, -12],
+        [190, 46, 10],
+      ].map(([x, y, r]) => (
+        <g key={x} transform={`translate(${x} ${y}) rotate(${r})`} fill="currentColor" fillOpacity="0.28">
+          <path d="M0 0 C -7 -9, -6 -20, 0 -26 C 6 -20, 7 -9, 0 0 Z" />
+          <path d="M0 -6 C 9 -9, 14 -16, 16 -23 C 7 -22, 2 -14, 0 -6 Z" fillOpacity="0.7" />
+        </g>
+      ))}
+      {stops.map(([x, y]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <circle r="11" fill="currentColor" />
+          <path d="M-5 0 l3.5 3.5 l6.5 -7" fill="none" stroke="var(--card)" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function NobodyLost() {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col items-start gap-6 border-y border-border py-10 sm:flex-row sm:items-center sm:gap-10">
+      <StillOnThePath />
+      <div className="flex max-w-md flex-col gap-1.5">
+        <p className="text-lg font-semibold tracking-tight">{t("lost.empty")}</p>
+        <p className="text-muted-foreground">{t("lost.emptyHint")}</p>
+      </div>
     </div>
   );
 }

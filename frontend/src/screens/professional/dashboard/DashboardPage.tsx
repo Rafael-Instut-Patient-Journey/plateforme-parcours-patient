@@ -5,15 +5,22 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "cn";
 
+import type { Schemas } from "../../../api/core/client";
+
 import { useDashboard } from "../../../api/analytics";
+import { useMe } from "../../../api/identity_access";
 import { QueryState } from "../../../components/feedback/QueryState";
+import { LoadingState } from "../../../components/feedback/states";
 import { formatChange, formatDate, formatMonthShort, formatNumber, formatTime } from "../../../lib/format";
 import { DIMENSIONS } from "../../../lib/labels";
 import { Button } from "../../../components/forms/Button";
 import { PageHeader } from "../../../components/layout/PageHeader";
 import { downloadCsv, type Cell } from "../../../lib/csv";
+import { AdminIndicators } from "./AdminIndicators";
 import { Figure, Panel, Suppressed } from "./DashboardParts";
 import { PathwaySection, pathwayCsvRows } from "./PathwaySection";
+
+type Dashboard = Schemas["Dashboard"];
 
 // The self-assessment scale: an average change can go from -4 to +4.
 const SCALE = 4;
@@ -32,13 +39,21 @@ function ChangeBar({ value }: { value: number }) {
   );
 }
 
+/**
+ * The anonymised dashboard. Coordinators and practitioners read it as figures and charts; the
+ * administration reads the same figures, with the same suppression, as a register of indicators.
+ */
 export function DashboardPage() {
   const { t } = useTranslation();
+  const me = useMe();
   const dashboard = useDashboard();
   const hidden = t("dashboard.hidden");
+  const admin = me.data?.role === "admin";
 
+  if (me.isLoading) return <LoadingState />;
   return (
-    <div className="mx-auto max-w-6xl">
+    // The administration's pages share one centred width; the care spaces use the shell's full width.
+    <div className={cn(admin && "mx-auto max-w-6xl")}>
       <PageHeader title={t("dashboard.title")}>
         {dashboard.data && (
           <Button
@@ -47,7 +62,7 @@ export function DashboardPage() {
               const data = dashboard.data;
               const rows: Cell[][] = [
                 [t("dashboard.activePathways"), data.active_pathways],
-                [t("dashboard.noShowRate"), data.attendance.no_show_rate ?? hidden],
+                [`${t("dashboard.noShowRate")} · ${data.attendance.since}`, data.attendance.no_show_rate ?? hidden],
                 [t("dashboard.satisfaction"), data.satisfaction.average ?? hidden],
                 [t("dashboard.sessionSatisfaction"), data.session_satisfaction.average ?? hidden],
                 ...data.quality_of_life.map((m): Cell[] => [
@@ -68,163 +83,153 @@ export function DashboardPage() {
         )}
       </PageHeader>
       <QueryState query={dashboard}>
-        {(data) => {
-          const minGroup = data.min_group_size;
-          const months = data.quality_of_life.slice(-6);
-          return (
-            <div className="grid gap-6">
-              <p className="flex gap-2 text-sm text-muted-foreground">
-                <ShieldCheck size={16} strokeWidth={1.7} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {t("dashboard.privacy", { count: minGroup })}{" "}
-                  <span className="block sm:inline">
-                    {t("dashboard.generatedAt", {
-                      date: formatDate(data.generated_at),
-                      time: formatTime(data.generated_at),
-                    })}
-                  </span>
-                </span>
-              </p>
-              <section aria-labelledby="key-figures-title">
-                <h2 id="key-figures-title" className="sr-only">
-                  {t("dashboard.keyFigures")}
-                </h2>
-                <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-border bg-card lg:grid-cols-4">
-                  <Figure
-                    className="border-r border-b lg:border-b-0"
-                    label={t("dashboard.activePathways")}
-                    value={data.active_pathways}
-                    minGroup={minGroup}
-                  />
-                  <Figure
-                    className="border-b lg:border-r lg:border-b-0"
-                    label={t("dashboard.noShowRate")}
-                    value={data.attendance.no_show_rate}
-                    unit="%"
-                    note={
-                      data.attendance.no_show === null
-                        ? undefined
-                        : t("dashboard.recentNoShows", { count: data.attendance.no_show })
-                    }
-                    minGroup={minGroup}
-                  />
-                  <Figure
-                    className="border-r"
-                    label={t("dashboard.satisfaction")}
-                    value={data.satisfaction.average}
-                    unit={t("dashboard.outOf100")}
-                    note={t("dashboard.atPathwayEnd")}
-                    minGroup={minGroup}
-                  />
-                  <Figure
-                    label={t("dashboard.sessionSatisfaction")}
-                    value={data.session_satisfaction.average}
-                    unit={t("dashboard.outOf100")}
-                    note={
-                      data.session_satisfaction.ratings === null
-                        ? undefined
-                        : t("dashboard.sessionRatings", { count: data.session_satisfaction.ratings })
-                    }
-                    minGroup={minGroup}
-                  />
-                </dl>
-              </section>
-              <div className="grid gap-6 lg:grid-cols-12">
-                <Panel
-                  className="lg:col-span-8"
-                  title={t("dashboard.qualityOfLife")}
-                  caption={t("dashboard.qualityCaption")}
-                >
-                  {months.length > 0 ? (
-                    <ol className="flex gap-3" aria-label={t("dashboard.qualityOfLife")}>
-                      {months.map((month, index) => (
-                        <li className="grid min-w-0 flex-1 gap-1.5 text-center" key={month.period}>
-                          <div className="flex h-32 items-end justify-center border-b border-border">
-                            {month.average !== null ? (
-                              <span
-                                className={cn(
-                                  "block min-h-1 w-full max-w-10 rounded-t",
-                                  index === months.length - 1 ? "bg-primary" : "bg-primary/30",
-                                )}
-                                style={{ height: `${Math.min(100, Math.max(0, month.average))}%` }}
-                              />
-                            ) : (
-                              <Lock
-                                size={14}
-                                strokeWidth={1.7}
-                                className="mb-2 text-muted-foreground"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </div>
-                          <span className="text-xs text-muted-foreground tabular-nums">
-                            {formatMonthShort(month.period)}
-                          </span>
-                          <span className="text-sm font-medium tabular-nums">
-                            {month.average === null ? (
-                              <span className="font-normal text-muted-foreground">{hidden}</span>
-                            ) : (
-                              formatNumber(month.average)
-                            )}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t("dashboard.notAvailable")}</p>
-                  )}
-                </Panel>
-                <Panel
-                  className="lg:col-span-4"
-                  title={t("dashboard.participation")}
-                  caption={t("dashboard.respondents")}
-                >
-                  <div className="flex min-h-12 items-end">
-                    {data.satisfaction.respondents === null ? (
-                      <Suppressed minGroup={minGroup} />
+        {(data) => (admin ? <AdminDashboard data={data} /> : <CareDashboard data={data} />)}
+      </QueryState>
+    </div>
+  );
+}
+
+function Provenance({ data }: { data: Dashboard }) {
+  const { t } = useTranslation();
+  return (
+    <p className="flex gap-2 text-sm text-muted-foreground">
+      <ShieldCheck size={16} strokeWidth={1.7} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>
+        {t("dashboard.privacy", { count: data.min_group_size })}{" "}
+        <span className="block sm:inline">
+          {t("dashboard.generatedAt", { date: formatDate(data.generated_at), time: formatTime(data.generated_at) })}
+        </span>
+      </span>
+    </p>
+  );
+}
+
+function AdminDashboard({ data }: { data: Dashboard }) {
+  return (
+    <div className="grid gap-6">
+      <Provenance data={data} />
+      <AdminIndicators data={data} />
+    </div>
+  );
+}
+
+function CareDashboard({ data }: { data: Dashboard }) {
+  const { t } = useTranslation();
+  const hidden = t("dashboard.hidden");
+  const minGroup = data.min_group_size;
+  const months = data.quality_of_life.slice(-6);
+  return (
+    <div className="grid gap-6">
+      <Provenance data={data} />
+      <section aria-labelledby="key-figures-title">
+        <h2 id="key-figures-title" className="sr-only">
+          {t("dashboard.keyFigures")}
+        </h2>
+        <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-border bg-card lg:grid-cols-3">
+          <Figure
+            className="col-span-2 border-b lg:col-span-1 lg:border-r lg:border-b-0"
+            label={t("dashboard.activePathways")}
+            value={data.active_pathways}
+            minGroup={minGroup}
+          />
+          <Figure
+            className="border-r"
+            label={t("dashboard.satisfaction")}
+            value={data.satisfaction.average}
+            unit={t("dashboard.outOf100")}
+            note={t("dashboard.atPathwayEnd")}
+            minGroup={minGroup}
+          />
+          <Figure
+            label={t("dashboard.sessionSatisfaction")}
+            value={data.session_satisfaction.average}
+            unit={t("dashboard.outOf100")}
+            note={
+              data.session_satisfaction.ratings === null
+                ? undefined
+                : t("dashboard.sessionRatings", { count: data.session_satisfaction.ratings })
+            }
+            minGroup={minGroup}
+          />
+        </dl>
+      </section>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Panel className="lg:col-span-8" title={t("dashboard.qualityOfLife")} caption={t("dashboard.qualityCaption")}>
+          {months.length > 0 ? (
+            <ol className="flex gap-3" aria-label={t("dashboard.qualityOfLife")}>
+              {months.map((month, index) => (
+                <li className="grid min-w-0 flex-1 gap-1.5 text-center" key={month.period}>
+                  <div className="flex h-32 items-end justify-center border-b border-border">
+                    {month.average !== null ? (
+                      <span
+                        className={cn(
+                          "block min-h-1 w-full max-w-10 rounded-t",
+                          index === months.length - 1 ? "bg-primary" : "bg-primary/30",
+                        )}
+                        style={{ height: `${Math.min(100, Math.max(0, month.average))}%` }}
+                      />
                     ) : (
-                      <span className="text-4xl leading-none font-semibold tracking-tight tabular-nums">
-                        {formatNumber(data.satisfaction.respondents)}
-                      </span>
+                      <Lock size={14} strokeWidth={1.7} className="mb-2 text-muted-foreground" aria-hidden="true" />
                     )}
                   </div>
-                </Panel>
-              </div>
-              <Panel title={t("dashboard.selfAssessment")} caption={t("dashboard.assessmentScale")}>
-                <table className="w-full text-sm tabular-nums">
-                  <thead className="sr-only">
-                    <tr>
-                      <th scope="col">{t("dashboard.dimension")}</th>
-                      <th scope="col">{t("dashboard.change")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {DIMENSIONS.map((key) => {
-                      const value =
-                        data.self_assessment.by_dimension.find((dimension) => dimension.dimension === key)
-                          ?.average_change ?? null;
-                      return (
-                        <tr key={key}>
-                          <th scope="row" className="py-3 pr-4 text-left font-medium">
-                            {t(`labels.dimension.${key}`)}
-                          </th>
-                          <td className="hidden w-2/5 py-3 pr-6 sm:table-cell">
-                            {value !== null && <ChangeBar value={value} />}
-                          </td>
-                          <td className="w-28 py-3 text-right">
-                            {value === null ? <Suppressed minGroup={minGroup} compact /> : formatChange(value)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </Panel>
-              <PathwaySection indicators={data.pathway_indicators} minGroup={minGroup} />
-            </div>
-          );
-        }}
-      </QueryState>
+                  <span className="text-xs text-muted-foreground tabular-nums">{formatMonthShort(month.period)}</span>
+                  <span className="text-sm font-medium tabular-nums">
+                    {month.average === null ? (
+                      <span className="font-normal text-muted-foreground">{hidden}</span>
+                    ) : (
+                      formatNumber(month.average)
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("dashboard.notAvailable")}</p>
+          )}
+        </Panel>
+        <Panel className="lg:col-span-4" title={t("dashboard.participation")} caption={t("dashboard.respondents")}>
+          <div className="flex min-h-12 items-end">
+            {data.satisfaction.respondents === null ? (
+              <Suppressed minGroup={minGroup} />
+            ) : (
+              <span className="text-4xl leading-none font-semibold tracking-tight tabular-nums">
+                {formatNumber(data.satisfaction.respondents)}
+              </span>
+            )}
+          </div>
+        </Panel>
+      </div>
+      <Panel title={t("dashboard.selfAssessment")} caption={t("dashboard.assessmentScale")}>
+        <table className="w-full text-sm tabular-nums">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">{t("dashboard.dimension")}</th>
+              <th scope="col">{t("dashboard.change")}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {DIMENSIONS.map((key) => {
+              const value =
+                data.self_assessment.by_dimension.find((dimension) => dimension.dimension === key)?.average_change ??
+                null;
+              return (
+                <tr key={key}>
+                  <th scope="row" className="py-3 pr-4 text-left font-medium">
+                    {t(`labels.dimension.${key}`)}
+                  </th>
+                  <td className="hidden w-2/5 py-3 pr-6 sm:table-cell">
+                    {value !== null && <ChangeBar value={value} />}
+                  </td>
+                  <td className="w-28 py-3 text-right">
+                    {value === null ? <Suppressed minGroup={minGroup} compact /> : formatChange(value)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Panel>
+      <PathwaySection indicators={data.pathway_indicators} minGroup={minGroup} />
     </div>
   );
 }

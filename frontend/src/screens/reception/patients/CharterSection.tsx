@@ -68,11 +68,15 @@ function CharterView({ charter, onEdit }: { charter: Charter; onEdit: () => void
   }
   const earlier = charter.history.slice(1);
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <p className="font-semibold">{t("charter.signedOn", { date: formatDate(current.signed_on) })}</p>
-      <dl className="flex flex-col divide-y divide-border border-y border-border">
+      {/* The three consents side by side on a wide screen: the card's width is used, not left empty. */}
+      <dl className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
         {CONSENTS.map(({ key, label }) => (
-          <div key={key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+          <div
+            key={key}
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-card px-4 py-3 md:flex-col md:flex-nowrap md:items-start md:justify-start"
+          >
             <dt className="text-sm">{t(`charter.consent.${label}`)}</dt>
             <dd>
               <Badge variant={current[key] ? "success" : "neutral"}>
@@ -134,16 +138,18 @@ function CharterForm(props: { patientId: string; current: CharterRecord | null; 
     consents_to_report_sharing: props.current?.consents_to_report_sharing ?? null,
     consents_to_software: props.current?.consents_to_software ?? null,
   });
-  const [incomplete, setIncomplete] = useState(false);
+  // Like the other forms, saving waits until it can succeed, and says what is missing.
+  const incomplete = Object.values(answers).some((a) => a === null);
+  const reasonId = useId();
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (Object.values(answers).some((a) => a === null)) return setIncomplete(true);
+    if (incomplete) return;
     save.mutate({ ...(answers as Omit<CharterInput, "signed_on">), signed_on: signedOn }, { onSuccess: props.onDone });
   }
 
   return (
-    <form className="flex max-w-2xl flex-col gap-5" onSubmit={submit} aria-label={t("charter.record")}>
+    <form className="flex flex-col gap-5" onSubmit={submit} aria-label={t("charter.record")}>
       <TextField
         className="sm:max-w-xs"
         label={t("charter.signedOnLabel")}
@@ -153,28 +159,34 @@ function CharterForm(props: { patientId: string; current: CharterRecord | null; 
         value={signedOn}
         onChange={(e) => setSignedOn(e.target.value)}
       />
-      <div className="flex flex-col divide-y divide-border border-y border-border">
+      <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
         {CONSENTS.map(({ key, label }) => (
           <ConsentQuestion
             key={key}
             label={t(`charter.consent.${label}`)}
             value={answers[key]}
-            onChange={(value) => {
-              setAnswers({ ...answers, [key]: value });
-              setIncomplete(false);
-            }}
+            onChange={(value) => setAnswers({ ...answers, [key]: value })}
           />
         ))}
       </div>
-      {incomplete && <FieldError>{t("charter.answerAll")}</FieldError>}
       {save.isError && <FieldError>{t("charter.failed")}</FieldError>}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" pending={save.isPending}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="submit"
+          disabled={incomplete}
+          pending={save.isPending}
+          aria-describedby={incomplete ? reasonId : undefined}
+        >
           {t("charter.save")}
         </Button>
         <Button variant="quiet" onClick={props.onDone} disabled={save.isPending}>
           {t("intake.cancel")}
         </Button>
+        {incomplete && (
+          <p id={reasonId} className="text-sm text-muted-foreground">
+            {t("charter.answerAll")}
+          </p>
+        )}
       </div>
     </form>
   );
@@ -184,7 +196,7 @@ function ConsentQuestion(props: { label: string; value: boolean | null; onChange
   const { t } = useTranslation();
   const id = useId();
   return (
-    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <div className="flex flex-col gap-2 bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 md:flex-col md:items-start md:justify-between md:gap-3">
       <p id={id} className="text-sm font-medium">
         {props.label}
       </p>

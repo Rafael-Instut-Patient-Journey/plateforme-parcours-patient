@@ -171,6 +171,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   const role = me?.role;
+  // A token without an account yet: still loading, or /auth/me failed for a reason other than an
+  // expired session (a 401 already sends the person to the login page). The session stays; the
+  // header never offers to sign in, so a server failure never looks like being signed out.
+  const hasSession = me !== undefined || session.getToken() !== null;
+  const signOutButton = (
+    <Button
+      variant="quiet"
+      className="min-w-11 px-2 text-sm font-medium text-muted-foreground hover:text-foreground md:px-3"
+      onClick={signOut}
+    >
+      <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span className="sr-only md:not-sr-only">{t("shell.signOut")}</span>
+    </Button>
+  );
   // Reception works under a navy top bar; every other space has a left sidebar.
   const isDesk = role === "secretary";
 
@@ -189,14 +203,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header
         className={cn(
           "sticky top-0 z-10 border-b border-border print:hidden",
-          me ? "bg-card" : "bg-background/90 backdrop-blur-md backdrop-saturate-150",
+          hasSession ? "bg-card" : "bg-background/90 backdrop-blur-md backdrop-saturate-150",
           isDesk && "lg:static lg:border-b-0",
         )}
       >
         <div
           className={cn(
             "flex min-h-16 items-center gap-2 px-4 py-2 md:gap-4 md:px-6 md:py-3",
-            me ? "md:min-h-17" : "md:min-h-18",
+            hasSession ? "md:min-h-17" : "md:min-h-18",
           )}
         >
           <Link
@@ -261,15 +275,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Avatar>
                   <span>{me.full_name}</span>
                 </span>
-                <Button
-                  variant="quiet"
-                  className="min-w-11 px-2 text-sm font-medium text-muted-foreground hover:text-foreground md:px-3"
-                  onClick={signOut}
-                >
-                  <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span className="sr-only md:not-sr-only">{t("shell.signOut")}</span>
-                </Button>
+                {signOutButton}
               </>
+            ) : hasSession ? (
+              signOutButton
             ) : (
               pathname !== paths.login && (
                 <Link href={paths.login} className={cn(buttonVariants({ variant: "outline" }))}>
