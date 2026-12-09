@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "approvedBaselines": [],
+  "directionApprovals": [
+    {"role": "patient", "name": "Connected Warmth"},
+    {"role": "practitioner", "name": "Clinical Precision"},
+    {"role": "reception", "name": "Operational Clarity"},
+    {"role": "coordination", "name": "Timeless Utility"},
+    {"role": "administration", "name": "Intelligent Order"}
+  ],
+  "rejectedReview": "design-system/docs/reviews/2026-12-01.md",
+  "notes": "No pixel-level golden references are approved or bundled. Each future baseline must include artifact path, route, role, viewport, locale, synthetic fixture ID, revision, date and human approver."
+}

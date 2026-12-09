@@ -1,0 +1,7 @@
+# Cordi Coordination | Timeless Utility
+
+Approved direction: nearly monochromatic, purposeful typography, soft neutral surfaces, selective black emphasis, restrained meaningful status colors. Uber/Linear-style clarity as inspiration, not imitation or a claim about fatigue. Sustained daily work should feel composed and capable. Do not turn everything into colored cards. Allow sufficient information density and contextual inspection.
+
+Desktop: task-first overview, reliable counts, queue with reason/deadline/ownership if known, search/filters, pathway context and direct actions. When agenda and attention section are adjacent, subsequent Mes parcours belongs in shared lower row or deliberate independent panes, not extending one column arbitrarily. Remove duplicate counts. No arbitrary priority or clinical urgency. Preserve selection and context. Mobile: work queue, search, focused detail, labelled compact navigation; no desktop split-pane squeezed onto phone. Indicators only use actual aggregate data and suppression, distinguish unavailable from zero. Do not imply coordinator sees all clinical information; verify role boundaries.
+
+Test 0/200 pathways, missing owner/deadline, long names, queue/detail return, permission restrictions and suppressed aggregates. Claire reviews interruption, prioritization and sustained comfort. No claims of actual long-term comfort until tested with users.

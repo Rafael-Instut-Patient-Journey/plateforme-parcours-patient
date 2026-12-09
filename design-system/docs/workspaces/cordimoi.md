@@ -1,0 +1,7 @@
+# CordiMoi | Connected Warmth
+
+Approved direction, not a finished screen. A personal, reassuring and contemporary companion. Avoid infantilization, wellness clichés, loud colors, and clinical score-as-performance language. Preserve the Human Warmth appointment anatomy and Connected Care grouping. Working mineral-sage palette in DESIGN.md; refine based on real rendering and user feedback.
+
+Desktop: labelled navigation, greeting/heading with purposeful copy, prominent appointment and pathway, aligned contacts and activity. Do not require equal emphasis for infrequently changing care stage and immediate appointment; maintain predictable placement. Mobile: appointment first, concise stage, current activities, contacts; one labelled bottom row with primary destinations and More. Do not wrap two rows. All permitted pages remain reachable. Readable type, targets, zoom, calm spacing and accessible feedback. Do not show quality-of-life chart on home by default; dedicated questionnaire/history access remains. Use Votre équipe de soins only for actual team; Vos contacts de soins for appointment-derived contacts. No invented practitioner disciplines.
+
+Primary workflows: appointments, pathway, questionnaires/history, messages, contacts/FAQ. Test no appointment, long name, no pathway, many tasks, fatigue scenario, large text, mobile, restricted data and errors. Use Marie Hélène, Camille and Jean-Luc. See UX and component anatomy. Clinical suitability of score interpretation requires actual review.
