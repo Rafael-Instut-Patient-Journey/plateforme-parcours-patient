@@ -43,6 +43,11 @@ export function fmtDateTime(lang: Lang, value: string | Date | null | undefined)
   }).format(toDate(value))
 }
 
+/** Jour calendaire à Paris (« 2026-12-17 ») : regroupe des horaires par jour. */
+export function dayKey(value: string | Date): string {
+  return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: TZ }).format(toDate(value))
+}
+
 export function fmtMonth(lang: Lang, value: string | Date): string {
   return new Intl.DateTimeFormat(LOCALE[lang], { month: "short", year: "2-digit", timeZone: TZ }).format(toDate(value))
 }

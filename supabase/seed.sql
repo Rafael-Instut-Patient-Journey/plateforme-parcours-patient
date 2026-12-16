@@ -147,7 +147,7 @@ insert into engagement.faq_entries (question, answer, category, position) values
    'Oui. Contactez l''accueil de l''Institut : [procédure et coordonnées à confirmer avec l''Institut].',
    'Charte', 3),
   ('Je ne peux pas venir à un rendez-vous, que faire ?',
-   'Prévenez l''accueil le plus tôt possible : [coordonnées et délai à confirmer avec l''Institut].',
+   'Dans « Rendez-vous », vous pouvez le déplacer ou l''annuler vous-même jusqu''à 24 heures avant. Passé ce délai, ou pour votre HDJ, prévenez l''accueil : [coordonnées à confirmer avec l''Institut].',
    'Rendez-vous', 4)
 on conflict do nothing;
 

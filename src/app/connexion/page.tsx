@@ -41,7 +41,8 @@ export default async function ConnexionPage({ searchParams }: { searchParams: Pr
           <h1 className="text-[30px] leading-tight font-semibold tracking-tight">{t.auth.title}</h1>
           <p className="mt-2 text-[15px] text-muted-foreground">{t.auth.intro}</p>
           <LoginForm inactive={erreur === "inactif"} demo={demo} />
-          <p className="mt-6 text-sm text-muted-foreground">{t.auth.forgot}</p>
+          <p className="mt-6 text-sm text-pretty text-muted-foreground">{t.auth.firstVisit}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{t.auth.forgot}</p>
           <Link
             href="/faq"
             className="mt-3 inline-flex items-center gap-2 self-start rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

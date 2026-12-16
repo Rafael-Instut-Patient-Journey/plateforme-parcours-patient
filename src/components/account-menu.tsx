@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { LogOut } from "lucide-react"
 import { signOut } from "@/app/connexion/actions"
 import { initials } from "@/lib/format"
@@ -11,8 +12,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { NavItem } from "./nav-config"
+import { NAV_ICONS } from "./nav-links"
 
-export function AccountMenu({ name, role, signOutLabel }: { name: string; role: string; signOutLabel: string }) {
+export function AccountMenu({
+  name,
+  role,
+  signOutLabel,
+  items,
+}: {
+  name: string
+  role: string
+  signOutLabel: string
+  /** Pages secondaires, absentes de la barre du bas. */
+  items: NavItem[]
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -29,7 +43,19 @@ export function AccountMenu({ name, role, signOutLabel }: { name: string; role: 
           <div className="text-xs font-normal text-muted-foreground">{role}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void signOut()}>
+        {items.map((item) => {
+          const Icon = NAV_ICONS[item.icon]
+          return (
+            <DropdownMenuItem key={item.href} asChild className="min-h-11 gap-2.5 px-2">
+              <Link href={item.href}>
+                <Icon aria-hidden="true" />
+                {item.label}
+              </Link>
+            </DropdownMenuItem>
+          )
+        })}
+        {items.length ? <DropdownMenuSeparator /> : null}
+        <DropdownMenuItem className="min-h-11 gap-2.5 px-2" onSelect={() => void signOut()}>
           <LogOut aria-hidden="true" />
           {signOutLabel}
         </DropdownMenuItem>

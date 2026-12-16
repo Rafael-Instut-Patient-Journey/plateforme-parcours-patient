@@ -3,18 +3,22 @@
 // asUser : la base applique les politiques RLS et les contrôles des fonctions
 // SQL ; rien n'est filtré seulement côté TypeScript.
 
-import { asAnon, asUser } from "./db"
+import { asAnon, asService, asUser, dbMode } from "./db"
 import type {
   Appointment,
   AssignmentStatus,
   CareEntry,
   ChoiceOption,
   ConsentType,
+  Conversation,
   Direction,
   FaqEntry,
   FilledBy,
   FollowupStatus,
+  MessageThread,
+  MyAppointment,
   Pathway,
+  PatientAccount,
   Profile,
   Question,
   Stage,
@@ -90,6 +94,16 @@ export async function getPatientHome(profile: Profile) {
       cares,
       doneStages: stages.filter((x) => x.done).map((x) => x.stage),
     }
+  })
+}
+
+export async function getMyAppointments(profile: Profile) {
+  return asUser(profile.id, async (tx) => {
+    const [row] = await tx.query<{ appointments: MyAppointment[]; notice: number }>(
+      `select engagement.my_appointments() as appointments,
+              (select change_notice_hours from engagement.portal_settings) as notice`,
+    )
+    return row!
   })
 }
 
@@ -216,6 +230,75 @@ export async function getPatientCares(profile: Profile) {
       : []
     return { cares, pathway: row?.pathway ?? null }
   })
+}
+
+// ---------------------------------------------------------------------------
+// Messagerie (patient ↔ un soignant de son équipe)
+// ---------------------------------------------------------------------------
+
+export async function getThreads(profile: Profile) {
+  return asUser(profile.id, (tx) => tx.query<MessageThread>(`select * from engagement.message_threads()`))
+}
+
+/** Messages non lus, pour la pastille du menu. Sans objet pour l'accueil et l'administration. */
+export async function getUnreadCount(profile: Profile): Promise<number> {
+  if (profile.role === "secretary" || profile.role === "admin") return 0
+  return asUser(profile.id, async (tx) => {
+    const [row] = await tx.query<{ n: number }>(`select engagement.unread_messages() as n`)
+    return row?.n ?? 0
+  })
+}
+
+/** Ouvre une conversation et marque ses messages comme lus. NULL si l'accès est refusé. */
+export async function openThread(profile: Profile, contactId: string): Promise<Conversation | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(contactId)) return null
+  try {
+    return await asUser(profile.id, async (tx) => {
+      const [row] = await tx.query<{ c: Conversation }>(`select engagement.open_thread($1) as c`, [contactId])
+      return row!.c
+    })
+  } catch (error) {
+    if ((error as { code?: string }).code !== "42501") throw error
+    // Refusé, et enregistré : l'erreur a annulé sa transaction, on écrit donc à part.
+    await asUser(profile.id, (tx) =>
+      tx.query(
+        `insert into engagement.audit_log (actor_id, action, entity, entity_id) values ($1, 'access_denied', 'messages', $2)`,
+        [profile.id, contactId],
+      ),
+    )
+    return null
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Comptes patients (accueil et administration)
+// ---------------------------------------------------------------------------
+
+export async function getPatientAccounts(profile: Profile) {
+  return asUser(profile.id, (tx) =>
+    tx.query<PatientAccount>(
+      `select * from engagement.patient_accounts()
+       order by array_position(array['blocked', 'expired', 'none', 'sent', 'active'], status), last_name, first_name`,
+    ),
+  )
+}
+
+/**
+ * Mode local seulement : aucun e-mail ne part, on relit donc le lien dans la
+ * boîte d'envoi de démonstration. Avec une vraie base, renvoie toujours vide :
+ * un lien n'est jamais montré à l'équipe.
+ */
+export async function getLocalInvitationLinks(): Promise<Record<string, string>> {
+  if (dbMode !== "local") return {}
+  const rows = await asService((tx) =>
+    tx.query<{ patient_id: string; token: string }>(
+      `select i.patient_id, n.payload ->> 'token' as token
+       from demo_shared.notifications n
+       join engagement.account_invitations i on i.token_hash = engagement.token_hash(n.payload ->> 'token')
+       where n.kind = 'account_invitation' and i.used_at is null and i.revoked_at is null and i.expires_at > now()`,
+    ),
+  )
+  return Object.fromEntries(rows.map((r) => [r.patient_id, `/activation/${r.token}`]))
 }
 
 // ---------------------------------------------------------------------------

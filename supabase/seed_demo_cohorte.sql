@@ -144,7 +144,7 @@ begin
   insert into demo_shared.appointments (patient_id, starts_at, kind, status, practitioner) values
     ('30000000-0000-0000-0000-000000000001', now() - interval '25 days', 'Nutrition',                 'attended',  'L. Garcia'),
     ('30000000-0000-0000-0000-000000000001', now() - interval '12 days', 'Psychologie',               'cancelled', 'Dr Anne Lefèvre'),
-    ('30000000-0000-0000-0000-000000000001', now() + interval '9 days',  'Psychologie',               'booked',    'Dr Anne Lefèvre'),
+    ('30000000-0000-0000-0000-000000000001', now() + interval '8 days',  'Psychologie',               'booked',    'Dr Anne Lefèvre'),
 
     ('30000000-0000-0000-0000-000000000002', now() - interval '150 days', 'Journée HDJ',              'attended',  'Équipe HDJ'),
     ('30000000-0000-0000-0000-000000000002', now() - interval '75 days',  'Consultation de suivi',    'attended',  'C. Dubois'),
@@ -397,6 +397,16 @@ begin
                              mins  => 30 * (abs(hashtext(a.id::text || 'm')) % 2)))
          ) at time zone 'Europe/Paris'
    where date_trunc('day', a.starts_at) <> date_trunc('day', now());
+
+  -- Un rendez-vous de Claire à moins de 24 h, quelle que soit l'heure où la
+  -- base est créée : il montre le blocage des modifications (0006).
+  insert into demo_shared.appointments (patient_id, starts_at, kind, practitioner)
+  select '30000000-0000-0000-0000-000000000001',
+         (case when l.maintenant::time < time '09:00'
+               then date_trunc('day', l.maintenant) + interval '17 hours'
+               else date_trunc('day', l.maintenant) + interval '1 day 9 hours' end) at time zone 'Europe/Paris',
+         'Nutrition', 'L. Garcia'
+  from (select now() at time zone 'Europe/Paris' as maintenant) l;
 
   perform engagement.detect_lost_to_followup();
 

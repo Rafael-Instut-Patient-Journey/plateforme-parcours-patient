@@ -56,3 +56,28 @@ export async function verifyPassword(email: string, password: string): Promise<s
     return rows[0].id
   })
 }
+
+export type InvitationStatus = "valid" | "used" | "expired" | "revoked" | "unknown"
+
+/** État d'un lien de création de compte. Ouvrir la page ne change rien en base. */
+export async function checkInvitation(token: string): Promise<{ status: InvitationStatus; email?: string | null }> {
+  if (!/^[0-9a-f]{64}$/.test(token)) return { status: "unknown" }
+  return asService(async (tx) => {
+    const [row] = await tx.query<{ r: { status: InvitationStatus; email?: string | null } }>(
+      `select engagement.check_invitation($1) as r`,
+      [token],
+    )
+    return row!.r
+  })
+}
+
+/** Crée le compte du patient. Toutes les vérifications sont faites en base. */
+export async function activateAccount(token: string, birthDate: string, email: string, password: string) {
+  return asService(async (tx) => {
+    const [row] = await tx.query<{ r: { status: string; user_id?: string } }>(
+      `select engagement.activate_account($1, $2::date, $3, $4) as r`,
+      [token, birthDate, email, password],
+    )
+    return row!.r
+  })
+}

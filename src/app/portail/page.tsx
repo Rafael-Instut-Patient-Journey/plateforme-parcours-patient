@@ -94,6 +94,11 @@ export default async function PatientHome() {
                     <p className="mt-1 text-sm text-muted-foreground">{t.patient.home.noAppointmentHelp}</p>
                   </div>
                 )}
+                {home.appointments.length ? (
+                  <Button asChild variant="outline" className="self-start">
+                    <Link href="/portail/rendez-vous">{t.patient.home.manageAppointments}</Link>
+                  </Button>
+                ) : null}
               </CardContent>
             </Card>
           </section>

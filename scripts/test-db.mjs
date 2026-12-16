@@ -275,6 +275,166 @@ console.log("\nScores du QLQ-C30")
   )
 }
 
+console.log("\nRendez-vous modifiés par le patient")
+{
+  const rdv = async (kind, delai, practitioner = "Soignant Test") =>
+    (
+      await db.query(
+        `insert into demo_shared.appointments (patient_id, starts_at, kind, practitioner)
+         values ($1, now() + $2::interval, $3, $4) returning id`,
+        [P(1), delai, kind, practitioner],
+      )
+    ).rows[0].id
+  const etat = async (id) => (await as(CLAIRE, "select engagement.my_appointments() as a"))[0].a.find((a) => a.id === id)
+  const proche = await rdv("Séance proche", "23 hours 59 minutes")
+  const loin = await rdv("Séance lointaine", "24 hours 5 minutes")
+
+  check("à moins de 24 h, le rendez-vous est verrouillé", (await etat(proche)).change === "too_late")
+  check("à plus de 24 h, il est modifiable", (await etat(loin)).change === "ok")
+  check(
+    "annuler à moins de 24 h est refusé par la base",
+    (await fails(() => as(CLAIRE, "select engagement.cancel_my_appointment($1)", [proche])))?.includes("moins de 24 heures"),
+  )
+  check(
+    "déplacer à moins de 24 h est refusé aussi",
+    (await fails(() => as(CLAIRE, "select engagement.move_my_appointment($1, now() + interval '3 days')", [proche])))?.includes("moins de 24 heures"),
+  )
+  check("le rendez-vous refusé n'a pas bougé", (await etat(proche)).status === "booked" && (await etat(proche)).moved_from === null)
+
+  const slots = (await as(CLAIRE, "select s from engagement.my_appointment_slots($1) s", [loin])).map((r) => r.s)
+  const heure = (iso) => Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Paris" }).format(new Date(iso)).replace(/\D/g, ""))
+  const jour = (iso) => new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Europe/Paris" }).format(new Date(iso))
+  check(
+    "créneaux proposés : jours ouvrés, 9 h à 18 h, à plus de 24 h",
+    slots.length > 20 && slots.every((s) => heure(s) >= 9 && heure(s) <= 17 && !["Sat", "Sun"].includes(jour(s)) && Date.parse(s) > Date.now() + 23.9 * 3600e3),
+    `${slots.length} créneaux`,
+  )
+  const pris = slots[4]
+  await db.query(`insert into demo_shared.appointments (patient_id, starts_at, kind, practitioner) values ($1, $2, 'Autre patient', 'Soignant Test')`, [P(2), pris])
+  check("un créneau pris par un autre patient n'est plus proposé", !(await as(CLAIRE, "select s from engagement.my_appointment_slots($1) s", [loin])).some((r) => r.s === pris))
+  check(
+    "et il est refusé si l'écran était resté ouvert",
+    (await fails(() => as(CLAIRE, "select engagement.move_my_appointment($1, $2)", [loin, pris])))?.includes("plus libre"),
+  )
+  check(
+    "un horaire hors des créneaux (nuit, week-end) est refusé",
+    (await fails(() => as(CLAIRE, "select engagement.move_my_appointment($1, (current_date + 7) + time '02:13')", [loin])))?.includes("plus libre"),
+  )
+
+  await as(CLAIRE, "select engagement.move_my_appointment($1, $2)", [loin, slots[6]])
+  const deplace = await etat(loin)
+  check("le rendez-vous est déplacé, l'ancien horaire reste visible", deplace.starts_at && Date.parse(deplace.starts_at) === Date.parse(slots[6]) && deplace.moved_from !== null && deplace.changed_by === "patient")
+  const prevenue = async (kind) => (await db.query("select count(*)::int as n from demo_shared.notifications where kind = $1 and recipient_id = $2", [kind, COORD])).rows[0].n
+  check("la coordinatrice est prévenue du déplacement", (await prevenue("appointment_moved")) === 1)
+  await as(CLAIRE, "select engagement.cancel_my_appointment($1)", [loin])
+  check("annulé, jamais supprimé, avec le motif", (await db.query("select status, cancel_reason from demo_shared.appointments where id = $1", [loin])).rows[0].cancel_reason === "demande du patient" && (await etat(loin)).status === "cancelled")
+  check("la coordinatrice est prévenue de l'annulation", (await prevenue("appointment_cancelled")) === 1)
+  check("une seconde annulation est refusée", (await fails(() => as(CLAIRE, "select engagement.cancel_my_appointment($1)", [loin]))) !== null)
+
+  const hdj = await rdv("Journée HDJ", "10 days", "Équipe HDJ")
+  check("l'HDJ ne se modifie qu'avec l'accueil", (await etat(hdj)).change === "contact" && (await fails(() => as(CLAIRE, "select engagement.cancel_my_appointment($1)", [hdj])))?.includes("accueil"))
+  const [autre] = (await db.query("select id from demo_shared.appointments where patient_id = $1 and status = 'booked' and kind = 'Consultation de suivi'", [P(2)])).rows
+  check("un patient ne touche pas au rendez-vous d'un autre", (await fails(() => as(CLAIRE, "select engagement.cancel_my_appointment($1)", [autre.id]))) === "Accès refusé.")
+  check("un compte sans fiche patient non plus", (await fails(() => as(COORD, "select engagement.cancel_my_appointment($1)", [autre.id]))) !== null)
+  check("les fonctions d'Agenda ne sont pas appelables directement", (await fails(() => as(CLAIRE, "select shared.cancel_appointment($1, 'x', 'x')", [proche]))) !== null)
+}
+
+console.log("\nMessagerie patient / soignant")
+{
+  const fils = await as(CLAIRE, "select * from engagement.message_threads()")
+  check("Claire ne peut écrire qu'à son équipe de soins", fils.length === 1 && fils[0].contact_id === COORD && fils[0].can_write)
+  check("un message non lu l'attend", fils[0].unread === 1 && (await as(CLAIRE, "select engagement.unread_messages() as n"))[0].n === 1)
+  const ouvert = (await as(CLAIRE, "select engagement.open_thread($1) as o", [COORD]))[0].o
+  check("ouvrir la conversation la marque comme lue", ouvert.messages.length === 3 && (await as(CLAIRE, "select engagement.unread_messages() as n"))[0].n === 0)
+
+  await as(CLAIRE, "select engagement.send_message($1, $2)", [COORD, "  Première ligne\nDeuxième ligne  "])
+  await as(CLAIRE, "select engagement.send_message($1, 'Suite')", [COORD])
+  const recu = (await as(COORD, "select engagement.open_thread($1) as o", [P(1)]))[0].o.messages
+  check("la coordinatrice reçoit le message, retours à la ligne gardés", recu.at(-2).body === "Première ligne\nDeuxième ligne" && recu.at(-2).mine === false)
+  const alertes = (await db.query("select payload from demo_shared.notifications where kind = 'new_message' and recipient_id = $1", [COORD])).rows
+  check("une seule notification pour deux messages, sans leur contenu", alertes.length === 1 && JSON.stringify(alertes[0].payload) === "{}")
+
+  check("Claire n'écrit pas à une soignante hors de son équipe", (await fails(() => as(CLAIRE, "select engagement.send_message($1, 'x')", [PRAT]))) === "Accès refusé.")
+  check("cette soignante n'écrit pas à Claire", (await fails(() => as(PRAT, "select engagement.send_message($1, 'x')", [P(1)]))) === "Accès refusé.")
+  check("deux soignants ne peuvent pas s'écrire", (await fails(() => as(COORD, "select engagement.send_message($1, 'x')", [PRAT]))) === "Accès refusé.")
+  check("deux comptes sans lien de soin non plus (administration)", (await fails(() => as(ADMIN, "select engagement.send_message($1, 'x')", [P(1)]))) !== null)
+  for (const [qui, uid] of [["l'accueil", ACCUEIL], ["l'administration", ADMIN], ["une soignante hors équipe", PRAT]])
+    check(`${qui} ne lit aucun message`, (await as(uid, "select count(*)::int as n from engagement.messages"))[0].n === 0)
+  check("un message ne s'écrit pas directement dans la table", (await fails(() => as(CLAIRE, "insert into engagement.messages (patient_id, professional_id, from_patient, body) values ($1, $2, false, 'faux')", [P(1), COORD]))) !== null)
+  check("un message vide est refusé", (await fails(() => as(CLAIRE, "select engagement.send_message($1, E' \\n ')", [COORD])))?.includes("Écrivez"))
+
+  // Un membre de la même équipe ne lit pas la conversation d'un autre.
+  await db.query("insert into demo_shared.care_team values ($1, $2, 'sophrologue')", [P(1), PRAT])
+  check("dans l'équipe, Sophie ne lit pas les échanges avec la coordinatrice", (await as(PRAT, "select count(*)::int as n from engagement.messages"))[0].n === 0)
+  await as(CLAIRE, "select engagement.send_message($1, 'Bonjour Sophie')", [PRAT])
+  check("elle lit les siens", (await as(PRAT, "select engagement.unread_messages() as n"))[0].n === 1)
+  await db.query("delete from demo_shared.care_team where patient_id = $1 and professional_id = $2", [P(1), PRAT])
+  check("elle perd l'accès en quittant l'équipe", (await as(PRAT, "select count(*)::int as n from engagement.messages"))[0].n === 0 && (await as(PRAT, "select engagement.unread_messages() as n"))[0].n === 0)
+  const ancien = (await as(CLAIRE, "select * from engagement.message_threads()")).find((f) => f.contact_id === PRAT)
+  check("Claire relit l'échange mais ne peut plus écrire", ancien?.can_write === false && (await fails(() => as(CLAIRE, "select engagement.send_message($1, 'x')", [PRAT])))?.includes("ne fait plus partie"))
+}
+
+console.log("\nCréation du compte par le patient")
+{
+  const service = async (sql, params) => (await db.query(sql, params)).rows[0].r
+  const active = (token, date, email, mdp = "un mot de passe long") =>
+    service("select engagement.activate_account($1, $2::date, $3, $4) as r", [token, date, email, mdp])
+  const etat = (token) => service("select engagement.check_invitation($1) as r", [token])
+  const dernierLien = (patient) =>
+    service("select payload as r from demo_shared.notifications where kind = 'account_invitation' and recipient_id = $1 order by created_at desc limit 1", [patient])
+
+  const auto = await dernierLien(P(8))
+  check("bloquer l'HDJ de Thomas a fait partir un lien", auto?.token?.length === 64 && auto.email === "t.girard@exemple.test")
+  check("la base ne garde que l'empreinte du lien", (await db.query("select count(*)::int as n from engagement.account_invitations where token_hash = $1", [auto.token])).rows[0].n === 0)
+  const avant = (await db.query("select count(*)::int as n from demo_shared.notifications where kind = 'account_invitation'")).rows[0].n
+  await db.query("insert into demo_shared.appointments (patient_id, starts_at, kind) values ($1, now() + interval '9 days', 'Nutrition'), ($2, now() + interval '9 days', 'Journée HDJ')", [P(2), P(1)])
+  check("pas de lien pour un autre soin, ni pour un patient qui a déjà un compte", (await db.query("select count(*)::int as n from demo_shared.notifications where kind = 'account_invitation'")).rows[0].n === avant)
+
+  const comptes = await as(ADMIN, "select * from engagement.patient_accounts()")
+  const statut = (id) => comptes.find((c) => c.patient_id === id)?.status
+  check("l'administration voit l'état des comptes", statut(P(1)) === "active" && statut(P(8)) === "sent" && statut(P(2)) === "none", JSON.stringify(comptes.map((c) => [c.first_name, c.status])))
+  check("les soignants et les patients n'y ont pas accès", (await fails(() => as(COORD, "select * from engagement.patient_accounts()"))) !== null && (await fails(() => as(CLAIRE, "select * from engagement.patient_accounts()"))) !== null)
+
+  const [{ t: nouveau }] = await as(ACCUEIL, "select engagement.send_invitation($1) as t", [P(8)])
+  check("renvoyer un lien annule le précédent", (await etat(auto.token)).status === "revoked" && (await etat(nouveau)).status === "valid")
+  check("un lien inventé ne donne rien", (await etat("0".repeat(64))).status === "unknown")
+  check("mot de passe trop court refusé", (await active(nouveau, "1977-04-04", "thomas@exemple.test", "court")).status === "bad_password")
+  check("adresse déjà utilisée refusée", (await active(nouveau, "1977-04-04", "Claire.Fontaine@exemple.test")).status === "email_taken")
+  check("mauvaise date de naissance refusée", (await active(nouveau, "1977-04-05", "thomas@exemple.test")).status === "bad_birth_date")
+  const cree = await active(nouveau, "1977-04-04", " Thomas@Exemple.test ")
+  const [profil] = await as(cree.user_id, "select role, full_name, patient_id from engagement.profiles where id = $1", [cree.user_id])
+  check("compte créé, rôle patient, rattaché à sa fiche", cree.status === "created" && profil.role === "patient" && profil.patient_id === P(8) && profil.full_name === "Thomas Girard")
+  check("le mot de passe choisi ouvre le compte", (await db.query("select encrypted_password = crypt('un mot de passe long', encrypted_password) as ok from auth.users where email = 'thomas@exemple.test'")).rows[0].ok)
+  check("le lien ne sert qu'une fois", (await active(nouveau, "1977-04-04", "autre@exemple.test")).status === "used")
+  check("plus de lien pour un patient qui a un compte", (await fails(() => as(ADMIN, "select engagement.send_invitation($1)", [P(8)])))?.includes("déjà un compte"))
+  check("Thomas voit son HDJ et sa coordinatrice", (await as(cree.user_id, "select engagement.my_appointments() as a"))[0].a.length === 1 && (await as(cree.user_id, "select * from engagement.message_threads()"))[0].contact_id === COORD)
+
+  const [{ t: essais }] = await as(ADMIN, "select engagement.send_invitation($1) as t", [P(2)])
+  const suites = []
+  for (let i = 0; i < 5; i++) suites.push((await active(essais, "2000-01-01", "mh@exemple.test")).status)
+  check("cinq dates fausses bloquent le lien, même avec la bonne ensuite", suites.at(-1) === "revoked" && (await active(essais, "1963-05-02", "mh@exemple.test")).status === "revoked", suites.join(", "))
+  const [{ t: vieux }] = await as(ADMIN, "select engagement.send_invitation($1) as t", [P(3)])
+  await db.query("update engagement.account_invitations set expires_at = now() - interval '1 minute' where patient_id = $1", [P(3)])
+  check("un lien expiré est refusé", (await active(vieux, "1988-09-17", "camille@exemple.test")).status === "expired")
+  for (const [qui, appel] of [["sans compte", anon], ["connecté", (q) => as(CLAIRE, q)]])
+    check(`un visiteur ${qui} n'appelle pas ces fonctions directement`, (await fails(() => appel("select engagement.activate_account('x', current_date, 'x', 'x')"))) !== null && (await fails(() => appel("select * from engagement.account_invitations"))) !== null)
+}
+
+console.log("\nMasculin par défaut")
+{
+  // « absent·e », « senti(e) », « nerveux(se) », « bon(ne) »…
+  const inclusif = /\p{L}·(e|es|ne|rice|se)(?!\p{L})|\p{L}\((e|es|ne|se|rice|trice)\)/u
+  const lignes = fs.readFileSync(path.join(root, "src/lib/i18n/fr.ts"), "utf8").split("\n").filter((l) => inclusif.test(l))
+  const textes = (
+    await db.query(`
+      select label as t from engagement.questions union all select context from engagement.questions
+      union all select title from engagement.questionnaires union all select description from engagement.questionnaires
+      union all select question from engagement.faq_entries union all select answer from engagement.faq_entries
+      union all select summary from engagement.care_catalogue union all select body from engagement.charter_versions`)
+  ).rows.filter((r) => inclusif.test(r.t ?? ""))
+  check("aucune écriture inclusive dans l'interface ni dans les contenus", !lignes.length && !textes.length, JSON.stringify([...lignes, ...textes.map((r) => r.t)]).slice(0, 300))
+}
+
 await db.close()
 fs.rmSync(dataDir, { recursive: true, force: true })
 console.log(`\n${passed} vérifications réussies, ${failed} en échec.`)

@@ -63,6 +63,14 @@ export const CARE_TEAMS = [
   })),
 ]
 
+// Un échange de démonstration entre Claire et sa coordinatrice. Le dernier
+// message n'est pas lu : la pastille apparaît dès la connexion.
+const DEMO_MESSAGES = [
+  { fromPatient: true, hoursAgo: 50, read: true, body: "Bonjour, dois-je apporter mes derniers résultats d'analyse à la consultation de suivi ?" },
+  { fromPatient: false, hoursAgo: 46, read: true, body: "Bonjour Claire, oui, si vous les avez. Une photo ou une copie papier suffit." },
+  { fromPatient: false, hoursAgo: 3, read: false, body: "Pensez aussi à remplir vos questionnaires de suivi avant notre rendez-vous.\nÀ bientôt !" },
+]
+
 /** Fichiers SQL, dans l'ordre où Supabase les exécuterait. */
 export function sqlFiles(root) {
   const migrations = fs
@@ -132,6 +140,14 @@ async function bootstrap(db, root, log) {
       `insert into demo_shared.care_team (patient_id, professional_id, role)
        values ($1, $2, $3) on conflict do nothing`,
       [team.patient, team.professional, team.role],
+    )
+  }
+  for (const m of DEMO_MESSAGES) {
+    await db.query(
+      `insert into engagement.messages (patient_id, professional_id, from_patient, body, sent_at, read_at)
+       values ($1, $2, $3, $4, now() - make_interval(hours => $5::int),
+               case when $6::boolean then now() - make_interval(hours => $5::int - 1) end)`,
+      [DEMO_ACCOUNTS[0].patient_id, DEMO_ACCOUNTS[1].id, m.fromPatient, m.body, m.hoursAgo, m.read],
     )
   }
   // Alertes déjà lues dans la cohorte : lues par la coordinatrice de démo.

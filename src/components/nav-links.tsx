@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   BellRing,
   BookOpen,
+  CalendarDays,
   ChartColumn,
   CircleHelp,
   ClipboardList,
@@ -12,17 +13,20 @@ import {
   HeartHandshake,
   House,
   LayoutList,
+  MessagesSquare,
   MessageSquareText,
   PhoneCall,
   ScrollText,
   SlidersHorizontal,
+  UserRoundPlus,
   Users,
   type LucideIcon,
 } from "lucide-react"
 import { cn } from "cn"
+import { useT } from "@/lib/i18n/client"
 import type { IconName, NavItem } from "./nav-config"
 
-const ICONS: Record<IconName, LucideIcon> = {
+export const NAV_ICONS: Record<IconName, LucideIcon> = {
   home: House,
   questionnaires: ClipboardList,
   cares: HeartHandshake,
@@ -37,6 +41,26 @@ const ICONS: Record<IconName, LucideIcon> = {
   catalogue: BookOpen,
   rules: SlidersHorizontal,
   journal: ScrollText,
+  appointments: CalendarDays,
+  messages: MessagesSquare,
+  accounts: UserRoundPlus,
+}
+
+/** Pastille de messages non lus : un chiffre à l'écran, une phrase pour un lecteur d'écran. */
+function NavBadge({ count, className }: { count?: number; className?: string }) {
+  const t = useT()
+  if (!count) return null
+  return (
+    <span
+      className={cn(
+        "tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground",
+        className,
+      )}
+    >
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">, {t.nav.unread(count)}</span>
+    </span>
+  )
 }
 
 function isActive(pathname: string, item: NavItem) {
@@ -48,7 +72,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
   return (
     <ul className="flex flex-col gap-0.5">
       {items.map((item) => {
-        const Icon = ICONS[item.icon]
+        const Icon = NAV_ICONS[item.icon]
         const active = isActive(pathname, item)
         return (
           <li key={item.href}>
@@ -63,6 +87,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
             >
               <Icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "opacity-70")} aria-hidden="true" />
               {item.label}
+              <NavBadge count={item.badge} className="ml-auto" />
             </Link>
           </li>
         )
@@ -75,8 +100,8 @@ export function BottomNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
   return (
     <ul className="mx-auto flex max-w-xl items-stretch justify-around">
-      {items.map((item) => {
-        const Icon = ICONS[item.icon]
+      {items.filter((item) => !item.secondary).map((item) => {
+        const Icon = NAV_ICONS[item.icon]
         const active = isActive(pathname, item)
         return (
           <li key={item.href} className="min-w-0 flex-1">
@@ -91,11 +116,12 @@ export function BottomNav({ items }: { items: NavItem[] }) {
             >
               <span
                 className={cn(
-                  "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                  "relative flex h-7 w-12 items-center justify-center rounded-full transition-colors",
                   active && "bg-selected text-primary",
                 )}
               >
                 <Icon className="size-[18px]" aria-hidden="true" />
+                <NavBadge count={item.badge} className="absolute -top-1 right-0" />
               </span>
               <span className="w-full truncate text-center">{item.label}</span>
             </Link>

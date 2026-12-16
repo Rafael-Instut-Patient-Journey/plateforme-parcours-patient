@@ -201,16 +201,16 @@ select '20000000-0000-0000-0000-000000000003', v.pos, 'k' || v.pos, v.fr, v.en,
          {"value":4,"fr":"La plupart du temps","en":"Most of the time"},
          {"value":5,"fr":"Tout le temps","en":"All of the time"}]'::jsonb
 from (values
-  (1,  'vous êtes-vous senti(e) épuisé(e) sans raison valable ?',            'did you feel tired out for no good reason?'),
-  (2,  'vous êtes-vous senti(e) nerveux(se) ?',                              'did you feel nervous?'),
-  (3,  'vous êtes-vous senti(e) si nerveux(se) que rien ne pouvait vous calmer ?', 'did you feel so nervous that nothing could calm you down?'),
-  (4,  'vous êtes-vous senti(e) désespéré(e) ?',                             'did you feel hopeless?'),
-  (5,  'vous êtes-vous senti(e) agité(e) ou incapable de tenir en place ?',  'did you feel restless or fidgety?'),
-  (6,  'vous êtes-vous senti(e) si agité(e) que vous ne pouviez pas rester assis(e) ?', 'did you feel so restless you could not sit still?'),
-  (7,  'vous êtes-vous senti(e) déprimé(e) ?',                               'did you feel depressed?'),
+  (1,  'vous êtes-vous senti épuisé sans raison valable ?',            'did you feel tired out for no good reason?'),
+  (2,  'vous êtes-vous senti nerveux ?',                              'did you feel nervous?'),
+  (3,  'vous êtes-vous senti si nerveux que rien ne pouvait vous calmer ?', 'did you feel so nervous that nothing could calm you down?'),
+  (4,  'vous êtes-vous senti désespéré ?',                             'did you feel hopeless?'),
+  (5,  'vous êtes-vous senti agité ou incapable de tenir en place ?',  'did you feel restless or fidgety?'),
+  (6,  'vous êtes-vous senti si agité que vous ne pouviez pas rester assis ?', 'did you feel so restless you could not sit still?'),
+  (7,  'vous êtes-vous senti déprimé ?',                               'did you feel depressed?'),
   (8,  'avez-vous eu le sentiment que tout vous demandait un effort ?',      'did you feel that everything was an effort?'),
-  (9,  'vous êtes-vous senti(e) si triste que rien ne pouvait vous remonter le moral ?', 'did you feel so sad that nothing could cheer you up?'),
-  (10, 'vous êtes-vous senti(e) bon(ne) à rien ?',                           'did you feel worthless?')
+  (9,  'vous êtes-vous senti si triste que rien ne pouvait vous remonter le moral ?', 'did you feel so sad that nothing could cheer you up?'),
+  (10, 'vous êtes-vous senti bon à rien ?',                           'did you feel worthless?')
 ) as v(pos, fr, en)
 on conflict (questionnaire_id, position) do nothing;
 
@@ -308,7 +308,7 @@ update engagement.faq_entries f
      'Yes. Contact the Institute''s reception: [procedure and contact details to be confirmed with the Institute].'),
     ('Je ne peux pas venir à un rendez-vous, que faire ?',
      'I cannot come to an appointment. What should I do?',
-     'Let reception know as early as possible: [contact details and notice period to be confirmed with the Institute].')
+     'Under "Appointments", you can move or cancel it yourself up to 24 hours before. After that, or for your day-hospital assessment, let reception know: [contact details to be confirmed with the Institute].')
   ) as v(q_fr, q_en, a_en)
  where f.question = v.q_fr and f.question_en is null;
 
@@ -316,12 +316,12 @@ insert into engagement.faq_entries (question, answer, question_en, answer_en, ca
 select v.q, v.a, v.q_en, v.a_en, v.cat, v.pos
 from (values
   ('Puis-je remplir mes questionnaires avec quelqu''un ?',
-   'Oui. Vous pouvez les remplir seul(e) depuis cet espace, ou à l''Institut avec la secrétaire ou votre coordinatrice, qui les saisit avec vous.',
+   'Oui. Vous pouvez les remplir seul depuis cet espace, ou à l''Institut avec la secrétaire ou votre coordinatrice, qui les saisit avec vous.',
    'Can I fill in my questionnaires with someone?',
    'Yes. You can fill them in on your own here, or at the Institute with the secretary or your coordinator, who enters them with you.',
    'Questionnaires', 5),
   ('Puis-je m''arrêter au milieu d''un questionnaire ?',
-   'Oui. Vos réponses sont gardées sur l''appareil que vous utilisez : vous reprendrez là où vous vous êtes arrêté(e). Rien n''est envoyé à votre équipe tant que vous n''avez pas validé.',
+   'Oui. Vos réponses sont gardées sur l''appareil que vous utilisez : vous reprendrez là où vous vous êtes arrêté. Rien n''est envoyé à votre équipe tant que vous n''avez pas validé.',
    'Can I stop halfway through a questionnaire?',
    'Yes. Your answers are kept on the device you are using, so you can pick up where you left off. Nothing is sent to your care team until you submit.',
    'Questionnaires', 6)
@@ -341,7 +341,7 @@ insert into engagement.care_catalogue
   (code, pole, title, title_en, summary, summary_en, source_url, position)
 values
   ('nutrition', 'nutrition', 'Nutrition', 'Nutrition',
-   'Des consultations avec un ou une nutritionniste pour les questions de poids, de dénutrition, de digestion ou d''alimentation pendant et après les traitements. Après un premier échange sur vos besoins, un accompagnement personnalisé vous est proposé, en lien avec les autres soignants.',
+   'Des consultations avec un nutritionniste pour les questions de poids, de dénutrition, de digestion ou d''alimentation pendant et après les traitements. Après un premier échange sur vos besoins, un accompagnement personnalisé vous est proposé, en lien avec les autres soignants.',
    'Consultations with a nutritionist about weight, undernutrition, digestion or eating during and after treatment. After a first conversation about your needs, you are offered personalised support, coordinated with your other carers.',
    'https://institut-rafael.fr/nos-soins/pole-nutrition/nutrition/', 1),
   ('cuisine_sante', 'nutrition', 'Cuisine & pâtisserie santé', 'Healthy cooking & baking',

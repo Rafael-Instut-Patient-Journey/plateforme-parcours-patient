@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react"
 import { signOut } from "@/app/connexion/actions"
 import { getT } from "@/lib/i18n/server"
 import { initials } from "@/lib/format"
+import { getUnreadCount } from "@/lib/server/data"
 import type { Profile } from "@/lib/types"
 import { Brand } from "./brand"
 import { LangSwitch } from "./lang-switch"
@@ -12,7 +13,7 @@ import { AccountMenu } from "./account-menu"
 /**
  * Coque commune aux quatre espaces. Bureau : navigation latérale libellée.
  * Mobile : barre du haut (marque, langue, compte) et une rangée de navigation
- * en bas, cinq entrées au plus. La couleur vient de data-space / data-role.
+ * en bas, cinq entrées au plus ; les autres sont dans le menu du compte. La couleur vient de data-space / data-role.
  */
 export async function AppShell({
   profile,
@@ -25,7 +26,7 @@ export async function AppShell({
 }) {
   const { t } = await getT()
   const space = spaceFor(profile.role)
-  const items = navFor(profile.role, t)
+  const items = navFor(profile.role, t, await getUnreadCount(profile))
   const spaceLabel = t.spaces[space]
   const showDemo = process.env.DEMO_MODE !== "off"
 
@@ -80,7 +81,12 @@ export async function AppShell({
         <Brand space={spaceLabel} />
         <div className="flex items-center gap-1">
           <LangSwitch compact />
-          <AccountMenu name={profile.full_name} role={t.roles[profile.role]} signOutLabel={t.common.signOut} />
+          <AccountMenu
+            name={profile.full_name}
+            role={t.roles[profile.role]}
+            signOutLabel={t.common.signOut}
+            items={items.filter((item) => item.secondary)}
+          />
         </div>
       </header>
 

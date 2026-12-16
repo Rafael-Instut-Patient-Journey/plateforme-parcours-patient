@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, CalendarDays, ClipboardList, LineChart, ShieldAlert } from "lucide-react"
+import { ArrowLeft, CalendarDays, ClipboardList, LineChart, MessagesSquare, ShieldAlert } from "lucide-react"
 import { cn } from "cn"
 import { recordCharterOnSite } from "@/app/actions/charter"
 import { ConsentForm } from "@/components/consent-form"
@@ -18,7 +18,7 @@ import { requireProfile } from "@/lib/auth"
 import { daysFromNow, fmtDate, fmtDateTime, fmtNumber, isoDatePlus } from "@/lib/format"
 import { pick } from "@/lib/i18n"
 import { getT } from "@/lib/i18n/server"
-import { getCareTitles, getPatientOverview, getPublishedCharterId, type SeriesPoint } from "@/lib/server/data"
+import { getCareTitles, getPatientOverview, getPublishedCharterId, getThreads, type SeriesPoint } from "@/lib/server/data"
 import type { ConsentType, Stage } from "@/lib/types"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -87,9 +87,11 @@ export default async function PatientRecord({
   const canSend = profile.role === "coordinator" || profile.role === "secretary"
   const name = `${o.patient.first_name} ${o.patient.last_name}`
 
-  const [cares, charter] = await Promise.all([
+  const [cares, charter, threads] = await Promise.all([
     getCareTitles(profile, o.pathway?.cares ?? []),
     canSend ? getPublishedCharterId(profile) : Promise.resolve(null),
+    // Un patient sans compte n'apparaît pas dans les conversations.
+    clinical ? getThreads(profile) : Promise.resolve([]),
   ])
 
   const doneStages = [
@@ -142,6 +144,14 @@ export default async function PatientRecord({
             ) : null}
             {latestConsent.size === 0 ? <Badge variant="warning">{t.staff.detail.charterNone}</Badge> : null}
           </div>
+          {threads.some((x) => x.contact_id === id) ? (
+            <Button asChild variant="outline" className="mt-4">
+              <Link href={`/coordination/messages/${id}`}>
+                <MessagesSquare aria-hidden="true" />
+                {t.staff.detail.write}
+              </Link>
+            </Button>
+          ) : null}
         </div>
         <div className="w-full max-w-sm lg:w-80">
           <StageTrack done={doneStages} current={currentStage} t={t} dates={stageDates} />
@@ -486,6 +496,13 @@ export default async function PatientRecord({
                         <span className="min-w-0">
                           <span className={cn("block font-medium", future && "text-foreground")}>{a.kind}</span>
                           <span className="block text-sm">{a.practitioner ?? ""}</span>
+                          {a.changed_by === "patient" ? (
+                            <span className="block text-sm text-muted-foreground">
+                              {a.status === "cancelled"
+                                ? t.staff.detail.cancelledByPatient(fmtDate(lang, a.changed_at))
+                                : t.staff.detail.movedByPatient(fmtDateTime(lang, a.moved_from))}
+                            </span>
+                          ) : null}
                         </span>
                         <span className="flex shrink-0 flex-col items-end gap-1 text-sm">
                           <span className="tabular">{fmtDateTime(lang, a.starts_at)}</span>

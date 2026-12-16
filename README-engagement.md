@@ -44,19 +44,27 @@ Le déroulé de la démonstration est dans [docs/engagement-demo.md](docs/engage
 Prévu, **pas encore essayé sur un vrai projet**. L'application se connecte
 directement à PostgreSQL :
 
-1. Dans **SQL Editor**, jouer dans l'ordre `supabase/migrations/0001` à `0005`,
+1. Dans **SQL Editor**, jouer dans l'ordre `supabase/migrations/0001` à `0006`,
    puis `seed.sql`, `seed_referentiel.sql` et `seed_demo_cohorte.sql`.
    Ne pas jouer `supabase/local/`, réservé au mode local.
 2. Copier `.env.example` en `.env.local` et remplir `DATABASE_URL` et
    `SESSION_SECRET`.
 3. `npm run seed:users` crée les comptes. Ce script date de la première
    version et reste à vérifier.
+4. Dans **Authentication**, désactiver les inscriptions publiques. Sans cela,
+   n'importe qui peut créer un compte et choisir son rôle : le déclencheur
+   `handle_new_user` (0001) lit le rôle dans les données fournies à
+   l'inscription.
 
 ---
 
 ## Ce qui marche aujourd'hui
 
 - Patient : accueil, charte et ses trois consentements, questionnaires, soins, FAQ
+- Patient : création de son compte par un lien envoyé quand son HDJ est réservé
+- Patient : déplacer ou annuler un rendez-vous, jusqu'à 24 h avant
+- Messagerie entre le patient et un soignant de son équipe, jamais entre soignants
+- Accueil et administration : état des comptes patients, renvoi d'un lien
 - Coordination : alertes, évolution des scores, envoi et rappel des
   questionnaires, saisie avec le patient, relances, détection des perdus de vue
 - Soignant : ses patients seulement ; accueil : aucun score
@@ -65,6 +73,10 @@ directement à PostgreSQL :
 
 ## Ce qui n'est pas encore là
 
+- L'envoi réel des e-mails et SMS (liens de création de compte, notifications) :
+  les messages sont déposés dans `send_notification`, le binôme d'intégration
+  les enverra. En mode local, le lien est affiché dans « Comptes »
+- Les questionnaires de l'Institut, attendus en janvier 2027
 - L'écran d'export CSV (la fonction `research_export` existe en base)
 - Les écrans d'administration du catalogue des soins, des seuils et du journal
 - Le texte réel des items du QLQ-C30 (voir plus bas)
@@ -89,6 +101,11 @@ déploiement.
 
 ---
 
+**Le numéro de sécurité sociale.** Possible dans le dossier, pas pour se
+connecter : voir [docs/identification-numero-securite-sociale.md](docs/identification-numero-securite-sociale.md).
+
+---
+
 ## Architecture
 
 ### Nous ne possédons pas les patients
@@ -106,6 +123,16 @@ appelons les fonctions partagées.
 | `send_notification` | Intégration | appelons |
 | `scores` | **Engagement** | **fournissons** |
 | `has_signed_charter` | **Engagement** | **fournissons** |
+
+La migration `0006` en ajoute, **à faire valider par leurs propriétaires** :
+
+| Fonction | Propriétaire | Pour |
+| --- | --- | --- |
+| `available_slots`, `reschedule_appointment`, `cancel_appointment`, `is_hdj` | Agenda | déplacer et annuler |
+| `care_team` | Soins | savoir à qui le patient peut écrire |
+| `invite_patient` | **Engagement** | Agenda l'appelle quand un HDJ est réservé |
+
+Le délai de 24 h et la durée du lien sont dans `engagement.portal_settings`.
 
 Les cinq fonctions que nous ne possédons pas répondent aujourd'hui par des
 bouchons, dans `0002_fonctions_partagees.sql`, adossés au schéma
@@ -168,16 +195,17 @@ contrôle d'accès en SQL.
 
 ```
 supabase/
-  migrations/   les cinq fichiers, à jouer dans l'ordre
+  migrations/   les six fichiers, à jouer dans l'ordre
   seed*.sql     questionnaires, FAQ, référentiel, données fictives
   local/        ce que Supabase fournit d'office, pour le mode local
   tests/        neuf cas sur les règles d'accès
 src/
   app/          les écrans (App Router)
     connexion/    authentification
+    activation/   création du compte par le patient
     portail/      espace patient
     coordination/ coordinatrice, soignants, accueil
-    admin/        indicateurs et FAQ
+    admin/        indicateurs, comptes patients et FAQ
     actions/      écritures (actions serveur)
   components/   composants ; ui/ vient du design system Cordi
   lib/
@@ -185,7 +213,7 @@ src/
     i18n/       textes français et anglais
     auth.ts     profil et contrôle de rôle
 scripts/        base locale, vérifications, comptes de démonstration
-docs/           déroulé de la démonstration
+docs/           déroulé de la démonstration, note sur le numéro de sécurité sociale
 ```
 
 ## Style

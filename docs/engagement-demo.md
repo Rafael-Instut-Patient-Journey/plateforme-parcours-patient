@@ -23,13 +23,15 @@ Then open http://localhost:3000/connexion. The sign-in page lists the demo accou
 | Reception (Marie Leroy) | accueil@exemple.test | Demo-Accueil-2026 |
 | Admin (Morgan Petit) | admin@exemple.test | Demo-Admin-2026 |
 
-`npm run test:db` runs 55 permission and data checks against a throwaway database.
+`npm run test:db` runs 111 permission and data checks against a throwaway database.
 
 ## 5-minute demo sequence
 
 1. **Patient (Claire).**
    - The home page shows her next appointment, the charter to sign and the questionnaires due.
    - Sign the charter: three separate consents, none pre-selected.
+   - Appointments: the one less than 24 hours away is locked. Move another one, then cancel one.
+   - Messages: read the coordinator's message and reply. Enter starts a new line; only the button sends.
    - Fill in a questionnaire: one question per screen, a draft saved automatically, then a review step before sending. Point out that she never sees her scores.
 2. **Coordinator.**
    - "Aujourd'hui" lists alerts, patients to call, overdue questionnaires and upcoming reviews.
@@ -43,7 +45,11 @@ Then open http://localhost:3000/connexion. The sign-in page lists the demo accou
 4. **Practitioner (Sophie).**
    - She only sees her own patients.
    - Opening Claire's record shows "Accès refusé", and the attempt is written to the audit log.
-5. **Indicators (coordinator or admin).**
+5. **A patient creates his own account (admin, then Thomas).**
+   - In "Comptes", Thomas Girard already has a link: it was sent when his HDJ was booked.
+   - Click "Ouvrir le lien du patient". Birth date: 04/04/1977. Choose a password of at least 12 characters.
+   - Thomas lands in his own space. Back in "Comptes", his status is "Compte créé".
+6. **Indicators (coordinator or admin).**
    - Anonymised figures with a 3 / 6 / 12 / 24-month period switch.
    - Any group under 5 shows "moins de 5".
 
@@ -61,12 +67,15 @@ Then open http://localhost:3000/connexion. The sign-in page lists the demo accou
 | D10 Care descriptions | Patient "Mes soins" page |
 | A3 Public FAQ without an account, managed by the admin | /faq, /admin/faq |
 | A4 FR / EN | Language switch on every screen |
+| B3 Move or cancel an appointment | Patient "Mes rendez-vous" page, locked under 24 hours by the database |
+| N2 Messages | "Messages" in the patient, coordinator and practitioner spaces |
+| Account created by the patient | Link sent when the HDJ is booked, "Comptes" page, /activation |
 | N1 Reminders | "Envoyer un rappel" (at most one per 24 h) |
 
 ## Honest status: say this if asked
 
 - **Checked (16 Dec 2026):**
-  - The database rules (55 automated checks) and a clean production build of every route.
+  - The database rules (55 automated checks at the time, 111 now) and a clean production build of every route.
   - Clicked through in the browser as the patient: sign the charter, including one refusal; fill in and send the Institute follow-up questionnaire.
   - As the coordinator: mark an alert as read, send a stage, send a reminder, fill in the K10 with the patient, run the detection, "Toujours dans le parcours", and the indicators.
   - Access limits: the practitioner is refused Claire's record; reception gets no scores; admin sees the indicators and the FAQ editor, never a patient.
@@ -75,6 +84,10 @@ Then open http://localhost:3000/connexion. The sign-in page lists the demo accou
 - **Not clicked through in a browser:**
   - The full 30-question QLQ-C30 (it uses the same screens as the two questionnaires tested, and its 15 scores are checked against the published formulas).
   - Saving an "Autre décision" or a "Pas de réponse", and recording a charter signed on site.
+- **Added later on 16 Dec 2026 (appointments, messages, patient accounts):**
+  - Tested against PostgreSQL 16 and clicked through in a browser test bench, on desktop and phone width.
+  - Run `npm run test:db` and `npm run build` once on your machine: npm packages could not be installed where this was written.
+- **Not real yet:** no email or SMS is sent, and the free slots are computed by a stub until Agenda provides the real calendars.
 - **Database ready, no screen yet:**
   - D6 CSV export (`research_export` function).
   - D8 satisfaction at closure (questionnaire sent with the "Bilan final" stage).
