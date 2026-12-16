@@ -1,75 +1,49 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { requireProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import type { Question } from "@/lib/types";
-import { FormulaireQuestionnaire } from "./formulaire";
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { submitQuestionnaire } from "@/app/actions/questionnaire"
+import { EmptyState } from "@/components/notice"
+import { QuestionnairePlayer } from "@/components/questionnaire-player"
+import { Button } from "@/components/ui/button"
+import { requireProfile } from "@/lib/auth"
+import { pick } from "@/lib/i18n"
+import { getT } from "@/lib/i18n/server"
+import { getPlayer } from "@/lib/server/data"
 
-export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t.nav.questionnaires }
+}
 
-export default async function PageQuestionnaire({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  await requireProfile(["patient"]);
-  const { id } = await params;
-  const supabase = await createClient();
+export default async function QuestionnairePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const profile = await requireProfile(["patient"])
+  const { t, lang } = await getT()
+  const data = await getPlayer(profile, id)
+  if (!data) notFound()
 
-  // La RLS garantit qu'on ne lit que les envois destinés à ce patient :
-  // un identifiant deviné dans l'URL ne donne rien.
-  const { data: envoi } = await supabase
-    .from("assignments")
-    .select("id, status, questionnaire_id, questionnaires(title, description)")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (!envoi) notFound();
-
-  const meta = (
-    envoi as unknown as {
-      questionnaires: { title: string; description: string | null } | null;
-    }
-  ).questionnaires;
-
-  if (envoi.status === "completed") {
+  if (data.assignment.status === "completed" || data.assignment.status === "expired") {
     return (
-      <>
-        <h1>Déjà envoyé</h1>
-        <div className="carte" style={{ marginTop: 16, maxWidth: 640 }}>
-          <p>
-            Vous avez déjà répondu à ce questionnaire. Merci pour votre
-            participation.
-          </p>
-          <Link className="bouton secondaire" href="/portail">
-            Retour à l&apos;accueil
-          </Link>
-        </div>
-      </>
-    );
-  }
-
-  const { data: questions } = await supabase
-    .from("questions")
-    .select("id, position, code, label, type, value_min, value_max, is_required")
-    .eq("questionnaire_id", envoi.questionnaire_id)
-    .order("position");
-
-  return (
-    <>
-      <h1>{meta?.title ?? "Questionnaire"}</h1>
-      {meta?.description && (
-        <p className="discret" style={{ maxWidth: 720 }}>
-          {meta.description}
-        </p>
-      )}
-
-      <div style={{ marginTop: 24 }}>
-        <FormulaireQuestionnaire
-          assignmentId={envoi.id}
-          questions={(questions ?? []) as Question[]}
+      <div className="mx-auto max-w-2xl">
+        <h1 className="mb-6 text-[26px] font-semibold tracking-tight">{pick(lang, data.questionnaire.title, data.questionnaire.title_en)}</h1>
+        <EmptyState
+          title={data.assignment.status === "completed" ? t.patient.player.alreadyDone : t.patient.player.closed}
+          action={
+            <Button asChild variant="outline">
+              <Link href="/portail/questionnaire">{t.patient.questionnaires.title}</Link>
+            </Button>
+          }
         />
       </div>
-    </>
-  );
+    )
+  }
+
+  return (
+    <QuestionnairePlayer
+      data={data}
+      submit={submitQuestionnaire}
+      doneHref={`/portail/questionnaire/merci`}
+      exitHref="/portail"
+    />
+  )
 }

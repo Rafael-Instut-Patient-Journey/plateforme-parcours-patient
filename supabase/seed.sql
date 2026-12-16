@@ -114,7 +114,10 @@ on conflict (questionnaire_id, position) do nothing;
 insert into engagement.scales
   (questionnaire_id, code, label, direction, item_codes, value_range, alert_below, position)
 values
-  ('20000000-0000-0000-0000-000000000002', 'SAT', 'Satisfaction globale', 'functional',
+  -- « global » et non « functional » : ici 5 = très satisfait, donc plus haut =
+  -- mieux sans inversion. En « functional », un patient très satisfait
+  -- obtenait 0 et déclenchait une alerte (corrigé le 09/12/2026).
+  ('20000000-0000-0000-0000-000000000002', 'SAT', 'Satisfaction globale', 'global',
    array['s1','s2','s3','s4'], 4, 40, 1)
 on conflict (questionnaire_id, code) do nothing;
 
@@ -170,7 +173,7 @@ values
 on conflict do nothing;
 
 insert into demo_shared.pathways (patient_id, stage, next_review_at, coordinator)
-values ('30000000-0000-0000-0000-000000000001', 'Suivi à 3 mois', (now() + interval '45 days')::date, 'M. Dubois')
+values ('30000000-0000-0000-0000-000000000001', 'Suivi à 3 mois', (now() + interval '45 days')::date, 'C. Dubois')
 on conflict (patient_id) do nothing;
 
 -- Un questionnaire de satisfaction en attente : point de départ de la démo.

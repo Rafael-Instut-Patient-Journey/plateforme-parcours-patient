@@ -8,3 +8,6 @@ build/
 .DS_Store
 Thumbs.db
 *.log
+# Base locale PGlite et secret de session générés au premier lancement
+.data/
+*.tsbuildinfo

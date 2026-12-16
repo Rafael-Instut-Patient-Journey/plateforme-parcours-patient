@@ -1,41 +1,23 @@
-import { requireProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import type { FaqEntry } from "@/lib/types";
+import type { Metadata } from "next"
+import { FaqList } from "@/components/faq-list"
+import { PageHeader } from "@/components/page-header"
+import { requireProfile } from "@/lib/auth"
+import { getT } from "@/lib/i18n/server"
+import { getPublishedFaq } from "@/lib/server/data"
 
-export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t.faq.title }
+}
 
-export default async function Faq() {
-  await requireProfile(["patient"]);
-  const supabase = await createClient();
-
-  const { data } = await supabase
-    .from("faq_entries")
-    .select("id, question, answer, category, position, is_published")
-    .eq("is_published", true)
-    .order("position");
-
-  const entrees = (data ?? []) as FaqEntry[];
-
+export default async function PatientFaq() {
+  const profile = await requireProfile(["patient"])
+  const { t } = await getT()
+  const entries = await getPublishedFaq(profile)
   return (
-    <>
-      <h1>Questions fréquentes</h1>
-
-      <div className="pile" style={{ marginTop: 24, maxWidth: 760 }}>
-        {entrees.length === 0 && (
-          <div className="carte">
-            <p className="discret" style={{ margin: 0 }}>
-              Aucune question pour le moment.
-            </p>
-          </div>
-        )}
-
-        {entrees.map((e) => (
-          <details className="faq" key={e.id}>
-            <summary>{e.question}</summary>
-            <p>{e.answer}</p>
-          </details>
-        ))}
-      </div>
-    </>
-  );
+    <div className="max-w-3xl">
+      <PageHeader title={t.faq.title} lead={t.faq.lead} />
+      <FaqList entries={entries} />
+    </div>
+  )
 }

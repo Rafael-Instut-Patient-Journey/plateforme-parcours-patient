@@ -1,61 +1,86 @@
-export type AppRole =
-  | "patient"
-  | "secretary"
-  | "coordinator"
-  | "practitioner"
-  | "admin";
+export type AppRole = "patient" | "secretary" | "coordinator" | "practitioner" | "admin"
 
 export type Profile = {
-  id: string;
-  role: AppRole;
-  full_name: string;
-  patient_id: string | null;
-  is_active: boolean;
-};
+  id: string
+  role: AppRole
+  full_name: string
+  patient_id: string | null
+  is_active: boolean
+}
+
+export type Stage = "initial" | "followup" | "final"
+export type AssignmentStatus = "pending" | "in_progress" | "completed" | "expired"
+export type FilledBy = "patient" | "secretary" | "coordinator"
+export type FollowupStatus = "active" | "confirmed_active" | "to_call" | "paused" | "lost" | "closed"
+export type ConsentType = "research" | "rct_sharing" | "software"
+export type Direction = "functional" | "symptom" | "global"
+
+export type ChoiceOption = { value: number; fr: string; en: string }
 
 export type Question = {
-  id: string;
-  position: number;
-  code: string;
-  label: string;
-  type: "likert" | "numeric" | "text" | "choice";
-  value_min: number | null;
-  value_max: number | null;
-  is_required: boolean;
-};
+  id: string
+  position: number
+  code: string
+  label: string
+  label_en: string | null
+  context: string | null
+  context_en: string | null
+  type: "likert" | "numeric" | "text" | "choice"
+  value_min: number | null
+  value_max: number | null
+  is_required: boolean
+  options: ChoiceOption[] | null
+}
 
 export type FaqEntry = {
-  id: string;
-  question: string;
-  answer: string;
-  category: string | null;
-  position: number;
-  is_published: boolean;
-};
+  id: string
+  question: string
+  answer: string
+  question_en: string | null
+  answer_en: string | null
+  category: string | null
+  position: number
+  is_published: boolean
+}
 
 /** Rendez-vous renvoyé par la fonction partagée appartenant à Agenda. */
 export type Appointment = {
-  id: string;
-  starts_at: string;
-  kind: string;
-  status: string;
-  practitioner: string | null;
-};
+  id: string
+  starts_at: string
+  kind: string
+  status: "booked" | "attended" | "cancelled" | "no_show" | string
+  practitioner: string | null
+}
 
-/** Fiche patient renvoyée par la fonction partagée appartenant à Agenda. */
-export type PatientInfo = {
-  id: string;
-  first_name: string;
-  last_name: string;
-  date_of_birth: string | null;
-  email: string | null;
-  phone: string | null;
-};
+/** Résumé de parcours renvoyé par la fonction partagée appartenant à Soins. */
+export type Pathway = {
+  stage: string
+  started_at: string | null
+  next_review_at: string | null
+  coordinator: string | null
+  cares: string[] | null
+}
+
+export type CareEntry = {
+  id: string
+  code: string
+  pole: "nutrition" | "activite_physique" | "emotion" | "bien_etre" | "retour_emploi"
+  title: string
+  title_en: string | null
+  summary: string
+  summary_en: string | null
+  source_url: string | null
+  is_validated: boolean
+  is_published: boolean
+  position: number
+}
 
 export const ACCUEIL_PAR_ROLE: Record<AppRole, string> = {
   patient: "/portail",
   admin: "/admin",
-  secretary: "/portail",
-  coordinator: "/portail",
-  practitioner: "/portail",
-};
+  secretary: "/coordination",
+  coordinator: "/coordination",
+  practitioner: "/coordination",
+}
+
+export type ActionResult = { ok: true; message?: string; data?: unknown } | { ok: false; message: string }

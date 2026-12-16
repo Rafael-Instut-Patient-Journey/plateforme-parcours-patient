@@ -1,0 +1,371 @@
+/*
+ * Cordi design tokens: the one source of every colour, radius, shadow and font in the product.
+ *
+ * Shared by every group's app (React + Vite, Next.js…). Colour names follow shadcn/ui, so
+ * shadcn components read them as they are; tailwind-theme.css maps them onto Tailwind.
+ * Load this file unlayered (not inside @layer), after Tailwind and shadcn's own CSS, and delete
+ * any :root / .dark colour block a template ships with.
+ *
+ * One base, then one block per space. The app sets data-space on the element that wraps a
+ * signed-in person's screens, chosen from their role:
+ *   moi (patients) · thera (practitioners) · desk (reception) · cordi (coordination),
+ *   and data-role="admin" for administration.
+ * A space changes colours only; shape, size and type stay the same everywhere.
+ *
+ * States have their own tokens, so they never look alike:
+ *   hover = --accent (a quiet neutral tint)
+ *   selected = --selected tint + --selected-border outline (never the primary's solid fill)
+ *   primary action = --primary solid
+ *
+ * Contrast (WCAG 2.2 AA), checked for every pair below in every space, light and dark:
+ * text 4.5:1 or more; field boundaries (--input), focus ring and selected outline 3:1 or more.
+ * Check any new pair before adding it.
+ */
+
+:root,
+[data-theme="light"] {
+  /* Surfaces and text */
+  --background: #f7f7f4;
+  --foreground: #242d29;
+  --card: #ffffff;
+  --card-foreground: #242d29;
+  --popover: #ffffff;
+  --popover-foreground: #242d29;
+  --muted: #eeefeb;
+  --muted-foreground: #59645e;
+  --border: #e0e4dd; /* dividers and card edges (decorative) */
+  --border-strong: #c8d0c8; /* outlined buttons, emphasised separators */
+  --input: #7d8a84; /* form field boundaries: 3:1 on card and background */
+  --ring: #242d29;
+
+  /* The space's colour. Solid primary is reserved for the main action. */
+  --primary: #38634f;
+  --primary-foreground: #ffffff;
+  --primary-hover: #2b503e;
+  --primary-soft: #e7efe7;
+
+  /* shadcn roles: secondary = quiet filled control, accent = hover tint. */
+  --secondary: #eeefeb;
+  --secondary-foreground: #242d29;
+  --accent: #eeefeb;
+  --accent-foreground: #242d29;
+
+  /* Selected (a chosen option, the current page, a checked row). */
+  --selected: #e7efe7;
+  --selected-foreground: #242d29;
+  --selected-border: #38634f;
+
+  /* Meaning, never decoration: always with words or an icon, never colour alone. */
+  --destructive: #a3302a;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #f8e5e3;
+  --success: #33691e;
+  --success-soft: #e8f2dc;
+  --warning: #8a5a00;
+  --warning-soft: #f8edd6;
+  --info: #2a6275;
+  --info-soft: #e3f0f3;
+
+  /* The Cordi family mark, the same in every space. */
+  --brand: #38634f;
+
+  /* Navigation */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #242d29;
+  --sidebar-primary: #38634f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eeefeb;
+  --sidebar-accent-foreground: #242d29;
+  --sidebar-border: #e0e4dd;
+  --sidebar-ring: #242d29;
+
+  /* Charts: categorical; pair with labels or patterns, never hue alone. */
+  --chart-1: #38634f;
+  --chart-2: #2a6275;
+  --chart-3: #8a5a00;
+  --chart-4: #625579;
+  --chart-5: #59645e;
+}
+
+:root {
+  /* Shape: one radius for controls, one for cards. */
+  --radius: 0.625rem; /* 10px: buttons, fields, menus */
+  --cordi-radius-card: 0.75rem; /* 12px: every card and panel */
+
+  /* Depth: cards sit on a hairline with the faintest shadow; floating layers lift. */
+  --cordi-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --cordi-shadow-raised: 0 1px 2px rgba(30, 41, 36, 0.05), 0 4px 16px rgba(30, 41, 36, 0.05);
+  --cordi-shadow-floating: 0 2px 6px rgba(30, 41, 36, 0.08), 0 16px 40px rgba(30, 41, 36, 0.12);
+
+  --cordi-font:
+    "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* CordiMoi, patients: mineral sage, gentle without making everything green. */
+[data-space="moi"] {
+  --background: #f4f6f5;
+  --foreground: #25332f;
+  --card-foreground: #25332f;
+  --popover-foreground: #25332f;
+  --muted: #eef2ef;
+  --muted-foreground: #52635b;
+  --border: #dfe6e2;
+  --border-strong: #bbc9c1;
+  --input: #7d8a84;
+  --ring: #25332f;
+  --primary: #42685b;
+  --primary-hover: #345347;
+  --primary-soft: #e8efeb;
+  --secondary: #eef2ef;
+  --secondary-foreground: #25332f;
+  --accent: #eef2ef;
+  --accent-foreground: #25332f;
+  --selected: #e8efeb;
+  --selected-foreground: #25332f;
+  --selected-border: #42685b;
+  --sidebar-foreground: #25332f;
+  --sidebar-primary: #42685b;
+  --sidebar-accent: #e8efeb;
+  --sidebar-accent-foreground: #25332f;
+  --sidebar-border: #dfe6e2;
+  --sidebar-ring: #25332f;
+  --chart-1: #42685b;
+}
+
+/* CordiThéra, practitioners: purposeful, selective blue. */
+[data-space="thera"] {
+  --background: #f5f7fa;
+  --foreground: #273344;
+  --card-foreground: #273344;
+  --popover-foreground: #273344;
+  --muted: #edf1f6;
+  --muted-foreground: #556476;
+  --border: #dfe5ec;
+  --border-strong: #bac8d9;
+  --input: #7f8b9b;
+  --ring: #273344;
+  --primary: #3f638d;
+  --primary-hover: #304d70;
+  --primary-soft: #eaf0f8;
+  --secondary: #edf1f6;
+  --secondary-foreground: #273344;
+  --accent: #edf1f6;
+  --accent-foreground: #273344;
+  --selected: #eaf0f8;
+  --selected-foreground: #273344;
+  --selected-border: #3f638d;
+  --sidebar-foreground: #273344;
+  --sidebar-primary: #3f638d;
+  --sidebar-accent: #eaf0f8;
+  --sidebar-accent-foreground: #273344;
+  --sidebar-border: #dfe5ec;
+  --sidebar-ring: #273344;
+  --chart-1: #3f638d;
+}
+
+/* CordiDesk, reception: confident navy and blue, built for a busy front desk. */
+[data-space="desk"] {
+  --background: #f3f5f7;
+  --foreground: #202c3b;
+  --card-foreground: #202c3b;
+  --popover-foreground: #202c3b;
+  --muted: #e9edf2;
+  --muted-foreground: #526174;
+  --border: #dce2e9;
+  --border-strong: #b7c5d5;
+  --input: #7f8b9b;
+  --ring: #202c3b;
+  --primary: #234f83;
+  --primary-hover: #193e68;
+  --primary-soft: #e5edf8;
+  --secondary: #e9edf2;
+  --secondary-foreground: #202c3b;
+  --accent: #e9edf2;
+  --accent-foreground: #202c3b;
+  --selected: #e5edf8;
+  --selected-foreground: #202c3b;
+  --selected-border: #234f83;
+  --sidebar: #253b52;
+  --sidebar-foreground: #d4dde7;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #253b52;
+  --sidebar-accent: #40576e;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #253b52;
+  --sidebar-ring: #ffffff;
+  --chart-1: #234f83;
+}
+
+/* Cordi coordination: almost monochrome; colour only where it carries meaning.
+   Primary equals the text colour here, so primary-coloured links are always underlined and
+   the focus ring is drawn with an offset in the background colour. */
+[data-space="cordi"] {
+  --background: #ffffff;
+  --foreground: #202421;
+  --card-foreground: #202421;
+  --popover-foreground: #202421;
+  --muted: #f5f6f4;
+  --muted-foreground: #5a625d;
+  --border: #e4e6e3;
+  --border-strong: #c8cdc7;
+  --input: #808a84;
+  --ring: #202421;
+  --primary: #202421;
+  --primary-hover: #3a403c;
+  --primary-soft: #e6e8e5;
+  --secondary: #f5f6f4;
+  --secondary-foreground: #202421;
+  --accent: #f5f6f4;
+  --accent-foreground: #202421;
+  --selected: #e6e8e5;
+  --selected-foreground: #202421;
+  --selected-border: #202421;
+  --sidebar-foreground: #202421;
+  --sidebar-primary: #202421;
+  --sidebar-accent: #f5f6f4;
+  --sidebar-accent-foreground: #202421;
+  --sidebar-border: #e4e6e3;
+  --sidebar-ring: #202421;
+  --chart-1: #202421;
+}
+
+/* Administration: neutral and understated. */
+[data-role="admin"] {
+  --background: #f7f7f5;
+  --foreground: #292c29;
+  --card-foreground: #292c29;
+  --popover-foreground: #292c29;
+  --muted: #eeefec;
+  --muted-foreground: #5b625b;
+  --border: #e1e4df;
+  --border-strong: #c6cdc5;
+  --input: #808a84;
+  --ring: #292c29;
+  --primary: #3b4b42;
+  --primary-hover: #29382e;
+  --primary-soft: #e9ede9;
+  --secondary: #eeefec;
+  --secondary-foreground: #292c29;
+  --accent: #eeefec;
+  --accent-foreground: #292c29;
+  --selected: #e9ede9;
+  --selected-foreground: #292c29;
+  --selected-border: #3b4b42;
+  --sidebar-foreground: #292c29;
+  --sidebar-primary: #3b4b42;
+  --sidebar-accent: #e9ede9;
+  --sidebar-accent-foreground: #292c29;
+  --sidebar-border: #e1e4df;
+  --sidebar-ring: #292c29;
+  --chart-1: #3b4b42;
+}
+
+/*
+ * Dark appearance: data-theme="dark" (or shadcn's .dark class) on <html>.
+ * The selectors also match a space element inside a dark page, so dark wins over a space's
+ * light values (the space blocks above are less specific).
+ */
+[data-theme="dark"],
+.dark,
+:is([data-theme="dark"], .dark) :is([data-space], [data-role]),
+:is([data-theme="dark"], .dark):is([data-space], [data-role]) {
+  --background: #141917;
+  --foreground: #eef1ee;
+  --card: #1c2320;
+  --card-foreground: #eef1ee;
+  --popover: #1c2320;
+  --popover-foreground: #eef1ee;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #a9b3ad;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --input: #6e7a74;
+  --ring: #eef1ee;
+  --primary: #86b8a4;
+  --primary-foreground: #141917;
+  --primary-hover: #9cc7b5;
+  --primary-soft: rgba(134, 184, 164, 0.16);
+  --secondary: rgba(255, 255, 255, 0.06);
+  --secondary-foreground: #eef1ee;
+  --accent: rgba(255, 255, 255, 0.08);
+  --accent-foreground: #eef1ee;
+  --selected: rgba(134, 184, 164, 0.16);
+  --selected-foreground: #eef1ee;
+  --selected-border: #86b8a4;
+  --destructive: #f19389;
+  --destructive-foreground: #141917;
+  --destructive-soft: rgba(241, 147, 137, 0.14);
+  --success: #7fc29d;
+  --success-soft: rgba(127, 194, 157, 0.14);
+  --warning: #e2b053;
+  --warning-soft: rgba(226, 176, 83, 0.14);
+  --info: #8db9d8;
+  --info-soft: rgba(141, 185, 216, 0.14);
+  --brand: #86b8a4;
+  --sidebar: #1c2320;
+  --sidebar-foreground: #eef1ee;
+  --sidebar-primary: #86b8a4;
+  --sidebar-primary-foreground: #141917;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #eef1ee;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #eef1ee;
+  --chart-1: #86b8a4;
+  --chart-2: #8db9d8;
+  --chart-3: #e2b053;
+  --chart-4: #b9a7d6;
+  --chart-5: #a9b3ad;
+  color-scheme: dark;
+}
+
+/* Each space's colour in the dark: light enough to read on dark surfaces (6.5:1 or more). */
+:is([data-theme="dark"], .dark) [data-space="moi"],
+:is([data-theme="dark"], .dark)[data-space="moi"] {
+  --primary: #7fb39a;
+  --primary-hover: #96c4ad;
+  --primary-soft: rgba(127, 179, 154, 0.16);
+  --selected: rgba(127, 179, 154, 0.16);
+  --selected-border: #7fb39a;
+  --sidebar-primary: #7fb39a;
+  --chart-1: #7fb39a;
+}
+:is([data-theme="dark"], .dark) [data-space="thera"],
+:is([data-theme="dark"], .dark)[data-space="thera"] {
+  --primary: #8fb4e0;
+  --primary-hover: #a7c5ea;
+  --primary-soft: rgba(143, 180, 224, 0.16);
+  --selected: rgba(143, 180, 224, 0.16);
+  --selected-border: #8fb4e0;
+  --sidebar-primary: #8fb4e0;
+  --chart-1: #8fb4e0;
+}
+:is([data-theme="dark"], .dark) [data-space="desk"],
+:is([data-theme="dark"], .dark)[data-space="desk"] {
+  --primary: #9ab8e6;
+  --primary-hover: #b0c8ee;
+  --primary-soft: rgba(154, 184, 230, 0.16);
+  --selected: rgba(154, 184, 230, 0.16);
+  --selected-border: #9ab8e6;
+  --sidebar-primary: #9ab8e6;
+  --chart-1: #9ab8e6;
+}
+:is([data-theme="dark"], .dark) [data-space="cordi"],
+:is([data-theme="dark"], .dark)[data-space="cordi"] {
+  --primary: #eef1ee;
+  --primary-hover: #ffffff;
+  --primary-soft: rgba(255, 255, 255, 0.12);
+  --selected: rgba(255, 255, 255, 0.12);
+  --selected-border: #eef1ee;
+  --sidebar-primary: #eef1ee;
+  --chart-1: #eef1ee;
+}
+:is([data-theme="dark"], .dark) [data-role="admin"],
+:is([data-theme="dark"], .dark)[data-role="admin"] {
+  --primary: #a9bfb2;
+  --primary-hover: #bccdc3;
+  --primary-soft: rgba(169, 191, 178, 0.16);
+  --selected: rgba(169, 191, 178, 0.16);
+  --selected-border: #a9bfb2;
+  --sidebar-primary: #a9bfb2;
+  --chart-1: #a9bfb2;
+}

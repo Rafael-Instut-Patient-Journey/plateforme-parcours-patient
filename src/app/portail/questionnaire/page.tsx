@@ -1,85 +1,90 @@
-import Link from "next/link";
-import { requireProfile } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import type { Metadata } from "next"
+import { ClipboardList } from "lucide-react"
+import { AssignmentStart } from "@/components/assignment-start"
+import { EmptyState } from "@/components/notice"
+import { PageHeader, SectionTitle } from "@/components/page-header"
+import { Badge } from "@/components/ui/badge"
+import { requireProfile } from "@/lib/auth"
+import { daysFromNow, fmtDate } from "@/lib/format"
+import { pick } from "@/lib/i18n"
+import { getT } from "@/lib/i18n/server"
+import { getPatientAssignments } from "@/lib/server/data"
 
-export const dynamic = "force-dynamic";
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t.patient.questionnaires.title }
+}
 
-type Ligne = {
-  id: string;
-  status: string;
-  assigned_at: string;
-  completed_at: string | null;
-  questionnaires: { title: string; description: string | null } | null;
-};
-
-export default async function MesQuestionnaires() {
-  await requireProfile(["patient"]);
-  const supabase = await createClient();
-
-  const { data } = await supabase
-    .from("assignments")
-    .select("id, status, assigned_at, completed_at, questionnaires(title, description)")
-    .order("assigned_at", { ascending: false });
-
-  const lignes = (data ?? []) as unknown as Ligne[];
-  const enAttente = lignes.filter((l) => l.status === "pending");
-  const faits = lignes.filter((l) => l.status === "completed");
+export default async function QuestionnairesPage() {
+  const profile = await requireProfile(["patient"])
+  const { t, lang } = await getT()
+  const { todo, done } = await getPatientAssignments(profile)
 
   return (
-    <>
-      <h1>Mes questionnaires</h1>
+    <div className="max-w-3xl">
+      <PageHeader title={t.patient.questionnaires.title} lead={t.patient.questionnaires.lead} />
 
-      <h2 style={{ marginTop: 24 }}>À remplir</h2>
-      {enAttente.length === 0 ? (
-        <div className="carte">
-          <p className="discret" style={{ margin: 0 }}>
-            Rien à remplir pour le moment. Un questionnaire vous sera proposé
-            au moment voulu dans votre parcours.
-          </p>
-        </div>
-      ) : (
-        <div className="pile">
-          {enAttente.map((l) => (
-            <div className="carte" key={l.id}>
-              <h3>{l.questionnaires?.title ?? "Questionnaire"}</h3>
-              {l.questionnaires?.description && (
-                <p className="discret">{l.questionnaires.description}</p>
-              )}
-              <Link className="bouton" href={`/portail/questionnaire/${l.id}`}>
-                Répondre
-              </Link>
-            </div>
-          ))}
-        </div>
-      )}
+      <section aria-labelledby="todo" className="mb-10">
+        <SectionTitle id="todo" aside={todo.length ? <Badge variant="count">{todo.length}</Badge> : null}>
+          {t.patient.questionnaires.todo}
+        </SectionTitle>
+        {todo.length === 0 ? (
+          <EmptyState icon={<ClipboardList />} title={t.patient.home.todoEmpty}>
+            {t.patient.home.todoEmptyHelp}
+          </EmptyState>
+        ) : (
+          <ul className="divide-y divide-border rounded-card border border-border bg-card">
+            {todo.map((a, i) => {
+              const title = pick(lang, a.title, a.title_en)
+              const overdue = a.due_at ? daysFromNow(a.due_at) < 0 : false
+              return (
+                <li key={a.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-pretty">{title}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                      {a.stage ? <span>{t.stages[a.stage]}</span> : null}
+                      {a.estimated_minutes ? <span>· {t.common.aboutMinutes(a.estimated_minutes)}</span> : null}
+                      {a.due_at ? (
+                        overdue ? (
+                          <Badge variant="warning">{t.patient.home.overdue(fmtDate(lang, a.due_at))}</Badge>
+                        ) : (
+                          <span>· {t.patient.home.dueBy(fmtDate(lang, a.due_at))}</span>
+                        )
+                      ) : null}
+                    </p>
+                  </div>
+                  <AssignmentStart id={a.id} href={`/portail/questionnaire/${a.id}`} primary={i === 0} title={title} />
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
 
-      {faits.length > 0 && (
-        <>
-          <h2 style={{ marginTop: 32 }}>Déjà envoyés</h2>
-          <div className="carte">
-            <table>
-              <thead>
-                <tr>
-                  <th>Questionnaire</th>
-                  <th>Envoyé le</th>
-                </tr>
-              </thead>
-              <tbody>
-                {faits.map((l) => (
-                  <tr key={l.id}>
-                    <td>{l.questionnaires?.title ?? "Questionnaire"}</td>
-                    <td>
-                      {l.completed_at
-                        ? new Date(l.completed_at).toLocaleDateString("fr-FR")
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </>
-  );
+      <section aria-labelledby="done">
+        <SectionTitle id="done">{t.patient.questionnaires.done}</SectionTitle>
+        {done.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t.patient.questionnaires.doneEmpty}</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-border rounded-card border border-border bg-card">
+              {done.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="font-medium">{pick(lang, a.title, a.title_en)}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {a.stage ? t.stages[a.stage] : t.stages.none}
+                      {a.filled_by && a.filled_by !== "patient" ? ` · ${t.filledBy[a.filled_by]}` : ""}
+                    </p>
+                  </div>
+                  <Badge variant="success">{t.patient.questionnaires.sentOn(fmtDate(lang, a.completed_at))}</Badge>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-muted-foreground">{t.patient.questionnaires.resultsNote}</p>
+          </>
+        )}
+      </section>
+    </div>
+  )
 }

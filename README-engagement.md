@@ -15,69 +15,59 @@ démonstration avec des données réelles.
 
 ## Mise en route
 
-### 1. Créer le projet Supabase
-
-Sur [supabase.com](https://supabase.com), créer un projet et noter l'URL et
-les clés : **Project Settings → API**.
-
-### 2. Exposer nos schémas
-
-**Project Settings → API → Exposed schemas** : ajouter `engagement` et
-`shared` à côté de `public`.
-
-Sans cette étape, toutes les requêtes reviennent vides sans message d'erreur
-clair. C'est le piège numéro un de ce projet : nos tables ne sont pas dans
-`public`.
-
-### 3. Jouer le SQL
-
-Dans **SQL Editor**, dans cet ordre, un fichier à la fois :
-
-| Ordre | Fichier | Ce qu'il fait |
-| --- | --- | --- |
-| 1 | `supabase/migrations/0001_engagement_schema.sql` | Les tables |
-| 2 | `supabase/migrations/0002_fonctions_partagees.sql` | Le schéma commun et les bouchons des autres équipes |
-| 3 | `supabase/migrations/0003_engagement_rls.sql` | Les règles d'accès |
-| 4 | `supabase/migrations/0004_engagement_fonctions.sql` | Scoring, envoi, charte, indicateurs |
-| 5 | `supabase/seed.sql` | Questionnaires, FAQ, 60 réponses fictives |
-
-### 4. Lancer l'application
+### En local, sans compte ni clé
 
 ```bash
-cp .env.example .env.local   # puis remplir les trois valeurs
 npm install
-npm run seed:users           # crée les comptes de démonstration
+npm run db:reset   # crée la base de démonstration, datée d'aujourd'hui
 npm run dev
 ```
 
-Sur [localhost:3000](http://localhost:3000) :
+Sur [localhost:3000/connexion](http://localhost:3000/connexion), la page liste
+les comptes de démonstration. La base est un vrai PostgreSQL (PGlite) dans
+`.data/`, construit à partir des fichiers de `supabase/`. Arrêter l'application
+avant `npm run db:reset`.
 
 | Rôle | Identifiant | Mot de passe |
 | --- | --- | --- |
 | Patiente | `claire.fontaine@exemple.test` | `Demo-Patient-2026` |
-| Administrateur | `admin@exemple.test` | `Demo-Admin-2026` |
 | Coordinatrice | `coordinatrice@exemple.test` | `Demo-Coord-2026` |
+| Soignante | `praticien@exemple.test` | `Demo-Praticien-2026` |
+| Accueil | `accueil@exemple.test` | `Demo-Accueil-2026` |
+| Administration | `admin@exemple.test` | `Demo-Admin-2026` |
 
 Mots de passe de démonstration : à changer avant toute présentation publique.
+Le déroulé de la démonstration est dans [docs/engagement-demo.md](docs/engagement-demo.md).
+
+### Sur Supabase
+
+Prévu, **pas encore essayé sur un vrai projet**. L'application se connecte
+directement à PostgreSQL :
+
+1. Dans **SQL Editor**, jouer dans l'ordre `supabase/migrations/0001` à `0005`,
+   puis `seed.sql`, `seed_referentiel.sql` et `seed_demo_cohorte.sql`.
+   Ne pas jouer `supabase/local/`, réservé au mode local.
+2. Copier `.env.example` en `.env.local` et remplir `DATABASE_URL` et
+   `SESSION_SECRET`.
+3. `npm run seed:users` crée les comptes. Ce script date de la première
+   version et reste à vérifier.
 
 ---
 
 ## Ce qui marche aujourd'hui
 
-- Connexion, déconnexion, redirection selon le rôle
-- Charte avec ses trois consentements séparés, date et version enregistrées
-- Liste des questionnaires, saisie des réponses, envoi
-- Calcul automatique des scores sur 0 à 100 et levée des alertes
-- FAQ côté patient, gestion complète côté administrateur
-- Tableau de bord anonymisé : qualité de vie, symptômes, suivi des patients
+- Patient : accueil, charte et ses trois consentements, questionnaires, soins, FAQ
+- Coordination : alertes, évolution des scores, envoi et rappel des
+  questionnaires, saisie avec le patient, relances, détection des perdus de vue
+- Soignant : ses patients seulement ; accueil : aucun score
+- Administration : indicateurs anonymisés, gestion complète de la FAQ
+- FAQ publique sans compte, interface en français et en anglais
 
 ## Ce qui n'est pas encore là
 
-- Les écrans de la coordinatrice : évolution des scores d'un patient, liste
-  des patients à rappeler, alertes
-- La planification automatique des questionnaires (HDJ, suivi, final)
+- L'écran d'export CSV (la fonction `research_export` existe en base)
+- Les écrans d'administration du catalogue des soins, des seuils et du journal
 - Le texte réel des items du QLQ-C30 (voir plus bas)
-- Le template graphique, qui sera fourni
 
 ---
 
@@ -121,7 +111,7 @@ Les cinq fonctions que nous ne possédons pas répondent aujourd'hui par des
 bouchons, dans `0002_fonctions_partagees.sql`, adossés au schéma
 `demo_shared`. Quand les autres équipes livreront, il suffira de supprimer
 `demo_shared` et les corps marqués BOUCHON : les signatures ne changent pas,
-et `src/lib/shared.ts` n'a pas à bouger.
+et `src/lib/server/data.ts` n'a pas à bouger.
 
 ### Comment l'anonymat tient
 
@@ -143,7 +133,10 @@ seulement les leurs : chaque règle passe par `shared.is_in_care_team`.
 
 ## Vérifier les règles d'accès
 
-Les règles d'accès sont la partie qu'on croit juste et qui ne l'est pas. Le
+Les règles d'accès sont la partie qu'on croit juste et qui ne l'est pas.
+`npm run test:db` les vérifie sur une base jetable, avec le calcul des scores.
+
+Le
 dossier `supabase/tests/` contient neuf cas, jouables sur un PostgreSQL local
 sans Supabase :
 
@@ -175,24 +168,27 @@ contrôle d'accès en SQL.
 
 ```
 supabase/
-  migrations/   les quatre fichiers, à jouer dans l'ordre
-  seed.sql      questionnaires, FAQ, données fictives
+  migrations/   les cinq fichiers, à jouer dans l'ordre
+  seed*.sql     questionnaires, FAQ, référentiel, données fictives
+  local/        ce que Supabase fournit d'office, pour le mode local
   tests/        neuf cas sur les règles d'accès
 src/
   app/          les écrans (App Router)
-    connexion/  authentification
-    portail/    espace patient
-    admin/      espace administrateur
-  components/   coquille et navigation
+    connexion/    authentification
+    portail/      espace patient
+    coordination/ coordinatrice, soignants, accueil
+    admin/        indicateurs et FAQ
+    actions/      écritures (actions serveur)
+  components/   composants ; ui/ vient du design system Cordi
   lib/
-    supabase/   clients navigateur et serveur
-    shared.ts   les cinq fonctions des autres équipes
+    server/     base de données, session, lectures
+    i18n/       textes français et anglais
     auth.ts     profil et contrôle de rôle
-scripts/        création des comptes de démonstration
+scripts/        base locale, vérifications, comptes de démonstration
+docs/           déroulé de la démonstration
 ```
 
 ## Style
 
-`src/app/globals.css` est volontairement minimal : quelques variables et des
-classes au nom explicite. Le template graphique à venir se substitue à ce
-fichier sans toucher aux composants.
+Les couleurs, la typographie et les composants de base suivent le design
+system Cordi (`src/styles/`, `src/components/ui/`).

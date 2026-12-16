@@ -1,20 +1,32 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from "next"
+import localFont from "next/font/local"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { I18nProvider } from "@/lib/i18n/client"
+import { getT } from "@/lib/i18n/server"
+import "./globals.css"
 
-export const metadata: Metadata = {
-  title: "AI Clinic — Institut Rafaël",
-  description:
-    "Espace patient et pilotage administrateur. Équipe Engagement. Données fictives.",
-};
+// Inter auto-hébergée : aucune requête vers un service de polices externe.
+const inter = localFont({
+  src: "../fonts/InterVariable-latin.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+})
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: { default: t.meta.title, template: `%s · ${t.meta.title}` }, description: t.meta.description }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { lang } = await getT()
   return (
-    <html lang="fr">
-      <body>{children}</body>
+    <html lang={lang} className={inter.variable}>
+      <body className="bg-background font-sans text-foreground antialiased">
+        <I18nProvider lang={lang}>
+          <TooltipProvider>{children}</TooltipProvider>
+        </I18nProvider>
+      </body>
     </html>
-  );
+  )
 }
