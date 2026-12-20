@@ -11,6 +11,9 @@ Access policy:
 - coordinator, secretary → the waiting lists: patients waiting for an earlier time
 - patient                → the freed times offered to them from a waiting list; accept or decline
 
+Other modules block a staff member's time (`block_staff_time`, for a meeting): nothing is
+booked over it and it is never offered as free.
+
 Reception moves an appointment's status through `list_between` and `set_status`; those two
 check no permissions themselves, so their callers must.
 """
@@ -21,7 +24,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import NoReturn
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -44,6 +47,7 @@ from app.modules.scheduling.models import (
     GroupSessionStatus,
     OfferStatus,
     SlotOffer,
+    StaffBlock,
     WaitlistEntry,
     WaitlistStatus,
 )
@@ -324,6 +328,7 @@ def get_availability(
     if ignore_id is not None:
         query = query.where(Appointment.id != ignore_id)
     busy = [TimeSlot(starts_at=_aware(s), ends_at=_aware(e)) for s, e in db.execute(query)]
+    busy = sorted(busy + _blocked_slots(db, professional_id, start, end), key=lambda b: b.starts_at)
     if patient_id is not None:
         audit.record(db, user.id, "appointment.availability", patient_id)
         db.commit()
@@ -879,6 +884,29 @@ def decline_slot_offer(db: Session, user: CurrentUser, offer_id: uuid.UUID) -> N
     db.commit()
 
 
+def block_staff_time(
+    db: Session,
+    source_id: uuid.UUID,
+    user_ids: Iterable[uuid.UUID],
+    starts_at: datetime,
+    ends_at: datetime,
+) -> None:
+    """For other modules: these staff members are taken at that time by `source_id` (a
+    meeting), in place of what it blocked before. Joins the caller's transaction; callers
+    check access and commit."""
+    unblock_staff_time(db, source_id)
+    db.add_all(
+        StaffBlock(user_id=u, starts_at=starts_at, ends_at=ends_at, source_id=source_id)
+        for u in set(user_ids)
+    )
+    db.flush()
+
+
+def unblock_staff_time(db: Session, source_id: uuid.UUID) -> None:
+    """For other modules: `source_id` no longer takes anyone's time. Caller commits."""
+    db.execute(delete(StaffBlock).where(StaffBlock.source_id == source_id))
+
+
 def institute_time_zone() -> ZoneInfo:
     return ZoneInfo(get_settings().institute_time_zone)
 
@@ -1105,7 +1133,7 @@ def _patient_free_slots(db: Session, appointment: Appointment, day: date) -> lis
         TimeSlot(starts_at=_aware(s), ends_at=_aware(e))
         for query in (busy_query, groups_query)
         for s, e in db.execute(query)
-    ]
+    ] + _blocked_slots(db, appointment.professional_id, start, end)
     length = _aware(appointment.ends_at) - _aware(appointment.starts_at)
     earliest = datetime.now(UTC) + PATIENT_CHANGE_NOTICE
     return [slot for slot in _free_slots(day, length, busy) if slot.starts_at >= earliest]
@@ -1198,7 +1226,9 @@ def _has_overlap(
         query = query.where(Appointment.id != ignore_id)
     if db.scalar(query.limit(1)) is not None:
         return True
-    return _in_group_session(db, professional_id, starts_at, ends_at)
+    return _in_group_session(db, professional_id, starts_at, ends_at) or bool(
+        _blocked_slots(db, professional_id, starts_at, ends_at)
+    )
 
 
 def _notified(
@@ -1252,7 +1282,19 @@ def _professional_busy(
     )
     if db.scalar(appointment.limit(1)) is not None:
         return True
-    return _in_group_session(db, professional_id, starts_at, ends_at)
+    return _in_group_session(db, professional_id, starts_at, ends_at) or bool(
+        _blocked_slots(db, professional_id, starts_at, ends_at)
+    )
+
+
+def _blocked_slots(
+    db: Session, user_id: uuid.UUID, start: datetime, end: datetime
+) -> list[TimeSlot]:
+    """The times another module has taken for this person (meetings) between start and end."""
+    query = select(StaffBlock.starts_at, StaffBlock.ends_at).where(
+        StaffBlock.user_id == user_id, StaffBlock.starts_at < end, StaffBlock.ends_at > start
+    )
+    return [TimeSlot(starts_at=_aware(s), ends_at=_aware(e)) for s, e in db.execute(query)]
 
 
 def _in_group_session(

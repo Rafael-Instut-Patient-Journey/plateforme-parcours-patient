@@ -96,6 +96,7 @@ from app.modules.scheduling.models import (
     CancelReason,
     GroupEnrollment,
     GroupSession,
+    StaffBlock,
 )
 from app.modules.scheduling.service import institute_time_zone
 
@@ -240,6 +241,11 @@ def remove_demo_data(db: Session) -> int:
             delete(MeetingAttendee).where(
                 MeetingAttendee.meeting_id.in_(demo_meetings)
                 | MeetingAttendee.user_id.in_(staff_ids)
+            )
+        )
+        db.execute(
+            delete(StaffBlock).where(
+                StaffBlock.user_id.in_(staff_ids) | StaffBlock.source_id.in_(demo_meetings)
             )
         )
         db.execute(delete(Meeting).where(Meeting.organizer_id.in_(staff_ids)))

@@ -265,3 +265,21 @@ class SlotOffer(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class StaffBlock(Base):
+    """Time a staff member is taken by something kept in another module (a meeting): no
+    appointment or group session is booked over it, and it is never offered as free.
+    `source_id` is the id of that thing, so it can be moved or lifted as a whole."""
+
+    __tablename__ = "staff_blocks"
+    __table_args__ = (
+        Index("ix_staff_blocks_user_starts", "user_id", "starts_at"),
+        CheckConstraint("ends_at > starts_at", name="ck_staff_blocks_ends_after_start"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid)  # a staff account, no cross-module FK
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)

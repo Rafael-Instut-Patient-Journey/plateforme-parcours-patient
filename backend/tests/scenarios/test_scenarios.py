@@ -205,4 +205,5 @@ def test_the_demo_cleanup_removes_the_rooms_of_a_run(db, client, scenarios_on):
     assert db.scalar(select(RoomBooking.id)) is None
     assert db.scalar(select(Meeting.id)) is None
     assert db.scalar(select(MeetingAttendee.user_id)) is None
+    assert db.scalar(select(scheduling.StaffBlock.id)) is None
     assert patients.get_names(db, set(db.scalars(select(AuditEvent.patient_id)))) == {}

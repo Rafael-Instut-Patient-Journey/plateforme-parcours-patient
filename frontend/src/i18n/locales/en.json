@@ -951,7 +951,8 @@
       "slot_offered": "A time has come free on {{date}} at {{time}} with {{name}}. Take it in your appointments.",
       "meeting_invited": "{{name}} invites you to a meeting on {{date}} at {{time}}.",
       "meeting_moved": "The meeting organised by {{name}} has moved to {{date}} at {{time}}.",
-      "meeting_cancelled": "The meeting on {{date}} at {{time}} organised by {{name}} is cancelled or no longer includes you."
+      "meeting_cancelled": "The meeting on {{date}} at {{time}} organised by {{name}} is cancelled or no longer includes you.",
+      "meeting_room_withdrawn": "Room {{room}} is no longer available: your meeting on {{date}} at {{time}} has no room. Choose another in Meetings."
     }
   },
   "messages": {
@@ -1147,7 +1148,7 @@
   "rooms": {
     "title": "Rooms",
     "intro": "Every on-site appointment and group session gets a suitable room. Rooms are proposed automatically, never booking one twice; you confirm or change them. Patients and practitioners only see confirmed rooms. The list of rooms is kept by the administration.",
-    "adminIntro": "The Institute's rooms and the kind of room each discipline needs. Reception and coordination use them to place each day's appointments.",
+    "adminIntro": "The Institute's rooms, the kind of room each discipline needs, and which rooms can be booked. An unavailable room is never offered or booked until you make it available again.",
     "day": "Day",
     "propose": "Propose rooms",
     "confirmAll_one": "Confirm the proposal",
@@ -1175,11 +1176,13 @@
     },
     "catalogueTitle": "The Institute’s rooms",
     "noRoomsYet": "No rooms yet",
-    "inactive": "Out of use",
+    "inactive": "Unavailable",
     "capacity_one": "{{count}} person",
     "capacity_other": "{{count}} people",
-    "retire": "Take out of use",
-    "reopen": "Put back in use",
+    "retire": "Make unavailable",
+    "reopen": "Make available",
+    "retireQuestion": "Make “{{name}}” unavailable? Nobody will be able to book it. Its bookings to come are released: appointments will be placed again and meeting organisers told.",
+    "retireConfirm": "Yes, make it unavailable",
     "add": "Add a room",
     "name": "Name",
     "kindLabel": "Type",

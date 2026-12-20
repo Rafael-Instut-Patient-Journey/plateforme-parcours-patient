@@ -10,7 +10,7 @@ from app.modules.notifications.models import Notification
 from app.modules.rooms.models import RoomBooking, RoomKind
 from app.modules.scheduling.models import GroupSession
 from tests.rooms.test_rooms import DAY, HOUR, NINE, add_appointment, add_room
-from tests.scheduling.test_scheduling import add_account
+from tests.scheduling.test_scheduling import add_account, add_patient, assign
 
 MEETINGS = "/api/v1/meetings"
 ROOMS = "/api/v1/rooms"
@@ -309,3 +309,76 @@ def test_the_days_plan_works_around_meetings_and_shows_them_without_title(db, cl
 
 def _window() -> dict:
     return {"starts_at": NINE, "ends_at": NINE + HOUR}
+
+
+# --- a meeting takes its attendees' time ---------------------------------------------------
+
+
+def test_no_patient_is_booked_with_a_practitioner_during_their_meeting(db, client_as, team):
+    organizer, colleague, room = team
+    patient = add_patient(db)
+    assign(db, colleague.id, patient.id)
+    book(client_as(Role.COORDINATOR, organizer.id), colleague, room)
+    reception = client_as(Role.SECRETARY)
+
+    booked = reception.post(
+        "/api/v1/scheduling/appointments",
+        json={"patient_id": str(patient.id), "professional_id": str(colleague.id), **WHEN},
+    )
+    free = reception.get(
+        f"/api/v1/scheduling/professionals/{colleague.id}/availability",
+        params={"day": DAY, "minutes": 60},
+    ).json()
+
+    assert booked.status_code == 409
+    assert NINE.isoformat().replace("+00:00", "Z") not in [s["starts_at"] for s in free["free"]]
+    assert [s["starts_at"] for s in free["busy"]] == [NINE.isoformat().replace("+00:00", "Z")]
+
+
+def test_a_cancelled_or_moved_meeting_gives_the_time_back(db, client_as, team):
+    organizer, colleague, room = team
+    patient = add_patient(db)
+    assign(db, colleague.id, patient.id)
+    client = client_as(Role.COORDINATOR, organizer.id)
+    meeting = book(client, colleague, room).json()
+    later = {"starts_at": (NINE + 2 * HOUR).isoformat(), "ends_at": (NINE + 3 * HOUR).isoformat()}
+    client.patch(f"{MEETINGS}/{meeting['id']}", json=later)
+    body = {"patient_id": str(patient.id), "professional_id": str(colleague.id)}
+
+    at_old_time = client_as(Role.SECRETARY).post(
+        "/api/v1/scheduling/appointments", json={**body, **WHEN}
+    )
+    cancelled = client_as(Role.COORDINATOR, organizer.id).post(f"{MEETINGS}/{meeting['id']}/cancel")
+    at_new_time = client_as(Role.SECRETARY).post(
+        "/api/v1/scheduling/appointments", json={**body, **later}
+    )
+
+    assert at_old_time.status_code == 201
+    assert cancelled.status_code == 204
+    assert at_new_time.status_code == 201
+
+
+# --- a room made unavailable ---------------------------------------------------------------
+
+
+def test_an_unavailable_room_is_never_offered_and_gives_up_its_meetings(db, client_as, team):
+    organizer, colleague, room = team
+    meeting = book(client_as(Role.COORDINATOR, organizer.id), colleague, room).json()
+
+    client_as(Role.ADMIN).patch(f"{ROOMS}/{room.id}", json={"active": False})
+
+    search = client_as(Role.SECRETARY).get(f"{ROOMS}/available", params={**WHEN, "people": 2})
+    assert search.json()["fits"] == []
+    assert db.scalar(select(RoomBooking)) is None
+    assert notified(db, "meeting_room_withdrawn") == {organizer.id}
+    listed = (
+        client_as(Role.COORDINATOR, organizer.id)
+        .get(MEETINGS, params={"start": DAY, "end": DAY})
+        .json()
+    )
+    assert listed[0]["id"] == meeting["id"]
+    assert listed[0]["room_name"] is None
+    rebooked = client_as(Role.COORDINATOR, organizer.id).patch(
+        f"{MEETINGS}/{meeting['id']}", json={"room_id": str(room.id)}
+    )
+    assert rebooked.status_code == 404

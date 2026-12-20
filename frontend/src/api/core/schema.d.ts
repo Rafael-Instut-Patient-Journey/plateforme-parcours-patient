@@ -4304,7 +4304,7 @@ export interface components {
          * @description What happened. The interface turns the template and its parameters into a sentence.
          * @enum {string}
          */
-        Template: "appointment_booked" | "appointment_moved" | "appointment_cancelled" | "appointment_reminder" | "missed_appointment" | "message_received" | "session_to_rate" | "task_assigned" | "file_shared" | "slot_offered" | "meeting_invited" | "meeting_moved" | "meeting_cancelled";
+        Template: "appointment_booked" | "appointment_moved" | "appointment_cancelled" | "appointment_reminder" | "missed_appointment" | "message_received" | "session_to_rate" | "task_assigned" | "file_shared" | "slot_offered" | "meeting_invited" | "meeting_moved" | "meeting_cancelled" | "meeting_room_withdrawn";
         /**
          * TimeOption
          * @description Another time the same day when a room that fits is free.

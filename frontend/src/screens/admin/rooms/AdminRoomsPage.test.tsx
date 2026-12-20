@@ -46,4 +46,20 @@ describe("AdminRoomsPage", () => {
       equipment: "",
     });
   });
+
+  it("asks before making a room unavailable, then stops its bookings", async () => {
+    const fetch = replies();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AdminRoomsPage />
+      </QueryClientProvider>,
+    );
+
+    await userEvent.click(await screen.findByRole("button", { name: /Rendre indisponible\s*· Cabinet 1/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Oui, la rendre indisponible" }));
+
+    const patch = fetch.mock.calls.map(([input]) => input as Request).find((r) => r.method === "PATCH");
+    expect(patch?.url).toContain("/api/v1/rooms/r1");
+    expect(await patch?.json()).toEqual({ active: false });
+  });
 });

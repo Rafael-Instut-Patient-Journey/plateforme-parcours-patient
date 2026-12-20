@@ -15,6 +15,7 @@ import {
 } from "../../../api/rooms";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
+import { ConfirmButton } from "../../../components/forms/ConfirmButton";
 import { SelectField } from "../../../components/forms/SelectField";
 import { TextField } from "../../../components/forms/TextField";
 import { Badge } from "@/components/ui/badge";
@@ -66,16 +67,29 @@ function RoomRow({ room }: { room: Room }) {
         </span>
         {update.isError && <FieldError role="alert">{t("rooms.actionFailed")}</FieldError>}
       </div>
-      <Button
-        variant="secondary"
-        size="sm"
-        className="max-lg:h-11"
-        pending={update.isPending}
-        onClick={() => update.mutate({ roomId: room.id, active: !room.active })}
-      >
-        {room.active ? t("rooms.retire") : t("rooms.reopen")}
-        <span className="sr-only"> · {room.name}</span>
-      </Button>
+      {room.active ? (
+        // Bookings to come are given up: worth a second look before it happens.
+        <ConfirmButton
+          question={t("rooms.retireQuestion", { name: room.name })}
+          confirmLabel={t("rooms.retireConfirm")}
+          pending={update.isPending}
+          onConfirm={() => update.mutate({ roomId: room.id, active: false })}
+        >
+          {t("rooms.retire")}
+          <span className="sr-only"> · {room.name}</span>
+        </ConfirmButton>
+      ) : (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="max-lg:h-11"
+          pending={update.isPending}
+          onClick={() => update.mutate({ roomId: room.id, active: true })}
+        >
+          {t("rooms.reopen")}
+          <span className="sr-only"> · {room.name}</span>
+        </Button>
+      )}
     </li>
   );
 }

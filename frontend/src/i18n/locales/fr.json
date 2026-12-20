@@ -951,7 +951,8 @@
       "slot_offered": "Un créneau s’est libéré le {{date}} à {{time}} avec {{name}}. Prenez-le dans vos rendez-vous.",
       "meeting_invited": "{{name}} vous invite à une réunion le {{date}} à {{time}}.",
       "meeting_moved": "La réunion organisée par {{name}} est déplacée au {{date}} à {{time}}.",
-      "meeting_cancelled": "La réunion du {{date}} à {{time}} organisée par {{name}} n’a plus lieu ou ne vous concerne plus."
+      "meeting_cancelled": "La réunion du {{date}} à {{time}} organisée par {{name}} n’a plus lieu ou ne vous concerne plus.",
+      "meeting_room_withdrawn": "La salle {{room}} n’est plus disponible : votre réunion du {{date}} à {{time}} n’a plus de salle. Choisissez-en une autre dans Réunions."
     }
   },
   "messages": {
@@ -1147,7 +1148,7 @@
   "rooms": {
     "title": "Salles",
     "intro": "Chaque rendez-vous sur place et chaque séance collective reçoit une salle adaptée. Les salles sont proposées automatiquement, sans jamais en réserver une deux fois ; vous les confirmez ou les changez. Patients et praticiens ne voient que les salles confirmées. La liste des salles est tenue par l’administration.",
-    "adminIntro": "Les salles de l’Institut et le type de salle dont chaque discipline a besoin. L’accueil et la coordination s’en servent pour répartir les rendez-vous de chaque jour.",
+    "adminIntro": "Les salles de l’Institut, le type de salle dont chaque discipline a besoin, et les salles qu’on peut réserver. Une salle indisponible n’est jamais proposée ni réservée, jusqu’à ce que vous la rendiez disponible.",
     "day": "Jour",
     "propose": "Proposer les salles",
     "confirmAll_one": "Confirmer la proposition",
@@ -1175,11 +1176,13 @@
     },
     "catalogueTitle": "Salles de l’Institut",
     "noRoomsYet": "Aucune salle pour l’instant",
-    "inactive": "Hors service",
+    "inactive": "Indisponible",
     "capacity_one": "{{count}} personne",
     "capacity_other": "{{count}} personnes",
-    "retire": "Mettre hors service",
-    "reopen": "Remettre en service",
+    "retire": "Rendre indisponible",
+    "reopen": "Rendre disponible",
+    "retireQuestion": "Rendre « {{name}} » indisponible ? Personne ne pourra plus la réserver. Ses réservations à venir sont libérées : les rendez-vous seront replacés et les organisateurs de réunions prévenus.",
+    "retireConfirm": "Oui, la rendre indisponible",
     "add": "Ajouter une salle",
     "name": "Nom",
     "kindLabel": "Type",

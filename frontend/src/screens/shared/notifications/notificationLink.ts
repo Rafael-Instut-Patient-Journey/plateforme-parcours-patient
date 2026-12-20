@@ -18,6 +18,7 @@ export function notificationLink(notification: Notification, role: Role): string
     case "meeting_invited":
     case "meeting_moved":
     case "meeting_cancelled":
+    case "meeting_room_withdrawn":
       if (role === "secretary") return paths.reception.meetings;
       return staff ? paths.pro.meetings : null;
     case "session_to_rate":

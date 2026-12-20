@@ -25,6 +25,8 @@ from app import audit
 from app.errors import ConflictError, ForbiddenError, NotFoundError
 from app.modules.identity_access import service as identity
 from app.modules.identity_access.service import CurrentUser, Role
+from app.modules.notifications import service as notifications
+from app.modules.notifications.models import Template
 from app.modules.patients import service as patients
 from app.modules.rooms.models import BookingStatus, DisciplineNeed, Room, RoomBooking, RoomKind
 from app.modules.rooms.schemas import (
@@ -109,12 +111,18 @@ def add_room(db: Session, data: RoomCreate, created_by: uuid.UUID) -> RoomOut:
 
 
 def update_room(db: Session, user: CurrentUser, room_id: uuid.UUID, data: RoomUpdate) -> RoomOut:
+    """Admins change a room. Made unavailable, it is never booked again until made available,
+    and gives up its bookings to come: appointments are placed again with the day's next
+    proposal, and meeting organisers are told to choose another room."""
     _require(db, user, CATALOGUE_KEEPERS)
-    room = db.get(Room, room_id)
+    room = db.scalar(select(Room).where(Room.id == room_id).with_for_update())
     if room is None:
         raise NotFoundError("Room not found")
+    withdrawn = room.active and data.active is False
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(room, field, value if value != "" else None)
+    if withdrawn:
+        _release_future_bookings(db, room)
     _commit_unless_name_taken(db)
     return RoomOut.model_validate(room)
 
@@ -394,6 +402,22 @@ def _bookings_for(
         ),
     )
     return list(db.scalars(query.with_for_update() if lock else query))
+
+
+def _release_future_bookings(db: Session, room: Room) -> None:
+    query = select(RoomBooking).where(
+        RoomBooking.room_id == room.id, RoomBooking.ends_at > datetime.now(UTC)
+    )
+    for booking in db.scalars(query.with_for_update()):
+        if booking.meeting_id is not None:
+            notifications.notify(
+                db,
+                [booking.created_by],
+                Template.MEETING_ROOM_WITHDRAWN,
+                booking.meeting_id,
+                {"starts_at": _aware(booking.starts_at).isoformat(), "room_name": room.name},
+            )
+        db.delete(booking)
 
 
 def _meeting_bookings(db: Session, day: date) -> list[RoomBooking]:

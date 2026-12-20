@@ -1,10 +1,11 @@
 """Staff meetings. Public API of the meetings module.
 
 Any staff member organises a meeting: a time, the colleagues invited, how many people in all,
-and a room the rooms module finds free. Attendees are told in their inbox, and anyone invited
-can add the meeting to Outlook with its calendar file or join it from its Teams link: the
-Institute keeps the tools it already has. Meetings carry no patient data; their titles are the
-organiser's free text, shown to attendees only.
+and a room the rooms module finds free. The organiser's and attendees' time is blocked in
+scheduling, so no patient is booked with them during the meeting. Attendees are told in their
+inbox, and anyone invited can add the meeting to Outlook with its calendar file or join it
+from its Teams link: the Institute keeps the tools it already has. Meetings carry no patient
+data; their titles are the organiser's free text, shown to attendees only.
 """
 
 import uuid
@@ -56,6 +57,9 @@ def create_meeting(db: Session, user: CurrentUser, data: StaffMeetingCreate) -> 
     db.add(meeting)
     db.flush()
     db.add_all(MeetingAttendee(meeting_id=meeting.id, user_id=i) for i in attendee_ids)
+    scheduling.block_staff_time(
+        db, meeting.id, [user.id, *attendee_ids], data.starts_at, data.ends_at
+    )
     if data.room_id is not None:
         rooms.book_meeting_room(db, meeting.id, data.room_id, data.starts_at, data.ends_at, user.id)
     notifications.notify(
@@ -89,6 +93,9 @@ def update_meeting(
     _check_people(meeting.people, attendees)
     moved = (meeting.starts_at, meeting.ends_at) != old_times
     _move_room(db, user, meeting, data.room_id if "room_id" in sent else ..., moved)
+    scheduling.block_staff_time(
+        db, meeting.id, [meeting.organizer_id, *attendees], meeting.starts_at, meeting.ends_at
+    )
     meeting.sequence += 1
     params = _params(db, meeting)
     notifications.notify(
@@ -112,6 +119,7 @@ def cancel_meeting(db: Session, user: CurrentUser, meeting_id: uuid.UUID) -> Non
     meeting.cancelled_at = datetime.now(UTC)
     meeting.sequence += 1
     rooms.release_meeting_room(db, meeting.id)
+    scheduling.unblock_staff_time(db, meeting.id)
     notifications.notify(
         db,
         _attendee_ids(db, [meeting.id])[meeting.id],

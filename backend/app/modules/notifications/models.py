@@ -26,6 +26,7 @@ class Template(StrEnum):
     MEETING_INVITED = "meeting_invited"
     MEETING_MOVED = "meeting_moved"
     MEETING_CANCELLED = "meeting_cancelled"
+    MEETING_ROOM_WITHDRAWN = "meeting_room_withdrawn"
 
 
 class Channel(StrEnum):
