@@ -41,6 +41,12 @@ class AppointmentReschedule(_TimeRange):
     """A new time with the same practitioner, e.g. when the patient phones to move it."""
 
 
+class MyAppointmentMove(BaseModel):
+    """A patient moving their own appointment: one of the free times offered, same length."""
+
+    starts_at: AwareDatetime
+
+
 class AppointmentCancel(BaseModel):
     reason: CancelReason = CancelReason.OTHER
 
@@ -70,6 +76,8 @@ class AppointmentOut(BaseModel):
     cancel_reason: CancelReason | None = None
     # Staff only: left empty in the patient's own views.
     note: str | None = None
+    # Whether the patient may still move or cancel it from their space (a day's notice).
+    patient_can_change: bool = False
 
 
 class TimeSlot(BaseModel):

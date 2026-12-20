@@ -272,11 +272,12 @@
       },
       "patient_portal": {
         "title": "L’espace du patient",
-        "intro": "Un patient en cours de parcours : un questionnaire à remplir, une séance à évaluer, un rendez-vous demain et un message de son coordinateur.",
+        "intro": "Un patient en cours de parcours : un questionnaire à remplir, une séance à évaluer, un rendez-vous demain, un autre la semaine prochaine et un message de son coordinateur.",
         "steps": [
           "Répondez au questionnaire de qualité de vie.",
           "Évaluez la séance d’aujourd’hui.",
-          "Consultez votre rendez-vous de demain et répondez au message."
+          "Consultez votre rendez-vous de demain et répondez au message.",
+          "Déplacez le rendez-vous de la semaine prochaine à un autre horaire."
         ]
       }
     }
@@ -297,6 +298,22 @@
     "view": "Voir le rendez-vous",
     "time": "{{start}} – {{end}}",
     "until": "jusqu’à {{time}}"
+  },
+  "myChange": {
+    "move": "Déplacer",
+    "cancel": "Annuler",
+    "which": "{{what}}, {{day}} à {{time}}",
+    "tooLate": "Moins de 24 h avant : pour le changer, appelez le secrétariat.",
+    "moveLabel": "Déplacer ce rendez-vous",
+    "moveIntro": "Choisissez un autre moment avec {{name}} ({{minutes}} min). {{name}} recevra une notification.",
+    "newDay": "Nouveau jour",
+    "moveTo": "Déplacer à {{time}}",
+    "taken": "Cet horaire vient d’être pris. Choisissez-en un autre.",
+    "failed": "Le changement n’a pas pu être enregistré. Réessayez.",
+    "keep": "Garder le rendez-vous",
+    "cancelLabel": "Annuler ce rendez-vous",
+    "cancelQuestion": "Annuler ce rendez-vous ? {{name}} recevra une notification.",
+    "cancelSubmit": "Oui, annuler"
   },
   "patientHome": {
     "teamWithYou": "Votre équipe vous accompagne.",

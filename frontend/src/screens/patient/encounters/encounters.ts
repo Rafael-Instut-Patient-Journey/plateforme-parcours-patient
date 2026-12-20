@@ -22,6 +22,8 @@ export type Encounter = {
   endsAt: string;
   /** An individual appointment's status; a group session is only "scheduled" or "cancelled". */
   status: Appointment["status"];
+  /** The patient can still move or cancel it from their space (an appointment, a day ahead). */
+  patientCanChange: boolean;
 };
 
 /** Appointments and group sessions in one list, earliest first. */
@@ -37,6 +39,7 @@ export function toEncounters(appointments: Appointment[], sessions: GroupSession
       startsAt: a.starts_at,
       endsAt: a.ends_at,
       status: a.status,
+      patientCanChange: a.patient_can_change,
     })),
     ...sessions.map((s): Encounter => ({
       id: s.id,
@@ -48,6 +51,7 @@ export function toEncounters(appointments: Appointment[], sessions: GroupSession
       startsAt: s.starts_at,
       endsAt: s.ends_at,
       status: s.status,
+      patientCanChange: false,
     })),
   ].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 }

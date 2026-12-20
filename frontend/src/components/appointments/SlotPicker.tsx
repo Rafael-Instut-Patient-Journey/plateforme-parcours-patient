@@ -1,9 +1,11 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ChoiceChip, ChoiceChips } from "@/components/ui/choice-chips";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
 
+import type { Schemas } from "../../api/core/client";
 import { useAvailability, type AvailabilityFor } from "../../api/scheduling";
 import { formatTime } from "../../lib/format";
 import { instituteClock } from "../../lib/time";
@@ -25,11 +27,26 @@ const NOON = "12:00";
 export function SlotPicker({ professionalId, day, minutes, value, onChange, context }: Props) {
   const { t } = useTranslation();
   const availability = useAvailability(professionalId, day, minutes, context);
-  const legendId = useId();
 
   if (!professionalId || !day) {
     return <p className="text-sm text-muted-foreground">{t("slots.chooseFirst")}</p>;
   }
+  return <SlotChoices availability={availability} minutes={minutes} value={value} onChange={onChange} />;
+}
+
+type ChoicesProps = {
+  availability: UseQueryResult<Schemas["Availability"]>;
+  minutes: number;
+  /** The chosen time on the Institute's clock, "14:30". */
+  value: string;
+  onChange: (time: string) => void;
+};
+
+/** Free times from any availability query, grouped into morning and afternoon. */
+export function SlotChoices({ availability, minutes, value, onChange }: ChoicesProps) {
+  const { t } = useTranslation();
+  const legendId = useId();
+
   if (availability.isPending) {
     return (
       <p className="text-sm text-muted-foreground" role="status">

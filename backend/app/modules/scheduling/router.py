@@ -20,6 +20,7 @@ from app.modules.scheduling.schemas import (
     GroupSessionCreate,
     GroupSessionDetail,
     GroupSessionOut,
+    MyAppointmentMove,
     PlanningSlot,
 )
 
@@ -75,6 +76,36 @@ def list_my_appointments(
 ) -> list[AppointmentOut]:
     """Defaults to the coming weeks from now."""
     return service.list_my_appointments(db, user, start, end)
+
+
+@router.get("/appointments/mine/{appointment_id}/free-slots")
+def list_my_free_slots(
+    appointment_id: uuid.UUID,
+    day: date,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Availability:
+    """For a patient: when they can move this appointment on that day."""
+    return service.list_my_free_slots(db, user, appointment_id, day)
+
+
+@router.post("/appointments/mine/{appointment_id}/reschedule")
+def reschedule_my_appointment(
+    appointment_id: uuid.UUID,
+    body: MyAppointmentMove,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AppointmentOut:
+    return service.reschedule_my_appointment(db, user, appointment_id, body)
+
+
+@router.post("/appointments/mine/{appointment_id}/cancel")
+def cancel_my_appointment(
+    appointment_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AppointmentOut:
+    return service.cancel_my_appointment(db, user, appointment_id)
 
 
 @router.get("/patients/{patient_id}/appointments")

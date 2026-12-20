@@ -129,12 +129,14 @@ def _practitioner_day(db: Session, cast: _Cast) -> UserOut:
 
 
 def _patient_portal(db: Session, cast: _Cast) -> UserOut:
-    """A patient with a questionnaire due, a session to rate, an appointment and a message."""
+    """A patient with a questionnaire due, a session to rate, appointments and a message."""
     account = identity.create_demo_account(db, f"Camille Démo {cast.code}", Role.PATIENT)
     patient_id = _add_patient(db, cast, "Camille", user_id=account.id)
     _open_pathway(db, cast, patient_id)
     _finish(db, cast, _book(db, cast, patient_id, _today_in(minutes=-75)))
     _book(db, cast, patient_id, _tomorrow_at(time(10, 0)))
+    # Far enough ahead for the patient to move or cancel it themselves.
+    _book(db, cast, patient_id, _open_day_at(time(14, 0), at_least_days=7))
     pathways.send_message(
         db,
         _as(cast.coordinator),
@@ -236,6 +238,15 @@ def _today_in(minutes: int) -> datetime:
     if start.astimezone(time_zone).date() < now.astimezone(time_zone).date():
         raise ConflictError("This scenario needs sessions earlier today: try again after 2:00")
     return start
+
+
+def _open_day_at(at: time, at_least_days: int) -> datetime:
+    """That time on the first weekday at least that many days from today."""
+    time_zone = scheduling.institute_time_zone()
+    day = datetime.now(time_zone).date() + timedelta(days=at_least_days)
+    while day.weekday() >= 5:  # Saturday, Sunday
+        day += timedelta(days=1)
+    return datetime.combine(day, at, tzinfo=time_zone).astimezone(UTC)
 
 
 def _tomorrow_at(at: time) -> datetime:

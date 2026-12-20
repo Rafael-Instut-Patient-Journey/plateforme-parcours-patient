@@ -12,6 +12,7 @@ const APPOINTMENT = {
   ends_at: "2030-01-10T10:15:00Z",
   kind: "on_site" as const,
   status: "scheduled" as const,
+  patient_can_change: false,
 };
 const SESSION = {
   id: "g1",

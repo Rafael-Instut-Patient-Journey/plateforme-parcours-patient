@@ -272,11 +272,12 @@
       },
       "patient_portal": {
         "title": "The patient’s space",
-        "intro": "A patient partway through a pathway: a questionnaire to fill in, a session to rate, an appointment tomorrow and a message from their coordinator.",
+        "intro": "A patient partway through a pathway: a questionnaire to fill in, a session to rate, an appointment tomorrow, another next week and a message from their coordinator.",
         "steps": [
           "Answer the quality-of-life questionnaire.",
           "Rate today’s session.",
-          "Check tomorrow’s appointment and reply to the message."
+          "Check tomorrow’s appointment and reply to the message.",
+          "Move next week’s appointment to another time."
         ]
       }
     }
@@ -297,6 +298,22 @@
     "view": "See the appointment",
     "time": "{{start}} – {{end}}",
     "until": "until {{time}}"
+  },
+  "myChange": {
+    "move": "Move",
+    "cancel": "Cancel",
+    "which": "{{what}}, {{day}} at {{time}}",
+    "tooLate": "Less than 24 hours before: to change it, call the secretariat.",
+    "moveLabel": "Move this appointment",
+    "moveIntro": "Choose another time with {{name}} ({{minutes}} min). {{name}} will get a notification.",
+    "newDay": "New day",
+    "moveTo": "Move to {{time}}",
+    "taken": "That time has just been taken. Choose another one.",
+    "failed": "The change couldn’t be saved. Try again.",
+    "keep": "Keep the appointment",
+    "cancelLabel": "Cancel this appointment",
+    "cancelQuestion": "Cancel this appointment? {{name}} will get a notification.",
+    "cancelSubmit": "Yes, cancel"
   },
   "patientHome": {
     "teamWithYou": "Your team is with you.",

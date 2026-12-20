@@ -117,6 +117,51 @@ export function useAvailability(
   });
 }
 
+/** For a patient: when one of their own appointments can move to on `day` (same practitioner,
+ * same length, a day's notice at least). */
+export function useMyFreeSlots(appointmentId: string, day: string) {
+  return useQuery({
+    queryKey: [...APPOINTMENTS, "mine", "free-slots", appointmentId, day],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/scheduling/appointments/mine/{appointment_id}/free-slots", {
+          params: { path: { appointment_id: appointmentId }, query: { day } },
+        }),
+      ),
+    enabled: Boolean(appointmentId && day),
+  });
+}
+
+/** A patient moves their own appointment to one of the free times offered. */
+export function useMoveMyAppointment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ appointmentId, startsAt }: { appointmentId: string; startsAt: string }) =>
+      unwrap(
+        api.POST("/api/v1/scheduling/appointments/mine/{appointment_id}/reschedule", {
+          params: { path: { appointment_id: appointmentId } },
+          body: { starts_at: startsAt },
+        }),
+      ),
+    // Refreshed whatever the outcome: a refusal usually means the time was taken meanwhile.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: APPOINTMENTS }),
+  });
+}
+
+/** A patient calls off their own appointment ahead of time. */
+export function useCancelMyAppointment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (appointmentId: string) =>
+      unwrap(
+        api.POST("/api/v1/scheduling/appointments/mine/{appointment_id}/cancel", {
+          params: { path: { appointment_id: appointmentId } },
+        }),
+      ),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: APPOINTMENTS }),
+  });
+}
+
 export type PlanningSlot = Schemas["PlanningSlot"];
 
 /** Several practitioners' appointments over `days` days from `start` (a day, a week, a month or a year). */

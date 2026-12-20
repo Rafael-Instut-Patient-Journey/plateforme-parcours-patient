@@ -21,6 +21,7 @@ import { formatMonth, formatTime, formatWeekday } from "../../../lib/format";
 import { instituteDate, instituteToday } from "../../../lib/time";
 import { DateLeaf, EncounterPerson, GroupTag, useEncounterTitle, useRelativeDay } from "../encounters/EncounterParts";
 import { encounterAnchor, groupByDay, isCancelled, toEncounters, type Encounter } from "../encounters/encounters";
+import { ChangeMyAppointment } from "./ChangeMyAppointment";
 import { RateSessions } from "./RateSessions";
 
 /** One appointment or class: the time, what it is, and the person the patient will meet. */
@@ -35,7 +36,7 @@ function EncounterItem({ encounter }: { encounter: Encounter }) {
       tabIndex={-1}
       data-kind={encounter.kind}
       className={cn(
-        "flex scroll-mt-24 flex-col gap-4 rounded-card border p-5 outline-none focus:ring-2 focus:ring-selected-border sm:flex-row sm:items-center sm:gap-5 md:p-6",
+        "flex scroll-mt-24 flex-col gap-4 rounded-card border p-5 outline-none focus:ring-2 focus:ring-selected-border sm:flex-row sm:items-start sm:gap-5 md:p-6",
         cancelled ? "border-transparent bg-muted text-muted-foreground" : "border-border bg-card shadow-card",
       )}
     >
@@ -55,6 +56,7 @@ function EncounterItem({ encounter }: { encounter: Encounter }) {
           {encounter.kind === "group" && <GroupTag />}
         </div>
         <EncounterPerson encounter={encounter} quiet={cancelled} />
+        <ChangeMyAppointment encounter={encounter} />
       </div>
       {encounter.status !== "scheduled" && (
         <div className="self-start sm:self-center">

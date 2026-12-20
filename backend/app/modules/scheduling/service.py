@@ -3,7 +3,8 @@
 Access policy:
 - coordinator, secretary → book, move, cancel and annotate appointments; see a practitioner's
                            availability (busy and free times, no patient names)
-- patient                → their own appointments (without staff notes)
+- patient                → their own appointments (without staff notes); move or cancel them
+                           online up to a day before
 - professional,
   coordinator            → their own schedule, and the appointments of patients in their care team
 - secretary              → any patient's appointments (administrative data only)
@@ -35,6 +36,7 @@ from app.modules.scheduling.models import (
     Appointment,
     AppointmentKind,
     AppointmentStatus,
+    CancelReason,
     GroupEnrollment,
     GroupSession,
     GroupSessionStatus,
@@ -51,6 +53,7 @@ from app.modules.scheduling.schemas import (
     GroupSessionCreate,
     GroupSessionDetail,
     GroupSessionOut,
+    MyAppointmentMove,
     Participant,
     PlanningSlot,
     TimeSlot,
@@ -72,6 +75,9 @@ MAX_PLANNING_PEOPLE = 12
 MAX_PLANNING_DAYS = 366
 # Patients are reminded of appointments starting within this window.
 REMINDER_WINDOW = timedelta(hours=24)
+# Patients move or cancel their own appointments online up to a day before [S26]; after that,
+# they phone the secretariat, who can still change it.
+PATIENT_CHANGE_NOTICE = timedelta(hours=24)
 
 # Assumption, to confirm with the Institute (V-23): sessions on weekdays, 9:00 to 19:00, the same
 # for every practitioner. The only figure in the evidence is 9:00-18:00, for the chronic-disease
@@ -192,6 +198,54 @@ def cancel_appointment(
     appointment.status = AppointmentStatus.CANCELLED
     appointment.cancelled_at = datetime.now(UTC)
     appointment.cancel_reason = (data or AppointmentCancel()).reason
+    audit.record(db, user.id, "appointment.cancel", appointment.patient_id)
+    db.commit()
+    return _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
+
+
+def list_my_free_slots(
+    db: Session, user: CurrentUser, appointment_id: uuid.UUID, day: date
+) -> Availability:
+    """Where a patient can move one of their own appointments on a day: same practitioner, same
+    length, at least a day ahead. Only free times are returned, never the practitioner's other
+    bookings."""
+    appointment = _own_changeable(db, user, "appointment.availability.denied", appointment_id)
+    free = _patient_free_slots(db, appointment, day)
+    audit.record(db, user.id, "appointment.availability", appointment.patient_id)
+    db.commit()
+    return Availability(day=day, minutes=_minutes(appointment), busy=[], free=free)
+
+
+def reschedule_my_appointment(
+    db: Session, user: CurrentUser, appointment_id: uuid.UUID, data: MyAppointmentMove
+) -> AppointmentOut:
+    """The patient moves their own appointment to one of the free times offered to them; the
+    practitioner is told."""
+    appointment = _own_changeable(
+        db, user, "appointment.reschedule.denied", appointment_id, for_update=True
+    )
+    day = data.starts_at.astimezone(institute_time_zone()).date()
+    if all(slot.starts_at != data.starts_at for slot in _patient_free_slots(db, appointment, day)):
+        raise SlotTakenError()
+
+    length = _aware(appointment.ends_at) - _aware(appointment.starts_at)
+    appointment.starts_at, appointment.ends_at = data.starts_at, data.starts_at + length
+    audit.record(db, user.id, "appointment.reschedule", appointment.patient_id)
+    _commit_unless_slot_taken(db)
+    return _notified(db, user, appointment, Template.APPOINTMENT_MOVED)
+
+
+def cancel_my_appointment(
+    db: Session, user: CurrentUser, appointment_id: uuid.UUID
+) -> AppointmentOut:
+    """The patient calls off their own appointment ahead of time; the practitioner is told."""
+    appointment = _own_changeable(
+        db, user, "appointment.cancel.denied", appointment_id, for_update=True
+    )
+
+    appointment.status = AppointmentStatus.CANCELLED
+    appointment.cancelled_at = datetime.now(UTC)
+    appointment.cancel_reason = CancelReason.PATIENT_REQUEST
     audit.record(db, user.id, "appointment.cancel", appointment.patient_id)
     db.commit()
     return _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
@@ -675,6 +729,73 @@ def _free_slots(day: date, length: timedelta, busy: list[TimeSlot]) -> list[Time
     return free
 
 
+def _own_changeable(
+    db: Session,
+    user: CurrentUser,
+    action: str,
+    appointment_id: uuid.UUID,
+    for_update: bool = False,
+) -> Appointment:
+    """The patient's own appointment, if it can still be changed online.
+
+    Ownership is checked first, so whether someone else's appointment exists isn't revealed.
+    """
+    owner = db.scalar(select(Appointment.patient_id).where(Appointment.id == appointment_id))
+    mine = user.role == Role.PATIENT and owner is not None
+    if not mine or patients.get_patient_id_for_user(db, user.id) != owner:
+        _deny(db, user, action, owner)
+    appointment = _get(db, appointment_id, for_update=for_update)
+    if not _patient_can_change(appointment, datetime.now(UTC)):
+        raise ConflictError("Less than a day before: the secretariat can still change it")
+    return appointment
+
+
+def _patient_can_change(appointment: Appointment, now: datetime) -> bool:
+    return (
+        appointment.status == AppointmentStatus.SCHEDULED
+        and _aware(appointment.starts_at) - now >= PATIENT_CHANGE_NOTICE
+    )
+
+
+def _patient_free_slots(db: Session, appointment: Appointment, day: date) -> list[TimeSlot]:
+    """Free times with the same practitioner, of the same length, a day's notice ahead.
+
+    Taken means by the practitioner (appointments and group sessions) or by the patient with
+    anyone else; the appointment being moved doesn't count.
+    """
+    start, end = day_window(day, institute_time_zone())
+    busy_query = (
+        select(Appointment.starts_at, Appointment.ends_at)
+        .where(
+            or_(
+                Appointment.professional_id == appointment.professional_id,
+                Appointment.patient_id == appointment.patient_id,
+            )
+        )
+        .where(Appointment.status != AppointmentStatus.CANCELLED, Appointment.id != appointment.id)
+        .where(Appointment.starts_at < end, Appointment.ends_at > start)
+    )
+    groups_query = select(GroupSession.starts_at, GroupSession.ends_at).where(
+        GroupSession.professional_id == appointment.professional_id,
+        GroupSession.status == GroupSessionStatus.SCHEDULED,
+        GroupSession.starts_at < end,
+        GroupSession.ends_at > start,
+    )
+    busy = [
+        TimeSlot(starts_at=_aware(s), ends_at=_aware(e))
+        for query in (busy_query, groups_query)
+        for s, e in db.execute(query)
+    ]
+    length = _aware(appointment.ends_at) - _aware(appointment.starts_at)
+    earliest = datetime.now(UTC) + PATIENT_CHANGE_NOTICE
+    return [slot for slot in _free_slots(day, length, busy) if slot.starts_at >= earliest]
+
+
+def _minutes(appointment: Appointment) -> int:
+    length = _aware(appointment.ends_at) - _aware(appointment.starts_at)
+    return int(length.total_seconds() // 60)
+
+
 def _check_status_change(
     appointment: Appointment, status: AppointmentStatus, now: datetime
 ) -> None:
@@ -903,6 +1024,7 @@ def _to_out(
     """Add names (and the practitioner's discipline, which says what the session is) with two
     queries in total, whatever the number of appointments."""
     appointments = list(appointments)
+    now = datetime.now(UTC)
     patient_names = patients.get_names(db, {a.patient_id for a in appointments})
     staff_ids = list({a.professional_id for a in appointments})
     staff = {u.id: u for u in identity.get_users(db, staff_ids)} if staff_ids else {}
@@ -922,6 +1044,7 @@ def _to_out(
             called_in_at=a.called_in_at and _aware(a.called_in_at),
             cancel_reason=a.cancel_reason,
             note=a.note if with_notes else None,
+            patient_can_change=_patient_can_change(a, now),
         )
         for a in appointments
     ]

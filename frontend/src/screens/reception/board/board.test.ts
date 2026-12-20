@@ -14,6 +14,7 @@ function appointment(overrides: Partial<Appointment>): Appointment {
     ends_at: "2030-01-10T09:45:00Z",
     kind: "on_site",
     status: "scheduled",
+    patient_can_change: false,
     ...overrides,
   };
 }
