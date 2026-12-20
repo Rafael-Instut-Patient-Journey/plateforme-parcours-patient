@@ -53,7 +53,8 @@ def scenarios_on(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(get_settings(), "quick_login_password", "synthetic-demo-password")
     monkeypatch.setattr(auth, "create_account", lambda email, password: str(uuid.uuid4()))
     monkeypatch.setattr(auth, "sign_in", lambda email, password: f"token:{email}")
-    for module in (service, scheduling):
+    # Every module the scenarios read the clock in, or "the last two weeks" drifts with the date.
+    for module in (service, scheduling, questionnaires, pathways):
         monkeypatch.setattr(module, "datetime", _Afternoon)
 
 
