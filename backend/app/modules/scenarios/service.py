@@ -103,7 +103,8 @@ def _reception_day(db: Session, cast: _Cast) -> UserOut:
     db.commit()
     reception.change_status(db, _as(cast.secretary), arrived.id, AppointmentStatus.ARRIVED)
     for name in ("Cabinet 1", "Cabinet 2"):
-        rooms.create_room(db, _as(cast.secretary), RoomCreate(name=f"{name} {cast.code}"))
+        # The Institute's rooms, as an admin would have set them up.
+        rooms.add_room(db, RoomCreate(name=f"{name} {cast.code}"), cast.secretary.id)
     today = datetime.now(scheduling.institute_time_zone()).date()
     rooms.propose_rooms(db, _as(cast.secretary), today)
     return cast.secretary

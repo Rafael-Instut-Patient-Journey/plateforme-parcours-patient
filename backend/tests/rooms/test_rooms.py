@@ -21,7 +21,6 @@ from tests.scheduling.test_scheduling import add_account, add_patient
 
 ROOMS = "/api/v1/rooms"
 STAFF = [Role.SECRETARY, Role.COORDINATOR]
-OTHERS = [Role.PATIENT, Role.PROFESSIONAL, Role.ADMIN]
 # A Tuesday in the future: no weekend or clock-change surprises.
 DAY = "2030-01-15"
 NINE = datetime(2030, 1, 15, 8, 0, tzinfo=UTC)  # 9:00 in Paris
@@ -69,9 +68,8 @@ def practitioner(db: Session):
 # --- catalogue ----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("role", STAFF)
-def test_staff_add_list_and_retire_rooms(db, client_as, role):
-    client = client_as(role)
+def test_admin_adds_lists_and_retires_rooms(db, client_as):
+    client = client_as(Role.ADMIN)
 
     created = client.post(ROOMS, json={"name": "Cabinet 1", "equipment": "Table de massage"})
     retired = client.patch(f"{ROOMS}/{created.json()['id']}", json={"active": False})
@@ -85,12 +83,38 @@ def test_staff_add_list_and_retire_rooms(db, client_as, role):
 def test_two_rooms_cannot_share_a_name(db, client_as):
     add_room(db, "Cabinet 1")
 
-    response = client_as(Role.SECRETARY).post(ROOMS, json={"name": "Cabinet 1"})
+    response = client_as(Role.ADMIN).post(ROOMS, json={"name": "Cabinet 1"})
 
     assert response.status_code == 409
 
 
-@pytest.mark.parametrize("role", OTHERS)
+@pytest.mark.parametrize("role", STAFF)
+def test_staff_read_rooms_but_only_admins_change_them(db, client_as, role):
+    room = add_room(db, "Cabinet 1")
+    client = client_as(role)
+
+    listed = client.get(ROOMS)
+    responses = [
+        client.post(ROOMS, json={"name": "Cabinet 2"}),
+        client.patch(f"{ROOMS}/{room.id}", json={"active": False}),
+        client.post(f"{ROOMS}/discipline-needs", json={"discipline": "APA", "kind": "group"}),
+    ]
+
+    assert listed.status_code == 200
+    assert {r.status_code for r in responses} == {403}
+    assert "room.denied" in audit_actions(db)
+
+
+def test_admins_cannot_see_the_days_allocation(db, client_as):
+    client = client_as(Role.ADMIN)
+
+    responses = [client.get(f"{ROOMS}/days/{DAY}"), client.post(f"{ROOMS}/days/{DAY}/propose")]
+
+    assert {r.status_code for r in responses} == {403}
+    assert "room.denied" in audit_actions(db)
+
+
+@pytest.mark.parametrize("role", [Role.PATIENT, Role.PROFESSIONAL])
 def test_other_roles_cannot_manage_rooms_and_it_is_audited(db, client_as, role):
     client = client_as(role)
 
@@ -106,7 +130,7 @@ def test_other_roles_cannot_manage_rooms_and_it_is_audited(db, client_as, role):
 
 
 def test_a_discipline_need_is_set_then_changed(db, client_as):
-    client = client_as(Role.COORDINATOR)
+    client = client_as(Role.ADMIN)
 
     client.post(f"{ROOMS}/discipline-needs", json={"discipline": "APA", "kind": "group"})
     client.post(f"{ROOMS}/discipline-needs", json={"discipline": "APA", "kind": "movement"})
@@ -144,12 +168,11 @@ def test_a_discipline_is_placed_in_the_kind_of_room_it_needs(db, client_as):
     coach.discipline = "Activité physique adaptée"
     db.commit()
     appointment = add_appointment(db, coach.id)
-    client = client_as(Role.SECRETARY)
-    client.post(
+    client_as(Role.ADMIN).post(
         f"{ROOMS}/discipline-needs", json={"discipline": coach.discipline, "kind": "movement"}
     )
 
-    body = client.post(f"{ROOMS}/days/{DAY}/propose").json()
+    body = client_as(Role.SECRETARY).post(f"{ROOMS}/days/{DAY}/propose").json()
 
     assert placements(body)[str(appointment.id)]["room_name"] == "Salle de mouvement"
 

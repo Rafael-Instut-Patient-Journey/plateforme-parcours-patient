@@ -1142,18 +1142,14 @@
   },
   "rooms": {
     "title": "Salles",
-    "intro": "Chaque rendez-vous sur place et chaque séance collective reçoit une salle adaptée. Les salles sont proposées automatiquement, sans jamais en réserver une deux fois ; vous les confirmez ou les changez. Patients et praticiens ne voient que les salles confirmées.",
-    "viewLabel": "Affichage",
-    "view": {
-      "day": "Répartition du jour",
-      "catalogue": "Salles et besoins"
-    },
+    "intro": "Chaque rendez-vous sur place et chaque séance collective reçoit une salle adaptée. Les salles sont proposées automatiquement, sans jamais en réserver une deux fois ; vous les confirmez ou les changez. Patients et praticiens ne voient que les salles confirmées. La liste des salles est tenue par l’administration.",
+    "adminIntro": "Les salles de l’Institut et le type de salle dont chaque discipline a besoin. L’accueil et la coordination s’en servent pour répartir les rendez-vous de chaque jour.",
     "day": "Jour",
     "propose": "Proposer les salles",
     "confirmAll_one": "Confirmer la proposition",
     "confirmAll_other": "Confirmer les {{count}} propositions",
     "summary": "{{placed}} sur {{total}} placés · {{toPlace}} à placer · {{proposed}} à confirmer",
-    "noRooms": "Aucune salle enregistrée : ajoutez-les dans « Salles et besoins ».",
+    "noRooms": "Aucune salle enregistrée : l’administration les ajoute dans « Salles ».",
     "emptyDay": "Rien à placer ce jour",
     "emptyDayHint": "Aucun rendez-vous sur place ni séance collective.",
     "group": "Séance collective",

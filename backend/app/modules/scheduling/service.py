@@ -251,7 +251,7 @@ def reschedule_my_appointment(
     appointment.starts_at, appointment.ends_at = data.starts_at, data.starts_at + length
     audit.record(db, user.id, "appointment.reschedule", appointment.patient_id)
     _commit_unless_slot_taken(db)
-    out = _notified(db, user, appointment, Template.APPOINTMENT_MOVED)
+    out = _notified(db, user, appointment, Template.APPOINTMENT_MOVED, coordinators=True)
     _offer_freed_slot(db, user, *freed)
     return out
 
@@ -269,7 +269,7 @@ def cancel_my_appointment(
     appointment.cancel_reason = CancelReason.PATIENT_REQUEST
     audit.record(db, user.id, "appointment.cancel", appointment.patient_id)
     db.commit()
-    out = _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
+    out = _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED, coordinators=True)
     _offer_freed_slot(db, user, appointment.professional_id, out.starts_at, out.ends_at)
     return out
 
@@ -865,7 +865,7 @@ def accept_slot_offer(db: Session, user: CurrentUser, offer_id: uuid.UUID) -> Ap
     entry.status = WaitlistStatus.BOOKED
     audit.record(db, user.id, "slot_offer.accept", entry.patient_id)
     _commit_unless_slot_taken(db)
-    return _notified(db, user, appointment, Template.APPOINTMENT_BOOKED)
+    return _notified(db, user, appointment, Template.APPOINTMENT_BOOKED, coordinators=True)
 
 
 def decline_slot_offer(db: Session, user: CurrentUser, offer_id: uuid.UUID) -> None:
@@ -1202,20 +1202,34 @@ def _has_overlap(
 
 
 def _notified(
-    db: Session, user: CurrentUser, appointment: Appointment, template: Template
+    db: Session,
+    user: CurrentUser,
+    appointment: Appointment,
+    template: Template,
+    coordinators: bool = False,
 ) -> AppointmentOut:
     """The patient and the practitioner hear about a change, unless they made it themselves.
+    When the patient changed it on their own, the coordinators of their care team hear too:
+    they follow the pathway and would otherwise learn of it last.
 
     Sent once the change itself is committed: the database may still refuse an overlapping
     slot at commit time, and nobody should be told about a booking that didn't happen.
     """
     out = _to_out(db, [appointment])[0]
     recipients = [patients.get_user_id_for_patient(db, out.patient_id), out.professional_id]
+    if coordinators:
+        recipients += _coordinator_ids(db, out.patient_id)
     notifications.notify(
         db, [r for r in recipients if r != user.id], template, out.id, _params(out)
     )
     db.commit()
     return out
+
+
+def _coordinator_ids(db: Session, patient_id: uuid.UUID) -> list[uuid.UUID]:
+    """The coordinators in a patient's care team."""
+    coordinators = set(identity.list_ids_with_role(db, Role.COORDINATOR))
+    return [m for m in care_team.member_ids(db, patient_id) if m in coordinators]
 
 
 def _params(appointment: AppointmentOut) -> dict[str, str]:

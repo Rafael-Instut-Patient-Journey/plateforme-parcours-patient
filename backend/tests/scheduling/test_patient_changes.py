@@ -220,3 +220,13 @@ def test_unknown_appointment_is_refused_like_someone_elses(db, client_as, mine):
     response = client_as(Role.PATIENT, mine[0].id).post(f"{BASE}/{uuid.uuid4()}/cancel")
 
     assert response.status_code == 403
+
+
+def test_the_care_team_coordinator_hears_when_a_patient_cancels(db, client_as, mine):
+    account, patient, professional, appointment = mine
+    coordinator = add_account(db, Role.COORDINATOR)
+    assign(db, coordinator.id, patient.id)
+
+    client_as(Role.PATIENT, account.id).post(f"{BASE}/{appointment.id}/cancel")
+
+    assert notified_users(db) == {professional.id, coordinator.id}

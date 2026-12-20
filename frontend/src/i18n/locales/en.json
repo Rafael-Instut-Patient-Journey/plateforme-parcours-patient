@@ -1142,18 +1142,14 @@
   },
   "rooms": {
     "title": "Rooms",
-    "intro": "Every on-site appointment and group session gets a suitable room. Rooms are proposed automatically, never booking one twice; you confirm or change them. Patients and practitioners only see confirmed rooms.",
-    "viewLabel": "View",
-    "view": {
-      "day": "Day plan",
-      "catalogue": "Rooms and needs"
-    },
+    "intro": "Every on-site appointment and group session gets a suitable room. Rooms are proposed automatically, never booking one twice; you confirm or change them. Patients and practitioners only see confirmed rooms. The list of rooms is kept by the administration.",
+    "adminIntro": "The Institute's rooms and the kind of room each discipline needs. Reception and coordination use them to place each day's appointments.",
     "day": "Day",
     "propose": "Propose rooms",
     "confirmAll_one": "Confirm the proposal",
     "confirmAll_other": "Confirm the {{count}} proposals",
     "summary": "{{placed}} of {{total}} placed · {{toPlace}} to place · {{proposed}} to confirm",
-    "noRooms": "No rooms recorded yet: add them under “Rooms and needs”.",
+    "noRooms": "No rooms yet: the administration adds them under “Rooms”.",
     "emptyDay": "Nothing to place on this day",
     "emptyDayHint": "No on-site appointment or group session.",
     "group": "Group session",

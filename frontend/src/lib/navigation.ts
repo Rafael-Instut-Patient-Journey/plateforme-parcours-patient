@@ -85,6 +85,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   admin: [
     { to: paths.admin.accounts, label: "nav.adminAccounts", icon: UserCog },
     { to: paths.admin.faq, label: "nav.adminFaq", icon: CircleHelp },
+    { to: paths.admin.rooms, label: "nav.rooms", icon: DoorOpen },
     { to: paths.admin.audit, label: "nav.adminAudit", icon: ScrollText },
     { to: paths.admin.dashboard, label: "nav.dashboard", icon: ChartColumn },
   ],

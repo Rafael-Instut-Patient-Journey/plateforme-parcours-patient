@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -102,24 +102,6 @@ describe("RoomsPage", () => {
       appointment_id: null,
       group_session_id: "g1",
       room_id: "r2",
-    });
-  });
-
-  it("lists the rooms and adds one", async () => {
-    const fetch = replies();
-    renderPage();
-
-    await userEvent.click(screen.getByRole("radio", { name: /Salles et besoins/ }));
-    const list = await screen.findByRole("region", { name: "Salles de l’Institut" });
-    expect(within(list).getByText("Salle de mouvement")).toBeInTheDocument();
-    await userEvent.type(within(list).getByRole("textbox", { name: /Nom/ }), "Cabinet 3");
-    await userEvent.click(within(list).getByRole("button", { name: "Ajouter la salle" }));
-
-    expect(await posted(fetch, "/api/v1/rooms")?.json()).toEqual({
-      name: "Cabinet 3",
-      kind: "consultation",
-      capacity: 1,
-      equipment: "",
     });
   });
 });

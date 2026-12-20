@@ -47,6 +47,9 @@ from app.modules.scheduling.service import (
 )
 
 ROOM_STAFF = {Role.SECRETARY, Role.COORDINATOR}
+# The rooms themselves and what each discipline needs are the Institute's set-up: admins keep
+# them; reception and coordinators read them to place the day.
+CATALOGUE_KEEPERS = {Role.ADMIN}
 # Appointments that need no room: nobody comes in, or nobody came.
 ROOMLESS = {AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW}
 # At most this many appointments per request for their rooms: a few weeks of a patient's agenda.
@@ -77,22 +80,28 @@ class _Item:
 
 
 def list_rooms(db: Session, user: CurrentUser) -> list[RoomOut]:
-    _require_staff(db, user)
+    _require(db, user, ROOM_STAFF | CATALOGUE_KEEPERS)
     rooms = db.scalars(select(Room).order_by(Room.active.desc(), Room.name))
     return [RoomOut.model_validate(r) for r in rooms]
 
 
 def create_room(db: Session, user: CurrentUser, data: RoomCreate) -> RoomOut:
-    _require_staff(db, user)
+    _require(db, user, CATALOGUE_KEEPERS)
+    return add_room(db, data, user.id)
+
+
+def add_room(db: Session, data: RoomCreate, created_by: uuid.UUID) -> RoomOut:
+    """For other modules (the demo's set-up): a room added on the Institute's behalf.
+    Callers check access."""
     room = Room(**data.model_dump(exclude={"equipment"}), equipment=data.equipment or None)
-    room.created_by = user.id
+    room.created_by = created_by
     db.add(room)
     _commit_unless_name_taken(db)
     return RoomOut.model_validate(room)
 
 
 def update_room(db: Session, user: CurrentUser, room_id: uuid.UUID, data: RoomUpdate) -> RoomOut:
-    _require_staff(db, user)
+    _require(db, user, CATALOGUE_KEEPERS)
     room = db.get(Room, room_id)
     if room is None:
         raise NotFoundError("Room not found")
@@ -103,7 +112,7 @@ def update_room(db: Session, user: CurrentUser, room_id: uuid.UUID, data: RoomUp
 
 
 def list_discipline_needs(db: Session, user: CurrentUser) -> list[DisciplineNeedOut]:
-    _require_staff(db, user)
+    _require(db, user, ROOM_STAFF | CATALOGUE_KEEPERS)
     needs = db.scalars(select(DisciplineNeed).order_by(DisciplineNeed.discipline))
     return [DisciplineNeedOut.model_validate(n) for n in needs]
 
@@ -112,7 +121,7 @@ def set_discipline_need(
     db: Session, user: CurrentUser, data: DisciplineNeedSet
 ) -> DisciplineNeedOut:
     """The kind of room this discipline's appointments are placed in from now on."""
-    _require_staff(db, user)
+    _require(db, user, CATALOGUE_KEEPERS)
     need = db.get(DisciplineNeed, data.discipline) or DisciplineNeed(discipline=data.discipline)
     need.kind = data.kind
     db.add(need)
@@ -456,10 +465,14 @@ def _commit_unless_room_taken(db: Session) -> None:
 
 def _require_staff(db: Session, user: CurrentUser) -> None:
     """Refusals are audited: the day's allocation lists patients."""
-    if user.role not in ROOM_STAFF:
+    _require(db, user, ROOM_STAFF)
+
+
+def _require(db: Session, user: CurrentUser, roles: set[Role]) -> None:
+    if user.role not in roles:
         audit.record(db, user.id, "room.denied", None)
         db.commit()
-        raise ForbiddenError("Rooms are allocated by reception and coordinators")
+        raise ForbiddenError("Your role cannot do this with rooms")
 
 
 def _deny(db: Session, user: CurrentUser, action: str, patient_id: uuid.UUID | None) -> NoReturn:

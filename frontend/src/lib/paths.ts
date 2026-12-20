@@ -46,6 +46,7 @@ export const paths = {
   admin: {
     accounts: "/admin",
     faq: "/admin/faq",
+    rooms: "/admin/salles",
     audit: "/admin/journal",
     dashboard: "/admin/tableau-de-bord",
   },
