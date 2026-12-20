@@ -119,6 +119,14 @@ def test_reception_day_has_a_patient_waiting_and_others_still_expected(db, clien
     assert sorted(statuses) == ["arrived", "scheduled", "scheduled", "scheduled"]
 
 
+def test_booking_has_a_patient_waiting_for_an_earlier_time(db, client, scenarios_on):
+    _, secretary = start(client, db, "booking")
+
+    waiting = scheduling.list_waitlist(db, secretary)
+
+    assert [entry.patient_name.split()[0] for entry in waiting] == ["Sacha"]
+
+
 def test_care_pathway_has_a_patient_to_take_on_and_a_flagged_need(db, client, scenarios_on):
     _, coordinator = start(client, db, "care_pathway")
 
@@ -147,10 +155,12 @@ def test_patient_portal_has_a_questionnaire_due_a_session_to_rate_and_a_message(
     due = questionnaires.list_due(db, patient)
     to_rate = questionnaires.list_sessions_to_rate(db, patient)
     messages = pathways.list_my_messages(db, patient)
+    offers = scheduling.list_my_slot_offers(db, patient)
 
     assert len(due) == 1
     assert len(to_rate) == 1
     assert len(messages) == 1
+    assert len(offers) == 1
 
 
 def test_demo_accounts_are_never_admins(db, scenarios_on):
@@ -171,4 +181,6 @@ def test_the_demo_cleanup_removes_a_run_and_its_patients(db, client, scenarios_o
 
     assert db.scalar(select(User.id)) is None
     assert db.scalar(select(scheduling.Appointment.id)) is None
+    assert db.scalar(select(scheduling.WaitlistEntry.id)) is None
+    assert db.scalar(select(scheduling.SlotOffer.id)) is None
     assert patients.get_names(db, set(db.scalars(select(AuditEvent.patient_id)))) == {}

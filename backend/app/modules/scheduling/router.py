@@ -22,6 +22,9 @@ from app.modules.scheduling.schemas import (
     GroupSessionOut,
     MyAppointmentMove,
     PlanningSlot,
+    SlotOfferOut,
+    WaitlistEntryCreate,
+    WaitlistEntryOut,
 )
 
 router = APIRouter(prefix="/scheduling", tags=["scheduling"])
@@ -216,3 +219,53 @@ def cancel_group_session(
     db: Session = Depends(get_db),
 ) -> GroupSessionDetail:
     return service.cancel_group_session(db, user, session_id)
+
+
+@router.post("/waitlist", status_code=status.HTTP_201_CREATED)
+def add_to_waitlist(
+    body: WaitlistEntryCreate,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> WaitlistEntryOut:
+    return service.add_to_waitlist(db, user, body)
+
+
+@router.get("/waitlist")
+def list_waitlist(
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[WaitlistEntryOut]:
+    return service.list_waitlist(db, user)
+
+
+@router.delete("/waitlist/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_from_waitlist(
+    entry_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    service.remove_from_waitlist(db, user, entry_id)
+
+
+@router.get("/slot-offers/mine")
+def list_my_slot_offers(
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
+) -> list[SlotOfferOut]:
+    return service.list_my_slot_offers(db, user)
+
+
+@router.post("/slot-offers/{offer_id}/accept")
+def accept_slot_offer(
+    offer_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AppointmentOut:
+    return service.accept_slot_offer(db, user, offer_id)
+
+
+@router.post("/slot-offers/{offer_id}/decline", status_code=status.HTTP_204_NO_CONTENT)
+def decline_slot_offer(
+    offer_id: uuid.UUID,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    service.decline_slot_offer(db, user, offer_id)

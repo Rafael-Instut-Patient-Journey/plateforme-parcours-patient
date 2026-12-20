@@ -9,12 +9,15 @@ from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_v
 from app.modules.scheduling.models import (
     GROUP_TITLE_MAX_LENGTH,
     MAX_GROUP_CAPACITY,
+    MAX_WAITLIST_MINUTES,
     NOTE_MAX_LENGTH,
     AppointmentKind,
     AppointmentStatus,
     CancelReason,
     EnrollmentStatus,
     GroupSessionStatus,
+    OfferStatus,
+    WaitlistStatus,
 )
 
 
@@ -151,3 +154,40 @@ class Participant(BaseModel):
 
 class GroupSessionDetail(GroupSessionOut):
     participants: list[Participant]
+
+
+class WaitlistEntryCreate(BaseModel):
+    """Put a patient on a practitioner's waiting list, for a session of this length."""
+
+    patient_id: uuid.UUID
+    professional_id: uuid.UUID
+    minutes: int = Field(default=45, ge=15, le=MAX_WAITLIST_MINUTES)
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=NOTE_MAX_LENGTH)] = ""
+
+
+class WaitlistEntryOut(BaseModel):
+    """Who waits for whom, since when. Administrative only."""
+
+    id: uuid.UUID
+    patient_id: uuid.UUID
+    patient_name: str
+    professional_id: uuid.UUID
+    professional_name: str
+    professional_discipline: str | None = None
+    minutes: int
+    note: str | None = None
+    status: WaitlistStatus
+    created_at: datetime
+    # Freed times offered to this patient that they haven't answered yet.
+    open_offers: int = 0
+
+
+class SlotOfferOut(BaseModel):
+    """A freed time offered to the patient: when, and with whom."""
+
+    id: uuid.UUID
+    starts_at: datetime
+    ends_at: datetime
+    professional_name: str
+    professional_discipline: str | None = None
+    status: OfferStatus

@@ -38,7 +38,12 @@ from app.modules.patients.service import PatientCreate
 from app.modules.reception import service as reception
 from app.modules.scenarios.schemas import ScenarioKey, ScenarioOut, ScenarioRun
 from app.modules.scheduling import service as scheduling
-from app.modules.scheduling.service import AppointmentCreate, AppointmentOut, AppointmentStatus
+from app.modules.scheduling.service import (
+    AppointmentCreate,
+    AppointmentOut,
+    AppointmentStatus,
+    WaitlistEntryCreate,
+)
 
 SESSION = timedelta(minutes=30)
 QUARTER = timedelta(minutes=15)
@@ -96,10 +101,12 @@ def _reception_day(db: Session, cast: _Cast) -> UserOut:
 
 
 def _booking(db: Session, cast: _Cast) -> UserOut:
-    """One patient with an appointment tomorrow to move or cancel, one with nothing booked."""
+    """One patient with an appointment tomorrow to move or cancel, one with nothing booked who
+    waits for an earlier time: the time freed tomorrow is offered to them."""
     booked = _add_patient(db, cast, "Camille")
-    _add_patient(db, cast, "Sacha")
+    waiting = _add_patient(db, cast, "Sacha")
     _book(db, cast, booked, _tomorrow_at(time(10, 0)))
+    _wait_for_practitioner(db, cast, waiting)
     return cast.secretary
 
 
@@ -129,7 +136,8 @@ def _practitioner_day(db: Session, cast: _Cast) -> UserOut:
 
 
 def _patient_portal(db: Session, cast: _Cast) -> UserOut:
-    """A patient with a questionnaire due, a session to rate, appointments and a message."""
+    """A patient with a questionnaire due, a session to rate, appointments, a message, and a
+    freed time offered from the waiting list."""
     account = identity.create_demo_account(db, f"Camille Démo {cast.code}", Role.PATIENT)
     patient_id = _add_patient(db, cast, "Camille", user_id=account.id)
     _open_pathway(db, cast, patient_id)
@@ -137,6 +145,9 @@ def _patient_portal(db: Session, cast: _Cast) -> UserOut:
     _book(db, cast, patient_id, _tomorrow_at(time(10, 0)))
     # Far enough ahead for the patient to move or cancel it themselves.
     _book(db, cast, patient_id, _open_day_at(time(14, 0), at_least_days=7))
+    _wait_for_practitioner(db, cast, patient_id)
+    other = _book(db, cast, _add_patient(db, cast, "Sacha"), _open_day_at(time(11, 0), 3))
+    scheduling.cancel_appointment(db, _as(cast.secretary), other.id)
     pathways.send_message(
         db,
         _as(cast.coordinator),
@@ -218,6 +229,18 @@ def _book(db: Session, cast: _Cast, patient_id: uuid.UUID, starts_at: datetime) 
             professional_id=cast.practitioner.id,
             starts_at=starts_at,
             ends_at=starts_at + SESSION,
+        ),
+    )
+
+
+def _wait_for_practitioner(db: Session, cast: _Cast, patient_id: uuid.UUID) -> None:
+    scheduling.add_to_waitlist(
+        db,
+        _as(cast.secretary),
+        WaitlistEntryCreate(
+            patient_id=patient_id,
+            professional_id=cast.practitioner.id,
+            minutes=SESSION // timedelta(minutes=1),
         ),
     )
 

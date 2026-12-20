@@ -8,6 +8,8 @@ Access policy:
 - professional,
   coordinator            → their own schedule, and the appointments of patients in their care team
 - secretary              → any patient's appointments (administrative data only)
+- coordinator, secretary → the waiting lists: patients waiting for an earlier time
+- patient                → the freed times offered to them from a waiting list; accept or decline
 
 Reception moves an appointment's status through `list_between` and `set_status`; those two
 check no permissions themselves, so their callers must.
@@ -40,6 +42,10 @@ from app.modules.scheduling.models import (
     GroupEnrollment,
     GroupSession,
     GroupSessionStatus,
+    OfferStatus,
+    SlotOffer,
+    WaitlistEntry,
+    WaitlistStatus,
 )
 from app.modules.scheduling.schemas import (
     AppointmentCancel,
@@ -56,7 +62,10 @@ from app.modules.scheduling.schemas import (
     MyAppointmentMove,
     Participant,
     PlanningSlot,
+    SlotOfferOut,
     TimeSlot,
+    WaitlistEntryCreate,
+    WaitlistEntryOut,
 )
 
 # Who books [S11][S12]:
@@ -78,6 +87,10 @@ REMINDER_WINDOW = timedelta(hours=24)
 # Patients move or cancel their own appointments online up to a day before [S26]; after that,
 # they phone the secretariat, who can still change it.
 PATIENT_CHANGE_NOTICE = timedelta(hours=24)
+# A freed time is offered to waiting patients only if it starts at least this far ahead.
+OFFER_NOTICE = timedelta(hours=2)
+# How many waiting patients one freed time is offered to at once; the first to accept books it.
+OFFER_FAN_OUT = 3
 
 # Assumption, to confirm with the Institute (V-23): sessions on weekdays, 9:00 to 19:00, the same
 # for every practitioner. The only figure in the evidence is 9:00-18:00, for the chronic-disease
@@ -176,10 +189,13 @@ def reschedule_appointment(
     ):
         raise SlotTakenError()
 
+    freed = (appointment.professional_id, appointment.starts_at, appointment.ends_at)
     appointment.starts_at, appointment.ends_at = data.starts_at, data.ends_at
     audit.record(db, user.id, "appointment.reschedule", appointment.patient_id)
     _commit_unless_slot_taken(db)
-    return _notified(db, user, appointment, Template.APPOINTMENT_MOVED)
+    out = _notified(db, user, appointment, Template.APPOINTMENT_MOVED)
+    _offer_freed_slot(db, user, *freed)
+    return out
 
 
 def cancel_appointment(
@@ -200,7 +216,9 @@ def cancel_appointment(
     appointment.cancel_reason = (data or AppointmentCancel()).reason
     audit.record(db, user.id, "appointment.cancel", appointment.patient_id)
     db.commit()
-    return _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
+    out = _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
+    _offer_freed_slot(db, user, appointment.professional_id, out.starts_at, out.ends_at)
+    return out
 
 
 def list_my_free_slots(
@@ -228,11 +246,14 @@ def reschedule_my_appointment(
     if all(slot.starts_at != data.starts_at for slot in _patient_free_slots(db, appointment, day)):
         raise SlotTakenError()
 
+    freed = (appointment.professional_id, appointment.starts_at, appointment.ends_at)
     length = _aware(appointment.ends_at) - _aware(appointment.starts_at)
     appointment.starts_at, appointment.ends_at = data.starts_at, data.starts_at + length
     audit.record(db, user.id, "appointment.reschedule", appointment.patient_id)
     _commit_unless_slot_taken(db)
-    return _notified(db, user, appointment, Template.APPOINTMENT_MOVED)
+    out = _notified(db, user, appointment, Template.APPOINTMENT_MOVED)
+    _offer_freed_slot(db, user, *freed)
+    return out
 
 
 def cancel_my_appointment(
@@ -248,7 +269,9 @@ def cancel_my_appointment(
     appointment.cancel_reason = CancelReason.PATIENT_REQUEST
     audit.record(db, user.id, "appointment.cancel", appointment.patient_id)
     db.commit()
-    return _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
+    out = _notified(db, user, appointment, Template.APPOINTMENT_CANCELLED)
+    _offer_freed_slot(db, user, appointment.professional_id, out.starts_at, out.ends_at)
+    return out
 
 
 def update_appointment(
@@ -693,6 +716,140 @@ def count_patients_with_status(
     return db.scalar(query) or 0
 
 
+# --- waiting list ----------------------------------------------------------------
+
+
+def add_to_waitlist(db: Session, user: CurrentUser, data: WaitlistEntryCreate) -> WaitlistEntryOut:
+    """Reception or a coordinator puts a patient in the queue for an earlier time with one of
+    their practitioners."""
+    if user.role not in BOOKING_ROLES:
+        _deny(db, user, "waitlist.add.denied", data.patient_id)
+    if not patients.patient_exists(db, data.patient_id):
+        raise NotFoundError("Patient not found")
+    if not care_team.is_in_care_team(db, data.professional_id, data.patient_id):
+        raise ConflictError("This person isn't in the patient's care team")
+    if _waiting_entry(db, data.patient_id, data.professional_id) is not None:
+        raise ConflictError("The patient is already waiting for this practitioner")
+
+    entry = WaitlistEntry(
+        **data.model_dump(exclude={"note"}),
+        note=data.note or None,
+        created_by=user.id,
+        created_at=datetime.now(UTC),
+    )
+    db.add(entry)
+    audit.record(db, user.id, "waitlist.add", data.patient_id)
+    try:
+        db.commit()
+    except IntegrityError as error:  # two people adding the same patient at once
+        db.rollback()
+        raise ConflictError("The patient is already waiting for this practitioner") from error
+    return _entries_out(db, [entry])[0]
+
+
+def list_waitlist(db: Session, user: CurrentUser) -> list[WaitlistEntryOut]:
+    """Everyone waiting, longest wait first."""
+    if user.role not in BOOKING_ROLES:
+        _deny(db, user, "waitlist.list.denied", None)
+    query = select(WaitlistEntry).where(WaitlistEntry.status == WaitlistStatus.WAITING)
+    entries = list(db.scalars(query.order_by(WaitlistEntry.created_at)))
+    audit.record_many(db, user.id, "waitlist.list", {e.patient_id for e in entries})
+    db.commit()
+    return _entries_out(db, entries)
+
+
+def remove_from_waitlist(db: Session, user: CurrentUser, entry_id: uuid.UUID) -> None:
+    """Off the list: the patient no longer waits. Times already offered lapse with it."""
+    if user.role not in BOOKING_ROLES:
+        _deny(db, user, "waitlist.remove.denied", None)
+    query = select(WaitlistEntry).where(WaitlistEntry.id == entry_id)
+    entry = db.scalar(query.with_for_update().execution_options(populate_existing=True))
+    if entry is None:
+        raise NotFoundError("Waiting-list entry not found")
+    if entry.status != WaitlistStatus.WAITING:
+        raise ConflictError("This patient is no longer waiting")
+
+    entry.status = WaitlistStatus.REMOVED
+    audit.record(db, user.id, "waitlist.remove", entry.patient_id)
+    db.commit()
+
+
+def list_my_slot_offers(db: Session, user: CurrentUser) -> list[SlotOfferOut]:
+    """For a patient: freed times offered to them that are still open, soonest first."""
+    patient_id = (
+        patients.get_patient_id_for_user(db, user.id) if user.role == Role.PATIENT else None
+    )
+    if patient_id is None:
+        _deny(db, user, "slot_offer.list.denied", None)
+    query = (
+        select(SlotOffer, WaitlistEntry)
+        .join(WaitlistEntry, SlotOffer.entry_id == WaitlistEntry.id)
+        .where(WaitlistEntry.patient_id == patient_id)
+        .where(WaitlistEntry.status == WaitlistStatus.WAITING)
+        .where(SlotOffer.status == OfferStatus.OPEN, SlotOffer.starts_at > datetime.now(UTC))
+        .order_by(SlotOffer.starts_at)
+    )
+    rows = list(db.execute(query))
+    audit.record(db, user.id, "slot_offer.list", patient_id)
+    db.commit()
+    staff = {u.id: u for u in identity.get_users(db, list({e.professional_id for _, e in rows}))}
+    return [
+        SlotOfferOut(
+            id=offer.id,
+            starts_at=_aware(offer.starts_at),
+            ends_at=_aware(offer.starts_at) + timedelta(minutes=entry.minutes),
+            professional_name=getattr(staff.get(entry.professional_id), "full_name", ""),
+            professional_discipline=getattr(staff.get(entry.professional_id), "discipline", None),
+            status=offer.status,
+        )
+        for offer, entry in rows
+    ]
+
+
+def accept_slot_offer(db: Session, user: CurrentUser, offer_id: uuid.UUID) -> AppointmentOut:
+    """The patient takes the freed time: it becomes their appointment, the other patients
+    offered the same time see it taken, and the practitioner is told."""
+    offer, entry = _own_offer(db, user, "slot_offer.accept.denied", offer_id)
+    if (
+        offer.status != OfferStatus.OPEN
+        or entry.status != WaitlistStatus.WAITING
+        or _aware(offer.starts_at) <= datetime.now(UTC)
+    ):
+        raise ConflictError("This time is no longer offered")
+    starts_at = _aware(offer.starts_at)
+    ends_at = starts_at + timedelta(minutes=entry.minutes)
+    if _has_overlap(db, entry.patient_id, entry.professional_id, starts_at, ends_at):
+        _close_offers(db, entry.professional_id, starts_at, OfferStatus.TAKEN)
+        db.commit()
+        raise SlotTakenError()
+
+    appointment = Appointment(
+        patient_id=entry.patient_id,
+        professional_id=entry.professional_id,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        created_by=user.id,
+    )
+    db.add(appointment)
+    _close_offers(db, entry.professional_id, starts_at, OfferStatus.TAKEN)
+    offer.status, offer.answered_at = OfferStatus.ACCEPTED, datetime.now(UTC)
+    entry.status = WaitlistStatus.BOOKED
+    audit.record(db, user.id, "slot_offer.accept", entry.patient_id)
+    _commit_unless_slot_taken(db)
+    return _notified(db, user, appointment, Template.APPOINTMENT_BOOKED)
+
+
+def decline_slot_offer(db: Session, user: CurrentUser, offer_id: uuid.UUID) -> None:
+    """Not this time: the patient stays on the waiting list for the next one."""
+    offer, entry = _own_offer(db, user, "slot_offer.decline.denied", offer_id)
+    if offer.status != OfferStatus.OPEN:
+        raise ConflictError("This time is no longer offered")
+
+    offer.status, offer.answered_at = OfferStatus.DECLINED, datetime.now(UTC)
+    audit.record(db, user.id, "slot_offer.decline", entry.patient_id)
+    db.commit()
+
+
 def institute_time_zone() -> ZoneInfo:
     return ZoneInfo(get_settings().institute_time_zone)
 
@@ -727,6 +884,140 @@ def _free_slots(day: date, length: timedelta, busy: list[TimeSlot]) -> list[Time
             free.append(TimeSlot(starts_at=candidate, ends_at=end))
         candidate += SLOT_STEP
     return free
+
+
+def _offer_freed_slot(
+    db: Session,
+    user: CurrentUser,
+    professional_id: uuid.UUID,
+    starts_at: datetime,
+    ends_at: datetime,
+) -> None:
+    """A time with this practitioner has just been freed: offer it to the patients who have
+    waited longest for them and fit in it. Nothing is offered too close to the time.
+
+    Runs after the change that freed it is committed, and commits its own offers.
+    """
+    starts_at, ends_at = _aware(starts_at), _aware(ends_at)
+    if starts_at - datetime.now(UTC) < OFFER_NOTICE:
+        return
+    length = int((ends_at - starts_at).total_seconds() // 60)
+    query = (
+        select(WaitlistEntry)
+        .where(WaitlistEntry.professional_id == professional_id)
+        .where(WaitlistEntry.status == WaitlistStatus.WAITING, WaitlistEntry.minutes <= length)
+        .order_by(WaitlistEntry.created_at)
+    )
+    offered = 0
+    professional_name = getattr(
+        next(iter(identity.get_users(db, [professional_id])), None), "full_name", ""
+    )
+    for entry in db.scalars(query):
+        if offered == OFFER_FAN_OUT:
+            break
+        entry_end = starts_at + timedelta(minutes=entry.minutes)
+        if _has_overlap(db, entry.patient_id, professional_id, starts_at, entry_end):
+            continue
+        if _already_offered(db, entry.id, starts_at):
+            continue
+        offer = SlotOffer(
+            entry_id=entry.id, starts_at=starts_at, ends_at=ends_at, created_at=datetime.now(UTC)
+        )
+        db.add(offer)
+        db.flush()
+        notifications.notify(
+            db,
+            [patients.get_user_id_for_patient(db, entry.patient_id)],
+            Template.SLOT_OFFERED,
+            offer.id,
+            {"starts_at": starts_at.isoformat(), "professional_name": professional_name},
+        )
+        audit.record(db, user.id, "slot_offer.create", entry.patient_id)
+        offered += 1
+    db.commit()
+
+
+def _already_offered(db: Session, entry_id: uuid.UUID, starts_at: datetime) -> bool:
+    query = select(SlotOffer.id).where(
+        SlotOffer.entry_id == entry_id, SlotOffer.starts_at == starts_at
+    )
+    return db.scalar(query.limit(1)) is not None
+
+
+def _close_offers(
+    db: Session, professional_id: uuid.UUID, starts_at: datetime, status: OfferStatus
+) -> None:
+    """Every open offer of this time with this practitioner ends: someone has taken it."""
+    entry_ids = select(WaitlistEntry.id).where(WaitlistEntry.professional_id == professional_id)
+    query = select(SlotOffer).where(
+        SlotOffer.entry_id.in_(entry_ids),
+        SlotOffer.starts_at == starts_at,
+        SlotOffer.status == OfferStatus.OPEN,
+    )
+    for offer in db.scalars(query):
+        offer.status, offer.answered_at = status, datetime.now(UTC)
+
+
+def _own_offer(
+    db: Session, user: CurrentUser, action: str, offer_id: uuid.UUID
+) -> tuple[SlotOffer, WaitlistEntry]:
+    """The patient's own offer, locked, with its waiting-list entry. Ownership is checked
+    first, so whether someone else's offer exists isn't revealed."""
+    query = (
+        select(SlotOffer, WaitlistEntry)
+        .join(WaitlistEntry, SlotOffer.entry_id == WaitlistEntry.id)
+        .where(SlotOffer.id == offer_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    row = db.execute(query).first()
+    patient_id = (
+        patients.get_patient_id_for_user(db, user.id) if user.role == Role.PATIENT else None
+    )
+    if row is None or patient_id is None or row[1].patient_id != patient_id:
+        _deny(db, user, action, row[1].patient_id if row else None)
+    return row
+
+
+def _waiting_entry(
+    db: Session, patient_id: uuid.UUID, professional_id: uuid.UUID
+) -> WaitlistEntry | None:
+    query = select(WaitlistEntry).where(
+        WaitlistEntry.patient_id == patient_id,
+        WaitlistEntry.professional_id == professional_id,
+        WaitlistEntry.status == WaitlistStatus.WAITING,
+    )
+    return db.scalar(query)
+
+
+def _entries_out(db: Session, entries: list[WaitlistEntry]) -> list[WaitlistEntryOut]:
+    """Names and open offers for each entry, in three queries whatever their number."""
+    names = patients.get_names(db, {e.patient_id for e in entries})
+    staff_ids = list({e.professional_id for e in entries})
+    staff = {u.id: u for u in identity.get_users(db, staff_ids)} if staff_ids else {}
+    open_offers = (
+        select(SlotOffer.entry_id, func.count(SlotOffer.id))
+        .where(SlotOffer.entry_id.in_([e.id for e in entries]))
+        .where(SlotOffer.status == OfferStatus.OPEN, SlotOffer.starts_at > datetime.now(UTC))
+        .group_by(SlotOffer.entry_id)
+    )
+    counts = {entry_id: count for entry_id, count in db.execute(open_offers).all()}
+    return [
+        WaitlistEntryOut(
+            id=e.id,
+            patient_id=e.patient_id,
+            patient_name=names.get(e.patient_id, ""),
+            professional_id=e.professional_id,
+            professional_name=getattr(staff.get(e.professional_id), "full_name", ""),
+            professional_discipline=getattr(staff.get(e.professional_id), "discipline", None),
+            minutes=e.minutes,
+            note=e.note,
+            status=e.status,
+            created_at=_aware(e.created_at),
+            open_offers=counts.get(e.id, 0),
+        )
+        for e in entries
+    ]
 
 
 def _own_changeable(

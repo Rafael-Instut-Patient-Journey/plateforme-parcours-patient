@@ -32,6 +32,7 @@ export const paths = {
     board: "/accueil",
     patients: "/accueil/patients",
     callBacks: "/accueil/a-rappeler",
+    waitlist: "/accueil/liste-attente",
     entryRequests: "/accueil/demandes",
     planning: "/accueil/planning",
     groups: "/accueil/seances-collectives",

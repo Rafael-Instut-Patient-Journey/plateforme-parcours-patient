@@ -12,6 +12,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     Uuid,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -180,3 +181,84 @@ class GroupEnrollment(Base):
         default=EnrollmentStatus.ENROLLED,
     )
     enrolled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class WaitlistStatus(StrEnum):
+    WAITING = "waiting"
+    BOOKED = "booked"  # took a freed slot
+    REMOVED = "removed"  # taken off by staff
+
+
+class OfferStatus(StrEnum):
+    OPEN = "open"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    TAKEN = "taken"  # someone else accepted the same slot first
+
+
+# The longest session a waiting patient can ask for, as for availability.
+MAX_WAITLIST_MINUTES = 240
+
+
+class WaitlistEntry(Base):
+    """A patient waiting for an earlier time with one practitioner: when another patient's
+    appointment with them is called off, the freed time is offered to whoever waits [S26]."""
+
+    __tablename__ = "waitlist_entries"
+    __table_args__ = (
+        Index("ix_waitlist_entries_professional_created", "professional_id", "created_at"),
+        CheckConstraint(
+            f"status IN {tuple(_values(WaitlistStatus))}", name="ck_waitlist_entries_status_valid"
+        ),
+        CheckConstraint(
+            f"minutes BETWEEN 15 AND {MAX_WAITLIST_MINUTES}",
+            name="ck_waitlist_entries_minutes_range",
+        ),
+        # One place in the queue per patient and practitioner.
+        Index(
+            "uq_waitlist_entries_waiting",
+            "patient_id",
+            "professional_id",
+            unique=True,
+            sqlite_where=text("status = 'waiting'"),
+            postgresql_where=text("status = 'waiting'"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    patient_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)  # id only: no cross-module FK
+    professional_id: Mapped[uuid.UUID] = mapped_column(Uuid)
+    minutes: Mapped[int] = mapped_column(SmallInteger)
+    # Administrative only ("mornings only"), never clinical information.
+    note: Mapped[str | None] = mapped_column(String(NOTE_MAX_LENGTH))
+    status: Mapped[WaitlistStatus] = mapped_column(
+        Enum(WaitlistStatus, native_enum=False, length=16, values_callable=_values),
+        default=WaitlistStatus.WAITING,
+    )
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SlotOffer(Base):
+    """A freed time offered to one waiting patient. Several patients may be offered the same
+    time: the first to accept books it, and the others' offers become "taken"."""
+
+    __tablename__ = "slot_offers"
+    __table_args__ = (
+        UniqueConstraint("entry_id", "starts_at"),
+        CheckConstraint("ends_at > starts_at", name="ck_slot_offers_ends_after_start"),
+        CheckConstraint(
+            f"status IN {tuple(_values(OfferStatus))}", name="ck_slot_offers_status_valid"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    entry_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("waitlist_entries.id"), index=True)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[OfferStatus] = mapped_column(
+        Enum(OfferStatus, native_enum=False, length=16, values_callable=_values),
+        default=OfferStatus.OPEN,
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

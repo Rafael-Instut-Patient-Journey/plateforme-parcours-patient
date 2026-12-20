@@ -263,3 +263,58 @@ export function useCancelGroupSession(sessionId: string) {
     ),
   );
 }
+
+export type WaitlistEntry = Schemas["WaitlistEntryOut"];
+export type SlotOffer = Schemas["SlotOfferOut"];
+
+/** Waiting patients and offers change with appointments: refreshed under the same key. */
+const WAITLIST = [...APPOINTMENTS, "waitlist"] as const;
+
+/** Everyone waiting for an earlier time, longest wait first (reception, coordinators). */
+export function useWaitlist() {
+  return useQuery({
+    queryKey: WAITLIST,
+    queryFn: () => unwrap(api.GET("/api/v1/scheduling/waitlist")),
+  });
+}
+
+export function useAddToWaitlist() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["WaitlistEntryCreate"]) => unwrap(api.POST("/api/v1/scheduling/waitlist", { body })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: WAITLIST }),
+  });
+}
+
+export function useRemoveFromWaitlist() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (entryId: string) =>
+      unwrap(api.DELETE("/api/v1/scheduling/waitlist/{entry_id}", { params: { path: { entry_id: entryId } } })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: WAITLIST }),
+  });
+}
+
+/** For a patient: freed times offered to them. */
+export function useMySlotOffers() {
+  return useQuery({
+    queryKey: [...APPOINTMENTS, "offers"],
+    queryFn: () => unwrap(api.GET("/api/v1/scheduling/slot-offers/mine")),
+  });
+}
+
+export function useAnswerSlotOffer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ offerId, accept }: { offerId: string; accept: boolean }) =>
+      accept
+        ? unwrap(
+            api.POST("/api/v1/scheduling/slot-offers/{offer_id}/accept", { params: { path: { offer_id: offerId } } }),
+          )
+        : unwrap(
+            api.POST("/api/v1/scheduling/slot-offers/{offer_id}/decline", { params: { path: { offer_id: offerId } } }),
+          ),
+    // Refreshed whatever the outcome: a refusal means someone else took the time first.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: APPOINTMENTS }),
+  });
+}

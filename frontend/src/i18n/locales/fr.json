@@ -89,6 +89,7 @@
     "adminFaq": "Gérer la FAQ",
     "patientMessages": "Messages",
     "receptionCallBacks": "À rappeler",
+    "receptionWaitlist": "Liste d’attente",
     "adminAudit": "Journal d’accès",
     "planning": "Planning partagé",
     "groups": "Séances collectives",
@@ -249,7 +250,8 @@
         "steps": [
           "Prenez un rendez-vous pour le patient qui n’en a pas.",
           "Essayez de réserver le même créneau pour l’autre patient : il doit être refusé.",
-          "Déplacez le rendez-vous de demain, puis annulez-le."
+          "Déplacez le rendez-vous de demain, puis annulez-le.",
+          "Ouvrez la « Liste d’attente » : le créneau libéré a été proposé à l’autre patient."
         ]
       },
       "care_pathway": {
@@ -272,12 +274,13 @@
       },
       "patient_portal": {
         "title": "L’espace du patient",
-        "intro": "Un patient en cours de parcours : un questionnaire à remplir, une séance à évaluer, un rendez-vous demain, un autre la semaine prochaine et un message de son coordinateur.",
+        "intro": "Un patient en cours de parcours : un questionnaire à remplir, une séance à évaluer, un rendez-vous demain, un autre la semaine prochaine, un message de son coordinateur et un créneau libéré qui lui est proposé.",
         "steps": [
           "Répondez au questionnaire de qualité de vie.",
           "Évaluez la séance d’aujourd’hui.",
           "Consultez votre rendez-vous de demain et répondez au message.",
-          "Déplacez le rendez-vous de la semaine prochaine à un autre horaire."
+          "Déplacez le rendez-vous de la semaine prochaine à un autre horaire.",
+          "Prenez le créneau qui s’est libéré, ou refusez-le."
         ]
       }
     }
@@ -940,7 +943,8 @@
       "message_received": "Nouveau message.",
       "session_to_rate": "Comment s’est passée votre séance du {{date}} avec {{name}} ? Donnez votre avis.",
       "task_assigned": "Une tâche vous a été confiée.",
-      "file_shared": "Un dossier patient a été partagé avec vous ({{reason}})."
+      "file_shared": "Un dossier patient a été partagé avec vous ({{reason}}).",
+      "slot_offered": "Un créneau s’est libéré le {{date}} à {{time}} avec {{name}}. Prenez-le dans vos rendez-vous."
     }
   },
   "messages": {
@@ -1081,6 +1085,47 @@
     "call": "Appeler {{name}}",
     "open": "Fiche de {{name}}",
     "rebooked": "Rendez-vous déjà repris"
+  },
+  "waitlist": {
+    "title": "Liste d’attente",
+    "intro": "Les patients qui attendent un rendez-vous plus tôt. Quand un rendez-vous est annulé ou déplacé, le créneau libéré leur est proposé, aux plus anciens d’abord. Le premier qui l’accepte le prend.",
+    "empty": "Personne n’attend",
+    "emptyHint": "Ajoutez un patient depuis sa fiche, section « Liste d’attente ».",
+    "waitingSince": "En attente depuis le {{date}}",
+    "minutes": "Séance de {{minutes}} min",
+    "offers_one": "{{count}} créneau proposé",
+    "offers_other": "{{count}} créneaux proposés",
+    "remove": "Retirer",
+    "removeFor": "{{name}} de la liste d’attente de {{professional}}",
+    "removeFailed": "Le retrait n’a pas abouti. Réessayez.",
+    "open": "Fiche de {{name}}",
+    "section": "Liste d’attente",
+    "sectionIntro": "Pour un patient qui voudrait un rendez-vous plus tôt : un créneau libéré avec ce praticien lui sera proposé.",
+    "waitsFor": "Attend {{name}}",
+    "notWaiting": "Ce patient n’est sur aucune liste d’attente.",
+    "add": "Ajouter à la liste d’attente",
+    "with": "Praticien attendu",
+    "choose": "Choisir dans l’équipe de soins",
+    "emptyTeam": "Ajoutez d’abord un praticien à l’équipe de soins.",
+    "duration": "Durée de la séance",
+    "note": "Note pour l’accueil (facultatif)",
+    "noteHint": "Par exemple « matins seulement ». Pas d’information médicale.",
+    "submit": "Mettre en attente",
+    "added": "Ajouté à la liste d’attente.",
+    "already": "Ce patient attend déjà ce praticien.",
+    "failed": "L’ajout n’a pas abouti. Réessayez."
+  },
+  "slotOffers": {
+    "title": "Un créneau s’est libéré",
+    "intro": "Vous êtes sur la liste d’attente : ce créneau vous est proposé. Le premier patient qui l’accepte le prend.",
+    "when": "{{date}} à {{time}}",
+    "with": "avec {{name}}",
+    "accept": "Prendre ce créneau",
+    "decline": "Non merci",
+    "acceptFor": "le {{date}} à {{time}}",
+    "accepted": "C’est noté : le rendez-vous est dans votre liste.",
+    "taken": "Ce créneau vient d’être pris par un autre patient. Vous restez sur la liste d’attente.",
+    "failed": "Votre réponse n’a pas été enregistrée. Réessayez."
   },
   "audit": {
     "title": "Journal d’accès",

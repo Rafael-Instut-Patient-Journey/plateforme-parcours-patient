@@ -22,6 +22,7 @@ class Template(StrEnum):
     SESSION_TO_RATE = "session_to_rate"
     TASK_ASSIGNED = "task_assigned"
     FILE_SHARED = "file_shared"
+    SLOT_OFFERED = "slot_offered"
 
 
 class Channel(StrEnum):

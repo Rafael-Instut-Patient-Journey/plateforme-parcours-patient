@@ -23,6 +23,7 @@ import { DateLeaf, EncounterPerson, GroupTag, useEncounterTitle, useRelativeDay 
 import { encounterAnchor, groupByDay, isCancelled, toEncounters, type Encounter } from "../encounters/encounters";
 import { ChangeMyAppointment } from "./ChangeMyAppointment";
 import { RateSessions } from "./RateSessions";
+import { SlotOffers } from "./SlotOffers";
 
 /** One appointment or class: the time, what it is, and the person the patient will meet. */
 function EncounterItem({ encounter }: { encounter: Encounter }) {
@@ -277,6 +278,7 @@ export function PatientAppointmentsPage() {
         </Link>
       </PageHeader>
       <p className="mb-8 max-w-prose text-lg leading-relaxed text-muted-foreground">{t("patientAppointments.intro")}</p>
+      <SlotOffers />
       <QueryState
         query={appointments}
         empty={{

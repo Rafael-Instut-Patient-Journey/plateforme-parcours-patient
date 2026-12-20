@@ -89,6 +89,7 @@
     "adminFaq": "Manage the FAQ",
     "patientMessages": "Messages",
     "receptionCallBacks": "To call back",
+    "receptionWaitlist": "Waiting list",
     "adminAudit": "Access log",
     "planning": "Shared planning",
     "groups": "Group sessions",
@@ -249,7 +250,8 @@
         "steps": [
           "Book an appointment for the patient who has none.",
           "Try to book the same slot for the other patient: it must be refused.",
-          "Move tomorrow’s appointment, then cancel it."
+          "Move tomorrow’s appointment, then cancel it.",
+          "Open the “Waiting list”: the freed time has been offered to the other patient."
         ]
       },
       "care_pathway": {
@@ -272,12 +274,13 @@
       },
       "patient_portal": {
         "title": "The patient’s space",
-        "intro": "A patient partway through a pathway: a questionnaire to fill in, a session to rate, an appointment tomorrow, another next week and a message from their coordinator.",
+        "intro": "A patient partway through a pathway: a questionnaire to fill in, a session to rate, an appointment tomorrow, another next week, a message from their coordinator and a freed time offered to them.",
         "steps": [
           "Answer the quality-of-life questionnaire.",
           "Rate today’s session.",
           "Check tomorrow’s appointment and reply to the message.",
-          "Move next week’s appointment to another time."
+          "Move next week’s appointment to another time.",
+          "Take the time that has come free, or decline it."
         ]
       }
     }
@@ -940,7 +943,8 @@
       "message_received": "New message.",
       "session_to_rate": "How did your session on {{date}} with {{name}} go? Give your feedback.",
       "task_assigned": "A task was given to you.",
-      "file_shared": "A patient file was shared with you ({{reason}})."
+      "file_shared": "A patient file was shared with you ({{reason}}).",
+      "slot_offered": "A time has come free on {{date}} at {{time}} with {{name}}. Take it in your appointments."
     }
   },
   "messages": {
@@ -1081,6 +1085,47 @@
     "call": "Call {{name}}",
     "open": "{{name}}'s file",
     "rebooked": "Already rebooked"
+  },
+  "waitlist": {
+    "title": "Waiting list",
+    "intro": "Patients waiting for an earlier appointment. When an appointment is cancelled or moved, the freed time is offered to them, longest wait first. The first to accept takes it.",
+    "empty": "Nobody is waiting",
+    "emptyHint": "Add a patient from their file, in the “Waiting list” section.",
+    "waitingSince": "Waiting since {{date}}",
+    "minutes": "{{minutes}}-minute session",
+    "offers_one": "{{count}} time offered",
+    "offers_other": "{{count}} times offered",
+    "remove": "Remove",
+    "removeFor": "{{name}} from {{professional}}’s waiting list",
+    "removeFailed": "Removing didn’t work. Try again.",
+    "open": "{{name}}’s file",
+    "section": "Waiting list",
+    "sectionIntro": "For a patient who would like an earlier appointment: a time freed with this practitioner will be offered to them.",
+    "waitsFor": "Waiting for {{name}}",
+    "notWaiting": "This patient isn’t on any waiting list.",
+    "add": "Add to the waiting list",
+    "with": "Practitioner",
+    "choose": "Choose from the care team",
+    "emptyTeam": "Add a practitioner to the care team first.",
+    "duration": "Session length",
+    "note": "Note for reception (optional)",
+    "noteHint": "For example “mornings only”. No medical information.",
+    "submit": "Put on the waiting list",
+    "added": "Added to the waiting list.",
+    "already": "This patient is already waiting for this practitioner.",
+    "failed": "Adding didn’t work. Try again."
+  },
+  "slotOffers": {
+    "title": "A time has come free",
+    "intro": "You’re on the waiting list, so this time is offered to you. The first patient to accept it takes it.",
+    "when": "{{date}} at {{time}}",
+    "with": "with {{name}}",
+    "accept": "Take this time",
+    "decline": "No thanks",
+    "acceptFor": "on {{date}} at {{time}}",
+    "accepted": "Done: the appointment is in your list.",
+    "taken": "Another patient has just taken this time. You stay on the waiting list.",
+    "failed": "Your answer wasn’t saved. Try again."
   },
   "audit": {
     "title": "Access log",
