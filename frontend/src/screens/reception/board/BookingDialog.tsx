@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, Phone, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Plus, Search, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { usePatients } from "../../../api/patients";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { BookingForm } from "../../../components/forms/BookingForm";
 import { Button } from "../../../components/forms/Button";
-import { formatDate, formatPhone } from "../../../lib/format";
+import { formatDate } from "../../../lib/format";
 import { useDebouncedValue } from "../../../lib/hooks/useDebouncedValue";
 import { initials } from "../../../lib/initials";
 import { paths } from "@/lib/paths";
@@ -207,14 +207,8 @@ function PatientChoice({ patient, onChoose }: { patient: Patient; onChoose: () =
       </Avatar>
       <span className="grid min-w-0 flex-1 gap-0.5">
         <strong className="truncate font-semibold">{name}</strong>
-        <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-          <span>{t("receptionPatients.bornOn", { date: formatDate(patient.birth_date) })}</span>
-          {patient.phone && (
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums">
-              <Phone size={13} strokeWidth={1.75} aria-hidden="true" />
-              {formatPhone(patient.phone)}
-            </span>
-          )}
+        <span className="text-sm text-muted-foreground">
+          {t("receptionPatients.bornOn", { date: formatDate(patient.birth_date) })}
         </span>
       </span>
       <ChevronRight

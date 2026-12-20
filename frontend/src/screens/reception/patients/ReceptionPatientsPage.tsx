@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Phone, Search, UserPlus, X } from "lucide-react";
+import { ChevronRight, Search, UserPlus, X } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { usePatients } from "../../../api/patients";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { useDebouncedValue } from "../../../lib/hooks/useDebouncedValue";
 import { usePageTitle } from "../../../lib/hooks/usePageTitle";
-import { formatDate, formatPhone } from "../../../lib/format";
+import { formatDate } from "../../../lib/format";
 import { initials } from "../../../lib/initials";
 import { RegisterPatientForm } from "./RegisterPatientForm";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -113,13 +113,12 @@ export function ReceptionPatientsPage() {
 }
 
 /**
- * One patient: initials, name, birth date (how reception tells namesakes apart) and phone. On a
- * phone the number joins the second line instead of wrapping under the chevron.
+ * One patient: initials, name and birth date (how reception tells namesakes apart). The phone
+ * number is only on the patient's page, so a list on screen at the desk shows no numbers.
  */
 function DirectoryRow({ patient }: { patient: Patient }) {
   const { t } = useTranslation();
   const name = `${patient.first_name} ${patient.last_name}`;
-  const phone = patient.phone ? formatPhone(patient.phone) : null;
   return (
     <li>
       <Link
@@ -136,21 +135,6 @@ function DirectoryRow({ patient }: { patient: Patient }) {
           <span className="text-sm text-muted-foreground">
             {t("receptionPatients.bornOn", { date: formatDate(patient.birth_date) })}
           </span>
-          {phone && (
-            // Phones: the number gets its own line, so it never breaks against the chevron.
-            <span className="flex items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground tabular-nums sm:hidden">
-              <Phone size={13} strokeWidth={1.75} aria-hidden="true" />
-              {phone}
-            </span>
-          )}
-        </span>
-        <span className="hidden w-40 shrink-0 items-center gap-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums sm:flex">
-          {phone && (
-            <>
-              <Phone size={14} strokeWidth={1.75} aria-hidden="true" />
-              {phone}
-            </>
-          )}
         </span>
         <ChevronRight
           className="shrink-0 text-muted-foreground transition-transform group-hover/row:translate-x-0.5"

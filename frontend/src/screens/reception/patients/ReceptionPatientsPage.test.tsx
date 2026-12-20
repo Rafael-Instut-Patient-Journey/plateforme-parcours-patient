@@ -28,7 +28,7 @@ describe("ReceptionPatientsPage", () => {
     expect(screen.getByRole("searchbox", { name: "Rechercher par nom ou téléphone" })).toHaveValue("Synth");
     const row = await screen.findByRole("link", { name: /Alex Synthetic/ });
     expect(row).toHaveAttribute("href", "/accueil/patients/p1");
-    expect(row).toHaveTextContent("06 12 34 56 78");
+    expect(row).not.toHaveTextContent("06 12 34 56 78");
     await vi.waitFor(() =>
       expect(fetch.mock.calls.some(([input]) => (input as Request).url.includes("search=Synth"))).toBe(true),
     );
