@@ -115,8 +115,10 @@ def test_reception_day_has_a_patient_waiting_and_others_still_expected(db, clien
     start(client, db, "reception_day")
 
     statuses = todays_statuses(db)
+    reported = db.scalars(select(scheduling.Appointment.patient_reported_at)).all()
 
     assert sorted(statuses) == ["arrived", "scheduled", "scheduled", "scheduled"]
+    assert len([r for r in reported if r is not None]) == 1
 
 
 def test_booking_has_a_patient_waiting_for_an_earlier_time(db, client, scenarios_on):

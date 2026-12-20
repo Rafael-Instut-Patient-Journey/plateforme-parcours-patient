@@ -88,7 +88,8 @@ def _is_on() -> bool:
 
 
 def _reception_day(db: Session, cast: _Cast) -> UserOut:
-    """A morning at the desk: one patient to check in, one waiting, one late, one for later."""
+    """A morning at the desk: one patient to check in, who said from their phone they're here,
+    one waiting, one late, one for later."""
     soon, waiting, late, later = (
         _add_patient(db, cast, name) for name in ("Camille", "Sacha", "Noa", "Alix")
     )
@@ -96,6 +97,8 @@ def _reception_day(db: Session, cast: _Cast) -> UserOut:
     arrived = _book(db, cast, waiting, _today_in(minutes=-30))
     _book(db, cast, late, _today_in(minutes=-75))
     _book(db, cast, later, _today_in(minutes=90))
+    scheduling.report_patient_arrival(db, soon)
+    db.commit()
     reception.change_status(db, _as(cast.secretary), arrived.id, AppointmentStatus.ARRIVED)
     return cast.secretary
 

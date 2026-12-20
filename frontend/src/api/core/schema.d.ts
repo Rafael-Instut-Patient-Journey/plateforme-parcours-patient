@@ -1105,6 +1105,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reception/arrival-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Arrival Code
+         * @description Today's code for the QR code on the entrance tablet.
+         */
+        get: operations["get_arrival_code_api_v1_reception_arrival_code_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reception/arrivals/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report My Arrival
+         * @description A patient says they've arrived, with the code their phone read at the entrance.
+         */
+        post: operations["report_my_arrival_api_v1_reception_arrivals_mine_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reception/call-backs": {
         parameters: {
             query?: never;
@@ -1731,6 +1771,8 @@ export interface components {
             arrived_at?: string | null;
             /** Called In At */
             called_in_at?: string | null;
+            /** Patient Reported At */
+            patient_reported_at?: string | null;
             cancel_reason?: components["schemas"]["CancelReason"] | null;
             /** Note */
             note?: string | null;
@@ -1769,6 +1811,27 @@ export interface components {
         AppointmentUpdate: {
             /** Note */
             note: string;
+        };
+        /**
+         * ArrivalCodeOut
+         * @description What the entrance tablet shows as a QR code today.
+         */
+        ArrivalCodeOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Code */
+            code: string;
+        };
+        /**
+         * ArrivalReport
+         * @description The code the patient's phone read from the tablet.
+         */
+        ArrivalReport: {
+            /** Code */
+            code: string;
         };
         /** AssessmentOut */
         AssessmentOut: {
@@ -2924,6 +2987,26 @@ export interface components {
              * Format: date-time
              */
             starts_at: string;
+        };
+        /**
+         * MyArrival
+         * @description What the patient sees once they've said they're here: which appointment, with whom.
+         */
+        MyArrival: {
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Professional Name */
+            professional_name: string;
+            /** Professional Discipline */
+            professional_discipline?: string | null;
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
         };
         /** NeedCreate */
         NeedCreate: {
@@ -6101,6 +6184,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_arrival_code_api_v1_reception_arrival_code_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalCodeOut"];
+                };
+            };
+        };
+    };
+    report_my_arrival_api_v1_reception_arrivals_mine_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArrivalReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyArrival"];
                 };
             };
             /** @description Validation Error */

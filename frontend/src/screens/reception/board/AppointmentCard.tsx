@@ -216,6 +216,14 @@ function timeSignal(a: Appointment, now: Date, t: TFunction): Signal | null {
       tone: "neutral",
     };
   }
+  // The patient said from their phone that they're here: reception confirms with "Arrivé".
+  if (a.status === "scheduled" && a.patient_reported_at) {
+    return {
+      text: t("board.reportedArrival", { time: formatTime(a.patient_reported_at) }),
+      attention: false,
+      tone: "info",
+    };
+  }
   // Nobody is expected at the desk for a phone session, so it is never "late" here.
   const late = a.kind === "phone" ? 0 : minutesLate(a, now);
   if (late > 0) return { text: t("board.late", { duration: formatMinutes(late) }), attention: true, tone: "warning" };

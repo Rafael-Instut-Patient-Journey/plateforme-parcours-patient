@@ -35,6 +35,13 @@ function renderCard(a: Appointment) {
 }
 
 describe("AppointmentCard", () => {
+  it("flags a patient who said from their phone that they've arrived, for reception to confirm", () => {
+    renderCard(appointment({ starts_at: "2030-01-10T12:10:00Z", patient_reported_at: "2030-01-10T11:58:00Z" }));
+
+    expect(screen.getByText("Signale son arrivée · 12 h 58 · à confirmer")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Arrivé/ })).toBeInTheDocument();
+  });
+
   it("never checks in a phone session: it is called or closed instead", () => {
     renderCard(appointment({ kind: "phone" }));
 

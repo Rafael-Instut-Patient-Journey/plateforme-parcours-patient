@@ -83,10 +83,10 @@ src/
     patient/               patient-file sections shared by portals (care team, appointments, care plan, directory)
   screens/
     public/                login (with the demo shortcuts) · faq · not_found
-    patient/               home · appointments · pathway · questionnaires · messages
+    patient/               home · appointments · arrival (after the entrance QR code) · pathway · questionnaires · messages
     professional/          home · schedule · patients (file, clinical profile, report) · pathways · needs · planning · groups · dashboard
     shared/                notifications · tasks
-    reception/             board (arrivals, waiting room) · planning · patients · call_backs · waitlist
+    reception/             board (arrivals, waiting room) · kiosk (arrival QR code) · planning · patients · call_backs · waitlist
     admin/                 users · faq · audit
 ```
 
@@ -104,7 +104,7 @@ URLs are per role), and most pages draw on several modules, so this table is the
 | `care_team`                             | `care_team.ts`          | `components/patient` (care team section), `screens/professional/patients`                                                                                                                                                                                                                  |
 | `pathways`                              | `pathways.ts`           | `screens/professional/patients`, `pathways`, `needs` · `screens/patient/home`, `pathway`, `messages` · `screens/shared/tasks` · `components/messaging`                                                                                                                                     |
 | `scheduling`                            | `scheduling.ts`         | `components/appointments` (incl. week planning), `components/forms` (booking), `screens/reception/board`, `planning`, `screens/professional/schedule`, `planning`, `groups` (also at `/accueil/seances-collectives`), `screens/reception/waitlist`, `screens/patient/appointments`, `home` |
-| `reception`                             | `reception.ts`          | `screens/reception/board`, `call_backs`                                                                                                                                                                                                                                                    |
+| `reception`                             | `reception.ts`          | `screens/reception/board`, `kiosk`, `call_backs`, `screens/patient/arrival`                                                                                                                                                                                                                |
 | `questionnaires`                        | `questionnaires.ts`     | `screens/patient/questionnaires`, `home`, `appointments` (sessions to rate) · `screens/professional/patients` (scores, session ratings)                                                                                                                                                    |
 | `analytics`                             | `analytics.ts`          | `screens/professional/dashboard` (also shown to admins at `/admin/tableau-de-bord`)                                                                                                                                                                                                        |
 | `faq`                                   | `faq.ts`                | `screens/public/faq`, `screens/admin/faq`                                                                                                                                                                                                                                                  |

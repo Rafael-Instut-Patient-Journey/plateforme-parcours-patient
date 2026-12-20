@@ -106,6 +106,9 @@ class Appointment(Base):
     # Waiting room: when the patient checked in, and when they were called in.
     arrived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     called_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # When the patient said, from their phone at the entrance, that they had arrived. Reception
+    # still confirms the arrival itself: this only flags the card [S26].
+    patient_reported_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_reason: Mapped[CancelReason | None] = mapped_column(

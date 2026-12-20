@@ -2,15 +2,18 @@
 Phone follow-up of patients who stop coming: each call reception or a coordinator makes, and
 the coordinator's decision on whether a patient is lost to follow-up.
 
+Also the day's arrival code, shown as a QR code on the tablet at the entrance: a patient who
+scans it says from their own phone that they have arrived.
+
 An appointment's status (scheduled, arrived, done, no-show) belongs to scheduling, so
 reception, practitioners and analytics all read the same value.
 """
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, Index, String, Uuid
+from sqlalchemy import CheckConstraint, Date, DateTime, Enum, Index, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -84,5 +87,18 @@ class FollowUpReview(Base):
     decision: Mapped[FollowUpDecision] = mapped_column(_enum(FollowUpDecision, 16))
     decided_by: Mapped[uuid.UUID] = mapped_column(Uuid)
     decided_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
+
+
+class ArrivalCode(Base):
+    """The code of the day on the entrance tablet. A new one each day, so a photo of yesterday's
+    QR code taken home can't be used to check in from there."""
+
+    __tablename__ = "arrival_codes"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    code: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )

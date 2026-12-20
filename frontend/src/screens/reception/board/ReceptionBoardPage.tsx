@@ -5,6 +5,7 @@ import {
   CalendarClock,
   ChevronDown,
   Download,
+  QrCode,
   Search,
   SlidersHorizontal,
   Stethoscope,
@@ -32,6 +33,7 @@ import { ClosedAppointmentCard } from "./ClosedAppointmentCard";
 import { actionsFor, groupBoard, minutesLate, type DayKind } from "./board";
 import { DayField, DayNavigator } from "./DayNavigator";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 
@@ -94,7 +96,17 @@ export function ReceptionBoardPage() {
           <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">{dayLabel}</p>
           <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{title}</h1>
         </div>
-        <BookingDialog day={day} />
+        <div className="flex shrink-0 gap-2">
+          {/* For the tablet at the entrance: patients scan its code to say they've arrived. */}
+          <Link
+            href={paths.reception.kiosk}
+            className={cn(buttonVariants({ variant: "outline" }), "max-sm:w-11 max-sm:px-0")}
+          >
+            <QrCode aria-hidden="true" />
+            <span className="max-sm:sr-only">{t("kiosk.open")}</span>
+          </Link>
+          <BookingDialog day={day} />
+        </div>
       </header>
 
       {/* One toolbar: the day's search, then the period control and its secondary tools. */}

@@ -239,7 +239,7 @@
         "title": "Une journée à l’accueil",
         "intro": "Quatre rendez-vous aujourd’hui : un patient arrive, un autre attend déjà, un troisième est en retard.",
         "steps": [
-          "Enregistrez l’arrivée du patient attendu dans un quart d’heure.",
+          "Le patient attendu dans un quart d’heure a signalé son arrivée depuis son téléphone : confirmez-la.",
           "Faites entrer en séance le patient qui attend, puis terminez sa séance.",
           "Marquez absent le patient en retard, puis retrouvez-le dans « À rappeler »."
         ]
@@ -780,6 +780,7 @@
     "waitingFor": "Attend depuis {{duration}}",
     "inSessionFor": "En séance depuis {{duration}}",
     "late": "En retard · {{duration}}",
+    "reportedArrival": "Signale son arrivée · {{time}} · à confirmer",
     "chooseDay": "Choisir le jour",
     "previousDay": "Veille",
     "today": "Aujourd’hui",
@@ -1114,6 +1115,28 @@
     "added": "Ajouté à la liste d’attente.",
     "already": "Ce patient attend déjà ce praticien.",
     "failed": "L’ajout n’a pas abouti. Réessayez."
+  },
+  "kiosk": {
+    "title": "Borne d’arrivée",
+    "open": "Borne d’arrivée",
+    "exit": "Quitter la borne",
+    "welcome": "Bienvenue",
+    "instructions": "Signalez votre arrivée avec votre téléphone.",
+    "qrLabel": "Code QR pour signaler votre arrivée",
+    "howTo": "Ouvrez l’appareil photo et visez le code.",
+    "noPhone": "Pas de téléphone ? Présentez-vous à l’accueil."
+  },
+  "arrival": {
+    "title": "Vous êtes arrivé ?",
+    "intro": "Prévenez l’accueil que vous êtes là. Il confirmera votre arrivée.",
+    "submit": "Je suis arrivé",
+    "done": "C’est noté, l’accueil est prévenu.",
+    "appointment": "Votre rendez-vous de {{time}} avec {{name}}.",
+    "doneHint": "Installez-vous en salle d’attente : on viendra vous chercher.",
+    "seeAppointments": "Voir mes rendez-vous",
+    "oldCode": "Ce code n’est plus valable. Scannez à nouveau le code à l’entrée.",
+    "nothingToday": "Nous ne trouvons pas de rendez-vous à signaler aujourd’hui. Adressez-vous à l’accueil.",
+    "failed": "Votre arrivée n’a pas été enregistrée. Réessayez ou adressez-vous à l’accueil."
   },
   "slotOffers": {
     "title": "Un créneau s’est libéré",

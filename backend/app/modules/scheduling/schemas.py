@@ -76,6 +76,8 @@ class AppointmentOut(BaseModel):
     status: AppointmentStatus
     arrived_at: datetime | None = None
     called_in_at: datetime | None = None
+    # The patient said they had arrived; reception hasn't confirmed it while still scheduled.
+    patient_reported_at: datetime | None = None
     cancel_reason: CancelReason | None = None
     # Staff only: left empty in the patient's own views.
     note: str | None = None

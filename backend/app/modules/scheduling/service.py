@@ -379,6 +379,35 @@ def list_between(
     return _to_out(db, list(db.scalars(query.order_by(Appointment.starts_at))))
 
 
+def report_patient_arrival(db: Session, patient_id: uuid.UUID) -> AppointmentOut:
+    """The patient says they are at the Institute: flag their next on-site appointment today
+    for reception to confirm. Saying it twice keeps the first time.
+
+    Callers check access, audit and commit.
+    """
+    now = datetime.now(UTC)
+    start, end = day_window(now.astimezone(institute_time_zone()).date(), institute_time_zone())
+    query = (
+        select(Appointment)
+        .where(Appointment.patient_id == patient_id)
+        .where(
+            Appointment.starts_at >= start, Appointment.starts_at < end, Appointment.ends_at > now
+        )
+        .where(
+            Appointment.status == AppointmentStatus.SCHEDULED,
+            Appointment.kind == AppointmentKind.ON_SITE,
+        )
+        .order_by(Appointment.starts_at)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    appointment = db.scalars(query).first()
+    if appointment is None:
+        raise NotFoundError("No appointment to check in for today")
+    appointment.patient_reported_at = appointment.patient_reported_at or now
+    return _to_out(db, [appointment])[0]
+
+
 def set_status(db: Session, appointment_id: uuid.UUID, status: AppointmentStatus) -> AppointmentOut:
     """Move an appointment along its lifecycle and stamp the waiting-room times.
 
@@ -1332,6 +1361,7 @@ def _to_out(
             kind=a.kind or AppointmentKind.ON_SITE,
             status=a.status,
             arrived_at=a.arrived_at and _aware(a.arrived_at),
+            patient_reported_at=a.patient_reported_at and _aware(a.patient_reported_at),
             called_in_at=a.called_in_at and _aware(a.called_in_at),
             cancel_reason=a.cancel_reason,
             note=a.note if with_notes else None,

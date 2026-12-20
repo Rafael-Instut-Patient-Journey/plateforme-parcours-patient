@@ -89,3 +89,22 @@ export function useReviewFollowUp() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: FOLLOW_UP }),
   });
 }
+
+/** Today's code for the QR code on the entrance tablet. Checked again every few minutes, so
+ * the code changes on its own when the day does. */
+export function useArrivalCode() {
+  return useQuery({
+    queryKey: ["arrival-code"],
+    queryFn: () => unwrap(api.GET("/api/v1/reception/arrival-code")),
+    refetchInterval: 5 * 60_000,
+  });
+}
+
+/** A patient says they've arrived, with the code their phone read at the entrance. */
+export function useReportMyArrival() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => unwrap(api.POST("/api/v1/reception/arrivals/mine", { body: { code } })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: APPOINTMENTS }),
+  });
+}

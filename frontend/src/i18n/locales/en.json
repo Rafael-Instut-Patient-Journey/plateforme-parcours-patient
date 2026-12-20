@@ -239,7 +239,7 @@
         "title": "A day at reception",
         "intro": "Four appointments today: one patient is arriving, another is already waiting, a third is late.",
         "steps": [
-          "Check in the patient expected in a quarter of an hour.",
+          "The patient expected in a quarter of an hour has said from their phone that they’ve arrived: confirm it.",
           "Call the waiting patient in, then end their session.",
           "Mark the late patient absent, then find them under “To call back”."
         ]
@@ -780,6 +780,7 @@
     "waitingFor": "Waiting for {{duration}}",
     "inSessionFor": "In session for {{duration}}",
     "late": "Late · {{duration}}",
+    "reportedArrival": "Says they’ve arrived · {{time}} · to confirm",
     "chooseDay": "Choose the day",
     "previousDay": "Previous day",
     "today": "Today",
@@ -1114,6 +1115,28 @@
     "added": "Added to the waiting list.",
     "already": "This patient is already waiting for this practitioner.",
     "failed": "Adding didn’t work. Try again."
+  },
+  "kiosk": {
+    "title": "Arrival tablet",
+    "open": "Arrival tablet",
+    "exit": "Leave the tablet",
+    "welcome": "Welcome",
+    "instructions": "Let us know you’ve arrived, with your phone.",
+    "qrLabel": "QR code to say you’ve arrived",
+    "howTo": "Open your camera and point it at the code.",
+    "noPhone": "No phone? Come to the reception desk."
+  },
+  "arrival": {
+    "title": "Have you arrived?",
+    "intro": "Let reception know you’re here. They will confirm your arrival.",
+    "submit": "I’ve arrived",
+    "done": "Thank you, reception knows you’re here.",
+    "appointment": "Your appointment at {{time}} with {{name}}.",
+    "doneHint": "Take a seat in the waiting room: someone will come for you.",
+    "seeAppointments": "See my appointments",
+    "oldCode": "This code is no longer valid. Scan the code at the entrance again.",
+    "nothingToday": "We can’t find an appointment to check in today. Please come to the reception desk.",
+    "failed": "Your arrival wasn’t saved. Try again or come to the reception desk."
   },
   "slotOffers": {
     "title": "A time has come free",

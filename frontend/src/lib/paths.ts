@@ -12,6 +12,8 @@ export const paths = {
     pathway: "/patient/parcours",
     questionnaires: "/patient/questionnaires",
     messages: "/patient/messages",
+    /** Where the QR code at the entrance leads; the code is in the path so it survives logging in. */
+    arrival: (code: string) => `/patient/arrivee/${code}`,
   },
   pro: {
     schedule: "/pro",
@@ -33,6 +35,7 @@ export const paths = {
     patients: "/accueil/patients",
     callBacks: "/accueil/a-rappeler",
     waitlist: "/accueil/liste-attente",
+    kiosk: "/accueil/borne",
     entryRequests: "/accueil/demandes",
     planning: "/accueil/planning",
     groups: "/accueil/seances-collectives",

@@ -1,7 +1,7 @@
 """Request shapes for the reception board. Appointments come back as scheduling's AppointmentOut."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated
 
@@ -104,3 +104,25 @@ class FollowUpReviewOut(BaseModel):
     patient_id: uuid.UUID
     decision: FollowUpDecision
     decided_at: datetime
+
+
+class ArrivalCodeOut(BaseModel):
+    """What the entrance tablet shows as a QR code today."""
+
+    day: date
+    code: str
+
+
+class ArrivalReport(BaseModel):
+    """The code the patient's phone read from the tablet."""
+
+    code: str = Field(min_length=4, max_length=16)
+
+
+class MyArrival(BaseModel):
+    """What the patient sees once they've said they're here: which appointment, with whom."""
+
+    starts_at: datetime
+    professional_name: str
+    professional_discipline: str | None = None
+    reported_at: datetime

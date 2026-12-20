@@ -3,28 +3,42 @@ administrative data only.
 
 Reads and changes appointments through scheduling.service; the status lifecycle lives there.
 
+Patients can say they've arrived by scanning the day's code at the entrance with their phone;
+reception still confirms the arrival with one click.
+
 Also the phone follow-up of patients who stop coming, which replaces the Institute's shared
 call-back spreadsheet: reception and coordinators log each call, rules flag patients who may be
 lost to follow-up, and only a coordinator in the patient's care team decides whether they are.
 """
 
+import hmac
+import secrets
 import uuid
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from typing import NoReturn
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import audit
-from app.errors import ForbiddenError, NotFoundError
+from app.errors import ConflictError, ForbiddenError, NotFoundError
 from app.modules.care_team import service as care_team
 from app.modules.identity_access import service as identity
 from app.modules.identity_access.service import CurrentUser, Role
 from app.modules.pathways import service as pathways
 from app.modules.patients import service as patients
-from app.modules.reception.models import CallAttempt, CallOutcome, FollowUpDecision, FollowUpReview
+from app.modules.reception.models import (
+    ArrivalCode,
+    CallAttempt,
+    CallOutcome,
+    FollowUpDecision,
+    FollowUpReview,
+)
 from app.modules.reception.schemas import (
+    ArrivalCodeOut,
+    ArrivalReport,
     CallAttemptCreate,
     CallAttemptOut,
     CallBack,
@@ -34,6 +48,7 @@ from app.modules.reception.schemas import (
     FollowUpReviewOut,
     FollowUpStatus,
     LostPatient,
+    MyArrival,
 )
 from app.modules.scheduling import service as scheduling
 from app.modules.scheduling.service import AppointmentOut, AppointmentStatus, day_window
@@ -105,6 +120,44 @@ def change_status(
     audit.record(db, user.id, f"appointment.{status.value}", appointment.patient_id)
     db.commit()
     return appointment
+
+
+def get_arrival_code(db: Session, user: CurrentUser) -> ArrivalCodeOut:
+    """Today's code for the entrance tablet, made on the first request of the day."""
+    _require_reception(db, user)
+    today = _today()
+    arrival = db.get(ArrivalCode, today)
+    if arrival is None:
+        db.add(ArrivalCode(day=today, code=secrets.token_urlsafe(6)))
+        try:
+            db.commit()
+        except IntegrityError:  # another tablet made it at the same moment: use theirs
+            db.rollback()
+        arrival = db.get(ArrivalCode, today)
+    return ArrivalCodeOut(day=arrival.day, code=arrival.code)
+
+
+def report_my_arrival(db: Session, user: CurrentUser, data: ArrivalReport) -> MyArrival:
+    """A patient at the entrance says they're here. Their next appointment today is flagged on
+    the board; reception confirms it. Only with today's code, so not from home."""
+    patient_id = (
+        patients.get_patient_id_for_user(db, user.id) if user.role == Role.PATIENT else None
+    )
+    if patient_id is None:
+        _deny(db, user, "appointment.arrival_report.denied", None)
+    arrival = db.get(ArrivalCode, _today())
+    if arrival is None or not hmac.compare_digest(arrival.code, data.code):
+        raise ConflictError("This isn't today's code: scan the code at the entrance again")
+
+    appointment = scheduling.report_patient_arrival(db, patient_id)
+    audit.record(db, user.id, "appointment.arrival_report", patient_id)
+    db.commit()
+    return MyArrival(
+        starts_at=appointment.starts_at,
+        professional_name=appointment.professional_name,
+        professional_discipline=appointment.professional_discipline,
+        reported_at=appointment.patient_reported_at,
+    )
 
 
 def list_call_backs(db: Session, user: CurrentUser) -> list[CallBack]:

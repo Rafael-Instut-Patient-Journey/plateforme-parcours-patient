@@ -8,12 +8,15 @@ from app.db import get_db
 from app.modules.identity_access.service import CurrentUser, get_current_user
 from app.modules.reception import service
 from app.modules.reception.schemas import (
+    ArrivalCodeOut,
+    ArrivalReport,
     CallAttemptCreate,
     CallAttemptOut,
     CallBack,
     FollowUpReviewCreate,
     FollowUpReviewOut,
     LostPatient,
+    MyArrival,
     StatusChange,
 )
 from app.modules.scheduling.service import AppointmentOut
@@ -46,6 +49,24 @@ def change_status(
     db: Session = Depends(get_db),
 ) -> AppointmentOut:
     return service.change_status(db, user, appointment_id, body.status)
+
+
+@router.get("/arrival-code")
+def get_arrival_code(
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)
+) -> ArrivalCodeOut:
+    """Today's code for the QR code on the entrance tablet."""
+    return service.get_arrival_code(db, user)
+
+
+@router.post("/arrivals/mine")
+def report_my_arrival(
+    body: ArrivalReport,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MyArrival:
+    """A patient says they've arrived, with the code their phone read at the entrance."""
+    return service.report_my_arrival(db, user, body)
 
 
 @router.get("/call-backs")
