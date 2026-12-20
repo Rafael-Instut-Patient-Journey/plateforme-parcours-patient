@@ -98,7 +98,7 @@ export function QuestionnaireForm({ questionnaire, onSubmitted, headingId }: Pro
             <div
               key={question.id}
               id={questionId(question.id)}
-              className="scroll-mt-6 rounded-card border border-border bg-card p-5 shadow-card md:p-7"
+              className="scroll-mt-24 rounded-card border border-border bg-card p-5 shadow-card md:p-7"
             >
               <fieldset className="min-w-0">
                 <legend id={legendId} className="mb-4 flex flex-col gap-1">
