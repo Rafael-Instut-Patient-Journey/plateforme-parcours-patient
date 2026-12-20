@@ -93,6 +93,7 @@ Start with a short bold title, then explain in one to three plain sentences what
 
 ### Fixed
 
+- **Wording from the Institute's feedback on the mockup.** The sign-in page now welcomes patients and their teams without saying "après le cancer", since the platform is also for chronic diseases. Attendance buttons and statuses say "Absent", "Venu" and "Arrivé" instead of "Absent·e", "Venu·e" and "Arrivé·e". Patients are now greeted with "Bonjour …, comment allez-vous ?" at the top of their space; the questionnaire card below no longer repeats the question.
 - **A server hiccup no longer looks like being signed out.** If the app can't load your account for a moment, it keeps you signed in and offers to try again, with honest wording instead of blaming your connection.
 - **Clearer, more consistent screens after a design review.** Answer choices now carry a radio mark so they never look like buttons; the practitioner's day shows the consultation in progress; administration has its own sober table of indicators; figures appear once each; self-assessment scores are no longer coloured by value; reception books from the day's board in a dialog and chooses "À l'Institut" or "Par téléphone"; calendars put the agenda first on phones, can be driven with the keyboard, show the whole week and mark a slot taken by another patient as unavailable.
 - **One switch control instead of two.**

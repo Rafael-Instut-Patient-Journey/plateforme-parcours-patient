@@ -57,7 +57,9 @@ describe("PatientHomePage", () => {
     mockApi({ appointments: [APPOINTMENT] });
     renderPage();
 
-    expect(await screen.findByRole("heading", { name: "Bonjour, Alex." })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Bonjour Alex, comment allez\u2011vous\u202f?" }),
+    ).toBeInTheDocument();
     const next = await screen.findByRole("region", { name: "Votre prochain rendez-vous" });
     expect(within(next).getByText("Rendez-vous individuel")).toBeInTheDocument();
     expect(within(next).getByText("Sam Exemple")).toBeInTheDocument();
@@ -123,7 +125,7 @@ describe("PatientHomePage", () => {
     mockApi({ due: [{ instrument: "quality_of_life", title: "Qualité de vie", questions: [], choices: [] }] });
     renderPage();
 
-    const checkIn = await screen.findByRole("region", { name: "Comment allez-vous ?" });
+    const checkIn = await screen.findByRole("region", { name: "Votre questionnaire vous attend" });
     expect(within(checkIn).getByRole("link", { name: /Répondre maintenant/ })).toHaveAttribute(
       "href",
       "/patient/questionnaires",
@@ -217,7 +219,7 @@ describe("PatientHomePage", () => {
   it("keeps quality-of-life results off the homepage", async () => {
     mockApi({ scores: [{ period: "2030-01", score: 75, change: null }] });
     renderPage();
-    await screen.findByRole("heading", { name: "Bonjour, Alex." });
+    await screen.findByRole("heading", { name: "Bonjour Alex, comment allez\u2011vous\u202f?" });
     expect(screen.queryByText("75")).not.toBeInTheDocument();
     expect(vi.mocked(globalThis.fetch).mock.calls.some(([input]) => (input as Request).url.includes("/scores"))).toBe(
       false,

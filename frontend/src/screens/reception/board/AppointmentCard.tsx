@@ -176,7 +176,7 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
 
 /**
  * A phone session has no check-in at the desk (the API refuses one): where the board would
- * offer "Arrivé·e", it offers starting the call or closing it, and the undo of a started call
+ * offer "Arrivé", it offers starting the call or closing it, and the undo of a started call
  * goes back to scheduled rather than to the waiting room.
  */
 export function phoneSteps(actions: StatusAction[]): StatusAction[] {

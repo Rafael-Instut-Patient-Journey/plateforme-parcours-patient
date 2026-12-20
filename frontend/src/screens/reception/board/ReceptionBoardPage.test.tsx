@@ -70,8 +70,8 @@ describe("ReceptionBoardPage", () => {
     expect(within(waiting).getByText("Attend depuis 20 min")).toBeInTheDocument();
     const upcoming = screen.getByRole("region", { name: "À venir" });
     // Not started yet: arrival can be recorded, a no-show cannot.
-    expect(within(upcoming).getByRole("button", { name: /^Arrivé·e/ })).toBeInTheDocument();
-    expect(within(upcoming).queryByRole("button", { name: /^Absent·e/ })).not.toBeInTheDocument();
+    expect(within(upcoming).getByRole("button", { name: /^Arrivé/ })).toBeInTheDocument();
+    expect(within(upcoming).queryByRole("button", { name: /^Absent\b/ })).not.toBeInTheDocument();
 
     // Undoing an arrival is there, but tucked away from the main step.
     expect(within(waiting).queryByRole("button", { name: /^Annuler l’arrivée/ })).not.toBeInTheDocument();

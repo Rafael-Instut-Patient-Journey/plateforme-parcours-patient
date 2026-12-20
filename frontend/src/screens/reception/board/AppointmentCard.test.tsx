@@ -38,7 +38,7 @@ describe("AppointmentCard", () => {
     renderCard(appointment({ kind: "phone" }));
 
     expect(screen.getByText("Par téléphone")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Arrivé·e/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Arrivé/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Appeler/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Terminé/ })).toBeInTheDocument();
     // Nobody is expected at the desk, so a phone session is never shown as late.
@@ -49,7 +49,7 @@ describe("AppointmentCard", () => {
     renderCard(appointment({}));
 
     expect(screen.queryByText("Par téléphone")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Arrivé·e/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Arrivé/ })).toBeInTheDocument();
     expect(screen.getByText(/En retard/)).toBeInTheDocument();
   });
 

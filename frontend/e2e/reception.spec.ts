@@ -40,7 +40,7 @@ test("reception books an appointment and runs the patient's visit on the day's b
   // Arrival, call-in, end of session, each from the card on today's board.
   await page.goto("/accueil");
   const upcoming = page.getByRole("region", { name: "À venir" });
-  await upcoming.getByRole("button", { name: /^Arrivé·e/ }).click();
+  await upcoming.getByRole("button", { name: /^Arrivé/ }).click();
 
   const waiting = page.getByRole("region", { name: "En salle d’attente" });
   await expect(waiting.getByRole("link", { name: "Alex Synthetic" })).toBeVisible();

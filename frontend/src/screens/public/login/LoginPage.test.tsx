@@ -48,6 +48,16 @@ describe("LoginPage", () => {
     expect(session.getToken()).toBe("tok");
   });
 
+  it("welcomes every patient, not only those after cancer", async () => {
+    apiReplies({});
+    renderLogin();
+
+    expect(
+      await screen.findByText("Un espace partagé pour les patients et les équipes qui les accompagnent."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/cancer/i)).not.toBeInTheDocument();
+  });
+
   it("says so when the email or password is wrong", async () => {
     apiReplies({ "/api/v1/auth/login": () => Response.json({ detail: "Invalid" }, { status: 401 }) });
     renderLogin();
