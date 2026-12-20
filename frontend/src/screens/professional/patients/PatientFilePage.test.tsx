@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setTestUrl, TestRoutes } from "@/test/router";
@@ -66,6 +66,18 @@ describe("PatientFilePage", () => {
     expect(
       within(screen.getByRole("region", { name: "Informations" })).getByText("Résumé fictif."),
     ).toBeInTheDocument();
+  });
+
+  it("brings a section below the top bar and moves focus to its heading", async () => {
+    mockApi(DETAIL);
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    renderPage();
+    const jump = await screen.findByRole("navigation", { name: "Dans ce dossier" });
+
+    fireEvent.click(within(jump).getByRole("link", { name: "Messages" }));
+
+    expect(scroll).toHaveBeenCalledOnce();
+    expect(screen.getByRole("heading", { level: 2, name: "Messages" })).toHaveFocus();
   });
 
   it("shows only administrative details outside the care team", async () => {

@@ -51,6 +51,21 @@ export function ageOn(birthDate: string, today: string): number {
 }
 
 /**
+ * Brings a section's heading just below the sticky top bar and gives it focus. The browser's own
+ * jump can't do it for the first section: the split layout clips the room kept above it.
+ */
+function jumpTo(event: React.MouseEvent, id: string) {
+  const heading = document.getElementById(id);
+  if (!heading) return;
+  event.preventDefault();
+  const room = parseFloat(getComputedStyle(heading).scrollMarginTop) || 0;
+  window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY - room });
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
+  history.replaceState(null, "", `#${id}`);
+}
+
+/**
  * A patient's file for the care team. Who the patient is sits in the header; the clinical record
  * reads as one document in the main column, and the people and scores around it in a side column
  * whose panels keep their own height.
@@ -98,6 +113,7 @@ export function PatientFilePage() {
                       <a
                         className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground no-underline hover:text-primary"
                         href={`#${section.id}`}
+                        onClick={(event) => jumpTo(event, section.id)}
                       >
                         {t(section.label)}
                       </a>
@@ -114,7 +130,8 @@ export function PatientFilePage() {
               gutter="mx-5"
               className="items-start"
             >
-              <div className="flex min-w-0 flex-col">
+              {/* The room jumpTo keeps above a section, so the sticky top bar doesn't cover it. */}
+              <div className="flex min-w-0 flex-col [&_h2]:scroll-mt-24">
                 {detail ? (
                   [
                     <ClinicalProfileSection key="clinical" patientId={record.id} />,
