@@ -86,7 +86,7 @@ src/
     patient/               home · appointments · arrival (after the entrance QR code) · pathway · questionnaires · messages
     professional/          home · schedule · patients (file, clinical profile, report) · pathways · needs · planning · groups · dashboard
     shared/                notifications · tasks
-    reception/             board (arrivals, waiting room) · kiosk (arrival QR code) · planning · patients · call_backs · waitlist
+    reception/             board (arrivals, waiting room) · kiosk (arrival QR code) · planning · rooms · patients · call_backs · waitlist
     admin/                 users · faq · audit
 ```
 
@@ -105,6 +105,7 @@ URLs are per role), and most pages draw on several modules, so this table is the
 | `pathways`                              | `pathways.ts`           | `screens/professional/patients`, `pathways`, `needs` · `screens/patient/home`, `pathway`, `messages` · `screens/shared/tasks` · `components/messaging`                                                                                                                                     |
 | `scheduling`                            | `scheduling.ts`         | `components/appointments` (incl. week planning), `components/forms` (booking), `screens/reception/board`, `planning`, `screens/professional/schedule`, `planning`, `groups` (also at `/accueil/seances-collectives`), `screens/reception/waitlist`, `screens/patient/appointments`, `home` |
 | `reception`                             | `reception.ts`          | `screens/reception/board`, `kiosk`, `call_backs`, `screens/patient/arrival`                                                                                                                                                                                                                |
+| `rooms`                                 | `rooms.ts`              | `screens/reception/rooms` (also at `/pro/salles`), room names on `screens/reception/board`, `screens/patient/appointments`, `screens/professional/schedule`                                                                                                                                |
 | `questionnaires`                        | `questionnaires.ts`     | `screens/patient/questionnaires`, `home`, `appointments` (sessions to rate) · `screens/professional/patients` (scores, session ratings)                                                                                                                                                    |
 | `analytics`                             | `analytics.ts`          | `screens/professional/dashboard` (also shown to admins at `/admin/tableau-de-bord`)                                                                                                                                                                                                        |
 | `faq`                                   | `faq.ts`                | `screens/public/faq`, `screens/admin/faq`                                                                                                                                                                                                                                                  |

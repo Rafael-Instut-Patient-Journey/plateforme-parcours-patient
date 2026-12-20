@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 
 import { useMe } from "../../../api/identity_access";
+import { useAppointmentRooms } from "../../../api/rooms";
 import { useGroupSessions, useMyAppointments, type PlanningSlot } from "../../../api/scheduling";
 import { CalendarBoard, useCalendarPeriod } from "../../../components/appointments/planning/CalendarBoard";
 import { CalendarLayout } from "../../../components/appointments/planning/CalendarLayout";
@@ -34,6 +35,7 @@ export function SchedulePage() {
   };
   const appointments = useMyAppointments(range, REFRESH_MS);
   const groups = useGroupSessions(range);
+  const rooms = useAppointmentRooms((appointments.data ?? []).map((a) => a.id));
 
   const slots: PlanningSlot[] = me
     ? [
@@ -46,7 +48,8 @@ export function SchedulePage() {
           status: a.status,
           kind: a.kind,
           patient_id: a.patient_id,
-          patient_name: a.patient_name,
+          // The confirmed room travels with the name: the calendar shows it wherever it shows who.
+          patient_name: rooms.has(a.id) ? `${a.patient_name} · ${rooms.get(a.id)}` : a.patient_name,
         })),
         // Coordinators receive every group session: keep the ones this person leads.
         ...(groups.data ?? [])

@@ -36,6 +36,8 @@ from app.modules.pathways.service import (
 from app.modules.patients import service as patients
 from app.modules.patients.service import PatientCreate
 from app.modules.reception import service as reception
+from app.modules.rooms import service as rooms
+from app.modules.rooms.service import RoomCreate
 from app.modules.scenarios.schemas import ScenarioKey, ScenarioOut, ScenarioRun
 from app.modules.scheduling import service as scheduling
 from app.modules.scheduling.service import (
@@ -89,7 +91,7 @@ def _is_on() -> bool:
 
 def _reception_day(db: Session, cast: _Cast) -> UserOut:
     """A morning at the desk: one patient to check in, who said from their phone they're here,
-    one waiting, one late, one for later."""
+    one waiting, one late, one for later; and two offices, with rooms proposed for the day."""
     soon, waiting, late, later = (
         _add_patient(db, cast, name) for name in ("Camille", "Sacha", "Noa", "Alix")
     )
@@ -100,6 +102,10 @@ def _reception_day(db: Session, cast: _Cast) -> UserOut:
     scheduling.report_patient_arrival(db, soon)
     db.commit()
     reception.change_status(db, _as(cast.secretary), arrived.id, AppointmentStatus.ARRIVED)
+    for name in ("Cabinet 1", "Cabinet 2"):
+        rooms.create_room(db, _as(cast.secretary), RoomCreate(name=f"{name} {cast.code}"))
+    today = datetime.now(scheduling.institute_time_zone()).date()
+    rooms.propose_rooms(db, _as(cast.secretary), today)
     return cast.secretary
 
 

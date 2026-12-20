@@ -92,6 +92,7 @@
     "receptionWaitlist": "Liste d’attente",
     "adminAudit": "Journal d’accès",
     "planning": "Planning partagé",
+    "rooms": "Salles",
     "groups": "Séances collectives",
     "tasks": "Tâches",
     "staffHome": "Accueil",
@@ -241,7 +242,8 @@
         "steps": [
           "Le patient attendu dans un quart d’heure a signalé son arrivée depuis son téléphone : confirmez-la.",
           "Faites entrer en séance le patient qui attend, puis terminez sa séance.",
-          "Marquez absent le patient en retard, puis retrouvez-le dans « À rappeler »."
+          "Marquez absent le patient en retard, puis retrouvez-le dans « À rappeler ».",
+          "Ouvrez « Salles » : vérifiez les salles proposées pour la journée, puis confirmez-les."
         ]
       },
       "booking": {
@@ -1137,6 +1139,58 @@
     "oldCode": "Ce code n’est plus valable. Scannez à nouveau le code à l’entrée.",
     "nothingToday": "Nous ne trouvons pas de rendez-vous à signaler aujourd’hui. Adressez-vous à l’accueil.",
     "failed": "Votre arrivée n’a pas été enregistrée. Réessayez ou adressez-vous à l’accueil."
+  },
+  "rooms": {
+    "title": "Salles",
+    "intro": "Chaque rendez-vous sur place et chaque séance collective reçoit une salle adaptée. Les salles sont proposées automatiquement, sans jamais en réserver une deux fois ; vous les confirmez ou les changez. Patients et praticiens ne voient que les salles confirmées.",
+    "viewLabel": "Affichage",
+    "view": {
+      "day": "Répartition du jour",
+      "catalogue": "Salles et besoins"
+    },
+    "day": "Jour",
+    "propose": "Proposer les salles",
+    "confirmAll_one": "Confirmer la proposition",
+    "confirmAll_other": "Confirmer les {{count}} propositions",
+    "summary": "{{placed}} sur {{total}} placés · {{toPlace}} à placer · {{proposed}} à confirmer",
+    "noRooms": "Aucune salle enregistrée : ajoutez-les dans « Salles et besoins ».",
+    "emptyDay": "Rien à placer ce jour",
+    "emptyDayHint": "Aucun rendez-vous sur place ni séance collective.",
+    "group": "Séance collective",
+    "roomFor": "Salle pour {{name}} à {{time}}",
+    "toPlace": "À placer",
+    "status": {
+      "confirmed": "Confirmée",
+      "proposed": "Proposée",
+      "toPlace": "À placer"
+    },
+    "taken": "Cette salle est déjà prise à cet horaire.",
+    "actionFailed": "La modification n’a pas abouti. Réessayez.",
+    "kind": {
+      "consultation": "Cabinet",
+      "movement": "Salle d’activité physique",
+      "group": "Salle collective",
+      "other": "Autre"
+    },
+    "catalogueTitle": "Salles de l’Institut",
+    "noRoomsYet": "Aucune salle pour l’instant",
+    "inactive": "Hors service",
+    "capacity_one": "{{count}} personne",
+    "capacity_other": "{{count}} personnes",
+    "retire": "Mettre hors service",
+    "reopen": "Remettre en service",
+    "add": "Ajouter une salle",
+    "name": "Nom",
+    "kindLabel": "Type",
+    "capacityLabel": "Capacité",
+    "equipment": "Équipement (facultatif)",
+    "equipmentHint": "Par exemple « table de massage, tapis ».",
+    "addSubmit": "Ajouter la salle",
+    "nameTaken": "Une salle porte déjà ce nom.",
+    "needsTitle": "Besoins par discipline",
+    "needsIntro": "Le type de salle où placer les rendez-vous de chaque discipline. Par défaut : un cabinet.",
+    "noDisciplines": "Aucune discipline renseignée pour l’équipe",
+    "where": "Salle : {{room}}"
   },
   "slotOffers": {
     "title": "Un créneau s’est libéré",

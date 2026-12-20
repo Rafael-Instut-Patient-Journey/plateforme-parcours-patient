@@ -21,6 +21,7 @@ from app.modules.identity_access.service import CurrentUser, Role
 from app.modules.pathways import service as pathways
 from app.modules.patients import service as patients
 from app.modules.questionnaires import service as questionnaires
+from app.modules.rooms.models import Room, RoomBooking
 from app.modules.scenarios import service
 from app.modules.scheduling import service as scheduling
 from app.modules.scheduling.service import AppointmentStatus
@@ -119,6 +120,9 @@ def test_reception_day_has_a_patient_waiting_and_others_still_expected(db, clien
 
     assert sorted(statuses) == ["arrived", "scheduled", "scheduled", "scheduled"]
     assert len([r for r in reported if r is not None]) == 1
+    # One practitioner all day: every appointment proposed in the same office.
+    assert len(set(db.scalars(select(RoomBooking.room_id)))) == 1
+    assert len(db.scalars(select(RoomBooking.id)).all()) == 4
 
 
 def test_booking_has_a_patient_waiting_for_an_earlier_time(db, client, scenarios_on):
@@ -185,4 +189,14 @@ def test_the_demo_cleanup_removes_a_run_and_its_patients(db, client, scenarios_o
     assert db.scalar(select(scheduling.Appointment.id)) is None
     assert db.scalar(select(scheduling.WaitlistEntry.id)) is None
     assert db.scalar(select(scheduling.SlotOffer.id)) is None
+
+
+def test_the_demo_cleanup_removes_the_rooms_of_a_run(db, client, scenarios_on):
+    start(client, db, "reception_day")
+
+    remove_demo_data(db)
+    db.commit()
+
+    assert db.scalar(select(Room.id)) is None
+    assert db.scalar(select(RoomBooking.id)) is None
     assert patients.get_names(db, set(db.scalars(select(AuditEvent.patient_id)))) == {}

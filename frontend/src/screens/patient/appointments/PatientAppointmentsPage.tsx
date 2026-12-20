@@ -2,7 +2,7 @@
 
 import { CalendarDays, ChevronLeft, ChevronRight, List, MessageCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { paths } from "@/lib/paths";
 import { cn } from "cn";
 
+import { useAppointmentRooms } from "../../../api/rooms";
 import { useMyAppointments, useMyGroupSessions } from "../../../api/scheduling";
 import { addMonths, firstOfMonth, periodOf } from "../../../components/appointments/planning/range";
 import { MonthFrame } from "../../../components/appointments/planning/views";
@@ -25,11 +26,15 @@ import { ChangeMyAppointment } from "./ChangeMyAppointment";
 import { RateSessions } from "./RateSessions";
 import { SlotOffers } from "./SlotOffers";
 
+/** Confirmed rooms by appointment id, for every appointment shown on the page. */
+const RoomNames = createContext<Map<string, string>>(new Map());
+
 /** One appointment or class: the time, what it is, and the person the patient will meet. */
 function EncounterItem({ encounter }: { encounter: Encounter }) {
   const { t } = useTranslation();
   const titleOf = useEncounterTitle();
   const cancelled = isCancelled(encounter);
+  const room = useContext(RoomNames).get(encounter.id);
 
   return (
     <li
@@ -57,6 +62,7 @@ function EncounterItem({ encounter }: { encounter: Encounter }) {
           {encounter.kind === "group" && <GroupTag />}
         </div>
         <EncounterPerson encounter={encounter} quiet={cancelled} />
+        {room && !cancelled && <p className="text-base">{t("rooms.where", { room })}</p>}
         <ChangeMyAppointment encounter={encounter} />
       </div>
       {encounter.status !== "scheduled" && (
@@ -268,52 +274,57 @@ export function PatientAppointmentsPage() {
   // Classes load on their own: if they fail, the appointments still show.
   const groups = useMyGroupSessions();
   const sessions = groups.data ?? [];
+  const rooms = useAppointmentRooms((appointments.data ?? []).filter((a) => a.status === "scheduled").map((a) => a.id));
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader title={t("patientAppointments.title")}>
-        <Link href={paths.patient.messages} className={buttonVariants({ variant: "outline", size: "lg" })}>
-          <MessageCircle aria-hidden="true" />
-          {t("patientHome.askTeam")}
-        </Link>
-      </PageHeader>
-      <p className="mb-8 max-w-prose text-lg leading-relaxed text-muted-foreground">{t("patientAppointments.intro")}</p>
-      <SlotOffers />
-      <QueryState
-        query={appointments}
-        empty={{
-          isEmpty: (list) => list.length === 0 && sessions.length === 0,
-          title: t("patientAppointments.empty"),
-          children: <p className="text-lg leading-relaxed">{t("patientAppointments.emptyHint")}</p>,
-        }}
-      >
-        {(list) => {
-          const encounters = toEncounters(list, sessions);
-          return (
-            <div className="flex flex-col gap-6">
-              <Segmented
-                value={display}
-                onValueChange={(next) => setDisplay(next as "list" | "month")}
-                aria-label={t("planning.displayLabel")}
-                className="self-start"
-              >
-                <SegmentedItem value="list">
-                  <List aria-hidden="true" />
-                  {t("planning.display.list")}
-                </SegmentedItem>
-                <SegmentedItem value="month">
-                  <CalendarDays aria-hidden="true" />
-                  {t("planning.view.month")}
-                </SegmentedItem>
-              </Segmented>
-              {display === "month" ? <MonthView encounters={encounters} /> : <Agenda encounters={encounters} />}
-            </div>
-          );
-        }}
-      </QueryState>
-      <div className="mt-12">
-        <RateSessions />
+    <RoomNames.Provider value={rooms}>
+      <div className="mx-auto max-w-5xl">
+        <PageHeader title={t("patientAppointments.title")}>
+          <Link href={paths.patient.messages} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <MessageCircle aria-hidden="true" />
+            {t("patientHome.askTeam")}
+          </Link>
+        </PageHeader>
+        <p className="mb-8 max-w-prose text-lg leading-relaxed text-muted-foreground">
+          {t("patientAppointments.intro")}
+        </p>
+        <SlotOffers />
+        <QueryState
+          query={appointments}
+          empty={{
+            isEmpty: (list) => list.length === 0 && sessions.length === 0,
+            title: t("patientAppointments.empty"),
+            children: <p className="text-lg leading-relaxed">{t("patientAppointments.emptyHint")}</p>,
+          }}
+        >
+          {(list) => {
+            const encounters = toEncounters(list, sessions);
+            return (
+              <div className="flex flex-col gap-6">
+                <Segmented
+                  value={display}
+                  onValueChange={(next) => setDisplay(next as "list" | "month")}
+                  aria-label={t("planning.displayLabel")}
+                  className="self-start"
+                >
+                  <SegmentedItem value="list">
+                    <List aria-hidden="true" />
+                    {t("planning.display.list")}
+                  </SegmentedItem>
+                  <SegmentedItem value="month">
+                    <CalendarDays aria-hidden="true" />
+                    {t("planning.view.month")}
+                  </SegmentedItem>
+                </Segmented>
+                {display === "month" ? <MonthView encounters={encounters} /> : <Agenda encounters={encounters} />}
+              </div>
+            );
+          }}
+        </QueryState>
+        <div className="mt-12">
+          <RateSessions />
+        </div>
       </div>
-    </div>
+    </RoomNames.Provider>
   );
 }

@@ -56,8 +56,9 @@ function currentLinkClass(role: Role): string {
 }
 
 /** Reception's menu sits on its navy bar: light text, the current page a lighter navy. */
+// Tighter below 2xl, so reception's ten pages still fit on one line of a 1280px screen.
 const DESK_LINK =
-  "flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap text-sidebar-foreground no-underline transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-accent-foreground";
+  "flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 2xl:gap-2.5 2xl:px-3 text-sm font-medium whitespace-nowrap text-sidebar-foreground no-underline transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-accent-foreground";
 
 /** A tab of the phone's bottom bar: icon above a short label, the current one tinted. */
 const MOBILE_TAB =
@@ -293,7 +294,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {me &&
           (isDesk ? (
             <nav className="sticky top-0 z-9 hidden bg-sidebar lg:block print:hidden" aria-label={t("shell.mainNav")}>
-              <div className="mx-auto flex max-w-330 items-center gap-1 overflow-x-auto px-8 py-2">
+              <div className="mx-auto flex max-w-330 items-center gap-0.5 overflow-x-auto px-6 py-2 2xl:gap-1 2xl:px-8">
                 {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
                   <NavLink
                     key={to}

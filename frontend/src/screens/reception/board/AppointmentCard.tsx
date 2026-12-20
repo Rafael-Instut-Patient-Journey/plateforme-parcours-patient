@@ -28,10 +28,12 @@ type Props = {
   manageable?: boolean;
   /** A row inside today's board lanes; otherwise a standalone card in a grid (other days). */
   row?: boolean;
+  /** The confirmed room, when rooms are allocated. */
+  room?: string;
 };
 
 /** One appointment on the board: who, when, how long they've waited, and the next step. */
-export function AppointmentCard({ appointment: a, now, live, actions, manageable, row = false }: Props) {
+export function AppointmentCard({ appointment: a, now, live, actions, manageable, row = false, room }: Props) {
   // One status change per card: clicks on two cards never cancel each other's progress.
   const { t } = useTranslation();
   const change = useChangeStatus();
@@ -122,6 +124,7 @@ export function AppointmentCard({ appointment: a, now, live, actions, manageable
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span>
             {t("board.with", { name: a.professional_name })}
+            {room && ` · ${room}`}
             {a.cancel_reason && ` · ${t(`labels.cancelReason.${a.cancel_reason}`)}`}
           </span>
           <AppointmentKindTag kind={a.kind} />

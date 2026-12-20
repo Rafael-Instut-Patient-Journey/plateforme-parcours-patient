@@ -24,11 +24,11 @@ function appointment(overrides: Partial<Appointment>): Appointment {
   };
 }
 
-function renderCard(a: Appointment) {
+function renderCard(a: Appointment, room?: string) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <ul>
-        <AppointmentCard appointment={a} now={NOW} live actions={actionsFor(a, "today", NOW)} />
+        <AppointmentCard appointment={a} now={NOW} live actions={actionsFor(a, "today", NOW)} room={room} />
       </ul>
     </QueryClientProvider>,
   );
@@ -40,6 +40,12 @@ describe("AppointmentCard", () => {
 
     expect(screen.getByText("Signale son arrivée · 12 h 58 · à confirmer")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Arrivé/ })).toBeInTheDocument();
+  });
+
+  it("shows the confirmed room next to the practitioner", () => {
+    renderCard(appointment({}), "Cabinet 1");
+
+    expect(screen.getByText(/avec Jordan Praticien · Cabinet 1/)).toBeInTheDocument();
   });
 
   it("never checks in a phone session: it is called or closed instead", () => {

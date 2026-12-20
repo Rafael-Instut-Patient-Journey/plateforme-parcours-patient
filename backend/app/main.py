@@ -16,6 +16,7 @@ from app.modules.pathways.router import router as pathways_router
 from app.modules.patients.router import router as patients_router
 from app.modules.questionnaires.router import router as questionnaires_router
 from app.modules.reception.router import router as reception_router
+from app.modules.rooms.router import router as rooms_router
 from app.modules.scenarios.router import router as scenarios_router
 from app.modules.scheduling.router import router as scheduling_router
 
@@ -67,6 +68,7 @@ for router in (
     patients_router,
     questionnaires_router,
     reception_router,
+    rooms_router,
     scenarios_router,
     scheduling_router,
 ):

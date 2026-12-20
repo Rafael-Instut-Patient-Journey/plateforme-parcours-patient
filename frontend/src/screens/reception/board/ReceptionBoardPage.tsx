@@ -18,6 +18,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { useDayBoard } from "../../../api/reception";
+import { useAppointmentRooms } from "../../../api/rooms";
 import type { Appointment } from "../../../api/scheduling";
 import { QueryState } from "../../../components/feedback/QueryState";
 import { formatTime, formatWeekday } from "../../../lib/format";
@@ -50,6 +51,7 @@ export function ReceptionBoardPage() {
   const requested = params.get(DAY_PARAM);
   const day = requested && ISO_DAY.test(requested) ? requested : today;
   const board = useDayBoard(day);
+  const rooms = useAppointmentRooms((board.data ?? []).map((a) => a.id));
   const [search, setSearch] = useState("");
   // Phones: the date field and the export fold behind one control so arrivals come first.
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -69,7 +71,7 @@ export function ReceptionBoardPage() {
   }
 
   function cardProps(a: Appointment) {
-    return { appointment: a, now, live: isToday, actions: actionsFor(a, dayKind, now) };
+    return { appointment: a, now, live: isToday, actions: actionsFor(a, dayKind, now), room: rooms.get(a.id) };
   }
 
   function exportDay(list: Appointment[]) {

@@ -88,6 +88,7 @@ from app.modules.patients.models import (
 )
 from app.modules.questionnaires.models import SessionEvaluation
 from app.modules.reception.models import CallAttempt, CallOutcome
+from app.modules.rooms.models import Room, RoomBooking
 from app.modules.scheduling.models import (
     Appointment,
     AppointmentStatus,
@@ -219,6 +220,18 @@ def remove_demo_data(db: Session) -> int:
                 | Notification.subject_id.in_(demo_appointments)
             )
         )
+        # Room bookings point at appointments and sessions by id: drop the demo ones, and the
+        # rooms demo accounts created (scenario runs add their own).
+        demo_sessions = select(GroupSession.id).where(GroupSession.professional_id.in_(staff_ids))
+        demo_rooms = select(Room.id).where(Room.created_by.in_(staff_ids))
+        db.execute(
+            delete(RoomBooking).where(
+                RoomBooking.appointment_id.in_(demo_appointments)
+                | RoomBooking.group_session_id.in_(demo_sessions)
+                | RoomBooking.room_id.in_(demo_rooms)
+            )
+        )
+        db.execute(delete(Room).where(Room.created_by.in_(staff_ids)))
     if patient_ids:
         _delete_rows_about_patients(db, patient_ids)
     if staff_ids:

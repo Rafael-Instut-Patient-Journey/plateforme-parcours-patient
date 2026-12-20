@@ -92,6 +92,7 @@
     "receptionWaitlist": "Waiting list",
     "adminAudit": "Access log",
     "planning": "Shared planning",
+    "rooms": "Rooms",
     "groups": "Group sessions",
     "tasks": "Tasks",
     "staffHome": "Home",
@@ -241,7 +242,8 @@
         "steps": [
           "The patient expected in a quarter of an hour has said from their phone that they’ve arrived: confirm it.",
           "Call the waiting patient in, then end their session.",
-          "Mark the late patient absent, then find them under “To call back”."
+          "Mark the late patient absent, then find them under “To call back”.",
+          "Open “Rooms”: check the rooms proposed for the day, then confirm them."
         ]
       },
       "booking": {
@@ -1137,6 +1139,58 @@
     "oldCode": "This code is no longer valid. Scan the code at the entrance again.",
     "nothingToday": "We can’t find an appointment to check in today. Please come to the reception desk.",
     "failed": "Your arrival wasn’t saved. Try again or come to the reception desk."
+  },
+  "rooms": {
+    "title": "Rooms",
+    "intro": "Every on-site appointment and group session gets a suitable room. Rooms are proposed automatically, never booking one twice; you confirm or change them. Patients and practitioners only see confirmed rooms.",
+    "viewLabel": "View",
+    "view": {
+      "day": "Day plan",
+      "catalogue": "Rooms and needs"
+    },
+    "day": "Day",
+    "propose": "Propose rooms",
+    "confirmAll_one": "Confirm the proposal",
+    "confirmAll_other": "Confirm the {{count}} proposals",
+    "summary": "{{placed}} of {{total}} placed · {{toPlace}} to place · {{proposed}} to confirm",
+    "noRooms": "No rooms recorded yet: add them under “Rooms and needs”.",
+    "emptyDay": "Nothing to place on this day",
+    "emptyDayHint": "No on-site appointment or group session.",
+    "group": "Group session",
+    "roomFor": "Room for {{name}} at {{time}}",
+    "toPlace": "To place",
+    "status": {
+      "confirmed": "Confirmed",
+      "proposed": "Proposed",
+      "toPlace": "To place"
+    },
+    "taken": "This room is already taken at this time.",
+    "actionFailed": "That didn’t work. Try again.",
+    "kind": {
+      "consultation": "Office",
+      "movement": "Physical activity room",
+      "group": "Group room",
+      "other": "Other"
+    },
+    "catalogueTitle": "The Institute’s rooms",
+    "noRoomsYet": "No rooms yet",
+    "inactive": "Out of use",
+    "capacity_one": "{{count}} person",
+    "capacity_other": "{{count}} people",
+    "retire": "Take out of use",
+    "reopen": "Put back in use",
+    "add": "Add a room",
+    "name": "Name",
+    "kindLabel": "Type",
+    "capacityLabel": "Capacity",
+    "equipment": "Equipment (optional)",
+    "equipmentHint": "For example “massage table, mats”.",
+    "addSubmit": "Add the room",
+    "nameTaken": "A room already has this name.",
+    "needsTitle": "Needs by discipline",
+    "needsIntro": "The kind of room each discipline’s appointments go in. By default, an office.",
+    "noDisciplines": "No discipline recorded for the team",
+    "where": "Room: {{room}}"
   },
   "slotOffers": {
     "title": "A time has come free",

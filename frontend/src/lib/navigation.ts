@@ -10,6 +10,7 @@ import {
   Flag,
   Hourglass,
   House,
+  DoorOpen,
   Inbox,
   ListChecks,
   MessageCircle,
@@ -49,6 +50,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   secretary: [
     { to: paths.reception.board, label: "nav.receptionBoard", icon: Armchair },
     { to: paths.reception.planning, label: "nav.planning", icon: CalendarRange },
+    { to: paths.reception.rooms, label: "nav.rooms", icon: DoorOpen },
     GROUPS(paths.reception.groups),
     { to: paths.reception.patients, label: "nav.receptionPatients", icon: Users },
     { to: paths.reception.callBacks, label: "nav.receptionCallBacks", icon: PhoneCall },
@@ -76,6 +78,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     TASKS,
     CONCERTATION,
     { to: paths.pro.planning, label: "nav.planning", icon: CalendarRange },
+    { to: paths.pro.rooms, label: "nav.rooms", icon: DoorOpen },
     GROUPS(paths.pro.groups),
     { to: paths.pro.dashboard, label: "nav.dashboard", icon: ChartColumn },
   ],

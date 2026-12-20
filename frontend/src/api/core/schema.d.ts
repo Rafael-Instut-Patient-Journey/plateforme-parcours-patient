@@ -1242,6 +1242,167 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rooms */
+        get: operations["list_rooms_api_v1_rooms_get"];
+        put?: never;
+        /** Create Room */
+        post: operations["create_room_api_v1_rooms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{room_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Room */
+        patch: operations["update_room_api_v1_rooms__room_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/rooms/discipline-needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Discipline Needs */
+        get: operations["list_discipline_needs_api_v1_rooms_discipline_needs_get"];
+        put?: never;
+        /**
+         * Set Discipline Need
+         * @description Set (or change) the kind of room a discipline needs.
+         */
+        post: operations["set_discipline_need_api_v1_rooms_discipline_needs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/days/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["get_day_api_v1_rooms_days__day__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/days/{day}/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Rooms */
+        post: operations["propose_rooms_api_v1_rooms_days__day__propose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/days/{day}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Rooms */
+        post: operations["confirm_rooms_api_v1_rooms_days__day__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign Room */
+        post: operations["assign_room_api_v1_rooms_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Release Room */
+        delete: operations["release_room_api_v1_rooms_bookings__booking_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Appointment Rooms
+         * @description Where these appointments take place, once confirmed.
+         */
+        get: operations["list_appointment_rooms_api_v1_rooms_appointments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scenarios": {
         parameters: {
             query?: never;
@@ -1799,6 +1960,19 @@ export interface components {
             ends_at: string;
         };
         /**
+         * AppointmentRoom
+         * @description Where an appointment takes place, once staff have confirmed it.
+         */
+        AppointmentRoom: {
+            /**
+             * Appointment Id
+             * Format: uuid
+             */
+            appointment_id: string;
+            /** Room Name */
+            room_name: string;
+        };
+        /**
          * AppointmentStatus
          * @description The one lifecycle every module reads: reception moves it, analytics counts it.
          * @enum {string}
@@ -1985,6 +2159,11 @@ export interface components {
             /** Free */
             free: components["schemas"]["TimeSlot"][];
         };
+        /**
+         * BookingStatus
+         * @enum {string}
+         */
+        BookingStatus: "proposed" | "confirmed";
         /**
          * CallAttemptCreate
          * @description A call just made: when is now, so it is not asked.
@@ -2388,6 +2567,18 @@ export interface components {
             appointments: number;
             /** No Show Rate */
             no_show_rate: number;
+        };
+        /** DisciplineNeedOut */
+        DisciplineNeedOut: {
+            /** Discipline */
+            discipline: string;
+            kind: components["schemas"]["RoomKind"];
+        };
+        /** DisciplineNeedSet */
+        DisciplineNeedSet: {
+            /** Discipline */
+            discipline: string;
+            kind: components["schemas"]["RoomKind"];
         };
         /** EnrollmentCreate */
         EnrollmentCreate: {
@@ -3390,6 +3581,39 @@ export interface components {
             user_id?: string | null;
         };
         /**
+         * Placement
+         * @description One appointment or group session of the day and its room, if it has one. Administrative
+         *     only: who, with whom, when, where.
+         */
+        Placement: {
+            /** Booking Id */
+            booking_id?: string | null;
+            /** Appointment Id */
+            appointment_id?: string | null;
+            /** Group Session Id */
+            group_session_id?: string | null;
+            /** Title */
+            title: string;
+            /** Professional Name */
+            professional_name: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            needs: components["schemas"]["RoomKind"];
+            /** Room Id */
+            room_id?: string | null;
+            /** Room Name */
+            room_name?: string | null;
+            status?: components["schemas"]["BookingStatus"] | null;
+        };
+        /**
          * PlanningSlot
          * @description One appointment in the shared week planning. The patient is left out (None) for a
          *     coordinator who isn't in that patient's care team: they see the time is taken, not by whom.
@@ -3528,6 +3752,88 @@ export interface components {
          * @enum {string}
          */
         Role: "patient" | "secretary" | "professional" | "coordinator" | "admin";
+        /**
+         * RoomAssign
+         * @description Put one appointment or group session in a room: staff choosing confirms it.
+         */
+        RoomAssign: {
+            /** Appointment Id */
+            appointment_id?: string | null;
+            /** Group Session Id */
+            group_session_id?: string | null;
+            /**
+             * Room Id
+             * Format: uuid
+             */
+            room_id: string;
+        };
+        /** RoomCreate */
+        RoomCreate: {
+            /** Name */
+            name: string;
+            /** @default consultation */
+            kind: components["schemas"]["RoomKind"];
+            /**
+             * Capacity
+             * @default 1
+             */
+            capacity: number;
+            /**
+             * Equipment
+             * @default
+             */
+            equipment: string;
+        };
+        /** RoomDay */
+        RoomDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Rooms */
+            rooms: components["schemas"]["RoomOut"][];
+            /** Placements */
+            placements: components["schemas"]["Placement"][];
+        };
+        /**
+         * RoomKind
+         * @description What a room is for, so an activity is placed in a room that suits it.
+         * @enum {string}
+         */
+        RoomKind: "consultation" | "movement" | "group" | "other";
+        /** RoomOut */
+        RoomOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["RoomKind"];
+            /** Capacity */
+            capacity: number;
+            /** Equipment */
+            equipment?: string | null;
+            /** Active */
+            active: boolean;
+        };
+        /**
+         * RoomUpdate
+         * @description Only the fields sent change.
+         */
+        RoomUpdate: {
+            /** Name */
+            name?: string | null;
+            kind?: components["schemas"]["RoomKind"] | null;
+            /** Capacity */
+            capacity?: number | null;
+            /** Equipment */
+            equipment?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
         /** Satisfaction */
         Satisfaction: {
             /** Respondents */
@@ -6374,6 +6680,333 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FollowUpReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_rooms_api_v1_rooms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomOut"][];
+                };
+            };
+        };
+    };
+    create_room_api_v1_rooms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_room_api_v1_rooms__room_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_discipline_needs_api_v1_rooms_discipline_needs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineNeedOut"][];
+                };
+            };
+        };
+    };
+    set_discipline_need_api_v1_rooms_discipline_needs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisciplineNeedSet"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisciplineNeedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_day_api_v1_rooms_days__day__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_rooms_api_v1_rooms_days__day__propose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_rooms_api_v1_rooms_days__day__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_room_api_v1_rooms_bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomAssign"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_room_api_v1_rooms_bookings__booking_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_appointment_rooms_api_v1_rooms_appointments_get: {
+        parameters: {
+            query?: {
+                ids?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentRoom"][];
                 };
             };
             /** @description Validation Error */

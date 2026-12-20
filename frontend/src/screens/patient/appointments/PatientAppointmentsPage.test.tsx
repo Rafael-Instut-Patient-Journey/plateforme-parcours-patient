@@ -29,9 +29,10 @@ const SESSION = {
   status: "scheduled",
 };
 
-function mockApi(replies: { appointments?: object[]; groups?: object[] }) {
+function mockApi(replies: { appointments?: object[]; groups?: object[]; rooms?: object[] }) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = (input as Request).url;
+    if (url.includes("/rooms/appointments")) return Response.json(replies.rooms ?? []);
     if (url.includes("/appointments/mine")) return Response.json(replies.appointments ?? []);
     if (url.includes("/group-sessions/mine")) return Response.json(replies.groups ?? []);
     return Response.json([]);
@@ -48,6 +49,13 @@ function renderPage() {
 
 describe("PatientAppointmentsPage", () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it("says in which room an appointment takes place, once confirmed", async () => {
+    mockApi({ appointments: [APPOINTMENT], rooms: [{ appointment_id: "a1", room_name: "Cabinet 1" }] });
+    renderPage();
+
+    expect(await screen.findByText("Salle : Cabinet 1")).toBeInTheDocument();
+  });
 
   it("groups appointments and classes by day, each with the person to meet", async () => {
     mockApi({
