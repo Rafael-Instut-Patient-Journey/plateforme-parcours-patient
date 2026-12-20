@@ -1,7 +1,8 @@
 """Tables: Room (the catalogue), DisciplineNeed (the kind of room a discipline needs) and
-RoomBooking (one appointment or group session in one room).
+RoomBooking (one appointment, group session or staff meeting in one room).
 
-Appointments and group sessions belong to scheduling: a booking points at them by id only.
+Appointments and group sessions belong to scheduling, meetings to meetings: a booking points at
+them by id only.
 """
 
 import uuid
@@ -86,7 +87,7 @@ class DisciplineNeed(Base):
 
 
 class RoomBooking(Base):
-    """One appointment or one group session in one room, for its time. On Postgres an
+    """One appointment, group session or staff meeting in one room, for its time. On Postgres an
     exclusion constraint refuses two bookings of the same room at the same time (migration);
     SQLite has no equivalent, so the service checks too."""
 
@@ -99,16 +100,19 @@ class RoomBooking(Base):
             f"status IN {tuple(_values(BookingStatus))}", name="ck_room_bookings_status_valid"
         ),
         CheckConstraint(
-            "(appointment_id IS NULL) <> (group_session_id IS NULL)",
+            "(CASE WHEN appointment_id IS NULL THEN 0 ELSE 1 END)"
+            " + (CASE WHEN group_session_id IS NULL THEN 0 ELSE 1 END)"
+            " + (CASE WHEN meeting_id IS NULL THEN 0 ELSE 1 END) = 1",
             name="ck_room_bookings_one_subject",
         ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     room_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rooms.id"))
-    # Ids only: appointments and group sessions live in scheduling.
+    # Ids only: appointments and group sessions live in scheduling, meetings in meetings.
     appointment_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, unique=True)
     group_session_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, unique=True)
+    meeting_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, unique=True)
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[BookingStatus] = mapped_column(

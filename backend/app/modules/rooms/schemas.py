@@ -61,13 +61,15 @@ class DisciplineNeedOut(BaseModel):
 
 
 class Placement(BaseModel):
-    """One appointment or group session of the day and its room, if it has one. Administrative
-    only: who, with whom, when, where."""
+    """One appointment, group session or staff meeting of the day and its room, if it has one.
+    Administrative only: who, with whom, when, where."""
 
     booking_id: uuid.UUID | None = None
     appointment_id: uuid.UUID | None = None
     group_session_id: uuid.UUID | None = None
-    # The patient's name for an appointment, the session's title for a group.
+    # A meeting is shown with its organiser only: its title stays with its attendees.
+    meeting_id: uuid.UUID | None = None
+    # The patient's name for an appointment, the session's title for a group, empty for a meeting.
     title: str
     professional_name: str
     starts_at: datetime
@@ -97,3 +99,21 @@ class AppointmentRoom(BaseModel):
 
     appointment_id: uuid.UUID
     room_name: str
+
+
+class TimeOption(BaseModel):
+    """Another time the same day when a room that fits is free."""
+
+    starts_at: datetime
+    ends_at: datetime
+    room: RoomOut
+
+
+class RoomSearch(BaseModel):
+    """Free rooms for a time and a number of people. `fits` is best first (the smallest room
+    that fits). When nothing fits, the nearest alternatives: free rooms that are too small,
+    and other times of the day when a room that fits is free."""
+
+    fits: list[RoomOut]
+    smaller: list[RoomOut]
+    other_times: list[TimeOption]

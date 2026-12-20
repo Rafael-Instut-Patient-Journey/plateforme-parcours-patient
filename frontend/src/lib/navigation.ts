@@ -15,6 +15,7 @@ import {
   ListChecks,
   MessageCircle,
   MessagesSquare,
+  Presentation,
   PhoneCall,
   Route,
   ScrollText,
@@ -36,6 +37,7 @@ const FAQ: NavItem = { to: paths.faq, label: "nav.faq", icon: CircleHelp };
 const TASKS: NavItem = { to: paths.tasks, label: "nav.tasks", icon: ListChecks };
 const GROUPS = (to: string): NavItem => ({ to, label: "nav.groups", icon: UsersRound });
 const CONCERTATION: NavItem = { to: paths.pro.concertation, label: "nav.concertation", icon: MessagesSquare };
+const MEETINGS: NavItem = { to: paths.pro.meetings, label: "nav.meetings", icon: Presentation };
 
 /** Menu per role. */
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
@@ -64,6 +66,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { to: paths.pro.patients, label: "nav.proPatients", icon: Users },
     TASKS,
     CONCERTATION,
+    MEETINGS,
     GROUPS(paths.pro.groups),
     { to: paths.pro.dashboard, label: "nav.dashboard", icon: ChartColumn },
   ],
@@ -79,6 +82,7 @@ export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     CONCERTATION,
     { to: paths.pro.planning, label: "nav.planning", icon: CalendarRange },
     { to: paths.pro.rooms, label: "nav.rooms", icon: DoorOpen },
+    MEETINGS,
     GROUPS(paths.pro.groups),
     { to: paths.pro.dashboard, label: "nav.dashboard", icon: ChartColumn },
   ],

@@ -15,6 +15,11 @@ export function notificationLink(notification: Notification, role: Role): string
       return role === "patient" ? paths.patient.messages : null;
     case "task_assigned":
       return role === "patient" ? null : paths.tasks;
+    case "meeting_invited":
+    case "meeting_moved":
+    case "meeting_cancelled":
+      if (role === "secretary") return paths.reception.meetings;
+      return staff ? paths.pro.meetings : null;
     case "session_to_rate":
       return role === "patient" ? paths.patient.appointments : null;
     default:

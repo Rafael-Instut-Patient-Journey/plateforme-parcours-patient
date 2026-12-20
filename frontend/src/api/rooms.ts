@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap, type Schemas } from "./core/client";
 
@@ -100,4 +100,17 @@ export function useAppointmentRooms(appointmentIds: string[]) {
     enabled: ids.length > 0,
   });
   return new Map((query.data ?? []).map((r) => [r.appointment_id, r.room_name]));
+}
+
+export type RoomSearch = Schemas["RoomSearch"];
+type RoomSearchQuery = { starts_at: string; ends_at: string; people: number; meeting_id?: string };
+
+/** Free rooms for a time and a number of people, best first, with alternatives when none fits. */
+export function useRoomSearch(query: RoomSearchQuery | null) {
+  return useQuery({
+    queryKey: [...ROOMS, "available", query],
+    queryFn: () => unwrap(api.GET("/api/v1/rooms/available", { params: { query: query! } })),
+    enabled: query !== null,
+    placeholderData: keepPreviousData,
+  });
 }

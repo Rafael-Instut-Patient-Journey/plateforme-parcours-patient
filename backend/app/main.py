@@ -11,6 +11,7 @@ from app.modules.analytics.router import router as analytics_router
 from app.modules.care_team.router import router as care_team_router
 from app.modules.faq.router import router as faq_router
 from app.modules.identity_access.router import router as identity_access_router
+from app.modules.meetings.router import router as meetings_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.pathways.router import router as pathways_router
 from app.modules.patients.router import router as patients_router
@@ -69,6 +70,7 @@ for router in (
     questionnaires_router,
     reception_router,
     rooms_router,
+    meetings_router,
     scenarios_router,
     scheduling_router,
 ):

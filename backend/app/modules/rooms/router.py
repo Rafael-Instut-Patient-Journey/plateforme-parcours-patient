@@ -1,5 +1,5 @@
 import uuid
-from datetime import date
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.modules.identity_access.service import CurrentUser, get_current_user
 from app.modules.rooms import service
+from app.modules.rooms.models import MAX_ROOM_CAPACITY
 from app.modules.rooms.schemas import (
     AppointmentRoom,
     DisciplineNeedOut,
@@ -15,10 +16,23 @@ from app.modules.rooms.schemas import (
     RoomCreate,
     RoomDay,
     RoomOut,
+    RoomSearch,
     RoomUpdate,
 )
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
+
+
+@router.get("/available")
+def find_rooms(
+    starts_at: datetime,
+    ends_at: datetime,
+    people: int = Query(ge=1, le=MAX_ROOM_CAPACITY),
+    meeting_id: uuid.UUID | None = None,
+    user: CurrentUser = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> RoomSearch:
+    return service.find_rooms(db, user, starts_at, ends_at, people, meeting_id)
 
 
 @router.get("")

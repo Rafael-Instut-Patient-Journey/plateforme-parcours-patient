@@ -25,6 +25,8 @@ from app.modules.care_team import service as care_team
 from app.modules.care_team.service import AssignmentCreate
 from app.modules.identity_access import service as identity
 from app.modules.identity_access.service import CurrentUser, Role, UserOut
+from app.modules.meetings import service as meetings
+from app.modules.meetings.service import StaffMeetingCreate
 from app.modules.pathways import service as pathways
 from app.modules.pathways.service import (
     MessageCreate,
@@ -37,7 +39,7 @@ from app.modules.patients import service as patients
 from app.modules.patients.service import PatientCreate
 from app.modules.reception import service as reception
 from app.modules.rooms import service as rooms
-from app.modules.rooms.service import RoomCreate
+from app.modules.rooms.service import RoomCreate, RoomKind
 from app.modules.scenarios.schemas import ScenarioKey, ScenarioOut, ScenarioRun
 from app.modules.scheduling import service as scheduling
 from app.modules.scheduling.service import (
@@ -91,7 +93,8 @@ def _is_on() -> bool:
 
 def _reception_day(db: Session, cast: _Cast) -> UserOut:
     """A morning at the desk: one patient to check in, who said from their phone they're here,
-    one waiting, one late, one for later; and two offices, with rooms proposed for the day."""
+    one waiting, one late, one for later; two offices, with rooms proposed for the day; and a
+    team meeting the coordinator booked in the meeting room, reception invited."""
     soon, waiting, late, later = (
         _add_patient(db, cast, name) for name in ("Camille", "Sacha", "Noa", "Alix")
     )
@@ -105,6 +108,24 @@ def _reception_day(db: Session, cast: _Cast) -> UserOut:
     for name in ("Cabinet 1", "Cabinet 2"):
         # The Institute's rooms, as an admin would have set them up.
         rooms.add_room(db, RoomCreate(name=f"{name} {cast.code}"), cast.secretary.id)
+    meeting_room = rooms.add_room(
+        db,
+        RoomCreate(name=f"Salle de réunion {cast.code}", kind=RoomKind.GROUP, capacity=8),
+        cast.secretary.id,
+    )
+    starts_at = _today_in(minutes=180)
+    meetings.create_meeting(
+        db,
+        _as(cast.coordinator),
+        StaffMeetingCreate(
+            title="Point d’équipe",
+            starts_at=starts_at,
+            ends_at=starts_at + timedelta(hours=1),
+            people=4,
+            attendee_ids=[cast.practitioner.id, cast.secretary.id],
+            room_id=meeting_room.id,
+        ),
+    )
     today = datetime.now(scheduling.institute_time_zone()).date()
     rooms.propose_rooms(db, _as(cast.secretary), today)
     return cast.secretary

@@ -1242,6 +1242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms/available": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find Rooms */
+        get: operations["find_rooms_api_v1_rooms_available_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rooms": {
         parameters: {
             query?: never;
@@ -1395,6 +1412,92 @@ export interface paths {
          * @description Where these appointments take place, once confirmed.
          */
         get: operations["list_appointment_rooms_api_v1_rooms_appointments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Meetings */
+        get: operations["list_my_meetings_api_v1_meetings_get"];
+        put?: never;
+        /** Create Meeting */
+        post: operations["create_meeting_api_v1_meetings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meetings/busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Busy Attendees */
+        get: operations["list_busy_attendees_api_v1_meetings_busy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meetings/{meeting_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Meeting */
+        patch: operations["update_meeting_api_v1_meetings__meeting_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/meetings/{meeting_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Meeting */
+        post: operations["cancel_meeting_api_v1_meetings__meeting_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meetings/{meeting_id}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Meeting Calendar */
+        get: operations["get_meeting_calendar_api_v1_meetings__meeting_id__calendar_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3580,10 +3683,20 @@ export interface components {
             /** User Id */
             user_id?: string | null;
         };
+        /** Person */
+        Person: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+        };
         /**
          * Placement
-         * @description One appointment or group session of the day and its room, if it has one. Administrative
-         *     only: who, with whom, when, where.
+         * @description One appointment, group session or staff meeting of the day and its room, if it has one.
+         *     Administrative only: who, with whom, when, where.
          */
         Placement: {
             /** Booking Id */
@@ -3592,6 +3705,8 @@ export interface components {
             appointment_id?: string | null;
             /** Group Session Id */
             group_session_id?: string | null;
+            /** Meeting Id */
+            meeting_id?: string | null;
             /** Title */
             title: string;
             /** Professional Name */
@@ -3820,6 +3935,20 @@ export interface components {
             active: boolean;
         };
         /**
+         * RoomSearch
+         * @description Free rooms for a time and a number of people. `fits` is best first (the smallest room
+         *     that fits). When nothing fits, the nearest alternatives: free rooms that are too small,
+         *     and other times of the day when a room that fits is free.
+         */
+        RoomSearch: {
+            /** Fits */
+            fits: components["schemas"]["RoomOut"][];
+            /** Smaller */
+            smaller: components["schemas"]["RoomOut"][];
+            /** Other Times */
+            other_times: components["schemas"]["TimeOption"][];
+        };
+        /**
          * RoomUpdate
          * @description Only the fields sent change.
          */
@@ -3983,6 +4112,85 @@ export interface components {
             professional_discipline?: string | null;
             status: components["schemas"]["OfferStatus"];
         };
+        /** StaffMeetingCreate */
+        StaffMeetingCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** People */
+            people: number;
+            /** Attendee Ids */
+            attendee_ids?: string[];
+            /** Room Id */
+            room_id?: string | null;
+            /**
+             * Teams Url
+             * @default
+             */
+            teams_url: string;
+        };
+        /** StaffMeetingOut */
+        StaffMeetingOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** People */
+            people: number;
+            organizer: components["schemas"]["Person"];
+            /** Attendees */
+            attendees: components["schemas"]["Person"][];
+            /** Room Id */
+            room_id?: string | null;
+            /** Room Name */
+            room_name?: string | null;
+            /** Teams Url */
+            teams_url?: string | null;
+            /** Mine */
+            mine: boolean;
+        };
+        /**
+         * StaffMeetingUpdate
+         * @description Only the fields sent change. `room_id: null` gives the room back.
+         */
+        StaffMeetingUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** People */
+            people?: number | null;
+            /** Attendee Ids */
+            attendee_ids?: string[] | null;
+            /** Room Id */
+            room_id?: string | null;
+            /** Teams Url */
+            teams_url?: string | null;
+        };
         /**
          * Status
          * @enum {string}
@@ -4096,7 +4304,24 @@ export interface components {
          * @description What happened. The interface turns the template and its parameters into a sentence.
          * @enum {string}
          */
-        Template: "appointment_booked" | "appointment_moved" | "appointment_cancelled" | "appointment_reminder" | "missed_appointment" | "message_received" | "session_to_rate" | "task_assigned" | "file_shared" | "slot_offered";
+        Template: "appointment_booked" | "appointment_moved" | "appointment_cancelled" | "appointment_reminder" | "missed_appointment" | "message_received" | "session_to_rate" | "task_assigned" | "file_shared" | "slot_offered" | "meeting_invited" | "meeting_moved" | "meeting_cancelled";
+        /**
+         * TimeOption
+         * @description Another time the same day when a room that fits is free.
+         */
+        TimeOption: {
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            room: components["schemas"]["RoomOut"];
+        };
         /** TimeSlot */
         TimeSlot: {
             /**
@@ -6693,6 +6918,40 @@ export interface operations {
             };
         };
     };
+    find_rooms_api_v1_rooms_available_get: {
+        parameters: {
+            query: {
+                starts_at: string;
+                ends_at: string;
+                people: number;
+                meeting_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomSearch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_rooms_api_v1_rooms_get: {
         parameters: {
             query?: never;
@@ -7007,6 +7266,200 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentRoom"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_meetings_api_v1_meetings_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMeetingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_meeting_api_v1_meetings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffMeetingCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_busy_attendees_api_v1_meetings_busy_get: {
+        parameters: {
+            query: {
+                starts_at: string;
+                ends_at: string;
+                ids?: string[];
+                meeting_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_meeting_api_v1_meetings__meeting_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffMeetingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMeetingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_meeting_api_v1_meetings__meeting_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meeting_calendar_api_v1_meetings__meeting_id__calendar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meeting_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
                 };
             };
             /** @description Validation Error */

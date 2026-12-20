@@ -15,7 +15,8 @@ export function RoomDayPlan({ day, onDayChange }: { day: string; onDayChange: (d
   const { t } = useTranslation();
   const plan = useRoomDay(day);
   const action = useRoomDayAction(day);
-  const list = plan.data?.placements ?? [];
+  // Meetings hold their room already: only appointments and sessions are placed here.
+  const list = (plan.data?.placements ?? []).filter((p) => !p.meeting_id);
   const toPlace = list.filter((p) => !p.room_id).length;
   const proposed = list.filter((p) => p.status === "proposed").length;
 
@@ -63,18 +64,45 @@ export function RoomDayPlan({ day, onDayChange }: { day: string; onDayChange: (d
                 : t("rooms.summary", { placed: list.length - toPlace, total: list.length, toPlace, proposed })}
             </p>
             <ul className="divide-y divide-border">
-              {data.placements.map((placement) => (
-                <PlacementRow
-                  key={placement.appointment_id ?? placement.group_session_id}
-                  placement={placement}
-                  rooms={data.rooms.filter((r) => r.active)}
-                />
-              ))}
+              {data.placements.map((placement) =>
+                placement.meeting_id ? (
+                  <MeetingRow key={placement.meeting_id} placement={placement} />
+                ) : (
+                  <PlacementRow
+                    key={placement.appointment_id ?? placement.group_session_id}
+                    placement={placement}
+                    rooms={data.rooms.filter((r) => r.active)}
+                  />
+                ),
+              )}
             </ul>
           </section>
         )}
       </QueryState>
     </div>
+  );
+}
+
+/** A staff meeting: its organiser booked the room, so it is shown, not placed. */
+function MeetingRow({ placement: p }: { placement: Placement }) {
+  const { t } = useTranslation();
+  return (
+    <li className="grid gap-x-5 gap-y-2 bg-muted/30 px-4 py-3.5 md:grid-cols-12 md:items-center md:px-5">
+      <span className="font-heading text-sm font-semibold tabular-nums md:col-span-2">
+        {formatTime(p.starts_at)}
+        <span className="font-normal text-muted-foreground"> – {formatTime(p.ends_at)}</span>
+      </span>
+      <div className="grid min-w-0 gap-0.5 md:col-span-4">
+        <span className="font-semibold">{t("rooms.meeting")}</span>
+        <span className="text-sm text-muted-foreground">
+          {t("meetings.organisedBy", { name: p.professional_name })}
+        </span>
+      </div>
+      <span className="text-sm md:col-span-4">{p.room_name}</span>
+      <div className="md:col-span-2 md:justify-self-end">
+        <Badge variant="neutral">{t("rooms.status.booked")}</Badge>
+      </div>
+    </li>
   );
 }
 

@@ -54,6 +54,7 @@ from app.config import get_settings
 from app.db import Base, SessionLocal, load_all_models
 from app.modules.care_team.models import CareAssignment
 from app.modules.identity_access.models import Role, User
+from app.modules.meetings.models import Meeting, MeetingAttendee
 from app.modules.notifications.models import Notification
 from app.modules.pathways.models import (
     DISCIPLINES,
@@ -224,14 +225,24 @@ def remove_demo_data(db: Session) -> int:
         # rooms demo accounts created (scenario runs add their own).
         demo_sessions = select(GroupSession.id).where(GroupSession.professional_id.in_(staff_ids))
         demo_rooms = select(Room.id).where(Room.created_by.in_(staff_ids))
+        demo_meetings = select(Meeting.id).where(Meeting.organizer_id.in_(staff_ids))
         db.execute(
             delete(RoomBooking).where(
                 RoomBooking.appointment_id.in_(demo_appointments)
                 | RoomBooking.group_session_id.in_(demo_sessions)
+                | RoomBooking.meeting_id.in_(demo_meetings)
                 | RoomBooking.room_id.in_(demo_rooms)
             )
         )
         db.execute(delete(Room).where(Room.created_by.in_(staff_ids)))
+        # Meetings demo accounts organised, and their invitations to anyone's meetings.
+        db.execute(
+            delete(MeetingAttendee).where(
+                MeetingAttendee.meeting_id.in_(demo_meetings)
+                | MeetingAttendee.user_id.in_(staff_ids)
+            )
+        )
+        db.execute(delete(Meeting).where(Meeting.organizer_id.in_(staff_ids)))
     if patient_ids:
         _delete_rows_about_patients(db, patient_ids)
     if staff_ids:

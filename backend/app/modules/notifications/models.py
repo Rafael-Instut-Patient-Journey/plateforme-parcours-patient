@@ -23,6 +23,9 @@ class Template(StrEnum):
     TASK_ASSIGNED = "task_assigned"
     FILE_SHARED = "file_shared"
     SLOT_OFFERED = "slot_offered"
+    MEETING_INVITED = "meeting_invited"
+    MEETING_MOVED = "meeting_moved"
+    MEETING_CANCELLED = "meeting_cancelled"
 
 
 class Channel(StrEnum):

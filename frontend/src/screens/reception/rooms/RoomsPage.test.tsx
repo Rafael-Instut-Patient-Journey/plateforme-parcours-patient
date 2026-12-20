@@ -104,4 +104,33 @@ describe("RoomsPage", () => {
       room_id: "r2",
     });
   });
+
+  it("shows a staff meeting in its room, without its subject, and leaves it out of the count", async () => {
+    const meeting = {
+      booking_id: "b9",
+      appointment_id: null,
+      group_session_id: null,
+      meeting_id: "m1",
+      title: "",
+      professional_name: "Morgan Coordination",
+      starts_at: "2030-01-15T10:00:00Z",
+      ends_at: "2030-01-15T11:00:00Z",
+      needs: "group" as const,
+      room_id: "r2",
+      room_name: "Salle de mouvement",
+      status: "confirmed" as const,
+    };
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const request = input as Request;
+      if (request.url.includes("/rooms/days/"))
+        return Response.json({ ...DAY, placements: [...DAY.placements, meeting] });
+      return Response.json(ROOMS);
+    });
+    renderPage();
+
+    expect(await screen.findByText("Organisée par Morgan Coordination")).toBeInTheDocument();
+    expect(screen.getByText("Réunion")).toBeInTheDocument();
+    expect(screen.getByText("Réservée")).toBeInTheDocument();
+    expect(screen.getByText("1 sur 2 placés · 1 à placer · 1 à confirmer")).toBeInTheDocument();
+  });
 });

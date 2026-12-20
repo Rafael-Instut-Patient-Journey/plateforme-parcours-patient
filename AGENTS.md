@@ -33,7 +33,7 @@ design/            design knowledge base: UX, acceptance gates, test matrix, per
                    specimen/ (every UI element as rendered, with its generator) (see "Design" below)
 ```
 
-Modules: `identity_access` (Louis), `patients` (Victoria), `care_team` (Hugo), `pathways` (Hugo), `scheduling` (Victoria), `reception` (Victoria), `rooms` (Victoria), `questionnaires` (Téo), `analytics` (no owner yet), `faq` (Louis), `notifications` (no owner yet), `scenarios` (no owner yet; test scenarios, on only for demos).
+Modules: `identity_access` (Louis), `patients` (Victoria), `care_team` (Hugo), `pathways` (Hugo), `scheduling` (Victoria), `reception` (Victoria), `rooms` (Victoria), `meetings` (Victoria), `questionnaires` (Téo), `analytics` (no owner yet), `faq` (Louis), `notifications` (no owner yet), `scenarios` (no owner yet; test scenarios, on only for demos).
 
 **Database admin: Victoria.** Migrations, the Supabase project, the data rules in the database (constraints, row-level security, audit protection) and the demo data.
 
