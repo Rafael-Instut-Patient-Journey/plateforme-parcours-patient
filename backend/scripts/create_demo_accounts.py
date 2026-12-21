@@ -1,8 +1,9 @@
 """Create the demo accounts offered by quick login, and give them synthetic data to look at.
 
-One account per role a tester needs (reception, practitioner, coordinator, patient), all
-with the shared demo password (`QUICK_LOGIN_PASSWORD`). Admin is left out on purpose: an admin
-could create accounts that outlive the demo. Every name is invented. Run from backend/:
+One account per role (reception, practitioner, coordinator, patient, admin), all with the
+shared demo password (`QUICK_LOGIN_PASSWORD`). The admin account is a full admin: whoever can
+open the login page can use it, so it is for a platform holding synthetic data only. Every
+name is invented. Run from backend/:
 
     uv run python -m scripts.create_demo_accounts          # asks before writing
     uv run python -m scripts.create_demo_accounts --yes
@@ -12,7 +13,7 @@ coordinator in its care teams, links the patient account to one demo patient, an
 `QUICK_LOGIN_EMAILS` value to set on the API. Running it again keeps the accounts and only
 refreshes the demo data.
 
-The accounts use their own domain (`@cordi-demo.invalid`), not the seed's, so `seed_demo`
+The accounts use their own domains (`cordi-demo`), not the seed's, so `seed_demo`
 never deletes them. This is an operations script: like `seed_demo`, it writes several
 modules' tables directly.
 """
@@ -41,6 +42,9 @@ ACCOUNTS = [
     (f"praticien@{DOMAIN}", "Hugo Lemaire", Role.PROFESSIONAL, "Activité physique adaptée"),
     (f"coordination@{DOMAIN}", "Nora Bensaïd", Role.COORDINATOR, None),
     (f"patient@{DOMAIN}", "Alex Moreau", Role.PATIENT, None),
+    # ".example" is reserved like ".invalid", and the accounts page accepts it: this account
+    # can also be created there.
+    ("admin@cordi-demo.example", "Dominique Laurent", Role.ADMIN, None),
 ]
 
 
