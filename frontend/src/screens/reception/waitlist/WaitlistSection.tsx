@@ -8,6 +8,7 @@ import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { SelectField } from "../../../components/forms/SelectField";
 import { TextField } from "../../../components/forms/TextField";
+import { ActionSection } from "../../../components/layout/ActionSection";
 import { FieldError } from "@/components/ui/field";
 import { formatDate } from "../../../lib/format";
 
@@ -19,43 +20,43 @@ export function WaitlistSection({ patientId }: { patientId: string }) {
   const { t } = useTranslation();
   const waitlist = useWaitlist();
 
+  const team = useCareTeam(patientId);
+  const mine = waitlist.data?.filter((entry) => entry.patient_id === patientId) ?? [];
+  const waitingFor = mine.map((entry) => entry.professional_id);
+  // Already waiting for everyone in the team: there is nobody left to choose.
+  const complete = Boolean(team.data?.length) && team.data!.every((member) => waitingFor.includes(member.user_id));
+
   return (
-    <section
-      className="mt-8 flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
-      aria-labelledby="waitlist-title"
+    <ActionSection
+      id="waitlist-title"
+      title={t("waitlist.section")}
+      summary={
+        waitlist.data &&
+        mine.length === 0 && <p className="text-sm text-muted-foreground">{t("waitlist.notWaiting")}</p>
+      }
+      action={t("waitlist.submit")}
+      form={
+        waitlist.data && !complete ? () => <WaitlistForm patientId={patientId} waitingFor={waitingFor} /> : undefined
+      }
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="waitlist-title" className="text-lg font-semibold tracking-tight">
-          {t("waitlist.section")}
-        </h2>
-        <p className="max-w-2xl text-sm text-muted-foreground">{t("waitlist.sectionIntro")}</p>
-      </div>
       <QueryState query={waitlist}>
-        {(list) => {
-          const mine = list.filter((entry) => entry.patient_id === patientId);
-          return (
-            <>
-              {mine.length === 0 ? (
-                <p className="font-medium">{t("waitlist.notWaiting")}</p>
-              ) : (
-                <ul className="flex flex-col gap-1">
-                  {mine.map((entry) => (
-                    <li key={entry.id}>
-                      <span className="font-medium">{t("waitlist.waitsFor", { name: entry.professional_name })}</span>
-                      <span className="text-sm text-muted-foreground">
-                        {" · "}
-                        {t("waitlist.waitingSince", { date: formatDate(entry.created_at) })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <WaitlistForm patientId={patientId} waitingFor={mine.map((entry) => entry.professional_id)} />
-            </>
-          );
-        }}
+        {() =>
+          mine.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {mine.map((entry) => (
+                <li key={entry.id}>
+                  <span className="font-medium">{t("waitlist.waitsFor", { name: entry.professional_name })}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {" · "}
+                    {t("waitlist.waitingSince", { date: formatDate(entry.created_at) })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
       </QueryState>
-    </section>
+    </ActionSection>
   );
 }
 
@@ -91,10 +92,9 @@ function WaitlistForm({ patientId, waitingFor }: { patientId: string; waitingFor
         ? t("waitlist.failed")
         : undefined;
 
-  // Already waiting for everyone in the team: there is nobody left to choose.
-  if (team.data && team.data.length > 0 && choices.length === 0 && !added) return null;
   return (
     <form className="flex max-w-2xl flex-col items-start gap-4 *:data-[slot=field]:w-full" onSubmit={submit}>
+      <p className="text-sm text-muted-foreground">{t("waitlist.sectionIntro")}</p>
       <div className="flex w-full flex-wrap gap-4 *:flex-1 *:basis-48">
         <SelectField
           label={t("waitlist.with")}
@@ -135,7 +135,7 @@ function WaitlistForm({ patientId, waitingFor }: { patientId: string; waitingFor
           {t("waitlist.added")}
         </p>
       )}
-      <Button type="submit" variant="secondary" pending={add.isPending}>
+      <Button type="submit" pending={add.isPending}>
         {t("waitlist.submit")}
       </Button>
     </form>

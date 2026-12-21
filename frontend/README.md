@@ -73,7 +73,7 @@ src/
   lib/                     non-UI helpers: page addresses (paths.ts), menus per role (navigation.ts), formatting, Paris time, label keys
     hooks/                 shared React hooks (clock, debounce, page title)
   components/
-    layout/                app shell (one per space), header, Cordi mark, language switcher, login guard
+    layout/                app shell (one per space), header, Cordi mark, language switcher, login guard, section whose form opens on demand
     home/                  pieces shared by the role home pages (today header, action rows)
     forms/                 inputs, buttons, level choice, booking form
     appointments/          move, cancel and annotate an appointment; free-slot picker; week planning

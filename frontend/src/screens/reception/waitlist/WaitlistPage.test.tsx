@@ -88,6 +88,8 @@ describe("WaitlistSection", () => {
     renderWith(<WaitlistSection patientId="p1" />);
 
     expect(await screen.findByText("Attend Jordan Praticien")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Mettre en attente" }));
     const practitioner = screen.getByRole("combobox", { name: /Praticien attendu/ });
     // Someone the patient already waits for isn't offered twice.
     await screen.findByRole("option", { name: /Charlie Diet/ });

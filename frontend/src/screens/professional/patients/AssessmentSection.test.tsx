@@ -71,7 +71,8 @@ describe("AssessmentSection", () => {
     const fetch = mockApi();
     renderSection();
 
-    const form = await screen.findByRole("form", { name: "Saisir un résultat" });
+    await userEvent.click(await screen.findByRole("button", { name: "Saisir un résultat" }));
+    const form = screen.getByRole("form", { name: "Saisir un résultat" });
     await userEvent.selectOptions(within(form).getByLabelText("Test"), "marshall");
     const value = within(form).getByLabelText("Résultat");
     await userEvent.type(value, "12");

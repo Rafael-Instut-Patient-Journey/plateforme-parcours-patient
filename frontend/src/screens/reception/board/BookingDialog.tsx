@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ChevronRight, Plus, Search, X } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
 
@@ -44,30 +44,78 @@ export function BookingDialog({ day }: { day: string }) {
           <span className="max-sm:sr-only">{t("board.newAppointment")}</span>
         </Button>
       </DialogTrigger>
-      {/* Anchored near the top so the list of matches grows downwards, and the phone keyboard
-          never pushes the search field out of view. */}
-      {/* The dialog renders outside the shell, so it names its space to keep CordiDesk's colours. */}
-      <DialogContent
-        data-space="desk"
-        showCloseButton={false}
-        className="top-4 max-h-[calc(100dvh-2rem)] translate-y-0 gap-5 overflow-y-auto p-5 sm:top-16 sm:max-h-[calc(100dvh-8rem)] sm:max-w-2xl md:p-7"
-        onOpenAutoFocus={(event) => {
-          // Straight into the search: the first thing reception does is type a name.
-          const search = (event.currentTarget as HTMLElement).querySelector<HTMLInputElement>("input[type=search]");
-          if (search) {
-            event.preventDefault();
-            search.focus();
-          }
-        }}
-      >
+      {/* Straight into the search: the first thing reception does is type a name. */}
+      <BookingFrame intro={t("board.book.findIntro")} startOn="input[type=search]">
         <BookingSheet day={day} />
-      </DialogContent>
+      </BookingFrame>
     </Dialog>
   );
 }
 
-function BookingSheet({ day }: { day: string }) {
+/** Booking from the patient's own page: the same dialog, already on the right patient. */
+export function PatientBookingDialog({ patientId, name }: { patientId: string; name: string }) {
   const { t } = useTranslation();
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>
+          <Plus aria-hidden="true" />
+          {t("appointments.book")}
+        </Button>
+      </DialogTrigger>
+      <BookingFrame intro={t("receptionPatient.bookIntro", { name })} startOn="select">
+        <BookingForm patientId={patientId} />
+      </BookingFrame>
+    </Dialog>
+  );
+}
+
+type FrameProps = {
+  intro: string;
+  /** Selector of the control that has focus when the dialog opens. */
+  startOn: string;
+  children: ReactNode;
+};
+
+/**
+ * The booking dialog around its content. Anchored near the top so what it holds grows downwards
+ * and the phone keyboard never pushes the first field out of view. It renders outside the shell,
+ * so it names its space to keep CordiDesk's colours.
+ */
+function BookingFrame({ intro, startOn, children }: FrameProps) {
+  const { t } = useTranslation();
+  return (
+    <DialogContent
+      data-space="desk"
+      showCloseButton={false}
+      className="top-4 max-h-[calc(100dvh-2rem)] translate-y-0 gap-5 overflow-y-auto p-5 sm:top-16 sm:max-h-[calc(100dvh-8rem)] sm:max-w-2xl md:p-7"
+      onOpenAutoFocus={(event) => {
+        const first = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(startOn);
+        if (first) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="grid gap-1.5">
+          <DialogTitle className="text-xl leading-tight font-semibold tracking-tight">
+            {t("board.book.title")}
+          </DialogTitle>
+          <DialogDescription>{intro}</DialogDescription>
+        </div>
+        <DialogClose asChild>
+          <Button variant="quiet" size="icon" className="-mt-2 -mr-2 shrink-0" aria-label={t("board.book.close")}>
+            <X aria-hidden="true" />
+          </Button>
+        </DialogClose>
+      </div>
+      {children}
+    </DialogContent>
+  );
+}
+
+function BookingSheet({ day }: { day: string }) {
   const [patient, setPatient] = useState<Patient | null>(null);
   const [term, setTerm] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -81,19 +129,6 @@ function BookingSheet({ day }: { day: string }) {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4">
-        <div className="grid gap-1.5">
-          <DialogTitle className="text-xl leading-tight font-semibold tracking-tight">
-            {t("board.book.title")}
-          </DialogTitle>
-          <DialogDescription>{t("board.book.findIntro")}</DialogDescription>
-        </div>
-        <DialogClose asChild>
-          <Button variant="quiet" size="icon" className="-mt-2 -mr-2 shrink-0" aria-label={t("board.book.close")}>
-            <X aria-hidden="true" />
-          </Button>
-        </DialogClose>
-      </div>
       {patient ? (
         <>
           <ChosenPatient

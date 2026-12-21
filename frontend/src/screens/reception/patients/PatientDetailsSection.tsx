@@ -6,13 +6,13 @@ import { useUpdatePatient } from "../../../api/patients";
 import { Button } from "../../../components/forms/Button";
 import { TextField } from "../../../components/forms/TextField";
 import { FieldError } from "@/components/ui/field";
-import { formatDate, formatPhone } from "../../../lib/format";
+import { formatPhone } from "../../../lib/format";
 import { instituteToday } from "../../../lib/time";
 
 type Patient = Schemas["PatientAdministrative"];
 
 const TERM = "text-sm font-medium text-muted-foreground";
-const VALUE = "mb-3 font-semibold break-words";
+const VALUE = "mb-3 font-semibold break-words last:mb-0";
 
 /** Contact details, correctable in place: a typo or a new number no longer waits on paper. */
 export function PatientDetailsSection({ patient }: { patient: Patient }) {
@@ -24,39 +24,42 @@ export function PatientDetailsSection({ patient }: { patient: Patient }) {
       className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
       aria-labelledby="info-title"
     >
-      <h2 id="info-title" className="text-lg font-semibold tracking-tight">
-        {t("patientDetails.title")}
-      </h2>
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="info-title" className="text-lg font-semibold tracking-tight">
+          {t("patientDetails.title")}
+        </h2>
+        {!editing && (
+          <Button
+            variant="quiet"
+            className="-my-2 -mr-3 text-primary"
+            aria-label={t("patientDetails.edit")}
+            onClick={() => setEditing(true)}
+          >
+            {t("patientDetails.editShort")}
+          </Button>
+        )}
+      </div>
       {editing ? (
         <DetailsForm patient={patient} onDone={() => setEditing(false)} />
       ) : (
-        <>
-          <dl className="flex flex-col">
-            <dt className={TERM}>{t("patientForm.birthDate")}</dt>
-            <dd className={VALUE}>{formatDate(patient.birth_date)}</dd>
-            <dt className={TERM}>{t("patientForm.email")}</dt>
-            <dd className={VALUE}>{patient.email ?? "—"}</dd>
-            <dt className={TERM}>{t("patientForm.phone")}</dt>
-            <dd className={`${VALUE} tabular-nums`}>
-              {patient.phone ? (
-                // Reception calls from here: a tap on a phone dials.
-                <a
-                  className="rounded-sm text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  href={`tel:${patient.phone}`}
-                >
-                  {formatPhone(patient.phone)}
-                </a>
-              ) : (
-                "—"
-              )}
-            </dd>
-          </dl>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              {t("patientDetails.edit")}
-            </Button>
-          </div>
-        </>
+        <dl className="flex flex-col">
+          <dt className={TERM}>{t("patientForm.phone")}</dt>
+          <dd className={`${VALUE} tabular-nums`}>
+            {patient.phone ? (
+              // Reception calls from here: a tap on a phone dials.
+              <a
+                className="rounded-sm text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                href={`tel:${patient.phone}`}
+              >
+                {formatPhone(patient.phone)}
+              </a>
+            ) : (
+              "—"
+            )}
+          </dd>
+          <dt className={TERM}>{t("patientForm.email")}</dt>
+          <dd className={VALUE}>{patient.email ?? "—"}</dd>
+        </dl>
       )}
     </section>
   );

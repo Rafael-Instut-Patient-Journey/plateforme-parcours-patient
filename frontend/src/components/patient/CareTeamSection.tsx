@@ -12,6 +12,7 @@ import { ConfirmButton } from "../forms/ConfirmButton";
 import { SelectField } from "../forms/SelectField";
 import { TextField } from "../forms/TextField";
 import { formatDate } from "../../lib/format";
+import { ActionSection } from "../layout/ActionSection";
 
 const REASONS = ["care_team", "convocation", "booking", "medical_opinion", "administrative", "file_merge"] as const;
 type Reason = (typeof REASONS)[number];
@@ -24,18 +25,36 @@ export function CareTeamSection({ patientId }: { patientId: string }) {
   const remove = useRemoveFromCareTeam();
 
   return (
-    <section
-      className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
-      aria-labelledby="team-title"
+    <ActionSection
+      id="team-title"
+      className="rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+      title={t("careTeam.title")}
+      action={
+        <>
+          {t("careTeam.add")}
+          <span className="sr-only"> · {t("careTeam.title")}</span>
+        </>
+      }
+      form={
+        can.shareFiles && team.data
+          ? (close) => (
+              <AddMemberForm
+                patientId={patientId}
+                memberIds={new Set(team.data.map((m) => m.user_id))}
+                onAdded={close}
+              />
+            )
+          : undefined
+      }
     >
-      <h2 id="team-title" className="text-lg font-semibold tracking-tight">
-        {t("careTeam.title")}
-      </h2>
       <QueryState query={team} empty={{ isEmpty: (list) => list.length === 0, title: t("careTeam.empty") }}>
         {(members) => (
           <ul className="divide-y divide-border">
             {members.map((m) => (
-              <li key={m.assignment_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+              <li
+                key={m.assignment_id}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
+              >
                 <span className="flex min-w-0 flex-col items-start gap-1">
                   <span>{m.full_name}</span>
                   <span className="text-sm text-muted-foreground">{m.discipline ?? t(`labels.role.${m.role}`)}</span>
@@ -64,14 +83,13 @@ export function CareTeamSection({ patientId }: { patientId: string }) {
           </ul>
         )}
       </QueryState>
-      {can.shareFiles && team.data && (
-        <AddMemberForm patientId={patientId} memberIds={new Set(team.data.map((m) => m.user_id))} />
-      )}
-    </section>
+    </ActionSection>
   );
 }
 
-function AddMemberForm({ patientId, memberIds }: { patientId: string; memberIds: Set<string> }) {
+type AddMemberProps = { patientId: string; memberIds: Set<string>; onAdded: () => void };
+
+function AddMemberForm({ patientId, memberIds, onAdded }: AddMemberProps) {
   const { t } = useTranslation();
   const staff = useCareStaff();
   const add = useAddToCareTeam();
@@ -86,13 +104,8 @@ function AddMemberForm({ patientId, memberIds }: { patientId: string; memberIds:
     event.preventDefault();
     add.mutate(
       { patient_id: patientId, professional_id: chosen, reason, note: note || null },
-      {
-        onSuccess: () => {
-          setChosen("");
-          setReason("care_team");
-          setNote("");
-        },
-      },
+      // The new member shows in the list: that is the confirmation.
+      { onSuccess: onAdded },
     );
   }
 

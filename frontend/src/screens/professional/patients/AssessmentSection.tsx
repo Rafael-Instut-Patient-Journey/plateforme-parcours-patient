@@ -6,6 +6,7 @@ import { QueryState } from "../../../components/feedback/QueryState";
 import { Button } from "../../../components/forms/Button";
 import { SelectField } from "../../../components/forms/SelectField";
 import { TextField } from "../../../components/forms/TextField";
+import { ActionSection } from "../../../components/layout/ActionSection";
 import { FieldError } from "@/components/ui/field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ASSESSMENT_TESTS, type AssessmentTest } from "../../../lib/carePlan";
@@ -32,7 +33,6 @@ function RecordForm({ pathwayId }: { pathwayId: string }) {
 
   return (
     <form className="flex flex-col gap-5" onSubmit={submit} aria-label={t("assessments.record")}>
-      <p className="text-lg font-semibold tracking-tight">{t("assessments.record")}</p>
       <div className="flex w-full flex-wrap gap-4 *:flex-1 *:basis-36">
         <SelectField
           label={t("assessments.test")}
@@ -136,19 +136,18 @@ export function AssessmentSection({ patientId }: { patientId: string }) {
   const open = pathways.data?.find((p) => p.status === "open");
 
   return (
-    <section className="mb-8 flex min-w-0 flex-col gap-4" aria-labelledby="assessment-title">
-      <h2 id="assessment-title" className="text-lg font-semibold tracking-tight">
-        {t("assessments.title")}
-      </h2>
-      <p className="text-sm text-muted-foreground">{t("assessments.intro")}</p>
+    <ActionSection
+      id="assessment-title"
+      className="mb-8"
+      title={t("assessments.title")}
+      summary={<p className="text-sm text-muted-foreground">{t("assessments.intro")}</p>}
+      action={t("assessments.record")}
+      form={open && (() => <RecordForm pathwayId={open.id} />)}
+    >
       <QueryState query={scores} empty={{ isEmpty: (list) => list.length === 0, title: t("assessments.empty") }}>
         {(list) => <AssessmentTable scores={list} />}
       </QueryState>
-      {open ? (
-        <RecordForm pathwayId={open.id} />
-      ) : (
-        pathways.data && <p className="text-sm text-muted-foreground">{t("assessments.noPathway")}</p>
-      )}
-    </section>
+      {!open && pathways.data && <p className="text-sm text-muted-foreground">{t("assessments.noPathway")}</p>}
+    </ActionSection>
   );
 }

@@ -241,7 +241,7 @@ describe("StaffHomePage", () => {
       expect(rows.map((row) => row.getAttribute("href"))).toEqual([
         "/pro/patients/p1",
         "/pro/besoins",
-        "/pro/patients/p3",
+        "/pro/patients/p3#parcours",
       ]);
       expect(within(rows[0]).getByText("Haute")).toBeInTheDocument();
       expect(within(rows[0]).getByText("Nadia Synthétique")).toBeInTheDocument();

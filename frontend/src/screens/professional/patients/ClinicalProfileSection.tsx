@@ -454,7 +454,10 @@ export function ClinicalProfileSection({ patientId }: { patientId: string }) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <section className="mb-8 flex min-w-0 flex-col gap-4" aria-labelledby="clinical-title">
+    <section
+      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+      aria-labelledby="clinical-title"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="clinical-title" className="text-lg font-semibold tracking-tight">
           {t("clinical.title")}

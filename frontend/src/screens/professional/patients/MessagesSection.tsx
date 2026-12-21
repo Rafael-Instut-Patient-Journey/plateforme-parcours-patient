@@ -6,7 +6,7 @@ export function MessagesSection({ patientId }: { patientId: string }) {
   const { t } = useTranslation();
 
   return (
-    <section className="mb-8 flex min-w-0 flex-col gap-4" aria-labelledby="messages-title">
+    <section className="flex min-w-0 flex-col gap-4" aria-labelledby="messages-title">
       <h2 id="messages-title" className="text-lg font-semibold tracking-tight">
         {t("messages.title")}
       </h2>

@@ -9,7 +9,11 @@ export function notificationLink(notification: Notification, role: Role): string
   const staff = STAFF_ROLES.includes(role);
   switch (notification.template) {
     case "missed_appointment":
+      if (staff && notification.subject_id) return paths.pro.patientPart(notification.subject_id, "rendez-vous");
+      return role === "patient" ? paths.patient.messages : null;
     case "message_received":
+      if (staff && notification.subject_id) return paths.pro.patientPart(notification.subject_id, "messages");
+      return role === "patient" ? paths.patient.messages : null;
     case "file_shared":
       if (staff && notification.subject_id) return paths.pro.patient(notification.subject_id);
       return role === "patient" ? paths.patient.messages : null;

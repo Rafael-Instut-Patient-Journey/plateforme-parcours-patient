@@ -42,13 +42,13 @@ function renderPage() {
 describe("LedPathwaysPage", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("lists the pathways with the next review due first, each linking to the patient's file", async () => {
+  it("lists the pathways with the next review due first, each linking to the pathway in the patient's file", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(PATHWAYS));
     renderPage();
 
     const links = await screen.findAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(["Sam Exemple", "Alex Synthetic", "Lou Fictif"]);
-    expect(links[0]).toHaveAttribute("href", "/pro/patients/p2");
+    expect(links[0]).toHaveAttribute("href", "/pro/patients/p2#parcours");
   });
 
   it("marks a review whose date has passed as late, and a finished one as done", async () => {

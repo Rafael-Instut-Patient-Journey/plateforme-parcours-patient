@@ -20,6 +20,9 @@ export const paths = {
     home: "/pro/accueil",
     patients: "/pro/patients",
     patient: (patientId: string) => `/pro/patients/${patientId}`,
+    /** The patient's file open on one of its tabs rather than on its summary. */
+    patientPart: (patientId: string, part: "parcours" | "rendez-vous" | "messages") =>
+      `/pro/patients/${patientId}#${part}`,
     report: (patientId: string) => `/pro/patients/${patientId}/compte-rendu`,
     pathways: "/pro/parcours",
     needs: "/pro/besoins",

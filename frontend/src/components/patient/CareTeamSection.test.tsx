@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -68,6 +68,7 @@ describe("CareTeamSection", () => {
     const fetch = mockApi();
     renderSection();
 
+    await userEvent.click(await screen.findByRole("button", { name: /^Ajouter\s*· Équipe de soins$/ }));
     await screen.findByRole("option", { name: /Sam Sophrologie/ });
     await userEvent.selectOptions(screen.getByLabelText("Ajouter à l’équipe"), "u3");
     await userEvent.selectOptions(screen.getByLabelText("Motif du partage"), "medical_opinion");
@@ -81,6 +82,9 @@ describe("CareTeamSection", () => {
       reason: "medical_opinion",
       note: "Avis sur le sommeil",
     });
+    // The form is put away, and the keyboard is back on the button that opened it.
+    await waitFor(() => expect(screen.queryByLabelText("Motif du partage")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /^Ajouter\s*· Équipe de soins$/ })).toHaveFocus();
   });
 
   it("lets a practitioner in the team share the file but not remove anyone", async () => {
@@ -92,7 +96,9 @@ describe("CareTeamSection", () => {
     });
     renderSection();
 
-    expect(await screen.findByLabelText("Motif du partage")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /^Ajouter\s*· Équipe de soins$/ }));
+
+    expect(screen.getByLabelText("Motif du partage")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retirer" })).not.toBeInTheDocument();
   });
 });

@@ -94,7 +94,7 @@ export function buildWorkList(
     reason: p.next_milestone ? t(`labels.milestone.${p.next_milestone}`) : "",
     when: p.next_due_on,
     from: t("cordiHome.pathwaySchedule"),
-    href: paths.pro.patient(p.patient_id),
+    href: paths.pro.patientPart(p.patient_id, "parcours"),
     high: false,
   }));
   return [...fromTasks, ...fromNeeds, ...fromReviews].sort(
@@ -295,7 +295,7 @@ function PathwaysPane({ pathways }: { pathways: PathwaySummary[] }) {
             <li key={p.id}>
               <Link
                 className="flex min-h-14 items-center gap-3 py-2 text-foreground no-underline hover:underline"
-                href={paths.pro.patient(p.patient_id)}
+                href={paths.pro.patientPart(p.patient_id, "parcours")}
               >
                 <span className="min-w-0 flex-1 text-sm font-medium wrap-anywhere">{p.patient_name}</span>
                 <span className="text-right text-xs text-muted-foreground">

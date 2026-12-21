@@ -7,6 +7,7 @@ import { ManageAppointment } from "../appointments/ManageAppointment";
 import { QueryState } from "../feedback/QueryState";
 import { StatusBadge } from "../feedback/StatusBadge";
 import { BookingForm } from "../forms/BookingForm";
+import { ActionSection } from "../layout/ActionSection";
 import { formatTime, formatWeekday } from "../../lib/format";
 
 /** Split into what's still ahead (soonest first) and the history (latest first). */
@@ -22,66 +23,68 @@ export function splitAppointments(list: Appointment[], now: Date) {
   };
 }
 
+type Props = {
+  patientId: string;
+  /** The section's title when the page needs another one than "Rendez-vous". */
+  title?: string;
+  /** False on a page that has its own way to book. */
+  booking?: boolean;
+};
+
 /**
  * A patient's appointments. Coordinators and reception book, move, cancel and annotate any of
  * them; a practitioner books follow-ups with themselves and manages their own sessions.
  */
-export function AppointmentsSection({ patientId }: { patientId: string }) {
+export function AppointmentsSection({ patientId, title, booking = true }: Props) {
   const { t } = useTranslation();
   const appointments = usePatientAppointments(patientId);
   const can = usePermissions();
   const me = useMe().data;
   const ownSessions = can.manageOwnSessions && me !== undefined;
-  const canBook = can.bookAppointments || ownSessions;
+  const canBook = booking && (can.bookAppointments || ownSessions);
   const canManage = (a: Appointment) => can.bookAppointments || (ownSessions && a.professional_id === me.id);
 
   return (
-    <section className="mb-8" aria-labelledby="appointments-title">
-      <h2 id="appointments-title" className="mb-4 text-lg font-semibold tracking-tight">
-        {t("appointments.title")}
-      </h2>
-      {canBook && (
-        <details className="group mb-2 rounded-card border border-border bg-card transition-colors open:border-border-strong mb-8">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 font-semibold [&::-webkit-details-marker]:hidden">
-            {t("appointments.book")}
-            <ChevronDown
-              className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180"
-              aria-hidden="true"
-            />
-          </summary>
-          <div className="px-5 pb-5">
-            <BookingForm
-              patientId={patientId}
-              practitioner={ownSessions && !can.bookAppointments ? { id: me.id, name: me.full_name } : undefined}
-            />
-          </div>
-        </details>
-      )}
+    <ActionSection
+      id="appointments-title"
+      className="rounded-card border border-border bg-card p-5 shadow-card md:p-6"
+      title={title ?? t("appointments.title")}
+      action={t("appointments.book")}
+      form={
+        canBook
+          ? () => (
+              <BookingForm
+                patientId={patientId}
+                practitioner={ownSessions && !can.bookAppointments ? { id: me.id, name: me.full_name } : undefined}
+              />
+            )
+          : undefined
+      }
+    >
       <QueryState query={appointments} empty={{ isEmpty: (list) => list.length === 0, title: t("appointments.empty") }}>
         {(list) => {
           const { upcoming, history } = splitAppointments(list, new Date());
           return (
             <>
-              <h3 className="mb-2 text-xs font-semibold">{t("appointments.upcoming")}</h3>
               {upcoming.length === 0 ? (
-                <p className="mb-8 text-sm text-muted-foreground">{t("appointments.noUpcoming")}</p>
+                <p className="text-muted-foreground">{t("appointments.noUpcoming")}</p>
               ) : (
-                <ul className="mb-8 flex flex-col gap-3">
+                <ul className="divide-y divide-border" aria-label={t("appointments.upcoming")}>
                   {upcoming.map((a) => (
                     <AppointmentItem key={a.id} appointment={a} manageable={canManage(a)} />
                   ))}
                 </ul>
               )}
               {history.length > 0 && (
-                <details className="group mb-2 rounded-card border border-border bg-card transition-colors open:border-border-strong">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 font-semibold [&::-webkit-details-marker]:hidden text-sm tracking-wide uppercase">
+                <details className="group -mb-2 border-t border-border pt-2">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-md text-sm font-semibold [&::-webkit-details-marker]:hidden">
                     {t("appointments.history", { count: history.length })}
                     <ChevronDown
                       className="size-5 shrink-0 text-primary transition-transform group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
-                  <ul className="flex flex-col gap-3 px-5 pb-5">
+                  <ul className="divide-y divide-border pt-2">
                     {history.map((a) => (
                       <AppointmentItem key={a.id} appointment={a} manageable={false} />
                     ))}
@@ -92,14 +95,14 @@ export function AppointmentsSection({ patientId }: { patientId: string }) {
           );
         }}
       </QueryState>
-    </section>
+    </ActionSection>
   );
 }
 
 function AppointmentItem({ appointment: a, manageable }: { appointment: Appointment; manageable: boolean }) {
   const { t } = useTranslation();
   return (
-    <li className="flex min-w-0 flex-col gap-2 rounded-card border border-border bg-card p-4 transition-colors hover:border-border-strong">
+    <li className="flex min-w-0 flex-col gap-2 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="inline-block font-bold tabular-nums first-letter:uppercase">
           {formatWeekday(a.starts_at)} · {formatTime(a.starts_at)}

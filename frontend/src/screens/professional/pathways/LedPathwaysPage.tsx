@@ -70,7 +70,7 @@ export function LedPathwaysPage() {
                         <div className="flex min-w-0 flex-col gap-0.5 md:col-span-5">
                           <Link
                             className="font-medium text-foreground no-underline after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-                            href={paths.pro.patient(p.patient_id)}
+                            href={paths.pro.patientPart(p.patient_id, "parcours")}
                           >
                             {p.patient_name}
                           </Link>

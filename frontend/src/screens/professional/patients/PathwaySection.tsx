@@ -11,7 +11,6 @@ import { formatDate } from "../../../lib/format";
 import { CarePlan } from "../../../components/patient/CarePlan";
 import { MilestonesTable } from "../../../components/tables/MilestonesTable";
 import { MilestoneForm } from "./MilestoneForm";
-import { NeedForm } from "./NeedForm";
 
 const MILESTONE_ORDER = ["intake", "review", "final"] as const;
 
@@ -62,9 +61,6 @@ export function PathwaySection({ patientId }: { patientId: string }) {
             <div className="flex flex-col gap-5">
               <PathwayDetails pathway={current} />
               {canLead && <CoordinatorActions pathway={current} />}
-              <div className="max-w-2xl">
-                <NeedForm pathwayId={current.id} coordinatorName={current.coordinator_name} />
-              </div>
             </div>
           );
         }}

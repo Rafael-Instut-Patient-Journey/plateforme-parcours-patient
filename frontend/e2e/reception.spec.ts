@@ -31,7 +31,7 @@ test("reception books an appointment and runs the patient's visit on the day's b
   await page.goto("/accueil/patients");
   await page.getByLabel("Rechercher par nom ou téléphone").fill("Synthetic");
   await page.getByRole("link", { name: /Alex Synthetic/ }).click();
-  await page.getByText("Prendre un rendez-vous").click();
+  await page.getByRole("button", { name: "Prendre un rendez-vous" }).click();
   await page.getByLabel("Avec").selectOption({ label: "Jordan Praticien · Yoga" });
   await page.getByLabel("Heure").fill("23:00");
   await page.getByRole("button", { name: "Prendre le rendez-vous" }).click();
