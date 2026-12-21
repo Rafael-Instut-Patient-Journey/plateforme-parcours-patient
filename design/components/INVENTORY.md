@@ -67,6 +67,7 @@ Sizes: **regular** 44 px high; **compact** 36 px visible inside a 44 px hit area
 | Element | Use | Selected look |
 |---|---|---|
 | Segmented control (`.rf-segmented`) | Switching between views of the same content (Mes tâches / Tâches confiées, Mes patients / Sans coordination, week navigation) | Chosen segment lifts: white surface + shadow on a tinted track |
+| Tabs (`Tabs`, line variant, in a `ScrollRow`) | The parts of one record too long for one page (a patient's file); the open tab is in the address | Ink text + 3 px accent underline |
 | Choice chips (`.rf-choice`) | Picking one answer or slot from a short set | Accent tint + 2 px accent outline + ink text |
 | Checkbox row | Picking several people or items | Native checkbox in accent + row tint |
 | Radio list | Picking one of many with longer labels | Native radio |
@@ -161,6 +162,8 @@ Sizes: **regular** 44 px high; **compact** 36 px visible inside a 44 px hit area
 | Disclosure (`details`) | Title + count + chevron that rotates; the whole summary is the target |
 | Overflow menu | Icon button "⋯" with accessible name; menu items are quiet buttons |
 | Creation form | Opened by a primary button in the page header, not an accordion row |
+| Form within a section (`ActionSection`) | The section shows where things stand; its secondary button opens the form in place and puts it away, returning focus to the button |
+| Sideways scrolling (`ScrollRow`) | Never a visible scrollbar: the side with more to see fades out, and the chosen item slides into view |
 
 **Today:** "Plus d'options" rendered as bare text on the reception board; "Enregistrer un nouveau patient" as an accordion row.
 

@@ -3,18 +3,17 @@
 import * as React from "react"
 import { cn } from "cn"
 
+import { ScrollRow } from "@/components/ui/scroll-row"
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
+    <ScrollRow data-slot="table-container" className="w-full" keyboard>
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />
-    </div>
+    </ScrollRow>
   )
 }
 

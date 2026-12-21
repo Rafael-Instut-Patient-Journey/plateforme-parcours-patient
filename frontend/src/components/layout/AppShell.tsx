@@ -15,6 +15,7 @@ import { paths } from "@/lib/paths";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { ScrollRow } from "@/components/ui/scroll-row";
 import { Button } from "../forms/Button";
 import { spaceFor, spaceName } from "../../lib/space";
 import { CordiMark } from "./CordiMark";
@@ -294,7 +295,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {me &&
           (isDesk ? (
             <nav className="sticky top-0 z-9 hidden bg-sidebar lg:block print:hidden" aria-label={t("shell.mainNav")}>
-              <div className="mx-auto flex max-w-330 items-center gap-0.5 overflow-x-auto px-6 py-2 2xl:gap-1 2xl:px-8">
+              <ScrollRow
+                follow={pathname}
+                className="mx-auto flex max-w-330 items-center gap-0.5 px-6 py-2 2xl:gap-1 2xl:px-8"
+              >
                 {NAV_BY_ROLE[me.role].map(({ to, label, icon: Icon }, _, items) => (
                   <NavLink
                     key={to}
@@ -306,11 +310,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {t(label)}
                   </NavLink>
                 ))}
-              </div>
+              </ScrollRow>
             </nav>
           ) : (
             // The column paints the sidebar's background down the whole page; the menu inside stays in view.
-            <div className="hidden shrink-0 border-r border-border bg-card lg:block print:hidden">
+            <div className="hidden shrink-0 self-stretch border-r border-border bg-card lg:block print:hidden">
               <nav
                 className="flex flex-col gap-1 px-3 py-6 lg:sticky lg:top-17.25 lg:h-[calc(100dvh-(--spacing(17.25)))] lg:w-54 lg:overflow-auto"
                 aria-label={t("shell.mainNav")}
