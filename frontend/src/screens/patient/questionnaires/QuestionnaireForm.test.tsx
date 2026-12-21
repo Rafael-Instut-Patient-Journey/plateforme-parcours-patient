@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Questionnaire } from "../../../api/questionnaires";
 import { QuestionnaireForm } from "./QuestionnaireForm";
@@ -30,7 +30,65 @@ function renderForm(onSubmitted = vi.fn()) {
   return onSubmitted;
 }
 
-describe("QuestionnaireForm", () => {
+/** A wide screen: every media query matches (the tests otherwise render the phone). */
+function onWideScreen() {
+  const phone = window.matchMedia("");
+  vi.spyOn(window, "matchMedia").mockImplementation((media) => ({ ...phone, media, matches: true }));
+}
+
+const accepted = () =>
+  Response.json(
+    { id: "1", instrument: "quality_of_life", score: 50, submitted_at: "2030-01-01T00:00:00Z" },
+    { status: 201 },
+  );
+
+describe("QuestionnaireForm on a phone", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("asks one question at a time and moves on once it is answered", async () => {
+    renderForm();
+    const next = screen.getByRole("button", { name: "Suivant" });
+    expect(screen.queryByText("Votre sommeil")).not.toBeInTheDocument();
+    expect(next).toBeDisabled();
+    expect(next).toHaveAccessibleDescription("Choisissez une réponse pour continuer.");
+
+    await userEvent.click(screen.getByRole("radio", { name: "Bon" }));
+    await userEvent.click(next);
+
+    expect(screen.getByText("Votre sommeil")).toHaveFocus();
+    expect(screen.queryByText("Votre niveau d’énergie")).not.toBeInTheDocument();
+    expect(screen.getByText("2 sur 2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Envoyer mes réponses" })).toBeDisabled();
+  });
+
+  it("keeps an answer when going back", async () => {
+    renderForm();
+    await userEvent.click(screen.getByRole("radio", { name: "Mauvais" }));
+    await userEvent.click(screen.getByRole("button", { name: "Suivant" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Précédent" }));
+
+    expect(screen.getByRole("radio", { name: "Mauvais" })).toBeChecked();
+    expect(screen.queryByRole("button", { name: "Précédent" })).not.toBeInTheDocument();
+  });
+
+  it("sends every answer from the last question", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(accepted());
+    const onSubmitted = renderForm();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Bon" }));
+    await userEvent.click(screen.getByRole("button", { name: "Suivant" }));
+    expect(fetch).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("radio", { name: "Mauvais" }));
+    await userEvent.click(screen.getByRole("button", { name: "Envoyer mes réponses" }));
+
+    expect(onSubmitted).toHaveBeenCalledWith(50);
+    expect(await (fetch.mock.calls[0][0] as Request).json()).toEqual({ answers: { energy: 4, sleep: 0 } });
+  });
+});
+
+describe("QuestionnaireForm on a wide screen", () => {
+  beforeEach(onWideScreen);
   afterEach(() => vi.restoreAllMocks());
 
   it("can only be sent once every question is answered", async () => {
@@ -61,14 +119,7 @@ describe("QuestionnaireForm", () => {
   });
 
   it("sends the answers and reports the score", async () => {
-    const fetch = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        Response.json(
-          { id: "1", instrument: "quality_of_life", score: 50, submitted_at: "2030-01-01T00:00:00Z" },
-          { status: 201 },
-        ),
-      );
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(accepted());
     const onSubmitted = renderForm();
 
     await userEvent.click(screen.getAllByRole("radio", { name: "Bon" })[0]);

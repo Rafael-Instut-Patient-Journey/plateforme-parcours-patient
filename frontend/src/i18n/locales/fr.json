@@ -3,7 +3,8 @@
     "back": "Retour",
     "cancel": "Annuler",
     "save": "Enregistrer",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "close": "Fermer"
   },
   "format": {
     "time": "{{hours}} h {{minutes}}",
@@ -447,7 +448,11 @@
     "done": "répondu",
     "remaining_one": "Encore {{count}} question, à votre rythme.",
     "remaining_other": "Encore {{count}} questions, à votre rythme.",
-    "ready": "Tout est rempli. Vous pouvez envoyer vos réponses."
+    "ready": "Tout est rempli. Vous pouvez envoyer vos réponses.",
+    "stepOf": "{{index}} sur {{total}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "chooseToContinue": "Choisissez une réponse pour continuer."
   },
   "schedule": {
     "title": "Mon planning",
@@ -486,7 +491,18 @@
     "age_one": "{{count}} an",
     "age_other": "{{count}} ans",
     "born": "né·e le {{date}}",
-    "jumpTo": "Dans ce dossier"
+    "parts": "Parties du dossier",
+    "summary": "Synthèse",
+    "pathway": "Parcours",
+    "care": "Rendez-vous et séances",
+    "messages": "Messages",
+    "coordination": "coordination : {{name}}",
+    "next": "Prochain rendez-vous : {{date}} · {{time}}",
+    "noNext": "Aucun rendez-vous à venir",
+    "selfAssessment": "Auto-évaluation",
+    "selfAssessmentOf": "{{milestone}} · {{date}} · de 0 à 4",
+    "noSelfAssessment": "Elle s’affichera ici après le premier bilan.",
+    "seePathway": "Voir le parcours"
   },
   "scores": {
     "title": "Qualité de vie",
@@ -499,7 +515,9 @@
     "hint": "Par exemple : une nouvelle douleur, une difficulté à évoquer en coordination.",
     "failed": "L’envoi n’a pas abouti. Votre texte est conservé : réessayez.",
     "sent": "Besoin transmis à {{name}}.",
-    "submit": "Signaler"
+    "submit": "Signaler",
+    "title": "Un besoin à signaler ?",
+    "open": "Signaler à {{name}}"
   },
   "pathway": {
     "title": "Parcours",
@@ -830,10 +848,15 @@
     "title": "Coordonnées",
     "edit": "Modifier les coordonnées",
     "invalid": "Vérifiez le téléphone, l’e-mail et la date de naissance.",
-    "failed": "Les modifications n’ont pas été enregistrées. Réessayez."
+    "failed": "Les modifications n’ont pas été enregistrées. Réessayez.",
+    "editShort": "Modifier"
   },
   "receptionPatient": {
-    "documentTitle": "Fiche patient"
+    "documentTitle": "Fiche patient",
+    "born": "né·e le {{date}}",
+    "followedBy": "suivi·e par {{name}}",
+    "upcoming": "Rendez-vous à venir",
+    "bookIntro": "Le créneau s’ajoute aux rendez-vous de {{name}}."
   },
   "receptionPatients": {
     "title": "Tous les patients",

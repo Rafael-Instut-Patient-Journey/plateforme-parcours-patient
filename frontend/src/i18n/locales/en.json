@@ -3,7 +3,8 @@
     "back": "Back",
     "cancel": "Cancel",
     "save": "Save",
-    "retry": "Try again"
+    "retry": "Try again",
+    "close": "Close"
   },
   "format": {
     "time": "{{hours}}:{{minutes}}",
@@ -447,7 +448,11 @@
     "done": "answered",
     "remaining_one": "{{count}} question left, take your time.",
     "remaining_other": "{{count}} questions left, take your time.",
-    "ready": "Everything is filled in. You can send your answers."
+    "ready": "Everything is filled in. You can send your answers.",
+    "stepOf": "{{index}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "chooseToContinue": "Choose an answer to continue."
   },
   "schedule": {
     "title": "My schedule",
@@ -486,7 +491,18 @@
     "age_one": "{{count}} year old",
     "age_other": "{{count}} years old",
     "born": "born {{date}}",
-    "jumpTo": "In this file"
+    "parts": "Parts of the file",
+    "summary": "Summary",
+    "pathway": "Pathway",
+    "care": "Appointments and sessions",
+    "messages": "Messages",
+    "coordination": "coordination: {{name}}",
+    "next": "Next appointment: {{date}} · {{time}}",
+    "noNext": "No upcoming appointment",
+    "selfAssessment": "Self-assessment",
+    "selfAssessmentOf": "{{milestone}} · {{date}} · from 0 to 4",
+    "noSelfAssessment": "It will show here after the first review.",
+    "seePathway": "See the pathway"
   },
   "scores": {
     "title": "Quality of life",
@@ -499,7 +515,9 @@
     "hint": "For example: a new pain, a difficulty to discuss in coordination.",
     "failed": "Sending failed. Your text is kept: try again.",
     "sent": "Need passed on to {{name}}.",
-    "submit": "Report"
+    "submit": "Report",
+    "title": "A need to report?",
+    "open": "Report to {{name}}"
   },
   "pathway": {
     "title": "Pathway",
@@ -830,10 +848,15 @@
     "title": "Contact details",
     "edit": "Edit the contact details",
     "invalid": "Check the phone number, the email and the date of birth.",
-    "failed": "The changes weren’t saved. Try again."
+    "failed": "The changes weren’t saved. Try again.",
+    "editShort": "Edit"
   },
   "receptionPatient": {
-    "documentTitle": "Patient record"
+    "documentTitle": "Patient record",
+    "born": "born {{date}}",
+    "followedBy": "followed by {{name}}",
+    "upcoming": "Upcoming appointments",
+    "bookIntro": "The time is added to {{name}}’s appointments."
   },
   "receptionPatients": {
     "title": "All patients",
